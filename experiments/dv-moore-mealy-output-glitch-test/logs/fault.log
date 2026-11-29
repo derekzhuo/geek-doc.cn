@@ -1,0 +1,119 @@
+TEST_BEGIN contract=busy_request_window timescale=1ns/1ps
+CHECK name=moore_reset_busy actual=0 expected=0 verdict=PASS
+CHECK name=mealy_reset_busy actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=req time_ns=16 value=1
+OUTPUT_EVENT impl=moore index=1 time_ns=16 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=moore_event_1_time_ns actual=16 expected=25 verdict=FAIL
+CHECK name=moore_event_1_value actual=1 expected=1 verdict=PASS
+OUTPUT_EVENT impl=mealy index=1 time_ns=16 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=mealy_event_1_time_ns actual=16 expected=16 verdict=PASS
+CHECK name=mealy_event_1_value actual=1 expected=1 verdict=PASS
+INPUT_EVENT signal=req time_ns=18 value=0
+OUTPUT_EVENT impl=moore index=2 time_ns=18 value=0 state=0 req=0 done=0 off_edge=1
+CHECK name=moore_event_2_time_ns actual=18 expected=35 verdict=FAIL
+CHECK name=moore_event_2_value actual=0 expected=0 verdict=PASS
+OUTPUT_EVENT impl=mealy index=2 time_ns=18 value=0 state=0 req=0 done=0 off_edge=1
+CHECK name=mealy_event_2_time_ns actual=18 expected=18 verdict=PASS
+CHECK name=mealy_event_2_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=req time_ns=20 value=1
+OUTPUT_EVENT impl=moore index=3 time_ns=20 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=moore_event_3_time_ns actual=20 expected=45 verdict=FAIL
+CHECK name=moore_event_3_value actual=1 expected=1 verdict=PASS
+OUTPUT_EVENT impl=mealy index=3 time_ns=20 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=mealy_event_3_time_ns actual=20 expected=20 verdict=PASS
+CHECK name=mealy_event_3_value actual=1 expected=1 verdict=PASS
+INPUT_EVENT signal=req time_ns=22 value=0
+OUTPUT_EVENT impl=moore index=4 time_ns=22 value=0 state=0 req=0 done=0 off_edge=1
+CHECK name=moore_event_4_time_ns actual=22 expected=55 verdict=FAIL
+CHECK name=moore_event_4_value actual=0 expected=0 verdict=PASS
+OUTPUT_EVENT impl=mealy index=4 time_ns=22 value=0 state=0 req=0 done=0 off_edge=1
+CHECK name=mealy_event_4_time_ns actual=22 expected=22 verdict=PASS
+CHECK name=mealy_event_4_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=req time_ns=24 value=1
+OUTPUT_EVENT impl=moore index=5 time_ns=24 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=moore_event_5_time_ns actual=24 expected=65 verdict=FAIL
+CHECK name=moore_event_5_value actual=1 expected=1 verdict=PASS
+OUTPUT_EVENT impl=mealy index=5 time_ns=24 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=mealy_event_5_time_ns actual=24 expected=24 verdict=PASS
+CHECK name=mealy_event_5_value actual=1 expected=1 verdict=PASS
+STATE_EVENT index=1 time_ns=25 moore_state=1 mealy_state=1 req=1 done=0
+CHECK name=state_event_1_time_ns actual=25 expected=25 verdict=PASS
+CHECK name=state_event_1_moore_value actual=1 expected=1 verdict=PASS
+CHECK name=state_event_1_mealy_value actual=1 expected=1 verdict=PASS
+INPUT_EVENT signal=req time_ns=26 value=0
+OUTPUT_EVENT impl=moore index=6 time_ns=26 value=0 state=1 req=0 done=0 off_edge=1
+CHECK name=moore_event_6_time_ns actual=26 expected=75 verdict=FAIL
+CHECK name=moore_event_6_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=done time_ns=30 value=1
+OUTPUT_EVENT impl=mealy index=6 time_ns=30 value=0 state=1 req=0 done=1 off_edge=1
+CHECK name=mealy_event_6_time_ns actual=30 expected=30 verdict=PASS
+CHECK name=mealy_event_6_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=done time_ns=32 value=0
+OUTPUT_EVENT impl=mealy index=7 time_ns=32 value=1 state=1 req=0 done=0 off_edge=1
+CHECK name=mealy_event_7_time_ns actual=32 expected=32 verdict=PASS
+CHECK name=mealy_event_7_value actual=1 expected=1 verdict=PASS
+INPUT_EVENT signal=done time_ns=34 value=1
+OUTPUT_EVENT impl=mealy index=8 time_ns=34 value=0 state=1 req=0 done=1 off_edge=1
+CHECK name=mealy_event_8_time_ns actual=34 expected=34 verdict=PASS
+CHECK name=mealy_event_8_value actual=0 expected=0 verdict=PASS
+STATE_EVENT index=2 time_ns=35 moore_state=0 mealy_state=0 req=0 done=1
+CHECK name=state_event_2_time_ns actual=35 expected=35 verdict=PASS
+CHECK name=state_event_2_moore_value actual=0 expected=0 verdict=PASS
+CHECK name=state_event_2_mealy_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=done time_ns=36 value=0
+INPUT_EVENT signal=req time_ns=38 value=1
+OUTPUT_EVENT impl=moore index=7 time_ns=38 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=moore_event_7_time_ns actual=38 expected=-1 verdict=FAIL
+CHECK name=moore_event_7_value actual=1 expected=-1 verdict=FAIL
+OUTPUT_EVENT impl=mealy index=9 time_ns=38 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=mealy_event_9_time_ns actual=38 expected=38 verdict=PASS
+CHECK name=mealy_event_9_value actual=1 expected=1 verdict=PASS
+STATE_EVENT index=3 time_ns=45 moore_state=1 mealy_state=1 req=1 done=0
+CHECK name=state_event_3_time_ns actual=45 expected=45 verdict=PASS
+CHECK name=state_event_3_moore_value actual=1 expected=1 verdict=PASS
+CHECK name=state_event_3_mealy_value actual=1 expected=1 verdict=PASS
+INPUT_EVENT signal=done time_ns=50 value=1
+INPUT_EVENT signal=req time_ns=50 value=0
+OUTPUT_EVENT impl=mealy index=10 time_ns=50 value=0 state=1 req=0 done=1 off_edge=1
+CHECK name=mealy_event_10_time_ns actual=50 expected=50 verdict=PASS
+CHECK name=mealy_event_10_value actual=0 expected=0 verdict=PASS
+OUTPUT_EVENT impl=moore index=8 time_ns=50 value=0 state=1 req=0 done=1 off_edge=1
+CHECK name=moore_event_8_time_ns actual=50 expected=-1 verdict=FAIL
+CHECK name=moore_event_8_value actual=0 expected=-1 verdict=FAIL
+STATE_EVENT index=4 time_ns=55 moore_state=0 mealy_state=0 req=0 done=1
+CHECK name=state_event_4_time_ns actual=55 expected=55 verdict=PASS
+CHECK name=state_event_4_moore_value actual=0 expected=0 verdict=PASS
+CHECK name=state_event_4_mealy_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=done time_ns=56 value=0
+INPUT_EVENT signal=req time_ns=56 value=1
+OUTPUT_EVENT impl=mealy index=11 time_ns=56 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=mealy_event_11_time_ns actual=56 expected=56 verdict=PASS
+CHECK name=mealy_event_11_value actual=1 expected=1 verdict=PASS
+OUTPUT_EVENT impl=moore index=9 time_ns=56 value=1 state=0 req=1 done=0 off_edge=1
+CHECK name=moore_event_9_time_ns actual=56 expected=-1 verdict=FAIL
+CHECK name=moore_event_9_value actual=1 expected=-1 verdict=FAIL
+STATE_EVENT index=5 time_ns=65 moore_state=1 mealy_state=1 req=1 done=0
+CHECK name=state_event_5_time_ns actual=65 expected=65 verdict=PASS
+CHECK name=state_event_5_moore_value actual=1 expected=1 verdict=PASS
+CHECK name=state_event_5_mealy_value actual=1 expected=1 verdict=PASS
+INPUT_EVENT signal=req time_ns=66 value=0
+OUTPUT_EVENT impl=moore index=10 time_ns=66 value=0 state=1 req=0 done=0 off_edge=1
+CHECK name=moore_event_10_time_ns actual=66 expected=-1 verdict=FAIL
+CHECK name=moore_event_10_value actual=0 expected=-1 verdict=FAIL
+INPUT_EVENT signal=done time_ns=70 value=1
+OUTPUT_EVENT impl=mealy index=12 time_ns=70 value=0 state=1 req=0 done=1 off_edge=1
+CHECK name=mealy_event_12_time_ns actual=70 expected=70 verdict=PASS
+CHECK name=mealy_event_12_value actual=0 expected=0 verdict=PASS
+STATE_EVENT index=6 time_ns=75 moore_state=0 mealy_state=0 req=0 done=1
+CHECK name=state_event_6_time_ns actual=75 expected=75 verdict=PASS
+CHECK name=state_event_6_moore_value actual=0 expected=0 verdict=PASS
+CHECK name=state_event_6_mealy_value actual=0 expected=0 verdict=PASS
+INPUT_EVENT signal=done time_ns=76 value=0
+CHECK name=state_event_count actual=6 expected=6 verdict=PASS
+CHECK name=moore_event_count actual=10 expected=6 verdict=FAIL
+CHECK name=mealy_event_count actual=12 expected=12 verdict=PASS
+CHECK name=moore_off_edge_events actual=10 expected=0 verdict=FAIL
+CHECK name=mealy_off_edge_events actual=12 expected=12 verdict=PASS
+TEST_FAIL checks=69 errors=16
+FATAL: tb_moore_mealy.sv:216: output contract violation
+       Time: 80000  Scope: tb_moore_mealy
