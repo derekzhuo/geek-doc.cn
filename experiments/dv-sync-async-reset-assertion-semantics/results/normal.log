@@ -1,0 +1,83 @@
+TEST_BEGIN synchronous_and_asynchronous_reset_four_phases
+Q_EVENT dut=sync edge=rise time_ns=5 ns
+Q_EVENT dut=async edge=rise time_ns=5 ns
+CHECK name=case0_initial_sync actual=1 expected=1 verdict=PASS
+CHECK name=case0_initial_async actual=1 expected=1 verdict=PASS
+CASE_BEGIN id=0 A_ns=15 R_ns=25 assert_offset_ns=-2 release_offset_ns=-2
+STIM action=assert time_ns=13 ns
+Q_EVENT dut=async edge=fall time_ns=13 ns
+Q_EVENT dut=sync edge=fall time_ns=15 ns
+CHECK name=case0_Aplus1_sync actual=0 expected=0 verdict=PASS
+CHECK name=case0_Aplus1_async actual=0 expected=0 verdict=PASS
+STIM action=release time_ns=23 ns
+Q_EVENT dut=sync edge=rise time_ns=25 ns
+Q_EVENT dut=async edge=rise time_ns=25 ns
+CHECK name=case0_Rplus1_sync actual=1 expected=1 verdict=PASS
+CHECK name=case0_Rplus1_async actual=1 expected=1 verdict=PASS
+CHECK name=case0_sync_reset_time actual_ns=15 expected_ns=15 verdict=PASS
+CHECK name=case0_async_reset_time actual_ns=13 expected_ns=13 verdict=PASS
+CHECK name=case0_sync_rise_time actual_ns=25 expected_ns=25 verdict=PASS
+CHECK name=case0_async_rise_time actual_ns=25 expected_ns=25 verdict=PASS
+CHECK name=case0_final_sync actual=1 expected=1 verdict=PASS
+CHECK name=case0_final_async actual=1 expected=1 verdict=PASS
+CASE_SUMMARY id=0 sync_reset_ns=15 async_reset_ns=13 sync_sample_ns=25 async_sample_ns=25 sync_rise_ns=25 async_rise_ns=25
+CHECK name=case1_initial_sync actual=1 expected=1 verdict=PASS
+CHECK name=case1_initial_async actual=1 expected=1 verdict=PASS
+CASE_BEGIN id=1 A_ns=55 R_ns=65 assert_offset_ns=-2 release_offset_ns=2
+STIM action=assert time_ns=53 ns
+Q_EVENT dut=async edge=fall time_ns=53 ns
+Q_EVENT dut=sync edge=fall time_ns=55 ns
+CHECK name=case1_Aplus1_sync actual=0 expected=0 verdict=PASS
+CHECK name=case1_Aplus1_async actual=0 expected=0 verdict=PASS
+CHECK name=case1_Rplus1_sync actual=0 expected=0 verdict=PASS
+CHECK name=case1_Rplus1_async actual=0 expected=0 verdict=PASS
+STIM action=release time_ns=67 ns
+CHECK name=case1_sync_reset_time actual_ns=55 expected_ns=55 verdict=PASS
+CHECK name=case1_async_reset_time actual_ns=53 expected_ns=53 verdict=PASS
+Q_EVENT dut=sync edge=rise time_ns=75 ns
+Q_EVENT dut=async edge=rise time_ns=75 ns
+CHECK name=case1_sync_rise_time actual_ns=75 expected_ns=75 verdict=PASS
+CHECK name=case1_async_rise_time actual_ns=75 expected_ns=75 verdict=PASS
+CHECK name=case1_final_sync actual=1 expected=1 verdict=PASS
+CHECK name=case1_final_async actual=1 expected=1 verdict=PASS
+CASE_SUMMARY id=1 sync_reset_ns=55 async_reset_ns=53 sync_sample_ns=75 async_sample_ns=75 sync_rise_ns=75 async_rise_ns=75
+CHECK name=case2_initial_sync actual=1 expected=1 verdict=PASS
+CHECK name=case2_initial_async actual=1 expected=1 verdict=PASS
+CASE_BEGIN id=2 A_ns=95 R_ns=105 assert_offset_ns=2 release_offset_ns=-2
+CHECK name=case2_Aplus1_sync actual=1 expected=1 verdict=PASS
+CHECK name=case2_Aplus1_async actual=1 expected=1 verdict=PASS
+STIM action=assert time_ns=97 ns
+Q_EVENT dut=async edge=fall time_ns=97 ns
+STIM action=release time_ns=103 ns
+Q_EVENT dut=async edge=rise time_ns=105 ns
+CHECK name=case2_Rplus1_sync actual=1 expected=1 verdict=PASS
+CHECK name=case2_Rplus1_async actual=1 expected=1 verdict=PASS
+CHECK name=case2_sync_reset_time actual_ns=-1 expected_ns=-1 verdict=PASS
+CHECK name=case2_async_reset_time actual_ns=97 expected_ns=97 verdict=PASS
+CHECK name=case2_sync_rise_time actual_ns=-1 expected_ns=-1 verdict=PASS
+CHECK name=case2_async_rise_time actual_ns=105 expected_ns=105 verdict=PASS
+CHECK name=case2_final_sync actual=1 expected=1 verdict=PASS
+CHECK name=case2_final_async actual=1 expected=1 verdict=PASS
+CASE_SUMMARY id=2 sync_reset_ns=-1 async_reset_ns=97 sync_sample_ns=105 async_sample_ns=105 sync_rise_ns=-1 async_rise_ns=105
+CHECK name=case3_initial_sync actual=1 expected=1 verdict=PASS
+CHECK name=case3_initial_async actual=1 expected=1 verdict=PASS
+CASE_BEGIN id=3 A_ns=135 R_ns=145 assert_offset_ns=2 release_offset_ns=2
+CHECK name=case3_Aplus1_sync actual=1 expected=1 verdict=PASS
+CHECK name=case3_Aplus1_async actual=1 expected=1 verdict=PASS
+STIM action=assert time_ns=137 ns
+Q_EVENT dut=async edge=fall time_ns=137 ns
+Q_EVENT dut=sync edge=fall time_ns=145 ns
+CHECK name=case3_Rplus1_sync actual=0 expected=0 verdict=PASS
+CHECK name=case3_Rplus1_async actual=0 expected=0 verdict=PASS
+STIM action=release time_ns=147 ns
+CHECK name=case3_sync_reset_time actual_ns=145 expected_ns=145 verdict=PASS
+CHECK name=case3_async_reset_time actual_ns=137 expected_ns=137 verdict=PASS
+Q_EVENT dut=sync edge=rise time_ns=155 ns
+Q_EVENT dut=async edge=rise time_ns=155 ns
+CHECK name=case3_sync_rise_time actual_ns=155 expected_ns=155 verdict=PASS
+CHECK name=case3_async_rise_time actual_ns=155 expected_ns=155 verdict=PASS
+CHECK name=case3_final_sync actual=1 expected=1 verdict=PASS
+CHECK name=case3_final_async actual=1 expected=1 verdict=PASS
+CASE_SUMMARY id=3 sync_reset_ns=145 async_reset_ns=137 sync_sample_ns=155 async_sample_ns=155 sync_rise_ns=155 async_rise_ns=155
+TEST_PASS checks=48 errors=0
+tb_reset_assertion.sv:202: $finish called at 156000 (1ps)
