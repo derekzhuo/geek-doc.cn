@@ -1,0 +1,84 @@
+$ bash run.sh
+GENERATED cycles=67 vectors=logs/vectors.txt
+REF_SUMMARY cycles=67 valid=59 resets=4 accepted=5 intended_rejected=3
+OBS,0,0,00,0,00
+OBS,1,0,00,0,00
+OBS,2,0,00,0,00
+OBS,3,0,00,0,00
+OBS,4,0,00,0,00
+OBS,5,0,00,0,00
+OBS,6,0,00,0,00
+OBS,7,0,00,0,00
+OBS,8,0,00,0,00
+OBS,9,1,a6,1,a6
+OBS,10,0,a6,0,a6
+OBS,11,0,a6,0,a6
+OBS,12,0,a6,0,a6
+OBS,13,0,a6,0,a6
+OBS,14,0,a6,0,a6
+OBS,15,0,a6,0,a6
+OBS,16,0,a6,0,a6
+OBS,17,0,a6,0,a6
+OBS,18,0,a6,0,a6
+OBS,19,0,a6,0,a6
+OBS,20,1,3c,1,3c
+OBS,21,0,3c,0,3c
+OBS,22,0,3c,0,3c
+OBS,23,0,3c,0,3c
+OBS,24,0,3c,0,3c
+OBS,25,0,3c,0,3c
+OBS,26,0,3c,0,3c
+OBS,27,0,3c,0,3c
+OBS,28,0,3c,0,3c
+OBS,29,0,3c,0,3c
+OBS,30,0,3c,0,3c
+OBS,31,1,b5,0,3c
+OBS,32,0,b5,0,3c
+OBS,33,0,b5,0,3c
+OBS,34,0,b5,0,3c
+OBS,35,0,b5,0,3c
+OBS,36,0,b5,0,3c
+OBS,37,0,b5,0,3c
+OBS,38,0,b5,0,3c
+OBS,39,0,b5,0,3c
+OBS,40,0,b5,0,3c
+OBS,41,0,b5,0,3c
+OBS,42,0,b5,0,3c
+OBS,43,0,b5,0,3c
+OBS,44,0,00,0,00
+OBS,45,0,00,0,00
+OBS,46,0,00,0,00
+OBS,47,0,00,0,00
+OBS,48,0,00,0,00
+OBS,49,0,00,0,00
+OBS,50,0,00,0,00
+OBS,51,0,00,0,00
+OBS,52,0,00,0,00
+OBS,53,1,5a,1,5a
+OBS,54,0,5a,0,5a
+OBS,55,0,5a,0,5a
+OBS,56,0,5a,0,5a
+OBS,57,0,5a,0,5a
+OBS,58,0,5a,0,5a
+OBS,59,0,5a,0,5a
+OBS,60,0,5a,0,5a
+OBS,61,0,5a,1,90
+OBS,62,0,5a,0,90
+OBS,63,0,5a,0,90
+OBS,64,0,5a,0,90
+OBS,65,1,69,0,90
+OBS,66,0,69,0,90
+SIM_DONE cycles=67
+tb/tb_sipo_frame_rx.sv:69: $finish called at 676000 (1ps)
+REF_SUMMARY cycles=67 valid=59 resets=4 accepted=5 intended_rejected=3
+CHECK side=good cycles=67 expected_accept=5 actual_accept=5 mismatches=0
+RESULT PASS side=good mismatches=0
+MISMATCH side=fault kind=missing cycle=31 expected=b5 actual=none
+MISMATCH side=fault kind=unexpected cycle=61 expected=none actual=90
+MISMATCH side=fault kind=missing cycle=65 expected=69 actual=none
+REF_SUMMARY cycles=67 valid=59 resets=4 accepted=5 intended_rejected=3
+CHECK side=fault cycles=67 expected_accept=5 actual_accept=4 mismatches=3
+RESULT FAIL side=fault mismatches=3
+FAULT_CHECK_EXIT 1 expected=1
+AUDIT good_errors=0 fault_errors=3 expected_accept=5 good_accept=5 fault_accept=4 expected_reject=3
+RUN_PASS normal=0_errors injected_fault=3_precise_errors
