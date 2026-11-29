@@ -1,0 +1,25 @@
+TEST_BEGIN N=1 direction=q[0]_to_q[N-1] sample=posedge_plus_1ns
+SEQUENCE name=single_hot purpose=locate_stage_and_delay
+TRACE phase=1 cycle=1 din=0 before=0 q=0 dout=0
+TRACE phase=1 cycle=2 din=1 before=0 q=1 dout=1
+TRACE phase=1 cycle=3 din=0 before=1 q=0 dout=0
+TRACE phase=1 cycle=4 din=0 before=0 q=0 dout=0
+TRACE phase=1 cycle=5 din=0 before=0 q=0 dout=0
+TRACE phase=1 cycle=6 din=0 before=0 q=0 dout=0
+SEQUENCE name=double_hot purpose=detect_merge_or_overwrite
+TRACE phase=2 cycle=7 din=1 before=0 q=1 dout=1
+TRACE phase=2 cycle=8 din=0 before=1 q=0 dout=0
+TRACE phase=2 cycle=9 din=1 before=0 q=1 dout=1
+TRACE phase=2 cycle=10 din=0 before=1 q=0 dout=0
+TRACE phase=2 cycle=11 din=0 before=0 q=0 dout=0
+TRACE phase=2 cycle=12 din=0 before=0 q=0 dout=0
+TRACE phase=2 cycle=13 din=0 before=0 q=0 dout=0
+SEQUENCE name=all_zero purpose=injection_clear_and_discard
+TRACE phase=3 cycle=14 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=15 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=16 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=17 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=18 din=0 before=0 q=0 dout=0
+TEST_SUMMARY N=1 cycles=18 checks=37 errors=0
+TEST_PASS N=1
+tb_shift_register.sv:117: $finish called at 197000 (1ps)

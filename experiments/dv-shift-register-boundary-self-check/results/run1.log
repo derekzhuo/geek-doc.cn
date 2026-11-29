@@ -1,0 +1,233 @@
++ iverilog -g2012 -Wall -Ptb_shift_register.N=1 -s tb_shift_register -o build/normal-N1.vvp shift_register.sv tb_shift_register.sv
++ vvp build/normal-N1.vvp
+TEST_BEGIN N=1 direction=q[0]_to_q[N-1] sample=posedge_plus_1ns
+SEQUENCE name=single_hot purpose=locate_stage_and_delay
+TRACE phase=1 cycle=1 din=0 before=0 q=0 dout=0
+TRACE phase=1 cycle=2 din=1 before=0 q=1 dout=1
+TRACE phase=1 cycle=3 din=0 before=1 q=0 dout=0
+TRACE phase=1 cycle=4 din=0 before=0 q=0 dout=0
+TRACE phase=1 cycle=5 din=0 before=0 q=0 dout=0
+TRACE phase=1 cycle=6 din=0 before=0 q=0 dout=0
+SEQUENCE name=double_hot purpose=detect_merge_or_overwrite
+TRACE phase=2 cycle=7 din=1 before=0 q=1 dout=1
+TRACE phase=2 cycle=8 din=0 before=1 q=0 dout=0
+TRACE phase=2 cycle=9 din=1 before=0 q=1 dout=1
+TRACE phase=2 cycle=10 din=0 before=1 q=0 dout=0
+TRACE phase=2 cycle=11 din=0 before=0 q=0 dout=0
+TRACE phase=2 cycle=12 din=0 before=0 q=0 dout=0
+TRACE phase=2 cycle=13 din=0 before=0 q=0 dout=0
+SEQUENCE name=all_zero purpose=injection_clear_and_discard
+TRACE phase=3 cycle=14 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=15 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=16 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=17 din=0 before=0 q=0 dout=0
+TRACE phase=3 cycle=18 din=0 before=0 q=0 dout=0
+TEST_SUMMARY N=1 cycles=18 checks=37 errors=0
+TEST_PASS N=1
+tb_shift_register.sv:117: $finish called at 197000 (1ps)
+NORMAL_EXPECTED_PASS N=1 status=0
++ iverilog -g2012 -Wall -Ptb_shift_register.N=2 -s tb_shift_register -o build/normal-N2.vvp shift_register.sv tb_shift_register.sv
++ vvp build/normal-N2.vvp
+TEST_BEGIN N=2 direction=q[0]_to_q[N-1] sample=posedge_plus_1ns
+SEQUENCE name=single_hot purpose=locate_stage_and_delay
+TRACE phase=1 cycle=1 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=2 din=1 before=00 q=01 dout=0
+TRACE phase=1 cycle=3 din=0 before=01 q=10 dout=1
+TRACE phase=1 cycle=4 din=0 before=10 q=00 dout=0
+TRACE phase=1 cycle=5 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=6 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=7 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=8 din=0 before=00 q=00 dout=0
+SEQUENCE name=double_hot purpose=detect_merge_or_overwrite
+TRACE phase=2 cycle=9 din=1 before=00 q=01 dout=0
+TRACE phase=2 cycle=10 din=0 before=01 q=10 dout=1
+TRACE phase=2 cycle=11 din=1 before=10 q=01 dout=0
+TRACE phase=2 cycle=12 din=0 before=01 q=10 dout=1
+TRACE phase=2 cycle=13 din=0 before=10 q=00 dout=0
+TRACE phase=2 cycle=14 din=0 before=00 q=00 dout=0
+TRACE phase=2 cycle=15 din=0 before=00 q=00 dout=0
+TRACE phase=2 cycle=16 din=0 before=00 q=00 dout=0
+TRACE phase=2 cycle=17 din=0 before=00 q=00 dout=0
+SEQUENCE name=all_zero purpose=injection_clear_and_discard
+TRACE phase=3 cycle=18 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=19 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=20 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=21 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=22 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=23 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=24 din=0 before=00 q=00 dout=0
+TEST_SUMMARY N=2 cycles=24 checks=73 errors=0
+TEST_PASS N=2
+tb_shift_register.sv:117: $finish called at 257000 (1ps)
+NORMAL_EXPECTED_PASS N=2 status=0
++ iverilog -g2012 -Wall -Ptb_shift_register.N=4 -s tb_shift_register -o build/normal-N4.vvp shift_register.sv tb_shift_register.sv
++ vvp build/normal-N4.vvp
+TEST_BEGIN N=4 direction=q[0]_to_q[N-1] sample=posedge_plus_1ns
+SEQUENCE name=single_hot purpose=locate_stage_and_delay
+TRACE phase=1 cycle=1 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=2 din=1 before=0000 q=0001 dout=0
+TRACE phase=1 cycle=3 din=0 before=0001 q=0010 dout=0
+TRACE phase=1 cycle=4 din=0 before=0010 q=0100 dout=0
+TRACE phase=1 cycle=5 din=0 before=0100 q=1000 dout=1
+TRACE phase=1 cycle=6 din=0 before=1000 q=0000 dout=0
+TRACE phase=1 cycle=7 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=8 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=9 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=10 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=11 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=12 din=0 before=0000 q=0000 dout=0
+SEQUENCE name=double_hot purpose=detect_merge_or_overwrite
+TRACE phase=2 cycle=13 din=1 before=0000 q=0001 dout=0
+TRACE phase=2 cycle=14 din=0 before=0001 q=0010 dout=0
+TRACE phase=2 cycle=15 din=1 before=0010 q=0101 dout=0
+TRACE phase=2 cycle=16 din=0 before=0101 q=1010 dout=1
+TRACE phase=2 cycle=17 din=0 before=1010 q=0100 dout=0
+TRACE phase=2 cycle=18 din=0 before=0100 q=1000 dout=1
+TRACE phase=2 cycle=19 din=0 before=1000 q=0000 dout=0
+TRACE phase=2 cycle=20 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=21 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=22 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=23 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=24 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=25 din=0 before=0000 q=0000 dout=0
+SEQUENCE name=all_zero purpose=injection_clear_and_discard
+TRACE phase=3 cycle=26 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=27 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=28 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=29 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=30 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=31 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=32 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=33 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=34 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=35 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=36 din=0 before=0000 q=0000 dout=0
+TEST_SUMMARY N=4 cycles=36 checks=181 errors=0
+TEST_PASS N=4
+tb_shift_register.sv:117: $finish called at 377000 (1ps)
+NORMAL_EXPECTED_PASS N=4 status=0
++ iverilog -g2012 -Wall -DBUG_SWAP_FIRST_TWO -Ptb_shift_register.N=2 -s tb_shift_register -o build/fault-N2.vvp shift_register.sv tb_shift_register.sv
++ vvp build/fault-N2.vvp
+TEST_BEGIN N=2 direction=q[0]_to_q[N-1] sample=posedge_plus_1ns
+SEQUENCE name=single_hot purpose=locate_stage_and_delay
+TRACE phase=1 cycle=1 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=2 din=1 before=00 q=10 dout=1
+CHECK phase=1 cycle=2 item=dout actual=1 expected=0 verdict=FAIL
+CHECK phase=1 cycle=2 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=1 cycle=2 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=1 cycle=3 din=0 before=01 q=00 dout=0
+CHECK phase=1 cycle=3 item=dout actual=0 expected=1 verdict=FAIL
+CHECK phase=1 cycle=3 item=internal_stage actual=0 expected=1 verdict=FAIL
+TRACE phase=1 cycle=4 din=0 before=10 q=00 dout=0
+TRACE phase=1 cycle=5 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=6 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=7 din=0 before=00 q=00 dout=0
+TRACE phase=1 cycle=8 din=0 before=00 q=00 dout=0
+SEQUENCE name=double_hot purpose=detect_merge_or_overwrite
+TRACE phase=2 cycle=9 din=1 before=00 q=10 dout=1
+CHECK phase=2 cycle=9 item=dout actual=1 expected=0 verdict=FAIL
+CHECK phase=2 cycle=9 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=9 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=2 cycle=10 din=0 before=01 q=00 dout=0
+CHECK phase=2 cycle=10 item=dout actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=10 item=internal_stage actual=0 expected=1 verdict=FAIL
+TRACE phase=2 cycle=11 din=1 before=10 q=10 dout=1
+CHECK phase=2 cycle=11 item=dout actual=1 expected=0 verdict=FAIL
+CHECK phase=2 cycle=11 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=11 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=2 cycle=12 din=0 before=01 q=00 dout=0
+CHECK phase=2 cycle=12 item=dout actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=12 item=internal_stage actual=0 expected=1 verdict=FAIL
+TRACE phase=2 cycle=13 din=0 before=10 q=00 dout=0
+TRACE phase=2 cycle=14 din=0 before=00 q=00 dout=0
+TRACE phase=2 cycle=15 din=0 before=00 q=00 dout=0
+TRACE phase=2 cycle=16 din=0 before=00 q=00 dout=0
+TRACE phase=2 cycle=17 din=0 before=00 q=00 dout=0
+SEQUENCE name=all_zero purpose=injection_clear_and_discard
+TRACE phase=3 cycle=18 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=19 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=20 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=21 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=22 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=23 din=0 before=00 q=00 dout=0
+TRACE phase=3 cycle=24 din=0 before=00 q=00 dout=0
+TEST_SUMMARY N=2 cycles=24 checks=73 errors=15
+TEST_FAIL N=2
+FATAL: tb_shift_register.sv:120: self-check failed with 15 errors
+       Time: 257000  Scope: tb_shift_register
+FAULT_EXPECTED_FAIL N=2 raw_vvp_status=1
++ iverilog -g2012 -Wall -DBUG_SWAP_FIRST_TWO -Ptb_shift_register.N=4 -s tb_shift_register -o build/fault-N4.vvp shift_register.sv tb_shift_register.sv
++ vvp build/fault-N4.vvp
+TEST_BEGIN N=4 direction=q[0]_to_q[N-1] sample=posedge_plus_1ns
+SEQUENCE name=single_hot purpose=locate_stage_and_delay
+TRACE phase=1 cycle=1 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=2 din=1 before=0000 q=0010 dout=0
+CHECK phase=1 cycle=2 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=1 cycle=2 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=1 cycle=3 din=0 before=0001 q=0100 dout=0
+CHECK phase=1 cycle=3 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=1 cycle=3 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=1 cycle=4 din=0 before=0010 q=1000 dout=1
+CHECK phase=1 cycle=4 item=dout actual=1 expected=0 verdict=FAIL
+CHECK phase=1 cycle=4 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=1 cycle=4 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=1 cycle=5 din=0 before=0100 q=0000 dout=0
+CHECK phase=1 cycle=5 item=dout actual=0 expected=1 verdict=FAIL
+CHECK phase=1 cycle=5 item=internal_stage actual=0 expected=1 verdict=FAIL
+TRACE phase=1 cycle=6 din=0 before=1000 q=0000 dout=0
+TRACE phase=1 cycle=7 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=8 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=9 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=10 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=11 din=0 before=0000 q=0000 dout=0
+TRACE phase=1 cycle=12 din=0 before=0000 q=0000 dout=0
+SEQUENCE name=double_hot purpose=detect_merge_or_overwrite
+TRACE phase=2 cycle=13 din=1 before=0000 q=0010 dout=0
+CHECK phase=2 cycle=13 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=13 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=2 cycle=14 din=0 before=0001 q=0100 dout=0
+CHECK phase=2 cycle=14 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=14 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=2 cycle=15 din=1 before=0010 q=1010 dout=1
+CHECK phase=2 cycle=15 item=dout actual=1 expected=0 verdict=FAIL
+CHECK phase=2 cycle=15 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=15 item=internal_stage actual=1 expected=0 verdict=FAIL
+CHECK phase=2 cycle=15 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=15 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=2 cycle=16 din=0 before=0101 q=0100 dout=0
+CHECK phase=2 cycle=16 item=dout actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=16 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=16 item=internal_stage actual=1 expected=0 verdict=FAIL
+CHECK phase=2 cycle=16 item=internal_stage actual=0 expected=1 verdict=FAIL
+TRACE phase=2 cycle=17 din=0 before=1010 q=1000 dout=1
+CHECK phase=2 cycle=17 item=dout actual=1 expected=0 verdict=FAIL
+CHECK phase=2 cycle=17 item=internal_stage actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=17 item=internal_stage actual=1 expected=0 verdict=FAIL
+TRACE phase=2 cycle=18 din=0 before=0100 q=0000 dout=0
+CHECK phase=2 cycle=18 item=dout actual=0 expected=1 verdict=FAIL
+CHECK phase=2 cycle=18 item=internal_stage actual=0 expected=1 verdict=FAIL
+TRACE phase=2 cycle=19 din=0 before=1000 q=0000 dout=0
+TRACE phase=2 cycle=20 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=21 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=22 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=23 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=24 din=0 before=0000 q=0000 dout=0
+TRACE phase=2 cycle=25 din=0 before=0000 q=0000 dout=0
+SEQUENCE name=all_zero purpose=injection_clear_and_discard
+TRACE phase=3 cycle=26 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=27 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=28 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=29 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=30 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=31 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=32 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=33 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=34 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=35 din=0 before=0000 q=0000 dout=0
+TRACE phase=3 cycle=36 din=0 before=0000 q=0000 dout=0
+TEST_SUMMARY N=4 cycles=36 checks=181 errors=27
+TEST_FAIL N=4
+FATAL: tb_shift_register.sv:120: self-check failed with 27 errors
+       Time: 377000  Scope: tb_shift_register
+FAULT_EXPECTED_FAIL N=4 raw_vvp_status=1
+REGRESSION_PASS normal_N=1,2,4 fault_expected_fail_N=2,4
