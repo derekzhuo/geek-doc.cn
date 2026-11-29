@@ -1,0 +1,17 @@
+STATE scenario=max step=0 value=3 bits=0011
+STATE scenario=max step=1 value=9 bits=1001
+STATE scenario=max step=2 value=12 bits=1100
+STATE scenario=max step=3 value=6 bits=0110
+STATE scenario=max step=4 value=3 bits=0011
+REPEAT scenario=max step=4 value=3 origin=0 cycle=4 unique=4
+CHECK name=first_repeat actual=4 expected=15 verdict=FAIL
+CHECK name=repeat_origin actual=0 expected=0 verdict=PASS
+CHECK name=cycle actual=4 expected=15 verdict=FAIL
+CHECK name=unique actual=4 expected=15 verdict=FAIL
+CHECK name=state_mask actual=1248 expected=fffe verdict=FAIL
+CHECK name=space_cov_x1000 actual=250 expected=937 verdict=FAIL
+CHECK name=nonzero_cov_x1000 actual=266 expected=1000 verdict=FAIL
+SUMMARY scenario=max first_repeat=4 repeat_origin=0 cycle=4 unique=4 mask=1248 space_cov_x1000=250 nonzero_cov_x1000=266 errors=6
+TEST_FAIL scenario=max errors=6
+FATAL: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:164: self-check reported errors
+       Time: 46000  Scope: tb_lfsr4

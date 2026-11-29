@@ -1,0 +1,60 @@
+STATE scenario=max step=0 value=3 bits=0011
+STATE scenario=max step=1 value=9 bits=1001
+STATE scenario=max step=2 value=4 bits=0100
+STATE scenario=max step=3 value=2 bits=0010
+STATE scenario=max step=4 value=1 bits=0001
+STATE scenario=max step=5 value=8 bits=1000
+STATE scenario=max step=6 value=12 bits=1100
+STATE scenario=max step=7 value=14 bits=1110
+STATE scenario=max step=8 value=15 bits=1111
+STATE scenario=max step=9 value=7 bits=0111
+STATE scenario=max step=10 value=11 bits=1011
+STATE scenario=max step=11 value=5 bits=0101
+STATE scenario=max step=12 value=10 bits=1010
+STATE scenario=max step=13 value=13 bits=1101
+STATE scenario=max step=14 value=6 bits=0110
+STATE scenario=max step=15 value=3 bits=0011
+REPEAT scenario=max step=15 value=3 origin=0 cycle=15 unique=15
+CHECK name=first_repeat actual=15 expected=15 verdict=PASS
+CHECK name=repeat_origin actual=0 expected=0 verdict=PASS
+CHECK name=cycle actual=15 expected=15 verdict=PASS
+CHECK name=unique actual=15 expected=15 verdict=PASS
+CHECK name=state_mask actual=fffe expected=fffe verdict=PASS
+CHECK name=space_cov_x1000 actual=937 expected=937 verdict=PASS
+CHECK name=nonzero_cov_x1000 actual=1000 expected=1000 verdict=PASS
+SUMMARY scenario=max first_repeat=15 repeat_origin=0 cycle=15 unique=15 mask=fffe space_cov_x1000=937 nonzero_cov_x1000=1000 errors=0
+TEST_PASS scenario=max checks=7 errors=0
+/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:167: $finish called at 156000 (1ps)
+STATE scenario=alt step=0 value=3 bits=0011
+STATE scenario=alt step=1 value=9 bits=1001
+STATE scenario=alt step=2 value=12 bits=1100
+STATE scenario=alt step=3 value=14 bits=1110
+STATE scenario=alt step=4 value=7 bits=0111
+STATE scenario=alt step=5 value=11 bits=1011
+STATE scenario=alt step=6 value=5 bits=0101
+STATE scenario=alt step=7 value=2 bits=0010
+STATE scenario=alt step=8 value=9 bits=1001
+REPEAT scenario=alt step=8 value=9 origin=1 cycle=7 unique=8
+CHECK name=first_repeat actual=8 expected=8 verdict=PASS
+CHECK name=repeat_origin actual=1 expected=1 verdict=PASS
+CHECK name=cycle actual=7 expected=7 verdict=PASS
+CHECK name=unique actual=8 expected=8 verdict=PASS
+CHECK name=state_mask actual=5aac expected=5aac verdict=PASS
+CHECK name=space_cov_x1000 actual=500 expected=500 verdict=PASS
+CHECK name=nonzero_cov_x1000 actual=533 expected=533 verdict=PASS
+SUMMARY scenario=alt first_repeat=8 repeat_origin=1 cycle=7 unique=8 mask=5aac space_cov_x1000=500 nonzero_cov_x1000=533 errors=0
+TEST_PASS scenario=alt checks=7 errors=0
+/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:167: $finish called at 86000 (1ps)
+STATE scenario=zero step=0 value=0 bits=0000
+STATE scenario=zero step=1 value=0 bits=0000
+REPEAT scenario=zero step=1 value=0 origin=0 cycle=1 unique=1
+CHECK name=first_repeat actual=1 expected=1 verdict=PASS
+CHECK name=repeat_origin actual=0 expected=0 verdict=PASS
+CHECK name=cycle actual=1 expected=1 verdict=PASS
+CHECK name=unique actual=1 expected=1 verdict=PASS
+CHECK name=state_mask actual=0001 expected=0001 verdict=PASS
+CHECK name=space_cov_x1000 actual=62 expected=62 verdict=PASS
+CHECK name=nonzero_cov_x1000 actual=0 expected=0 verdict=PASS
+SUMMARY scenario=zero first_repeat=1 repeat_origin=0 cycle=1 unique=1 mask=0001 space_cov_x1000=62 nonzero_cov_x1000=0 errors=0
+TEST_PASS scenario=zero checks=7 errors=0
+/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:167: $finish called at 16000 (1ps)
