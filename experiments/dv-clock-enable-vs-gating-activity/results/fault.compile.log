@@ -1,0 +1,89 @@
+%Warning-TIMESCALEMOD: activity_dut.sv:1:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+    1 | module activity_dut #(
+      |        ^~~~~~~~~~~~
+                       tb_activity.sv:2:8: ... Location of module with timescale
+    2 | module tb_activity #(
+      |        ^~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/TIMESCALEMOD?v=5.020
+                       ... Use "/* verilator lint_off TIMESCALEMOD */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: tb_activity.sv:3:19: Operator VAR 'USE_GATED' expects 1 bits on the Initial value, but Initial value's CONST '32'h1' generates 32 bits.
+                                        : ... note: In instance 'tb_activity'
+    3 |     parameter bit USE_GATED = 1'b0
+      |                   ^~~~~~~~~
+%Warning-WIDTHTRUNC: tb_activity.sv:126:13: Operator TASKREF 'drive_input' expects 4 bits on the Function Argument, but Function Argument's AND generates 32 bits.
+                                          : ... note: In instance 'tb_activity'
+  126 |             drive_input(((cycle * 7) ^ (cycle >> 1) ^ 3) & 15, (cycle % 4) != 0);
+      |             ^~~~~~~~~~~
+%Warning-BLKSEQ: tb_activity.sv:37:19: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   37 |     always #5 clk = ~clk;
+      |                   ^
+%Warning-BLKSEQ: tb_activity.sv:39:46: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   39 |     always @(clk) if ($time > 0) clk_toggles = clk_toggles + 1;
+      |                                              ^
+%Warning-BLKSEQ: tb_activity.sv:40:52: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   40 |     always @(dut.gclk) if ($time > 0) gclk_toggles = gclk_toggles + 1;
+      |                                                    ^
+%Warning-BLKSEQ: tb_activity.sv:41:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   41 |     always @(d[0]) if ($time > 0) d_toggles[0] = d_toggles[0] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:42:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   42 |     always @(d[1]) if ($time > 0) d_toggles[1] = d_toggles[1] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:43:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   43 |     always @(d[2]) if ($time > 0) d_toggles[2] = d_toggles[2] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:44:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   44 |     always @(d[3]) if ($time > 0) d_toggles[3] = d_toggles[3] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:45:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   45 |     always @(q[0]) if ($time > 0) q_toggles[0] = q_toggles[0] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:46:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   46 |     always @(q[1]) if ($time > 0) q_toggles[1] = q_toggles[1] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:47:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   47 |     always @(q[2]) if ($time > 0) q_toggles[2] = q_toggles[2] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:48:48: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   48 |     always @(q[3]) if ($time > 0) q_toggles[3] = q_toggles[3] + 1;
+      |                                                ^
+%Warning-BLKSEQ: tb_activity.sv:49:52: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   49 |     always @(inv[0]) if ($time > 0) inv_toggles[0] = inv_toggles[0] + 1;
+      |                                                    ^
+%Warning-BLKSEQ: tb_activity.sv:50:52: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   50 |     always @(inv[1]) if ($time > 0) inv_toggles[1] = inv_toggles[1] + 1;
+      |                                                    ^
+%Warning-BLKSEQ: tb_activity.sv:51:52: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   51 |     always @(inv[2]) if ($time > 0) inv_toggles[2] = inv_toggles[2] + 1;
+      |                                                    ^
+%Warning-BLKSEQ: tb_activity.sv:52:52: Blocking assignment '=' in sequential logic process
+                                     : ... Suggest using delayed assignment '<='
+   52 |     always @(inv[3]) if ($time > 0) inv_toggles[3] = inv_toggles[3] + 1;
+      |                                                    ^
+make: Entering directory '/work/build/fault'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -Os -c -o sim_exit.o /work/sim_exit.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_dpi.o /usr/share/verilator/include/verilated_dpi.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_activity.cpp Vtb_activity___024root__DepSet_h7e14f738__0.cpp Vtb_activity___024root__DepSet_h9b6c3b50__0.cpp Vtb_activity__main.cpp Vtb_activity__Dpi.cpp Vtb_activity___024root__Slow.cpp Vtb_activity___024root__DepSet_h7e14f738__0__Slow.cpp Vtb_activity___024root__DepSet_h9b6c3b50__0__Slow.cpp Vtb_activity__Syms.cpp > Vtb_activity__ALL.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o Vtb_activity__ALL.o Vtb_activity__ALL.cpp
+echo "" > Vtb_activity__ALL.verilator_deplist.tmp
+Archive ar -rcs Vtb_activity__ALL.a Vtb_activity__ALL.o
+g++     sim_exit.o verilated.o verilated_dpi.o verilated_timing.o verilated_threads.o Vtb_activity__ALL.a    -pthread -lpthread -latomic   -o sim
+rm Vtb_activity__ALL.verilator_deplist.tmp
+make: Leaving directory '/work/build/fault'
