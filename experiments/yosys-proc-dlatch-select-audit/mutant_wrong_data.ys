@@ -1,0 +1,7 @@
+read_verilog -sv mutant_wrong_data.sv
+hierarchy -check -top select_audit
+setattr -unset always_comb p:*
+proc
+select t:$dlatch
+select -assert-count 1 t:$dlatch
+dump -o results/mutant_wrong_data_cone.il t:$dlatch %ci*

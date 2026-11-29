@@ -1,0 +1,28 @@
+$ make run
+mkdir -p build
+iverilog -g2012 -Wall -s tb_latch_enable_sweep -o build/tb_sweep.vvp latch_enable_models.sv tb_latch_enable_sweep.sv
+VCD info: dumpfile results/latch_enable_glitch.vcd opened for output.
+MODEL ideal_comb_delay=0ns inertial_filter_delay=4ns timestep=1ns/1ps
+SCOPE sampled_value_after_pulse; no device minimum pulse-width claim
+CASE width=0ns q_comb=0 q_filtered=0 en_filtered=0 expected=0/0
+CASE width=1ns q_comb=1 q_filtered=0 en_filtered=0 expected=1/0
+CASE width=2ns q_comb=1 q_filtered=0 en_filtered=0 expected=1/0
+CASE width=3ns q_comb=1 q_filtered=0 en_filtered=0 expected=1/0
+CASE width=4ns q_comb=1 q_filtered=1 en_filtered=0 expected=1/1
+CASE width=5ns q_comb=1 q_filtered=1 en_filtered=0 expected=1/1
+CASE width=7ns q_comb=1 q_filtered=1 en_filtered=0 expected=1/1
+CASE width=10ns q_comb=1 q_filtered=1 en_filtered=0 expected=1/1
+BOUNDARY first_pass_comb=1ns first_pass_filtered=4ns
+RESULT PASS cases=8 comb=all_nonzero filtered=width_ge_4ns
+tb_latch_enable_sweep.sv:98: $finish called at 160000 (1ps)
+make_run_exit=0
+shell_make_run_exit=0
+$ make fault
+iverilog -g2012 -Wall -s tb_filter_bypass_fault -o build/tb_fault.vvp latch_enable_models.sv tb_filter_bypass_fault.sv
+FAULT_INJECTION bypass_filter=1 width=2ns expected_q=0
+OBSERVED q_filtered=1 en_internal=0
+FATAL: tb_filter_bypass_fault.sv:31: narrow pulse leaked through bypassed filter
+       Time: 18000  Scope: tb_filter_bypass_fault
+fault_vvp_exit=1
+make_fault_exit=0 (expected raw exit 1)
+shell_make_fault_exit=0

@@ -1,0 +1,422 @@
+== tool ==
+Yosys 0.33 (git sha1 2584903a060)
+
+== case: native_incomplete (expected exit 1) ==
++ yosys -s native_incomplete.ys
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `native_incomplete.ys' --
+
+1. Executing Verilog-2005 frontend: incomplete.sv
+Parsing SystemVerilog input from `incomplete.sv' to AST representation.
+Generating RTLIL representation for module `\select_audit'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \select_audit
+
+2.2. Analyzing design hierarchy..
+Top module:  \select_audit
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$incomplete.sv:0$1 in module select_audit.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\select_audit.$proc$incomplete.sv:0$1'.
+     1/1: $1\data_o[3:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+ERROR: Latch inferred for signal `\select_audit.\data_o' from always_comb process `\select_audit.$proc$incomplete.sv:0$1'.
+EXIT_CODE[native_incomplete]=1
+
+== case: incomplete (expected exit 0) ==
++ yosys -s incomplete.ys
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `incomplete.ys' --
+
+1. Executing Verilog-2005 frontend: incomplete.sv
+Parsing SystemVerilog input from `incomplete.sv' to AST representation.
+Generating RTLIL representation for module `\select_audit'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \select_audit
+
+2.2. Analyzing design hierarchy..
+Top module:  \select_audit
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$incomplete.sv:0$1 in module select_audit.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\select_audit.$proc$incomplete.sv:0$1'.
+     1/1: $1\data_o[3:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\select_audit.\valid_o' from process `\select_audit.$proc$incomplete.sv:0$1'.
+Latch inferred for signal `\select_audit.\data_o' from process `\select_audit.$proc$incomplete.sv:0$1': $auto$proc_dlatch.cc:427:proc_dlatch$15
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\select_audit.$proc$incomplete.sv:0$1'.
+Removing empty process `select_audit.$proc$incomplete.sv:0$1'.
+Cleaned up 1 empty switch.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module select_audit.
+<suppressed ~5 debug messages>
+
+
+  attribute \src "incomplete.sv:0.0-0.0"
+  cell $dlatch $auto$proc_dlatch.cc:427:proc_dlatch$15
+    parameter \WIDTH 4
+    parameter \EN_POLARITY 1
+    connect \Q \data_o
+    connect \D $procmux$3_Y
+    connect \EN $auto$rtlil.cc:2401:Not$14
+  end
+
+4. Printing statistics.
+
+=== select_audit (partially selected) ===
+
+   Number of wires:                  0
+   Number of wire bits:              0
+   Number of public wires:           0
+   Number of public wire bits:       0
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  1
+     $dlatch                         1
+
+
+
+  wire $auto$rtlil.cc:2401:Not$14
+
+  wire width 4 $procmux$3_Y
+
+  attribute \src "incomplete.sv:3.23-3.29"
+  wire width 4 input 2 \data_i
+
+  attribute \src "incomplete.sv:2.23-2.26"
+  wire input 1 \req
+
+  attribute \src "incomplete.sv:0.0-0.0"
+  cell $dlatch $auto$proc_dlatch.cc:427:proc_dlatch$15
+    parameter \WIDTH 4
+    parameter \EN_POLARITY 1
+    connect \Q \data_o
+    connect \D $procmux$3_Y
+    connect \EN $auto$rtlil.cc:2401:Not$14
+  end
+
+  connect $0\valid_o[0:0] \req
+  connect $procmux$4_CMP \req
+  connect $1\data_o[3:0] $procmux$3_Y
+  connect \valid_o \req
+  connect $procmux$3_Y \data_i
+  connect $auto$rtlil.cc:2401:Not$14 \req
+
+5. Generating Graphviz representation of design.
+Writing dot description to `results/incomplete_selected.dot'.
+Dumping selected parts of module select_audit to page 1.
+Exec: dot -Tsvg 'results/incomplete_selected.dot' > 'results/incomplete_selected.svg.new' && mv 'results/incomplete_selected.svg.new' 'results/incomplete_selected.svg'
+
+End of script. Logfile hash: 297a76dbaf, CPU: user 0.01s system 0.00s, MEM: 9.75 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 80% 1x show (0 sec), 5% 3x dump (0 sec), ...
+EXIT_CODE[incomplete]=0
+
+== case: complete (expected exit 0) ==
++ yosys -s complete.ys
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `complete.ys' --
+
+1. Executing Verilog-2005 frontend: complete.sv
+Parsing SystemVerilog input from `complete.sv' to AST representation.
+Generating RTLIL representation for module `\select_audit'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \select_audit
+
+2.2. Analyzing design hierarchy..
+Top module:  \select_audit
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$complete.sv:0$1 in module select_audit.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\select_audit.$proc$complete.sv:0$1'.
+     1/1: $1\data_o[3:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\select_audit.\data_o' from process `\select_audit.$proc$complete.sv:0$1'.
+No latch inferred for signal `\select_audit.\valid_o' from process `\select_audit.$proc$complete.sv:0$1'.
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\select_audit.$proc$complete.sv:0$1'.
+Removing empty process `select_audit.$proc$complete.sv:0$1'.
+Cleaned up 1 empty switch.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module select_audit.
+
+4. Printing statistics.
+
+End of script. Logfile hash: 5ec6e606c2, CPU: user 0.01s system 0.01s, MEM: 9.25 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 25% 1x opt_expr (0 sec), 23% 2x read_verilog (0 sec), ...
+EXIT_CODE[complete]=0
+
+== case: mutant_wrong_data (expected exit 0) ==
++ yosys -s mutant_wrong_data.ys
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `mutant_wrong_data.ys' --
+
+1. Executing Verilog-2005 frontend: mutant_wrong_data.sv
+Parsing SystemVerilog input from `mutant_wrong_data.sv' to AST representation.
+Generating RTLIL representation for module `\select_audit'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \select_audit
+
+2.2. Analyzing design hierarchy..
+Top module:  \select_audit
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$mutant_wrong_data.sv:0$1 in module select_audit.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\select_audit.$proc$mutant_wrong_data.sv:0$1'.
+     1/1: $1\data_o[3:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\select_audit.\valid_o' from process `\select_audit.$proc$mutant_wrong_data.sv:0$1'.
+Latch inferred for signal `\select_audit.\data_o' from process `\select_audit.$proc$mutant_wrong_data.sv:0$1': $auto$proc_dlatch.cc:427:proc_dlatch$16
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\select_audit.$proc$mutant_wrong_data.sv:0$1'.
+Removing empty process `select_audit.$proc$mutant_wrong_data.sv:0$1'.
+Cleaned up 1 empty switch.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module select_audit.
+<suppressed ~5 debug messages>
+
+End of script. Logfile hash: a7f4437d2b, CPU: user 0.01s system 0.00s, MEM: 9.38 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 28% 1x opt_expr (0 sec), 15% 2x read_verilog (0 sec), ...
+EXIT_CODE[mutant_wrong_data]=0
+
+== selected-cell audit ==
+incomplete selected dlatch cells:
+  cell $dlatch $auto$proc_dlatch.cc:427:proc_dlatch$15
+complete selected dlatch cells:
+
+== selected dlatch width and port assertions ==
+ASSERT selected $dlatch count=1 PASS
+ASSERT WIDTH=4 PASS
+ASSERT Q=\data_o PASS
+ASSERT D=\data_i PASS (resolved from $procmux$3_Y)
+ASSERT EN=\req PASS (resolved from $auto$rtlil.cc:2401:Not$14)
+DUMP_ASSERTIONS: PASS
+EXIT_CODE[port_assertions]=0
+
+== mutation check: inverted D must be rejected ==
+ASSERT selected $dlatch count=1 PASS
+ASSERT WIDTH=4 PASS
+ASSERT Q=\data_o PASS
+ASSERT FAIL: D expected alias of \data_i, found $procmux$4_Y
+EXIT_CODE[mutant_assertions]=1 (expected nonzero)
+MUTATION_CHECK: PASS (wrong D was rejected)
+RESULT: PASS (native rejection, exact ports, empty fixed selection, mutation rejected)
+EXIT_CODE[run]=0

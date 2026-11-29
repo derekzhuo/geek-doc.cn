@@ -1,0 +1,12 @@
+read_verilog -sv incomplete.sv
+hierarchy -check -top select_audit
+# Audit-only continuation: Yosys 0.33 otherwise rejects this always_comb process.
+setattr -unset always_comb p:*
+proc
+select t:$dlatch
+select -assert-count 1 t:$dlatch
+dump
+stat
+dump t:$dlatch %ci*
+dump -o results/incomplete_cone.il t:$dlatch %ci*
+show -viewer none -format svg -prefix results/incomplete_selected

@@ -1,0 +1,7 @@
+read_verilog -sv complete.sv
+hierarchy -check -top select_audit
+proc
+select t:$dlatch
+select -assert-none t:$dlatch
+dump
+stat
