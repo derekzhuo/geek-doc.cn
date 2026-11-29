@@ -1,0 +1,14 @@
+CONFIG old=3 new=4 bits=4 stages=2 sample_delay_ps=1000 vectors=4 cycles_per_vector=3
+CYCLE id=1 name=ALL_BEFORE rel=0 phases=-2000:-2000:-2000:-2000 source=4 sync1=4 sync2=3 sampled=3 class=LEGAL_OLD accept=1 verdict=PASS
+CYCLE id=1 name=ALL_BEFORE rel=1 phases=-2000:-2000:-2000:-2000 source=4 sync1=4 sync2=4 sampled=4 class=LEGAL_NEW accept=1 verdict=PASS
+CYCLE id=1 name=ALL_BEFORE rel=2 phases=-2000:-2000:-2000:-2000 source=4 sync1=4 sync2=4 sampled=4 class=LEGAL_NEW accept=1 verdict=PASS
+CYCLE id=2 name=SKEW_TO_7 rel=0 phases=-3500:-500:500:3500 source=5 sync1=7 sync2=3 sampled=3 class=LEGAL_OLD accept=1 verdict=PASS
+CYCLE id=2 name=SKEW_TO_7 rel=1 phases=-3500:-500:500:3500 source=4 sync1=4 sync2=7 sampled=7 class=ILLEGAL_MIX accept=0 verdict=PASS
+CYCLE id=2 name=SKEW_TO_7 rel=2 phases=-3500:-500:500:3500 source=4 sync1=4 sync2=4 sampled=4 class=LEGAL_NEW accept=1 verdict=PASS
+CYCLE id=3 name=SKEW_TO_0 rel=0 phases=3500:500:-500:-3500 source=4 sync1=0 sync2=3 sampled=3 class=LEGAL_OLD accept=1 verdict=PASS
+CYCLE id=3 name=SKEW_TO_0 rel=1 phases=3500:500:-500:-3500 source=4 sync1=4 sync2=0 sampled=0 class=ILLEGAL_MIX accept=0 verdict=PASS
+CYCLE id=3 name=SKEW_TO_0 rel=2 phases=3500:500:-500:-3500 source=4 sync1=4 sync2=4 sampled=4 class=LEGAL_NEW accept=1 verdict=PASS
+CYCLE id=4 name=SKEW_TO_6 rel=0 phases=3500:-500:500:-3500 source=4 sync1=6 sync2=3 sampled=3 class=LEGAL_OLD accept=1 verdict=PASS
+CYCLE id=4 name=SKEW_TO_6 rel=1 phases=3500:-500:500:-3500 source=4 sync1=4 sync2=6 sampled=6 class=ILLEGAL_MIX accept=0 verdict=PASS
+CYCLE id=4 name=SKEW_TO_6 rel=2 phases=3500:-500:500:-3500 source=4 sync1=4 sync2=4 sampled=4 class=LEGAL_NEW accept=1 verdict=PASS
+TEST_PASS checks=60 errors=0 failed_vectors=0 vectors=4 cycles=12 illegal_observed=3 illegal_rejected=3
