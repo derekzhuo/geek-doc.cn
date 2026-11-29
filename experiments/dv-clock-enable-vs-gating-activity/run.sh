@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+printf '%s\n' './run.sh'
 mkdir -p build results
 
 if command -v verilator >/dev/null 2>&1; then
