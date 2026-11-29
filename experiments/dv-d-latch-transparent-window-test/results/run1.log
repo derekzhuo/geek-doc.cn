@@ -1,0 +1,53 @@
+TOOL_VERSION=Icarus Verilog version 13.0 (stable) (v13_0)
+COMMAND=make normal
+iverilog -g2012 -Wall -s tb_d_latch -o build/normal.vvp d_latch.sv tb_d_latch.sv
+VCD info: dumpfile results/normal.vcd opened for output.
+Q_EVENT id=1 time=0 q=0
+CHECK id=1 name=open_initial check_time=2 expected_event_time=0 last_q_event_time=0 expected_q=0 actual_q=0 expected_events=1 actual_events=1 verdict=PASS
+Q_EVENT id=2 time=2 q=1
+CHECK id=2 name=open_follow check_time=3 expected_event_time=2 last_q_event_time=2 expected_q=1 actual_q=1 expected_events=2 actual_events=2 verdict=PASS
+CHECK id=3 name=close_hold check_time=5 expected_event_time=2 last_q_event_time=2 expected_q=1 actual_q=1 expected_events=2 actual_events=2 verdict=PASS
+CHECK id=4 name=closed_change check_time=7 expected_event_time=2 last_q_event_time=2 expected_q=1 actual_q=1 expected_events=2 actual_events=2 verdict=PASS
+Q_EVENT id=3 time=8 q=0
+CHECK id=5 name=reopen_follow check_time=9 expected_event_time=8 last_q_event_time=8 expected_q=0 actual_q=0 expected_events=3 actual_events=3 verdict=PASS
+Q_EVENT id=4 time=9 q=1
+CHECK id=6 name=before_close check_time=10 expected_event_time=9 last_q_event_time=9 expected_q=1 actual_q=1 expected_events=4 actual_events=4 verdict=PASS
+CHECK id=7 name=close_boundary check_time=11 expected_event_time=9 last_q_event_time=9 expected_q=1 actual_q=1 expected_events=4 actual_events=4 verdict=PASS
+CHECK id=8 name=after_close check_time=12 expected_event_time=9 last_q_event_time=9 expected_q=1 actual_q=1 expected_events=4 actual_events=4 verdict=PASS
+Q_EVENT id=5 time=12 q=0
+CHECK id=9 name=reopen_capture check_time=13 expected_event_time=12 last_q_event_time=12 expected_q=0 actual_q=0 expected_events=5 actual_events=5 verdict=PASS
+Q_EVENT id=6 time=13 q=1
+CHECK id=10 name=open_again check_time=14 expected_event_time=13 last_q_event_time=13 expected_q=1 actual_q=1 expected_events=6 actual_events=6 verdict=PASS
+CHECK id=11 name=final_hold check_time=16 expected_event_time=13 last_q_event_time=13 expected_q=1 actual_q=1 expected_events=6 actual_events=6 verdict=PASS
+TEST_PASS checks=11 errors=0 final_time=16
+tb_d_latch.sv:118: $finish called at 16000 (1ps)
+NORMAL_VVP_EXIT_CODE=0
+NORMAL_MAKE_EXIT_CODE=0
+COMMAND=make fault
+iverilog -g2012 -Wall -DBUG_ALWAYS_TRANSPARENT -s tb_d_latch -o build/fault.vvp d_latch.sv tb_d_latch.sv
+VCD info: dumpfile results/fault.vcd opened for output.
+Q_EVENT id=1 time=0 q=0
+CHECK id=1 name=open_initial check_time=2 expected_event_time=0 last_q_event_time=0 expected_q=0 actual_q=0 expected_events=1 actual_events=1 verdict=PASS
+Q_EVENT id=2 time=2 q=1
+CHECK id=2 name=open_follow check_time=3 expected_event_time=2 last_q_event_time=2 expected_q=1 actual_q=1 expected_events=2 actual_events=2 verdict=PASS
+CHECK id=3 name=close_hold check_time=5 expected_event_time=2 last_q_event_time=2 expected_q=1 actual_q=1 expected_events=2 actual_events=2 verdict=PASS
+Q_EVENT id=3 time=6 q=0
+CHECK id=4 name=closed_change check_time=7 expected_event_time=2 last_q_event_time=6 expected_q=1 actual_q=0 expected_events=2 actual_events=3 verdict=FAIL
+CHECK id=5 name=reopen_follow check_time=9 expected_event_time=8 last_q_event_time=6 expected_q=0 actual_q=0 expected_events=3 actual_events=3 verdict=FAIL
+Q_EVENT id=4 time=9 q=1
+CHECK id=6 name=before_close check_time=10 expected_event_time=9 last_q_event_time=9 expected_q=1 actual_q=1 expected_events=4 actual_events=4 verdict=PASS
+CHECK id=7 name=close_boundary check_time=11 expected_event_time=9 last_q_event_time=9 expected_q=1 actual_q=1 expected_events=4 actual_events=4 verdict=PASS
+Q_EVENT id=5 time=11 q=0
+CHECK id=8 name=after_close check_time=12 expected_event_time=9 last_q_event_time=11 expected_q=1 actual_q=0 expected_events=4 actual_events=5 verdict=FAIL
+CHECK id=9 name=reopen_capture check_time=13 expected_event_time=12 last_q_event_time=11 expected_q=0 actual_q=0 expected_events=5 actual_events=5 verdict=FAIL
+Q_EVENT id=6 time=13 q=1
+CHECK id=10 name=open_again check_time=14 expected_event_time=13 last_q_event_time=13 expected_q=1 actual_q=1 expected_events=6 actual_events=6 verdict=PASS
+Q_EVENT id=7 time=15 q=0
+CHECK id=11 name=final_hold check_time=16 expected_event_time=13 last_q_event_time=15 expected_q=1 actual_q=0 expected_events=6 actual_events=7 verdict=FAIL
+TEST_FAIL checks=11 errors=5 final_time=16
+FATAL: tb_d_latch.sv:121: timestamp self-check failed
+       Time: 16000  Scope: tb_d_latch
+FAULT_VVP_EXIT_CODE=1
+FAULT_MUTATION_CAUGHT=yes
+FAULT_MAKE_EXIT_CODE=0
+REGRESSION_PASS normal=0 fault_nonzero_and_caught=yes

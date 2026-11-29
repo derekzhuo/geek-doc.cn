@@ -1,0 +1,123 @@
+TOOL Icarus Verilog version 13.0 (stable) (v13_0)
+ROOT_LAYOUT rtl=11 include_a=22 include_b=33 common_CFG_WIDTH=8
+
+=== root-no-I ===
+CWD $ROOT
+COMMAND case=root-no-I iverilog -g2012 -DEXPECTED_HEADER_ID=0  -s tb_include -o .build/root-no-I.vvp rtl/tb_include.sv
+rtl/tb_include.sv:2: Include file config.svh not found
+Preprocessor failed with 1 errors.
+COMPILE_EXIT case=root-no-I rc=1 expected=1
+PASS case=root-no-I missing_header_rejected output_exists=no
+
+=== src-no-I ===
+CWD $ROOT/rtl
+COMMAND case=src-no-I iverilog -g2012 -DEXPECTED_HEADER_ID=11  -s tb_include -o .build/src-no-I.vvp tb_include.sv
+COMPILE_EXIT case=src-no-I rc=0 expected=0
+HIT HEADER_ID=11 HEADER_PATH=rtl/config.svh CFG_WIDTH=8
+PASS expected_id=11 payload_width=8
+tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=src-no-I rc=0 expected=0
+
+=== include-a-no-I ===
+CWD $ROOT/include_a
+COMMAND case=include-a-no-I iverilog -g2012 -DEXPECTED_HEADER_ID=22  -s tb_include -o .build/include-a-no-I.vvp ../rtl/tb_include.sv
+COMPILE_EXIT case=include-a-no-I rc=0 expected=0
+HIT HEADER_ID=22 HEADER_PATH=include_a/config.svh CFG_WIDTH=8
+PASS expected_id=22 payload_width=8
+../rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=include-a-no-I rc=0 expected=0
+
+=== root-rtl-first ===
+CWD $ROOT
+COMMAND case=root-rtl-first iverilog -g2012 -DEXPECTED_HEADER_ID=11 -Irtl -Iinclude_a -Iinclude_b -s tb_include -o .build/root-rtl-first.vvp rtl/tb_include.sv
+COMPILE_EXIT case=root-rtl-first rc=0 expected=0
+HIT HEADER_ID=11 HEADER_PATH=rtl/config.svh CFG_WIDTH=8
+PASS expected_id=11 payload_width=8
+rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=root-rtl-first rc=0 expected=0
+
+=== root-a-first ===
+CWD $ROOT
+COMMAND case=root-a-first iverilog -g2012 -DEXPECTED_HEADER_ID=22 -Iinclude_a -Irtl -Iinclude_b -s tb_include -o .build/root-a-first.vvp rtl/tb_include.sv
+COMPILE_EXIT case=root-a-first rc=0 expected=0
+HIT HEADER_ID=22 HEADER_PATH=include_a/config.svh CFG_WIDTH=8
+PASS expected_id=22 payload_width=8
+rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=root-a-first rc=0 expected=0
+
+=== root-b-first ===
+CWD $ROOT
+COMMAND case=root-b-first iverilog -g2012 -DEXPECTED_HEADER_ID=33 -Iinclude_b -Iinclude_a -Irtl -s tb_include -o .build/root-b-first.vvp rtl/tb_include.sv
+COMPILE_EXIT case=root-b-first rc=0 expected=0
+HIT HEADER_ID=33 HEADER_PATH=include_b/config.svh CFG_WIDTH=8
+PASS expected_id=33 payload_width=8
+rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=root-b-first rc=0 expected=0
+
+=== src-with-a-b ===
+CWD $ROOT/rtl
+COMMAND case=src-with-a-b iverilog -g2012 -DEXPECTED_HEADER_ID=11 -I../include_a -I../include_b -s tb_include -o .build/src-with-a-b.vvp tb_include.sv
+COMPILE_EXIT case=src-with-a-b rc=0 expected=0
+HIT HEADER_ID=11 HEADER_PATH=rtl/config.svh CFG_WIDTH=8
+PASS expected_id=11 payload_width=8
+tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=src-with-a-b rc=0 expected=0
+
+=== root-missing-only ===
+CWD $ROOT
+COMMAND case=root-missing-only iverilog -g2012 -DEXPECTED_HEADER_ID=0 -Idoes-not-exist -s tb_include -o .build/root-missing-only.vvp rtl/tb_include.sv
+rtl/tb_include.sv:2: Include file config.svh not found
+Preprocessor failed with 1 errors.
+COMPILE_EXIT case=root-missing-only rc=1 expected=1
+PASS case=root-missing-only missing_header_rejected output_exists=no
+
+=== root-missing-then-a ===
+CWD $ROOT
+COMMAND case=root-missing-then-a iverilog -g2012 -DEXPECTED_HEADER_ID=22 -Idoes-not-exist -Iinclude_a -s tb_include -o .build/root-missing-then-a.vvp rtl/tb_include.sv
+COMPILE_EXIT case=root-missing-then-a rc=0 expected=0
+HIT HEADER_ID=22 HEADER_PATH=include_a/config.svh CFG_WIDTH=8
+PASS expected_id=22 payload_width=8
+rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=root-missing-then-a rc=0 expected=0
+
+=== fixed-from-root ===
+CALLER $ROOT
+BUILD_CWD $ROOT
+COMMAND canonical-entry: cd ROOT && iverilog -g2012 -DEXPECTED_HEADER_ID=33 -IROOT/include_b -IROOT/include_a -s tb_include -o .build/fixed.vvp ROOT/rtl/tb_include.sv
+COMPILE_EXIT case=fixed-from-root rc=0 expected=0
+PREPROCESS_EXIT case=fixed-from-root rc=0 expected=0
+HIT HEADER_ID=33 HEADER_PATH=include_b/config.svh CFG_WIDTH=8
+PASS expected_id=33 payload_width=8
+$ROOT/rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=fixed-from-root rc=0 expected=0
+
+=== fixed-from-tmp ===
+CALLER /tmp
+BUILD_CWD $ROOT
+COMMAND canonical-entry: cd ROOT && iverilog -g2012 -DEXPECTED_HEADER_ID=33 -IROOT/include_b -IROOT/include_a -s tb_include -o .build/fixed.vvp ROOT/rtl/tb_include.sv
+COMPILE_EXIT case=fixed-from-tmp rc=0 expected=0
+PREPROCESS_EXIT case=fixed-from-tmp rc=0 expected=0
+HIT HEADER_ID=33 HEADER_PATH=include_b/config.svh CFG_WIDTH=8
+PASS expected_id=33 payload_width=8
+$ROOT/rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=fixed-from-tmp rc=0 expected=0
+
+=== fixed-from-rtl ===
+CALLER $ROOT/rtl
+BUILD_CWD $ROOT
+COMMAND canonical-entry: cd ROOT && iverilog -g2012 -DEXPECTED_HEADER_ID=33 -IROOT/include_b -IROOT/include_a -s tb_include -o .build/fixed.vvp ROOT/rtl/tb_include.sv
+COMPILE_EXIT case=fixed-from-rtl rc=0 expected=0
+PREPROCESS_EXIT case=fixed-from-rtl rc=0 expected=0
+HIT HEADER_ID=33 HEADER_PATH=include_b/config.svh CFG_WIDTH=8
+PASS expected_id=33 payload_width=8
+$ROOT/rtl/tb_include.sv:23: $finish called at 0 (1s)
+RUN_EXIT case=fixed-from-rtl rc=0 expected=0
+
+=== deterministic-preprocessor-comparison ===
+PASS deterministic_preprocessed_identical=yes callers=root,tmp,rtl
+9824858ace524cccf4a4a6efd4207c5fac20e8a90d6925ca7cf7d35e78a8c08a  $ROOT/.build/fixed-from-root.preprocessed.sv
+9824858ace524cccf4a4a6efd4207c5fac20e8a90d6925ca7cf7d35e78a8c08a  $ROOT/.build/fixed-from-tmp.preprocessed.sv
+9824858ace524cccf4a4a6efd4207c5fac20e8a90d6925ca7cf7d35e78a8c08a  $ROOT/.build/fixed-from-rtl.preprocessed.sv
+
+SUMMARY checks=13 failures=0
+ALL_EXPECTATIONS_PASSED
