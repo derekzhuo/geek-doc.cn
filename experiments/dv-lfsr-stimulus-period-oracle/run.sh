@@ -2,7 +2,10 @@
 set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-BUILD_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dv-lfsr-oracle.XXXXXX")
+cd "$ROOT"
+BUILD_DIR="$ROOT/build"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 LOG_DIR="$ROOT/logs"
 mkdir -p "$LOG_DIR"
@@ -11,11 +14,12 @@ FAULT_LOG="$LOG_DIR/fault.log"
 : > "$NORMAL_LOG"
 : > "$FAULT_LOG"
 
-iverilog -g2012 -Wall -s tb_lfsr4 -o "$BUILD_DIR/normal.vvp" \
-    "$ROOT/lfsr4.sv" "$ROOT/tb_lfsr4.sv"
+iverilog -g2012 -Wall -s tb_lfsr4 -o build/normal.vvp \
+    lfsr4.sv tb_lfsr4.sv
 
 for scenario in max alt zero; do
-    vvp "$BUILD_DIR/normal.vvp" "+SCENARIO=$scenario" | tee -a "$NORMAL_LOG"
+    printf 'vvp build/normal.vvp +SCENARIO=%s\n' "$scenario" | tee -a "$NORMAL_LOG"
+    vvp build/normal.vvp "+SCENARIO=$scenario" | tee -a "$NORMAL_LOG"
 done
 
 expect_line() {
@@ -35,10 +39,11 @@ expect_line "$NORMAL_LOG" 'TEST_PASS scenario=alt checks=7 errors=0'
 expect_line "$NORMAL_LOG" 'TEST_PASS scenario=zero checks=7 errors=0'
 
 iverilog -g2012 -Wall -DBUG_DROP_Q3_TAP -s tb_lfsr4 \
-    -o "$BUILD_DIR/fault.vvp" "$ROOT/lfsr4.sv" "$ROOT/tb_lfsr4.sv"
+    -o build/fault.vvp lfsr4.sv tb_lfsr4.sv
 
 set +e
-vvp "$BUILD_DIR/fault.vvp" +SCENARIO=max | tee "$FAULT_LOG"
+printf 'vvp build/fault.vvp +SCENARIO=max\n' | tee "$FAULT_LOG"
+vvp build/fault.vvp +SCENARIO=max | tee -a "$FAULT_LOG"
 fault_status=${PIPESTATUS[0]}
 set -e
 if [ "$fault_status" -eq 0 ]; then

@@ -1,3 +1,4 @@
+vvp build/normal.vvp +SCENARIO=max
 STATE scenario=max step=0 value=3 bits=0011
 STATE scenario=max step=1 value=9 bits=1001
 STATE scenario=max step=2 value=4 bits=0100
@@ -24,7 +25,8 @@ CHECK name=space_cov_x1000 actual=937 expected=937 verdict=PASS
 CHECK name=nonzero_cov_x1000 actual=1000 expected=1000 verdict=PASS
 SUMMARY scenario=max first_repeat=15 repeat_origin=0 cycle=15 unique=15 mask=fffe space_cov_x1000=937 nonzero_cov_x1000=1000 errors=0
 TEST_PASS scenario=max checks=7 errors=0
-/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:167: $finish called at 156000 (1ps)
+tb_lfsr4.sv:167: $finish called at 156000 (1ps)
+vvp build/normal.vvp +SCENARIO=alt
 STATE scenario=alt step=0 value=3 bits=0011
 STATE scenario=alt step=1 value=9 bits=1001
 STATE scenario=alt step=2 value=12 bits=1100
@@ -44,7 +46,8 @@ CHECK name=space_cov_x1000 actual=500 expected=500 verdict=PASS
 CHECK name=nonzero_cov_x1000 actual=533 expected=533 verdict=PASS
 SUMMARY scenario=alt first_repeat=8 repeat_origin=1 cycle=7 unique=8 mask=5aac space_cov_x1000=500 nonzero_cov_x1000=533 errors=0
 TEST_PASS scenario=alt checks=7 errors=0
-/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:167: $finish called at 86000 (1ps)
+tb_lfsr4.sv:167: $finish called at 86000 (1ps)
+vvp build/normal.vvp +SCENARIO=zero
 STATE scenario=zero step=0 value=0 bits=0000
 STATE scenario=zero step=1 value=0 bits=0000
 REPEAT scenario=zero step=1 value=0 origin=0 cycle=1 unique=1
@@ -57,4 +60,4 @@ CHECK name=space_cov_x1000 actual=62 expected=62 verdict=PASS
 CHECK name=nonzero_cov_x1000 actual=0 expected=0 verdict=PASS
 SUMMARY scenario=zero first_repeat=1 repeat_origin=0 cycle=1 unique=1 mask=0001 space_cov_x1000=62 nonzero_cov_x1000=0 errors=0
 TEST_PASS scenario=zero checks=7 errors=0
-/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-lfsr-stimulus-period-oracle/tb_lfsr4.sv:167: $finish called at 16000 (1ps)
+tb_lfsr4.sv:167: $finish called at 16000 (1ps)

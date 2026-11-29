@@ -13,7 +13,7 @@ cd experiments/dv-lfsr-stimulus-period-oracle
 make run
 ```
 
-`run.sh` 在临时目录编译，退出时自动清理编译产物。三个正常场景依次为 `max`、`alt`、`zero`，原始输出写入 `logs/normal.log`。随后用 `BUG_DROP_Q3_TAP` 编译故障版，原始 `vvp` 必须非零退出；脚本精确匹配首次重复诊断、状态位图诊断、汇总行和 `TEST_FAIL scenario=max errors=6` 后才返回 0，故障输出写入 `logs/fault.log`。
+`run.sh` 在 `build/` 目录编译，退出时自动清理编译产物。三个正常场景依次为 `max`、`alt`、`zero`，原始输出与执行命令写入 `logs/normal.log`。随后用 `BUG_DROP_Q3_TAP` 编译故障版，原始 `vvp` 必须非零退出；脚本精确匹配首次重复诊断、状态位图诊断、汇总行和 `TEST_FAIL scenario=max errors=6` 后才返回 0，故障输出写入 `logs/fault.log`。
 
 也可以逐条运行：
 
