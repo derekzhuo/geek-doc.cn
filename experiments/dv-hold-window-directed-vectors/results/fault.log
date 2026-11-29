@@ -1,0 +1,10 @@
+MODEL ideal_posedge_capture HOLD_LIMIT_PS=2000 STRICT_INTERVAL=0<delta<2000
+CASE id=1 offset_ps=500 edge_ps=5000 change_ps=5500 expected_hold=VIOLATION observed_hold=    CLEAR events=0 q=1 expected_q=1 verdict=FAIL
+CASE id=2 offset_ps=1000 edge_ps=20000 change_ps=21000 expected_hold=VIOLATION observed_hold=    CLEAR events=0 q=0 expected_q=0 verdict=FAIL
+CASE id=3 offset_ps=1500 edge_ps=35000 change_ps=36500 expected_hold=VIOLATION observed_hold=    CLEAR events=0 q=1 expected_q=1 verdict=FAIL
+CASE id=4 offset_ps=2000 edge_ps=50000 change_ps=52000 expected_hold=    CLEAR observed_hold=    CLEAR events=0 q=0 expected_q=0 verdict=PASS
+CASE id=5 offset_ps=2500 edge_ps=65000 change_ps=67500 expected_hold=    CLEAR observed_hold=    CLEAR events=0 q=1 expected_q=1 verdict=PASS
+CASE id=6 offset_ps=3000 edge_ps=80000 change_ps=83000 expected_hold=    CLEAR observed_hold=    CLEAR events=0 q=0 expected_q=0 verdict=PASS
+SUMMARY cases=6 expected_hold_violations=3 observed_hold_violations=0 unexpected=3
+FATAL: tb_hold_window.sv:116: TEST_FAIL expected 3 classified hold events and no unexpected results
+       Time: 90000  Scope: tb_hold_window
