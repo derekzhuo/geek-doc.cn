@@ -1,0 +1,847 @@
+$date
+	Mon Nov 30 03:09:17 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_fsm_recovery $end
+$var wire 1 ! one_done $end
+$var wire 1 " one_busy $end
+$var wire 1 # gray_done $end
+$var wire 1 $ gray_busy $end
+$var wire 1 % bin_done $end
+$var wire 1 & bin_busy $end
+$var reg 1 ' ack $end
+$var reg 1 ( clk $end
+$var reg 1 ) finish $end
+$var reg 1 * rst $end
+$var reg 1 + start $end
+$var integer 32 , failed [31:0] $end
+$var integer 32 - passed [31:0] $end
+$var integer 32 . tests [31:0] $end
+$scope module dut_bin $end
+$var wire 1 ' ack $end
+$var wire 1 ( clk $end
+$var wire 1 ) finish $end
+$var wire 1 * rst $end
+$var wire 1 + start $end
+$var parameter 2 / DONE $end
+$var parameter 2 0 IDLE $end
+$var parameter 2 1 RUN $end
+$var parameter 32 2 WIDTH $end
+$var reg 1 & busy $end
+$var reg 1 % done $end
+$var reg 2 3 next_state [1:0] $end
+$var reg 2 4 state [1:0] $end
+$upscope $end
+$scope module dut_gray $end
+$var wire 1 ' ack $end
+$var wire 1 ( clk $end
+$var wire 1 ) finish $end
+$var wire 1 * rst $end
+$var wire 1 + start $end
+$var parameter 2 5 DONE $end
+$var parameter 2 6 IDLE $end
+$var parameter 2 7 RUN $end
+$var parameter 32 8 WIDTH $end
+$var reg 1 $ busy $end
+$var reg 1 # done $end
+$var reg 2 9 next_state [1:0] $end
+$var reg 2 : state [1:0] $end
+$upscope $end
+$scope module dut_one $end
+$var wire 1 ' ack $end
+$var wire 1 ( clk $end
+$var wire 1 ) finish $end
+$var wire 1 * rst $end
+$var wire 1 + start $end
+$var parameter 3 ; DONE $end
+$var parameter 3 < IDLE $end
+$var parameter 3 = RUN $end
+$var parameter 32 > WIDTH $end
+$var reg 1 " busy $end
+$var reg 1 ! done $end
+$var reg 3 ? next_state [2:0] $end
+$var reg 3 @ state [2:0] $end
+$upscope $end
+$scope task check_bin $end
+$upscope $end
+$scope task check_gray $end
+$upscope $end
+$scope task check_one $end
+$upscope $end
+$scope task drive $end
+$upscope $end
+$scope task inject_bin $end
+$var reg 2 A value [1:0] $end
+$upscope $end
+$scope task inject_gray $end
+$var reg 2 B value [1:0] $end
+$upscope $end
+$scope task inject_one $end
+$var reg 3 C value [2:0] $end
+$upscope $end
+$scope task legal_path_bin $end
+$upscope $end
+$scope task legal_path_gray $end
+$upscope $end
+$scope task legal_path_one $end
+$upscope $end
+$scope task record $end
+$upscope $end
+$scope task reset_assert_and_sample $end
+$upscope $end
+$scope task reset_paths_bin $end
+$upscope $end
+$scope task reset_paths_gray $end
+$upscope $end
+$scope task reset_paths_one $end
+$upscope $end
+$scope task reset_release $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b11 >
+b10 =
+b1 <
+b100 ;
+b10 8
+b1 7
+b0 6
+b11 5
+b10 2
+b1 1
+b0 0
+b10 /
+$end
+#0
+$dumpvars
+bx C
+bx B
+bx A
+bx @
+b1 ?
+bx :
+b0 9
+bx 4
+b0 3
+b0 .
+b0 -
+b0 ,
+0+
+0*
+0)
+0(
+0'
+x&
+x%
+x$
+x#
+x"
+x!
+$end
+#5000
+0%
+0&
+0!
+0"
+0#
+0$
+b0 4
+b1 @
+b0 :
+1(
+#10000
+0(
+#11000
+1*
+#15000
+1(
+#16000
+b1 -
+b1 .
+#20000
+0(
+#21000
+0*
+#25000
+1(
+#30000
+0(
+#35000
+1(
+#36000
+b10 -
+b10 .
+#40000
+0(
+#41000
+b1 3
+b1 9
+b10 ?
+1+
+#45000
+1&
+1"
+1$
+b1 4
+b10 @
+b1 :
+1(
+#46000
+b11 -
+b11 .
+#50000
+0(
+#51000
+0+
+#55000
+1(
+#56000
+b100 -
+b100 .
+#60000
+0(
+#61000
+b10 3
+b11 9
+b100 ?
+1)
+#65000
+1%
+0&
+1!
+0"
+1#
+0$
+b10 4
+b100 @
+b11 :
+1(
+#66000
+b101 -
+b101 .
+#70000
+0(
+#71000
+0)
+#75000
+1(
+#76000
+b110 -
+b110 .
+#80000
+0(
+#81000
+b0 3
+b0 9
+b1 ?
+1'
+#85000
+0%
+0!
+0#
+b0 4
+b1 @
+b0 :
+1(
+#86000
+b111 -
+b111 .
+#90000
+0(
+#91000
+b1 3
+b1 9
+b10 ?
+0'
+1+
+#95000
+1$
+1"
+1&
+b1 :
+b10 @
+b1 4
+1(
+#100000
+0(
+#101000
+0+
+1*
+#105000
+0&
+b0 3
+0"
+b1 ?
+0$
+b0 9
+b0 4
+b1 @
+b0 :
+1(
+#106000
+b1000 -
+b1000 .
+#110000
+0(
+#111000
+0*
+#115000
+1(
+#120000
+0(
+#121000
+b1 3
+b1 9
+b10 ?
+1+
+#125000
+1&
+1"
+1$
+b1 4
+b10 @
+b1 :
+1(
+#130000
+0(
+#131000
+b10 3
+b11 9
+b100 ?
+1)
+0+
+#135000
+1#
+0$
+1!
+0"
+1%
+0&
+b11 :
+b100 @
+b10 4
+1(
+#140000
+0(
+#141000
+0)
+1*
+#145000
+0%
+b0 3
+0!
+b1 ?
+0#
+b0 9
+b0 4
+b1 @
+b0 :
+1(
+#146000
+b1001 -
+b1001 .
+#150000
+0(
+#151000
+b11 A
+0*
+#155000
+1(
+#160000
+0(
+#161000
+b0 3
+b11 4
+#162000
+b11 4
+#165000
+b0 4
+1(
+#166000
+b1010 -
+b1010 .
+#170000
+0(
+#171000
+1*
+#175000
+1(
+#176000
+b1011 -
+b1011 .
+#180000
+0(
+#181000
+0*
+#185000
+1(
+#190000
+0(
+#195000
+1(
+#196000
+b1100 -
+b1100 .
+#200000
+0(
+#201000
+b1 3
+b1 9
+b10 ?
+1+
+#205000
+1&
+1"
+1$
+b1 4
+b10 @
+b1 :
+1(
+#206000
+b1101 -
+b1101 .
+#210000
+0(
+#211000
+0+
+#215000
+1(
+#216000
+b1110 -
+b1110 .
+#220000
+0(
+#221000
+b10 3
+b11 9
+b100 ?
+1)
+#225000
+1%
+0&
+1!
+0"
+1#
+0$
+b10 4
+b100 @
+b11 :
+1(
+#226000
+b1111 -
+b1111 .
+#230000
+0(
+#231000
+0)
+#235000
+1(
+#236000
+b10000 -
+b10000 .
+#240000
+0(
+#241000
+b0 3
+b0 9
+b1 ?
+1'
+#245000
+0%
+0!
+0#
+b0 4
+b1 @
+b0 :
+1(
+#246000
+b10001 -
+b10001 .
+#250000
+0(
+#251000
+b1 3
+b1 9
+b10 ?
+0'
+1+
+#255000
+1$
+1"
+1&
+b1 :
+b10 @
+b1 4
+1(
+#260000
+0(
+#261000
+0+
+1*
+#265000
+0&
+b0 3
+0"
+b1 ?
+0$
+b0 9
+b0 4
+b1 @
+b0 :
+1(
+#266000
+b10010 -
+b10010 .
+#270000
+0(
+#271000
+0*
+#275000
+1(
+#280000
+0(
+#281000
+b1 3
+b1 9
+b10 ?
+1+
+#285000
+1&
+1"
+1$
+b1 4
+b10 @
+b1 :
+1(
+#290000
+0(
+#291000
+b10 3
+b11 9
+b100 ?
+1)
+0+
+#295000
+1#
+0$
+1!
+0"
+1%
+0&
+b11 :
+b100 @
+b10 4
+1(
+#300000
+0(
+#301000
+0)
+1*
+#305000
+0%
+b0 3
+0!
+b1 ?
+0#
+b0 9
+b0 4
+b1 @
+b0 :
+1(
+#306000
+b10011 -
+b10011 .
+#310000
+0(
+#311000
+b0 C
+0*
+#315000
+1(
+#320000
+0(
+#321000
+b1 ?
+b0 @
+#322000
+b0 @
+#325000
+b1 @
+1(
+#326000
+b11 C
+b10100 -
+b10100 .
+#330000
+0(
+#331000
+b1 ?
+b11 @
+#332000
+b11 @
+#335000
+b1 @
+1(
+#336000
+b101 C
+b10101 -
+b10101 .
+#340000
+0(
+#341000
+b1 ?
+b101 @
+#342000
+b101 @
+#345000
+b1 @
+1(
+#346000
+b110 C
+b10110 -
+b10110 .
+#350000
+0(
+#351000
+b1 ?
+b110 @
+#352000
+b110 @
+#355000
+b1 @
+1(
+#356000
+b111 C
+b10111 -
+b10111 .
+#360000
+0(
+#361000
+b1 ?
+b111 @
+#362000
+b111 @
+#365000
+b1 @
+1(
+#366000
+b11000 -
+b11000 .
+#370000
+0(
+#371000
+1*
+#375000
+1(
+#376000
+b11001 -
+b11001 .
+#380000
+0(
+#381000
+0*
+#385000
+1(
+#390000
+0(
+#395000
+1(
+#396000
+b11010 -
+b11010 .
+#400000
+0(
+#401000
+b1 3
+b1 9
+b10 ?
+1+
+#405000
+1&
+1"
+1$
+b1 4
+b10 @
+b1 :
+1(
+#406000
+b11011 -
+b11011 .
+#410000
+0(
+#411000
+0+
+#415000
+1(
+#416000
+b11100 -
+b11100 .
+#420000
+0(
+#421000
+b10 3
+b11 9
+b100 ?
+1)
+#425000
+1%
+0&
+1!
+0"
+1#
+0$
+b10 4
+b100 @
+b11 :
+1(
+#426000
+b11101 -
+b11101 .
+#430000
+0(
+#431000
+0)
+#435000
+1(
+#436000
+b11110 -
+b11110 .
+#440000
+0(
+#441000
+b0 3
+b0 9
+b1 ?
+1'
+#445000
+0%
+0!
+0#
+b0 4
+b1 @
+b0 :
+1(
+#446000
+b11111 -
+b11111 .
+#450000
+0(
+#451000
+b1 3
+b1 9
+b10 ?
+0'
+1+
+#455000
+1$
+1"
+1&
+b1 :
+b10 @
+b1 4
+1(
+#460000
+0(
+#461000
+0+
+1*
+#465000
+0&
+b0 3
+0"
+b1 ?
+0$
+b0 9
+b0 4
+b1 @
+b0 :
+1(
+#466000
+b100000 -
+b100000 .
+#470000
+0(
+#471000
+0*
+#475000
+1(
+#480000
+0(
+#481000
+b1 3
+b1 9
+b10 ?
+1+
+#485000
+1&
+1"
+1$
+b1 4
+b10 @
+b1 :
+1(
+#490000
+0(
+#491000
+b10 3
+b11 9
+b100 ?
+1)
+0+
+#495000
+1#
+0$
+1!
+0"
+1%
+0&
+b11 :
+b100 @
+b10 4
+1(
+#500000
+0(
+#501000
+0)
+1*
+#505000
+0%
+b0 3
+0!
+b1 ?
+0#
+b0 9
+b0 4
+b1 @
+b0 :
+1(
+#506000
+b100001 -
+b100001 .
+#510000
+0(
+#511000
+b10 B
+0*
+#515000
+1(
+#520000
+0(
+#521000
+b0 9
+b10 :
+#522000
+b10 :
+#525000
+b0 :
+1(
+#526000
+b100010 -
+b100010 .

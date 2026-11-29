@@ -1,0 +1,27 @@
+INJECT encoding=binary pattern=011 force_time=161.000 ns
+RELEASE encoding=binary release_time=162.000 ns
+DIAG encoding=binary kind=illegal expected_state=000 actual_state=011 expected_bd=00 actual_bd=00
+INJECT encoding=onehot pattern=000 force_time=321.000 ns
+RELEASE encoding=onehot release_time=322.000 ns
+DIAG encoding=onehot kind=illegal expected_state=001 actual_state=000 expected_bd=00 actual_bd=00
+INJECT encoding=onehot pattern=011 force_time=331.000 ns
+RELEASE encoding=onehot release_time=332.000 ns
+DIAG encoding=onehot kind=illegal expected_state=001 actual_state=011 expected_bd=00 actual_bd=00
+INJECT encoding=onehot pattern=101 force_time=341.000 ns
+RELEASE encoding=onehot release_time=342.000 ns
+DIAG encoding=onehot kind=illegal expected_state=001 actual_state=101 expected_bd=00 actual_bd=00
+INJECT encoding=onehot pattern=110 force_time=351.000 ns
+RELEASE encoding=onehot release_time=352.000 ns
+DIAG encoding=onehot kind=illegal expected_state=001 actual_state=110 expected_bd=00 actual_bd=00
+INJECT encoding=onehot pattern=111 force_time=361.000 ns
+RELEASE encoding=onehot release_time=362.000 ns
+DIAG encoding=onehot kind=illegal expected_state=001 actual_state=111 expected_bd=00 actual_bd=00
+INJECT encoding=gray pattern=010 force_time=521.000 ns
+RELEASE encoding=gray release_time=522.000 ns
+DIAG encoding=gray kind=illegal expected_state=000 actual_state=010 expected_bd=00 actual_bd=00
+SUMMARY tests=34 passed=27 failed=7
+RESULT FAIL
+FATAL: tb_fsm_recovery.sv:276: recovery specification violated
+       Time: 526000  Scope: tb_fsm_recovery
+vvp_fault_exit=1
+EXPECTED_FAULT confirmed_exit=1 tests=34 diagnostics=7

@@ -1,0 +1,204 @@
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 3 modules, into 0.019 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.008 s (elab=0.001, cvt=0.002, bld=0.000); cpu 0.008 s on 1 threads; allocated 7.434 MB
+verilator_lint_exit=0
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv fsm.sv; hierarchy -top fsm; proc; opt; stat' --
+
+1. Executing Verilog-2005 frontend: fsm.sv
+Parsing SystemVerilog input from `fsm.sv' to AST representation.
+Generating RTLIL representation for module `\fsm'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \fsm
+
+2.2. Analyzing design hierarchy..
+Top module:  \fsm
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$fsm.sv:45$2 in module fsm.
+Marked 4 switch rules as full_case in process $proc$fsm.sv:0$1 in module fsm.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 3 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~5 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\fsm.$proc$fsm.sv:0$3'.
+Creating decoders for process `\fsm.$proc$fsm.sv:45$2'.
+     1/1: $0\state[1:0]
+Creating decoders for process `\fsm.$proc$fsm.sv:0$1'.
+     1/4: $4\next_state[1:0]
+     2/4: $3\next_state[1:0]
+     3/4: $2\next_state[1:0]
+     4/4: $1\next_state[1:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\fsm.\busy' from process `\fsm.$proc$fsm.sv:0$3'.
+No latch inferred for signal `\fsm.\done' from process `\fsm.$proc$fsm.sv:0$3'.
+No latch inferred for signal `\fsm.\next_state' from process `\fsm.$proc$fsm.sv:0$1'.
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\fsm.\state' using process `\fsm.$proc$fsm.sv:45$2'.
+  created $dff cell `$procdff$35' with positive edge clock.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `fsm.$proc$fsm.sv:0$3'.
+Found and cleaned up 1 empty switch in `\fsm.$proc$fsm.sv:45$2'.
+Removing empty process `fsm.$proc$fsm.sv:45$2'.
+Found and cleaned up 4 empty switches in `\fsm.$proc$fsm.sv:0$1'.
+Removing empty process `fsm.$proc$fsm.sv:0$1'.
+Cleaned up 5 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fsm.
+<suppressed ~2 debug messages>
+
+4. Executing OPT pass (performing simple optimizations).
+
+4.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fsm.
+
+4.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fsm'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+4.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$28.
+    dead port 2/2 on $mux $procmux$20.
+    dead port 2/2 on $mux $procmux$13.
+Removed 3 multiplexer ports.
+<suppressed ~1 debug messages>
+
+4.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \fsm.
+Performed a total of 0 changes.
+
+4.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fsm'.
+Removed a total of 0 cells.
+
+4.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$35 ($dff) from module fsm (D = \next_state, Q = \state, rval = 2'00).
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fsm..
+Removed 1 unused cells and 24 unused wires.
+<suppressed ~2 debug messages>
+
+4.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fsm.
+
+4.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~1 debug messages>
+
+4.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \fsm.
+Performed a total of 0 changes.
+
+4.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fsm'.
+Removed a total of 0 cells.
+
+4.13. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:266:slice$36 ($sdff) from module fsm (D = \next_state, Q = \state).
+
+4.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fsm..
+
+4.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fsm.
+
+4.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \fsm..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~1 debug messages>
+
+4.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \fsm.
+Performed a total of 0 changes.
+
+4.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\fsm'.
+Removed a total of 0 cells.
+
+4.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \fsm..
+
+4.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module fsm.
+
+4.23. Finished OPT passes. (There is nothing left to do.)
+
+5. Printing statistics.
+
+=== fsm ===
+
+   Number of wires:                 17
+   Number of wire bits:             22
+   Number of public wires:           9
+   Number of public wire bits:      11
+   Number of ports:                  7
+   Number of port bits:              7
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 12
+     $eq                             2
+     $logic_not                      1
+     $mux                            3
+     $ne                             3
+     $pmux                           1
+     $reduce_and                     1
+     $sdffe                          1
+
+End of script. Logfile hash: 84983887d0, CPU: user 0.04s system 0.01s, MEM: 7.69 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 39% 5x opt_expr (0 sec), 16% 3x opt_clean (0 sec), ...
+yosys_stat_exit=0
