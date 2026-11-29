@@ -1,0 +1,24 @@
+VCD info: dumpfile results/high_rise.vcd opened for output.
+TEST_BEGIN scenario=high_rise wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_rise output=and level=low start_ns=0 end_ns=15 width_ns=15 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=15
+STRUCT_FINDING output=and kind=off_source_rise time_ns=15 width_ns=-1
+PULSE scenario=high_rise output=and level=high start_ns=15 end_ns=20 width_ns=5 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=20
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=20 width_ns=5
+PULSE scenario=high_rise output=latch level=low start_ns=0 end_ns=30 width_ns=30 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=30
+PULSE scenario=high_rise output=and level=low start_ns=20 end_ns=30 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=2 time_ns=30
+PULSE scenario=high_rise output=latch level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=40
+PULSE scenario=high_rise output=and level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=2 time_ns=40
+PULSE scenario=high_rise output=and level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+PULSE scenario=high_rise output=latch level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+SUMMARY scenario=high_rise output=and rises=2 falls=2 low_closed=2 min_high_ns=5 min_low_closed_ns=10
+SUMMARY scenario=high_rise output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=30
+STRUCT_SUMMARY output=and expected=2 actual=2
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=high_rise functional_errors=0 struct_and=2 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 42000 (1ps)

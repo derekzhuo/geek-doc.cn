@@ -1,0 +1,134 @@
++ ./run.sh
++ iverilog -g2012 -Wall -s tb_clock_gate_enable -o build/normal.vvp clock_gates.sv tb_clock_gate_enable.sv
++ vvp build/normal.vvp +SCENARIO=high_fall +VCD=results/high_fall.vcd
+VCD info: dumpfile results/high_fall.vcd opened for output.
+TEST_BEGIN scenario=high_fall wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_fall output=latch level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=10
+PULSE scenario=high_fall output=and level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=10
+PULSE scenario=high_fall output=and level=high start_ns=10 end_ns=15 width_ns=5 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=15
+STRUCT_FINDING output=and kind=off_source_fall time_ns=15 width_ns=-1
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=15 width_ns=5
+PULSE scenario=high_fall output=latch level=high start_ns=10 end_ns=20 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=20
+PULSE scenario=high_fall output=and level=low start_ns=15 end_ns=36 width_ns=21 status=window_open_excluded
+PULSE scenario=high_fall output=latch level=low start_ns=20 end_ns=36 width_ns=16 status=window_open_excluded
+SUMMARY scenario=high_fall output=and rises=1 falls=1 low_closed=1 min_high_ns=5 min_low_closed_ns=10
+SUMMARY scenario=high_fall output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=10
+STRUCT_SUMMARY output=and expected=2 actual=2
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=high_fall functional_errors=0 struct_and=2 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 36000 (1ps)
+NORMAL_SCENARIO_EXIT scenario=high_fall code=0
++ vvp build/normal.vvp +SCENARIO=high_rise +VCD=results/high_rise.vcd
+VCD info: dumpfile results/high_rise.vcd opened for output.
+TEST_BEGIN scenario=high_rise wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_rise output=and level=low start_ns=0 end_ns=15 width_ns=15 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=15
+STRUCT_FINDING output=and kind=off_source_rise time_ns=15 width_ns=-1
+PULSE scenario=high_rise output=and level=high start_ns=15 end_ns=20 width_ns=5 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=20
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=20 width_ns=5
+PULSE scenario=high_rise output=latch level=low start_ns=0 end_ns=30 width_ns=30 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=30
+PULSE scenario=high_rise output=and level=low start_ns=20 end_ns=30 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=2 time_ns=30
+PULSE scenario=high_rise output=latch level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=40
+PULSE scenario=high_rise output=and level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=2 time_ns=40
+PULSE scenario=high_rise output=and level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+PULSE scenario=high_rise output=latch level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+SUMMARY scenario=high_rise output=and rises=2 falls=2 low_closed=2 min_high_ns=5 min_low_closed_ns=10
+SUMMARY scenario=high_rise output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=30
+STRUCT_SUMMARY output=and expected=2 actual=2
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=high_rise functional_errors=0 struct_and=2 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 42000 (1ps)
+NORMAL_SCENARIO_EXIT scenario=high_rise code=0
++ vvp build/normal.vvp +SCENARIO=high_pulse +VCD=results/high_pulse.vcd
+VCD info: dumpfile results/high_pulse.vcd opened for output.
+TEST_BEGIN scenario=high_pulse wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_pulse output=and level=low start_ns=0 end_ns=12 width_ns=12 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=12
+STRUCT_FINDING output=and kind=off_source_rise time_ns=12 width_ns=-1
+PULSE scenario=high_pulse output=and level=high start_ns=12 end_ns=16 width_ns=4 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=16
+STRUCT_FINDING output=and kind=off_source_fall time_ns=16 width_ns=-1
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=16 width_ns=4
+PULSE scenario=high_pulse output=and level=low start_ns=16 end_ns=22 width_ns=6 status=window_open_excluded
+PULSE scenario=high_pulse output=latch level=low start_ns=0 end_ns=22 width_ns=22 status=window_open_excluded
+SUMMARY scenario=high_pulse output=and rises=1 falls=1 low_closed=1 min_high_ns=4 min_low_closed_ns=12
+SUMMARY scenario=high_pulse output=latch rises=0 falls=0 low_closed=0 min_high_ns=-1 min_low_closed_ns=-1
+STRUCT_SUMMARY output=and expected=3 actual=3
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=high_pulse functional_errors=0 struct_and=3 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 22000 (1ps)
+NORMAL_SCENARIO_EXIT scenario=high_pulse code=0
++ vvp build/normal.vvp +SCENARIO=low_window +VCD=results/low_window.vcd
+VCD info: dumpfile results/low_window.vcd opened for output.
+TEST_BEGIN scenario=low_window wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=low_window output=latch level=low start_ns=0 end_ns=30 width_ns=30 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=30
+PULSE scenario=low_window output=and level=low start_ns=0 end_ns=30 width_ns=30 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=30
+PULSE scenario=low_window output=latch level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=40
+PULSE scenario=low_window output=and level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=40
+PULSE scenario=low_window output=and level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+PULSE scenario=low_window output=latch level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+SUMMARY scenario=low_window output=and rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=30
+SUMMARY scenario=low_window output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=30
+STRUCT_SUMMARY output=and expected=0 actual=0
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=low_window functional_errors=0 struct_and=0 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 42000 (1ps)
+NORMAL_SCENARIO_EXIT scenario=low_window code=0
++ vvp build/normal.vvp +SCENARIO=stable_low +VCD=results/stable_low.vcd
+VCD info: dumpfile results/stable_low.vcd opened for output.
+TEST_BEGIN scenario=stable_low wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=stable_low output=latch level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=10
+PULSE scenario=stable_low output=and level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=10
+PULSE scenario=stable_low output=latch level=high start_ns=10 end_ns=20 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=20
+PULSE scenario=stable_low output=and level=high start_ns=10 end_ns=20 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=20
+PULSE scenario=stable_low output=and level=low start_ns=20 end_ns=42 width_ns=22 status=window_open_excluded
+PULSE scenario=stable_low output=latch level=low start_ns=20 end_ns=42 width_ns=22 status=window_open_excluded
+SUMMARY scenario=stable_low output=and rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=10
+SUMMARY scenario=stable_low output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=10
+STRUCT_SUMMARY output=and expected=0 actual=0
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=stable_low functional_errors=0 struct_and=0 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 42000 (1ps)
+NORMAL_SCENARIO_EXIT scenario=stable_low code=0
++ vvp build/normal.vvp +SCENARIO=high_fall +WRONG_REFERENCE +VCD=results/fault.vcd
+VCD info: dumpfile results/fault.vcd opened for output.
+TEST_BEGIN scenario=high_fall wrong_reference=1 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_fall output=latch level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=10
+PULSE scenario=high_fall output=and level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=10
+PULSE scenario=high_fall output=and level=high start_ns=10 end_ns=15 width_ns=5 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=15
+STRUCT_FINDING output=and kind=off_source_fall time_ns=15 width_ns=-1
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=15 width_ns=5
+PULSE scenario=high_fall output=latch level=high start_ns=10 end_ns=20 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=20
+PULSE scenario=high_fall output=and level=low start_ns=15 end_ns=36 width_ns=21 status=window_open_excluded
+PULSE scenario=high_fall output=latch level=low start_ns=20 end_ns=36 width_ns=16 status=window_open_excluded
+CHECK_FAIL kind=total item=and_structural_findings expected=0 actual=2
+SUMMARY scenario=high_fall output=and rises=1 falls=1 low_closed=1 min_high_ns=5 min_low_closed_ns=10
+SUMMARY scenario=high_fall output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=10
+STRUCT_SUMMARY output=and expected=0 actual=2
+STRUCT_SUMMARY output=latch expected=0 actual=0
+FATAL: tb_clock_gate_enable.sv:316: TEST_FAIL scenario=high_fall errors=1 struct_and=2 struct_latch=0
+       Time: 36000  Scope: tb_clock_gate_enable.finish_checks
+FAULT_RAW_VVP_EXIT_CODE=1
+FAULT_WRONG_REFERENCE_CAUGHT=yes
+REGRESSION_PASS normal_cases=5 wrong_references_caught=1 fault_raw_exit=1

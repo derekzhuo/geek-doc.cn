@@ -1,0 +1,21 @@
+VCD info: dumpfile results/fault.vcd opened for output.
+TEST_BEGIN scenario=high_fall wrong_reference=1 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_fall output=latch level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=10
+PULSE scenario=high_fall output=and level=low start_ns=0 end_ns=10 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=10
+PULSE scenario=high_fall output=and level=high start_ns=10 end_ns=15 width_ns=5 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=15
+STRUCT_FINDING output=and kind=off_source_fall time_ns=15 width_ns=-1
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=15 width_ns=5
+PULSE scenario=high_fall output=latch level=high start_ns=10 end_ns=20 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=20
+PULSE scenario=high_fall output=and level=low start_ns=15 end_ns=36 width_ns=21 status=window_open_excluded
+PULSE scenario=high_fall output=latch level=low start_ns=20 end_ns=36 width_ns=16 status=window_open_excluded
+CHECK_FAIL kind=total item=and_structural_findings expected=0 actual=2
+SUMMARY scenario=high_fall output=and rises=1 falls=1 low_closed=1 min_high_ns=5 min_low_closed_ns=10
+SUMMARY scenario=high_fall output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=10
+STRUCT_SUMMARY output=and expected=0 actual=2
+STRUCT_SUMMARY output=latch expected=0 actual=0
+FATAL: tb_clock_gate_enable.sv:316: TEST_FAIL scenario=high_fall errors=1 struct_and=2 struct_latch=0
+       Time: 36000  Scope: tb_clock_gate_enable.finish_checks

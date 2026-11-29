@@ -1,0 +1,18 @@
+VCD info: dumpfile results/low_window.vcd opened for output.
+TEST_BEGIN scenario=low_window wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=low_window output=latch level=low start_ns=0 end_ns=30 width_ns=30 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=0 index=1 time_ns=30
+PULSE scenario=low_window output=and level=low start_ns=0 end_ns=30 width_ns=30 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=30
+PULSE scenario=low_window output=latch level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=1 edge_id=1 index=1 time_ns=40
+PULSE scenario=low_window output=and level=high start_ns=30 end_ns=40 width_ns=10 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=40
+PULSE scenario=low_window output=and level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+PULSE scenario=low_window output=latch level=low start_ns=40 end_ns=42 width_ns=2 status=window_open_excluded
+SUMMARY scenario=low_window output=and rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=30
+SUMMARY scenario=low_window output=latch rises=1 falls=1 low_closed=1 min_high_ns=10 min_low_closed_ns=30
+STRUCT_SUMMARY output=and expected=0 actual=0
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=low_window functional_errors=0 struct_and=0 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 42000 (1ps)

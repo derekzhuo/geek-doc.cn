@@ -1,0 +1,17 @@
+VCD info: dumpfile results/high_pulse.vcd opened for output.
+TEST_BEGIN scenario=high_pulse wrong_reference=0 timescale=1ns/1ps period_ns=20 high_ns=10
+PULSE scenario=high_pulse output=and level=low start_ns=0 end_ns=12 width_ns=12 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=0 index=1 time_ns=12
+STRUCT_FINDING output=and kind=off_source_rise time_ns=12 width_ns=-1
+PULSE scenario=high_pulse output=and level=high start_ns=12 end_ns=16 width_ns=4 status=edge_closed
+CHECK_PASS kind=edge output_id=0 edge_id=1 index=1 time_ns=16
+STRUCT_FINDING output=and kind=off_source_fall time_ns=16 width_ns=-1
+STRUCT_FINDING output=and kind=high_width_not_10ns time_ns=16 width_ns=4
+PULSE scenario=high_pulse output=and level=low start_ns=16 end_ns=22 width_ns=6 status=window_open_excluded
+PULSE scenario=high_pulse output=latch level=low start_ns=0 end_ns=22 width_ns=22 status=window_open_excluded
+SUMMARY scenario=high_pulse output=and rises=1 falls=1 low_closed=1 min_high_ns=4 min_low_closed_ns=12
+SUMMARY scenario=high_pulse output=latch rises=0 falls=0 low_closed=0 min_high_ns=-1 min_low_closed_ns=-1
+STRUCT_SUMMARY output=and expected=3 actual=3
+STRUCT_SUMMARY output=latch expected=0 actual=0
+TEST_PASS scenario=high_pulse functional_errors=0 struct_and=3 struct_latch=0
+tb_clock_gate_enable.sv:314: $finish called at 22000 (1ps)
