@@ -1,0 +1,17 @@
+CONFIG release_window_ps=2000 clock_period_ps=10000 vectors=5 assertion_checks=3 beat_checks=12
+STRUCT variant=direct class=DIRECT_ASYNC_RELEASE sync_stages=0 reset_endpoints=u_out.rst_n downstream=u_out.q
+STRUCT variant=one class=ONE_STAGE_SYNC sync_stages=1 reset_endpoints=u_sync.rst_n,u_out.rst_n downstream=u_out.q
+STRUCT variant=two class=ONE_STAGE_SYNC sync_stages=1 reset_endpoints=u_sync.rst_n,u_out.rst_n downstream=u_out.q
+MISMATCH id=1 variant=two phase=beat_1 expected=0 actual=1
+VECTOR id=1 release_ps=15000 edge_ps=20000 lead_ps=5000 class=SAFE direct_stages=0 one_stages=1 two_stages=1 direct_target=1 one_target=0 two_target=0 direct_exit=0 one_exit=1 two_exit=2 verdict=FAIL
+MISMATCH id=2 variant=two phase=beat_1 expected=0 actual=1
+VECTOR id=2 release_ps=67000 edge_ps=70000 lead_ps=3000 class=SAFE direct_stages=0 one_stages=1 two_stages=1 direct_target=1 one_target=0 two_target=0 direct_exit=0 one_exit=1 two_exit=2 verdict=FAIL
+MISMATCH id=3 variant=two phase=beat_1 expected=0 actual=1
+VECTOR id=3 release_ps=118000 edge_ps=120000 lead_ps=2000 class=SAFE direct_stages=0 one_stages=1 two_stages=1 direct_target=1 one_target=0 two_target=0 direct_exit=0 one_exit=1 two_exit=2 verdict=FAIL
+MISMATCH id=4 variant=two phase=beat_1 expected=0 actual=x
+MISMATCH id=4 variant=two phase=beat_2 expected=x actual=1
+VECTOR id=4 release_ps=168500 edge_ps=170000 lead_ps=1500 class=RELEASE_WINDOW direct_stages=0 one_stages=1 two_stages=1 direct_target=x one_target=0 two_target=0 direct_exit=1 one_exit=2 two_exit=3 verdict=FAIL
+MISMATCH id=5 variant=two phase=beat_1 expected=0 actual=x
+MISMATCH id=5 variant=two phase=beat_2 expected=x actual=1
+VECTOR id=5 release_ps=219500 edge_ps=220000 lead_ps=500 class=RELEASE_WINDOW direct_stages=0 one_stages=1 two_stages=1 direct_target=x one_target=0 two_target=0 direct_exit=1 one_exit=2 two_exit=3 verdict=FAIL
+TEST_FAIL checks=75 errors=7 failed_vectors=5 vectors=5
