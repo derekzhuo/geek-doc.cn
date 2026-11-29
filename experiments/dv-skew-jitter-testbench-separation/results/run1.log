@@ -1,0 +1,281 @@
+$ vvp build/dv_skew_jitter.vvp +SCENARIO=0
+CONFIG scenario=zero skew_ps=0 nominal_period_ps=10000 cycles=10 fault_reference=0 unit=ps
+WINDOW data_changes_at_launch_negedge earliest_capture_margin_ps=3900 latest_capture_margin_ps=3400
+EDGE clock=launch cycle=0 edge_ps=5000 period_ps=0 nominal_period_ps=10000
+EDGE clock=capture cycle=0 edge_ps=5000 period_ps=0 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=5000
+SAMPLE reg=q1 cycle=0 edge_ps=5000 d=0 q1=0 expected=0 data_history_index=0
+SAMPLE reg=q2 cycle=0 edge_ps=5000 q1=0 q2=0 expected=0 data_history_index=-1
+DATA cycle=1 change_ps=10000 value=1
+EDGE clock=launch cycle=1 edge_ps=15000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=1 edge_ps=15000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=15000
+SAMPLE reg=q1 cycle=1 edge_ps=15000 d=1 q1=1 expected=1 data_history_index=1
+SAMPLE reg=q2 cycle=1 edge_ps=15000 q1=1 q2=0 expected=0 data_history_index=0
+DATA cycle=2 change_ps=20000 value=1
+EDGE clock=launch cycle=2 edge_ps=25000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=2 edge_ps=25000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=25000
+SAMPLE reg=q1 cycle=2 edge_ps=25000 d=1 q1=1 expected=1 data_history_index=2
+SAMPLE reg=q2 cycle=2 edge_ps=25000 q1=1 q2=1 expected=1 data_history_index=1
+DATA cycle=3 change_ps=30000 value=0
+EDGE clock=launch cycle=3 edge_ps=35000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=3 edge_ps=35000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=35000
+SAMPLE reg=q1 cycle=3 edge_ps=35000 d=0 q1=0 expected=0 data_history_index=3
+SAMPLE reg=q2 cycle=3 edge_ps=35000 q1=0 q2=1 expected=1 data_history_index=2
+DATA cycle=4 change_ps=40000 value=1
+EDGE clock=launch cycle=4 edge_ps=45000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=4 edge_ps=45000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=45000
+SAMPLE reg=q1 cycle=4 edge_ps=45000 d=1 q1=1 expected=1 data_history_index=4
+SAMPLE reg=q2 cycle=4 edge_ps=45000 q1=1 q2=0 expected=0 data_history_index=3
+DATA cycle=5 change_ps=50000 value=0
+EDGE clock=launch cycle=5 edge_ps=55000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=5 edge_ps=55000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=55000
+SAMPLE reg=q1 cycle=5 edge_ps=55000 d=0 q1=0 expected=0 data_history_index=5
+SAMPLE reg=q2 cycle=5 edge_ps=55000 q1=0 q2=1 expected=1 data_history_index=4
+DATA cycle=6 change_ps=60000 value=0
+EDGE clock=launch cycle=6 edge_ps=65000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=6 edge_ps=65000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=65000
+SAMPLE reg=q1 cycle=6 edge_ps=65000 d=0 q1=0 expected=0 data_history_index=6
+SAMPLE reg=q2 cycle=6 edge_ps=65000 q1=0 q2=0 expected=0 data_history_index=5
+DATA cycle=7 change_ps=70000 value=1
+EDGE clock=launch cycle=7 edge_ps=75000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=7 edge_ps=75000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=75000
+SAMPLE reg=q1 cycle=7 edge_ps=75000 d=1 q1=1 expected=1 data_history_index=7
+SAMPLE reg=q2 cycle=7 edge_ps=75000 q1=1 q2=0 expected=0 data_history_index=6
+DATA cycle=8 change_ps=80000 value=1
+EDGE clock=launch cycle=8 edge_ps=85000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=8 edge_ps=85000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=85000
+SAMPLE reg=q1 cycle=8 edge_ps=85000 d=1 q1=1 expected=1 data_history_index=8
+SAMPLE reg=q2 cycle=8 edge_ps=85000 q1=1 q2=1 expected=1 data_history_index=7
+DATA cycle=9 change_ps=90000 value=0
+EDGE clock=launch cycle=9 edge_ps=95000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=9 edge_ps=95000 period_ps=10000 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=95000
+SAMPLE reg=q1 cycle=9 edge_ps=95000 d=0 q1=0 expected=0 data_history_index=9
+SAMPLE reg=q2 cycle=9 edge_ps=95000 q1=0 q2=1 expected=1 data_history_index=8
+SELF_CHECK scenario=zero checks=60 errors=0 launch_edges=10 capture_edges=10 final_time_ps=108000
+TEST_PASS scenario=zero
+tb_skew_jitter.sv:268: $finish called at 108000 (1ps)
+SCENARIO_EXIT_CODE=0 scenario=0
+$ vvp build/dv_skew_jitter.vvp +SCENARIO=1
+CONFIG scenario=skew800 skew_ps=800 nominal_period_ps=10000 cycles=10 fault_reference=0 unit=ps
+WINDOW data_changes_at_launch_negedge earliest_capture_margin_ps=3900 latest_capture_margin_ps=3400
+EDGE clock=launch cycle=0 edge_ps=5000 period_ps=0 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=0 edge_ps=5000 d=0 q1=0 expected=0 data_history_index=0
+EDGE clock=capture cycle=0 edge_ps=5800 period_ps=0 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=5800
+SAMPLE reg=q2 cycle=0 edge_ps=5800 q1=0 q2=0 expected=0 data_history_index=0
+DATA cycle=1 change_ps=10000 value=1
+EDGE clock=launch cycle=1 edge_ps=15000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=1 edge_ps=15000 d=1 q1=1 expected=1 data_history_index=1
+EDGE clock=capture cycle=1 edge_ps=15800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=15800
+SAMPLE reg=q2 cycle=1 edge_ps=15800 q1=1 q2=1 expected=1 data_history_index=1
+DATA cycle=2 change_ps=20000 value=1
+EDGE clock=launch cycle=2 edge_ps=25000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=2 edge_ps=25000 d=1 q1=1 expected=1 data_history_index=2
+EDGE clock=capture cycle=2 edge_ps=25800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=25800
+SAMPLE reg=q2 cycle=2 edge_ps=25800 q1=1 q2=1 expected=1 data_history_index=2
+DATA cycle=3 change_ps=30000 value=0
+EDGE clock=launch cycle=3 edge_ps=35000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=3 edge_ps=35000 d=0 q1=0 expected=0 data_history_index=3
+EDGE clock=capture cycle=3 edge_ps=35800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=35800
+SAMPLE reg=q2 cycle=3 edge_ps=35800 q1=0 q2=0 expected=0 data_history_index=3
+DATA cycle=4 change_ps=40000 value=1
+EDGE clock=launch cycle=4 edge_ps=45000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=4 edge_ps=45000 d=1 q1=1 expected=1 data_history_index=4
+EDGE clock=capture cycle=4 edge_ps=45800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=45800
+SAMPLE reg=q2 cycle=4 edge_ps=45800 q1=1 q2=1 expected=1 data_history_index=4
+DATA cycle=5 change_ps=50000 value=0
+EDGE clock=launch cycle=5 edge_ps=55000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=5 edge_ps=55000 d=0 q1=0 expected=0 data_history_index=5
+EDGE clock=capture cycle=5 edge_ps=55800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=55800
+SAMPLE reg=q2 cycle=5 edge_ps=55800 q1=0 q2=0 expected=0 data_history_index=5
+DATA cycle=6 change_ps=60000 value=0
+EDGE clock=launch cycle=6 edge_ps=65000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=6 edge_ps=65000 d=0 q1=0 expected=0 data_history_index=6
+EDGE clock=capture cycle=6 edge_ps=65800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=65800
+SAMPLE reg=q2 cycle=6 edge_ps=65800 q1=0 q2=0 expected=0 data_history_index=6
+DATA cycle=7 change_ps=70000 value=1
+EDGE clock=launch cycle=7 edge_ps=75000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=7 edge_ps=75000 d=1 q1=1 expected=1 data_history_index=7
+EDGE clock=capture cycle=7 edge_ps=75800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=75800
+SAMPLE reg=q2 cycle=7 edge_ps=75800 q1=1 q2=1 expected=1 data_history_index=7
+DATA cycle=8 change_ps=80000 value=1
+EDGE clock=launch cycle=8 edge_ps=85000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=8 edge_ps=85000 d=1 q1=1 expected=1 data_history_index=8
+EDGE clock=capture cycle=8 edge_ps=85800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=85800
+SAMPLE reg=q2 cycle=8 edge_ps=85800 q1=1 q2=1 expected=1 data_history_index=8
+DATA cycle=9 change_ps=90000 value=0
+EDGE clock=launch cycle=9 edge_ps=95000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=9 edge_ps=95000 d=0 q1=0 expected=0 data_history_index=9
+EDGE clock=capture cycle=9 edge_ps=95800 period_ps=10000 skew_ps=800 deterministic_jitter_ps=0 reference_edge_ps=95800
+SAMPLE reg=q2 cycle=9 edge_ps=95800 q1=0 q2=0 expected=0 data_history_index=9
+SELF_CHECK scenario=skew800 checks=60 errors=0 launch_edges=10 capture_edges=10 final_time_ps=108000
+TEST_PASS scenario=skew800
+tb_skew_jitter.sv:268: $finish called at 108000 (1ps)
+SCENARIO_EXIT_CODE=0 scenario=1
+$ vvp build/dv_skew_jitter.vvp +SCENARIO=2
+CONFIG scenario=skew1600 skew_ps=1600 nominal_period_ps=10000 cycles=10 fault_reference=0 unit=ps
+WINDOW data_changes_at_launch_negedge earliest_capture_margin_ps=3900 latest_capture_margin_ps=3400
+EDGE clock=launch cycle=0 edge_ps=5000 period_ps=0 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=0 edge_ps=5000 d=0 q1=0 expected=0 data_history_index=0
+EDGE clock=capture cycle=0 edge_ps=6600 period_ps=0 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=6600
+SAMPLE reg=q2 cycle=0 edge_ps=6600 q1=0 q2=0 expected=0 data_history_index=0
+DATA cycle=1 change_ps=10000 value=1
+EDGE clock=launch cycle=1 edge_ps=15000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=1 edge_ps=15000 d=1 q1=1 expected=1 data_history_index=1
+EDGE clock=capture cycle=1 edge_ps=16600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=16600
+SAMPLE reg=q2 cycle=1 edge_ps=16600 q1=1 q2=1 expected=1 data_history_index=1
+DATA cycle=2 change_ps=20000 value=1
+EDGE clock=launch cycle=2 edge_ps=25000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=2 edge_ps=25000 d=1 q1=1 expected=1 data_history_index=2
+EDGE clock=capture cycle=2 edge_ps=26600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=26600
+SAMPLE reg=q2 cycle=2 edge_ps=26600 q1=1 q2=1 expected=1 data_history_index=2
+DATA cycle=3 change_ps=30000 value=0
+EDGE clock=launch cycle=3 edge_ps=35000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=3 edge_ps=35000 d=0 q1=0 expected=0 data_history_index=3
+EDGE clock=capture cycle=3 edge_ps=36600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=36600
+SAMPLE reg=q2 cycle=3 edge_ps=36600 q1=0 q2=0 expected=0 data_history_index=3
+DATA cycle=4 change_ps=40000 value=1
+EDGE clock=launch cycle=4 edge_ps=45000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=4 edge_ps=45000 d=1 q1=1 expected=1 data_history_index=4
+EDGE clock=capture cycle=4 edge_ps=46600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=46600
+SAMPLE reg=q2 cycle=4 edge_ps=46600 q1=1 q2=1 expected=1 data_history_index=4
+DATA cycle=5 change_ps=50000 value=0
+EDGE clock=launch cycle=5 edge_ps=55000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=5 edge_ps=55000 d=0 q1=0 expected=0 data_history_index=5
+EDGE clock=capture cycle=5 edge_ps=56600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=56600
+SAMPLE reg=q2 cycle=5 edge_ps=56600 q1=0 q2=0 expected=0 data_history_index=5
+DATA cycle=6 change_ps=60000 value=0
+EDGE clock=launch cycle=6 edge_ps=65000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=6 edge_ps=65000 d=0 q1=0 expected=0 data_history_index=6
+EDGE clock=capture cycle=6 edge_ps=66600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=66600
+SAMPLE reg=q2 cycle=6 edge_ps=66600 q1=0 q2=0 expected=0 data_history_index=6
+DATA cycle=7 change_ps=70000 value=1
+EDGE clock=launch cycle=7 edge_ps=75000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=7 edge_ps=75000 d=1 q1=1 expected=1 data_history_index=7
+EDGE clock=capture cycle=7 edge_ps=76600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=76600
+SAMPLE reg=q2 cycle=7 edge_ps=76600 q1=1 q2=1 expected=1 data_history_index=7
+DATA cycle=8 change_ps=80000 value=1
+EDGE clock=launch cycle=8 edge_ps=85000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=8 edge_ps=85000 d=1 q1=1 expected=1 data_history_index=8
+EDGE clock=capture cycle=8 edge_ps=86600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=86600
+SAMPLE reg=q2 cycle=8 edge_ps=86600 q1=1 q2=1 expected=1 data_history_index=8
+DATA cycle=9 change_ps=90000 value=0
+EDGE clock=launch cycle=9 edge_ps=95000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=9 edge_ps=95000 d=0 q1=0 expected=0 data_history_index=9
+EDGE clock=capture cycle=9 edge_ps=96600 period_ps=10000 skew_ps=1600 deterministic_jitter_ps=0 reference_edge_ps=96600
+SAMPLE reg=q2 cycle=9 edge_ps=96600 q1=0 q2=0 expected=0 data_history_index=9
+SELF_CHECK scenario=skew1600 checks=60 errors=0 launch_edges=10 capture_edges=10 final_time_ps=108000
+TEST_PASS scenario=skew1600
+tb_skew_jitter.sv:268: $finish called at 108000 (1ps)
+SCENARIO_EXIT_CODE=0 scenario=2
+$ vvp build/dv_skew_jitter.vvp +SCENARIO=3
+CONFIG scenario=jitter_repeat skew_ps=0 nominal_period_ps=10000 cycles=10 fault_reference=0 unit=ps
+WINDOW data_changes_at_launch_negedge earliest_capture_margin_ps=3900 latest_capture_margin_ps=3400
+EDGE clock=launch cycle=0 edge_ps=5000 period_ps=0 nominal_period_ps=10000
+EDGE clock=capture cycle=0 edge_ps=5000 period_ps=0 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=5000
+SAMPLE reg=q1 cycle=0 edge_ps=5000 d=0 q1=0 expected=0 data_history_index=0
+SAMPLE reg=q2 cycle=0 edge_ps=5000 q1=0 q2=0 expected=0 data_history_index=-1
+DATA cycle=1 change_ps=10000 value=1
+EDGE clock=launch cycle=1 edge_ps=15000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=1 edge_ps=15000 d=1 q1=1 expected=1 data_history_index=1
+EDGE clock=capture cycle=1 edge_ps=15700 period_ps=10700 skew_ps=0 deterministic_jitter_ps=700 reference_edge_ps=15700
+SAMPLE reg=q2 cycle=1 edge_ps=15700 q1=1 q2=1 expected=1 data_history_index=1
+DATA cycle=2 change_ps=20000 value=1
+EDGE clock=capture cycle=2 edge_ps=24500 period_ps=8800 skew_ps=0 deterministic_jitter_ps=-500 reference_edge_ps=24500
+SAMPLE reg=q2 cycle=2 edge_ps=24500 q1=1 q2=1 expected=1 data_history_index=1
+EDGE clock=launch cycle=2 edge_ps=25000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=2 edge_ps=25000 d=1 q1=1 expected=1 data_history_index=2
+DATA cycle=3 change_ps=30000 value=0
+EDGE clock=launch cycle=3 edge_ps=35000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=3 edge_ps=35000 d=0 q1=0 expected=0 data_history_index=3
+EDGE clock=capture cycle=3 edge_ps=35900 period_ps=11400 skew_ps=0 deterministic_jitter_ps=900 reference_edge_ps=35900
+SAMPLE reg=q2 cycle=3 edge_ps=35900 q1=0 q2=0 expected=0 data_history_index=3
+DATA cycle=4 change_ps=40000 value=1
+EDGE clock=launch cycle=4 edge_ps=45000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=4 edge_ps=45000 period_ps=9100 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=45000
+SAMPLE reg=q1 cycle=4 edge_ps=45000 d=1 q1=1 expected=1 data_history_index=4
+SAMPLE reg=q2 cycle=4 edge_ps=45000 q1=1 q2=0 expected=0 data_history_index=3
+DATA cycle=5 change_ps=50000 value=0
+EDGE clock=launch cycle=5 edge_ps=55000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=5 edge_ps=55000 d=0 q1=0 expected=0 data_history_index=5
+EDGE clock=capture cycle=5 edge_ps=55700 period_ps=10700 skew_ps=0 deterministic_jitter_ps=700 reference_edge_ps=55700
+SAMPLE reg=q2 cycle=5 edge_ps=55700 q1=0 q2=0 expected=0 data_history_index=5
+DATA cycle=6 change_ps=60000 value=0
+EDGE clock=capture cycle=6 edge_ps=64500 period_ps=8800 skew_ps=0 deterministic_jitter_ps=-500 reference_edge_ps=64500
+SAMPLE reg=q2 cycle=6 edge_ps=64500 q1=0 q2=0 expected=0 data_history_index=5
+EDGE clock=launch cycle=6 edge_ps=65000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=6 edge_ps=65000 d=0 q1=0 expected=0 data_history_index=6
+DATA cycle=7 change_ps=70000 value=1
+EDGE clock=launch cycle=7 edge_ps=75000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=7 edge_ps=75000 d=1 q1=1 expected=1 data_history_index=7
+EDGE clock=capture cycle=7 edge_ps=75900 period_ps=11400 skew_ps=0 deterministic_jitter_ps=900 reference_edge_ps=75900
+SAMPLE reg=q2 cycle=7 edge_ps=75900 q1=1 q2=1 expected=1 data_history_index=7
+DATA cycle=8 change_ps=80000 value=1
+EDGE clock=launch cycle=8 edge_ps=85000 period_ps=10000 nominal_period_ps=10000
+EDGE clock=capture cycle=8 edge_ps=85000 period_ps=9100 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=85000
+SAMPLE reg=q1 cycle=8 edge_ps=85000 d=1 q1=1 expected=1 data_history_index=8
+SAMPLE reg=q2 cycle=8 edge_ps=85000 q1=1 q2=1 expected=1 data_history_index=7
+DATA cycle=9 change_ps=90000 value=0
+EDGE clock=launch cycle=9 edge_ps=95000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=9 edge_ps=95000 d=0 q1=0 expected=0 data_history_index=9
+EDGE clock=capture cycle=9 edge_ps=95700 period_ps=10700 skew_ps=0 deterministic_jitter_ps=700 reference_edge_ps=95700
+SAMPLE reg=q2 cycle=9 edge_ps=95700 q1=0 q2=0 expected=0 data_history_index=9
+SELF_CHECK scenario=jitter_repeat checks=60 errors=0 launch_edges=10 capture_edges=10 final_time_ps=108000
+TEST_PASS scenario=jitter_repeat
+tb_skew_jitter.sv:268: $finish called at 108000 (1ps)
+SCENARIO_EXIT_CODE=0 scenario=3
+$ vvp build/dv_skew_jitter.vvp +SCENARIO=4
+CONFIG scenario=jitter_nonrepeat skew_ps=0 nominal_period_ps=10000 cycles=10 fault_reference=0 unit=ps
+WINDOW data_changes_at_launch_negedge earliest_capture_margin_ps=3900 latest_capture_margin_ps=3400
+EDGE clock=launch cycle=0 edge_ps=5000 period_ps=0 nominal_period_ps=10000
+EDGE clock=capture cycle=0 edge_ps=5000 period_ps=0 skew_ps=0 deterministic_jitter_ps=0 reference_edge_ps=5000
+SAMPLE reg=q1 cycle=0 edge_ps=5000 d=0 q1=0 expected=0 data_history_index=0
+SAMPLE reg=q2 cycle=0 edge_ps=5000 q1=0 q2=0 expected=0 data_history_index=-1
+DATA cycle=1 change_ps=10000 value=1
+EDGE clock=launch cycle=1 edge_ps=15000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=1 edge_ps=15000 d=1 q1=1 expected=1 data_history_index=1
+EDGE clock=capture cycle=1 edge_ps=15700 period_ps=10700 skew_ps=0 deterministic_jitter_ps=700 reference_edge_ps=15700
+SAMPLE reg=q2 cycle=1 edge_ps=15700 q1=1 q2=1 expected=1 data_history_index=1
+DATA cycle=2 change_ps=20000 value=1
+EDGE clock=capture cycle=2 edge_ps=24500 period_ps=8800 skew_ps=0 deterministic_jitter_ps=-500 reference_edge_ps=24500
+SAMPLE reg=q2 cycle=2 edge_ps=24500 q1=1 q2=1 expected=1 data_history_index=1
+EDGE clock=launch cycle=2 edge_ps=25000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=2 edge_ps=25000 d=1 q1=1 expected=1 data_history_index=2
+DATA cycle=3 change_ps=30000 value=0
+EDGE clock=launch cycle=3 edge_ps=35000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=3 edge_ps=35000 d=0 q1=0 expected=0 data_history_index=3
+EDGE clock=capture cycle=3 edge_ps=35900 period_ps=11400 skew_ps=0 deterministic_jitter_ps=900 reference_edge_ps=35900
+SAMPLE reg=q2 cycle=3 edge_ps=35900 q1=0 q2=0 expected=0 data_history_index=3
+DATA cycle=4 change_ps=40000 value=1
+EDGE clock=capture cycle=4 edge_ps=43900 period_ps=8000 skew_ps=0 deterministic_jitter_ps=-1100 reference_edge_ps=43900
+SAMPLE reg=q2 cycle=4 edge_ps=43900 q1=0 q2=0 expected=0 data_history_index=3
+EDGE clock=launch cycle=4 edge_ps=45000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=4 edge_ps=45000 d=1 q1=1 expected=1 data_history_index=4
+DATA cycle=5 change_ps=50000 value=0
+EDGE clock=launch cycle=5 edge_ps=55000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=5 edge_ps=55000 d=0 q1=0 expected=0 data_history_index=5
+EDGE clock=capture cycle=5 edge_ps=55300 period_ps=11400 skew_ps=0 deterministic_jitter_ps=300 reference_edge_ps=55300
+SAMPLE reg=q2 cycle=5 edge_ps=55300 q1=0 q2=0 expected=0 data_history_index=5
+DATA cycle=6 change_ps=60000 value=0
+EDGE clock=capture cycle=6 edge_ps=64200 period_ps=8900 skew_ps=0 deterministic_jitter_ps=-800 reference_edge_ps=64200
+SAMPLE reg=q2 cycle=6 edge_ps=64200 q1=0 q2=0 expected=0 data_history_index=5
+EDGE clock=launch cycle=6 edge_ps=65000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=6 edge_ps=65000 d=0 q1=0 expected=0 data_history_index=6
+DATA cycle=7 change_ps=70000 value=1
+EDGE clock=launch cycle=7 edge_ps=75000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=7 edge_ps=75000 d=1 q1=1 expected=1 data_history_index=7
+EDGE clock=capture cycle=7 edge_ps=76000 period_ps=11800 skew_ps=0 deterministic_jitter_ps=1000 reference_edge_ps=76000
+SAMPLE reg=q2 cycle=7 edge_ps=76000 q1=1 q2=1 expected=1 data_history_index=7
+DATA cycle=8 change_ps=80000 value=1
+EDGE clock=capture cycle=8 edge_ps=84800 period_ps=8800 skew_ps=0 deterministic_jitter_ps=-200 reference_edge_ps=84800
+SAMPLE reg=q2 cycle=8 edge_ps=84800 q1=1 q2=1 expected=1 data_history_index=7
+EDGE clock=launch cycle=8 edge_ps=85000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=8 edge_ps=85000 d=1 q1=1 expected=1 data_history_index=8
+DATA cycle=9 change_ps=90000 value=0
+EDGE clock=launch cycle=9 edge_ps=95000 period_ps=10000 nominal_period_ps=10000
+SAMPLE reg=q1 cycle=9 edge_ps=95000 d=0 q1=0 expected=0 data_history_index=9
+EDGE clock=capture cycle=9 edge_ps=95400 period_ps=10600 skew_ps=0 deterministic_jitter_ps=400 reference_edge_ps=95400
+SAMPLE reg=q2 cycle=9 edge_ps=95400 q1=0 q2=0 expected=0 data_history_index=9
+SELF_CHECK scenario=jitter_nonrepeat checks=60 errors=0 launch_edges=10 capture_edges=10 final_time_ps=108000
+TEST_PASS scenario=jitter_nonrepeat
+tb_skew_jitter.sv:268: $finish called at 108000 (1ps)
+SCENARIO_EXIT_CODE=0 scenario=4
+NORMAL_SUITE_PASS scenarios=5
