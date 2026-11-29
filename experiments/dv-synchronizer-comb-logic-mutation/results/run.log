@@ -1,0 +1,147 @@
+HOST arch=x86_64 macos=26.5.2
+TOOL Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+TOOL Icarus Verilog version 13.0 (stable) (v13_0)
+
+=== VARIANT correct source=rtl/correct.sv ===
+LINT variant=correct exit_code=0 expected=0
+STRUCT_RULE variant=correct rule=two_registers status=PASS evidence=count=2
+STRUCT_RULE variant=correct rule=destination_clock_and_reset status=PASS evidence=blocks=1
+STRUCT_RULE variant=correct rule=interstage_combination status=PASS evidence=sync2_d_directly_from_sync1
+STRUCT_RULE variant=correct rule=update_enable status=PASS evidence=updates_on_every_destination_edge
+STRUCT_RESULT variant=correct status=PASS failures=0
+STRUCTURE variant=correct exit_code=0 expected=0
+COMPILE variant=correct exit_code=0 expected=0
+VCD info: dumpfile results/correct.vcd opened for output.
+CHECK_PASS sample=1 time=26000 async=1 en=1 value=0
+CHECK_PASS sample=2 time=36000 async=1 en=0 value=1
+CHECK_PASS sample=3 time=46000 async=1 en=1 value=1
+CHECK_PASS sample=4 time=56000 async=0 en=0 value=1
+CHECK_PASS sample=5 time=66000 async=0 en=1 value=1
+CHECK_PASS sample=6 time=76000 async=1 en=0 value=0
+CHECK_PASS sample=7 time=86000 async=1 en=1 value=1
+CHECK_PASS sample=8 time=96000 async=1 en=0 value=1
+CHECK_PASS sample=9 time=106000 async=1 en=1 value=1
+CHECK_PASS sample=10 time=116000 async=0 en=0 value=1
+CHECK_PASS sample=11 time=126000 async=0 en=1 value=1
+CHECK_PASS sample=12 time=136000 async=0 en=0 value=0
+CHECK_PASS sample=13 time=146000 async=0 en=1 value=0
+CHECK_PASS sample=14 time=156000 async=0 en=0 value=0
+TEST_PASS checks=14 errors=0
+tb_sync.sv:86: $finish called at 160000 (1ps)
+SIMULATION variant=correct exit_code=0 expected=0
+
+=== VARIANT buffer source=rtl/buffer.sv ===
+LINT variant=buffer exit_code=0 expected=0
+STRUCT_RULE variant=buffer rule=two_registers status=PASS evidence=count=2
+STRUCT_RULE variant=buffer rule=destination_clock_and_reset status=PASS evidence=blocks=1
+STRUCT_RULE variant=buffer rule=interstage_combination status=FAIL evidence=explicit_buf_between_sync1_and_sync2
+STRUCT_RULE variant=buffer rule=update_enable status=PASS evidence=updates_on_every_destination_edge
+STRUCT_RESULT variant=buffer status=FAIL failures=1
+STRUCTURE variant=buffer exit_code=1 expected=1
+COMPILE variant=buffer exit_code=0 expected=0
+VCD info: dumpfile results/buffer.vcd opened for output.
+CHECK_PASS sample=1 time=26000 async=1 en=1 value=0
+CHECK_PASS sample=2 time=36000 async=1 en=0 value=1
+CHECK_PASS sample=3 time=46000 async=1 en=1 value=1
+CHECK_PASS sample=4 time=56000 async=0 en=0 value=1
+CHECK_PASS sample=5 time=66000 async=0 en=1 value=1
+CHECK_PASS sample=6 time=76000 async=1 en=0 value=0
+CHECK_PASS sample=7 time=86000 async=1 en=1 value=1
+CHECK_PASS sample=8 time=96000 async=1 en=0 value=1
+CHECK_PASS sample=9 time=106000 async=1 en=1 value=1
+CHECK_PASS sample=10 time=116000 async=0 en=0 value=1
+CHECK_PASS sample=11 time=126000 async=0 en=1 value=1
+CHECK_PASS sample=12 time=136000 async=0 en=0 value=0
+CHECK_PASS sample=13 time=146000 async=0 en=1 value=0
+CHECK_PASS sample=14 time=156000 async=0 en=0 value=0
+TEST_PASS checks=14 errors=0
+tb_sync.sv:86: $finish called at 160000 (1ps)
+SIMULATION variant=buffer exit_code=0 expected=0
+
+=== VARIANT xor source=rtl/xor.sv ===
+LINT variant=xor exit_code=0 expected=0
+STRUCT_RULE variant=xor rule=two_registers status=PASS evidence=count=2
+STRUCT_RULE variant=xor rule=destination_clock_and_reset status=PASS evidence=blocks=1
+STRUCT_RULE variant=xor rule=interstage_combination status=FAIL evidence=xor_between_sync1_and_sync2
+STRUCT_RULE variant=xor rule=update_enable status=PASS evidence=updates_on_every_destination_edge
+STRUCT_RESULT variant=xor status=FAIL failures=1
+STRUCTURE variant=xor exit_code=1 expected=1
+COMPILE variant=xor exit_code=0 expected=0
+VCD info: dumpfile results/xor.vcd opened for output.
+CHECK_FAIL sample=1 time=26000 async=1 en=1 expected=0 actual=1
+CHECK_FAIL sample=2 time=36000 async=1 en=0 expected=1 actual=0
+CHECK_FAIL sample=3 time=46000 async=1 en=1 expected=1 actual=0
+CHECK_FAIL sample=4 time=56000 async=0 en=0 expected=1 actual=0
+CHECK_FAIL sample=5 time=66000 async=0 en=1 expected=1 actual=0
+CHECK_FAIL sample=6 time=76000 async=1 en=0 expected=0 actual=1
+CHECK_FAIL sample=7 time=86000 async=1 en=1 expected=1 actual=0
+CHECK_FAIL sample=8 time=96000 async=1 en=0 expected=1 actual=0
+CHECK_FAIL sample=9 time=106000 async=1 en=1 expected=1 actual=0
+CHECK_FAIL sample=10 time=116000 async=0 en=0 expected=1 actual=0
+CHECK_FAIL sample=11 time=126000 async=0 en=1 expected=1 actual=0
+CHECK_FAIL sample=12 time=136000 async=0 en=0 expected=0 actual=1
+CHECK_FAIL sample=13 time=146000 async=0 en=1 expected=0 actual=1
+CHECK_FAIL sample=14 time=156000 async=0 en=0 expected=0 actual=1
+TEST_FAIL checks=14 errors=14
+FATAL: tb_sync.sv:84: synchronizer output differs from independent model
+       Time: 160000  Scope: tb_sync
+SIMULATION variant=xor exit_code=1 expected=1
+
+=== VARIANT enable source=rtl/enable.sv ===
+LINT variant=enable exit_code=0 expected=0
+STRUCT_RULE variant=enable rule=two_registers status=PASS evidence=count=2
+STRUCT_RULE variant=enable rule=destination_clock_and_reset status=PASS evidence=blocks=1
+STRUCT_RULE variant=enable rule=interstage_combination status=PASS evidence=sync2_d_directly_from_sync1
+STRUCT_RULE variant=enable rule=update_enable status=REVIEW evidence=both_stages_hold_when_en_is_low
+STRUCT_RESULT variant=enable status=REVIEW failures=0
+STRUCTURE variant=enable exit_code=2 expected=2
+COMPILE variant=enable exit_code=0 expected=0
+VCD info: dumpfile results/enable.vcd opened for output.
+CHECK_PASS sample=1 time=26000 async=1 en=1 value=0
+CHECK_PASS sample=2 time=36000 async=1 en=0 value=0
+CHECK_PASS sample=3 time=46000 async=1 en=1 value=1
+CHECK_PASS sample=4 time=56000 async=0 en=0 value=1
+CHECK_PASS sample=5 time=66000 async=0 en=1 value=1
+CHECK_PASS sample=6 time=76000 async=1 en=0 value=1
+CHECK_PASS sample=7 time=86000 async=1 en=1 value=0
+CHECK_PASS sample=8 time=96000 async=1 en=0 value=0
+CHECK_PASS sample=9 time=106000 async=1 en=1 value=1
+CHECK_PASS sample=10 time=116000 async=0 en=0 value=1
+CHECK_PASS sample=11 time=126000 async=0 en=1 value=1
+CHECK_PASS sample=12 time=136000 async=0 en=0 value=1
+CHECK_PASS sample=13 time=146000 async=0 en=1 value=0
+CHECK_PASS sample=14 time=156000 async=0 en=0 value=0
+TEST_PASS checks=14 errors=0
+tb_sync.sv:86: $finish called at 160000 (1ps)
+SIMULATION variant=enable exit_code=0 expected=0
+
+=== VARIANT repaired source=rtl/correct.sv ===
+LINT variant=repaired exit_code=0 expected=0
+STRUCT_RULE variant=repaired rule=two_registers status=PASS evidence=count=2
+STRUCT_RULE variant=repaired rule=destination_clock_and_reset status=PASS evidence=blocks=1
+STRUCT_RULE variant=repaired rule=interstage_combination status=PASS evidence=sync2_d_directly_from_sync1
+STRUCT_RULE variant=repaired rule=update_enable status=PASS evidence=updates_on_every_destination_edge
+STRUCT_RESULT variant=repaired status=PASS failures=0
+STRUCTURE variant=repaired exit_code=0 expected=0
+COMPILE variant=repaired exit_code=0 expected=0
+VCD info: dumpfile results/repaired.vcd opened for output.
+CHECK_PASS sample=1 time=26000 async=1 en=1 value=0
+CHECK_PASS sample=2 time=36000 async=1 en=0 value=1
+CHECK_PASS sample=3 time=46000 async=1 en=1 value=1
+CHECK_PASS sample=4 time=56000 async=0 en=0 value=1
+CHECK_PASS sample=5 time=66000 async=0 en=1 value=1
+CHECK_PASS sample=6 time=76000 async=1 en=0 value=0
+CHECK_PASS sample=7 time=86000 async=1 en=1 value=1
+CHECK_PASS sample=8 time=96000 async=1 en=0 value=1
+CHECK_PASS sample=9 time=106000 async=1 en=1 value=1
+CHECK_PASS sample=10 time=116000 async=0 en=0 value=1
+CHECK_PASS sample=11 time=126000 async=0 en=1 value=1
+CHECK_PASS sample=12 time=136000 async=0 en=0 value=0
+CHECK_PASS sample=13 time=146000 async=0 en=1 value=0
+CHECK_PASS sample=14 time=156000 async=0 en=0 value=0
+TEST_PASS checks=14 errors=0
+tb_sync.sv:86: $finish called at 160000 (1ps)
+SIMULATION variant=repaired exit_code=0 expected=0
+
+REGRESSION_ERRORS=0
+REGRESSION_PASS: correct/buffer/enable/repaired matched models; xor fault was rejected
