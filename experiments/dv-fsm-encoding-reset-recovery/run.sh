@@ -6,9 +6,10 @@ cd "$ROOT" || exit 1
 mkdir -p .build results
 
 normal() {
+  printf '$ ./run.sh normal\n' | tee results/normal.log
   iverilog -g2012 -Wall -s tb_fsm_recovery \
     -o .build/normal.vvp fsm.sv tb_fsm_recovery.sv || return 1
-  vvp .build/normal.vvp 2>&1 | tee results/normal.log
+  vvp .build/normal.vvp 2>&1 | tee -a results/normal.log
   local rc=${PIPESTATUS[0]}
   printf 'vvp_normal_exit=%d\n' "$rc" | tee -a results/normal.log
   [[ $rc -eq 0 ]] || return 1
