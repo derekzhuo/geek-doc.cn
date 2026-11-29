@@ -1,0 +1,24 @@
+$ make run
+iverilog -g2012 -Wall -s tb_sr_latch_recovery -o build/tb_recovery.vvp sr_latch_behavioral.v sr_latch_gate.v tb_sr_latch_recovery.sv
+vvp build/tb_recovery.vvp
+VCD info: dumpfile results/sr_latch_recovery.vcd opened for output.
+ILLEGAL t=5000 sr=11 behavior=00 gate=00 gate_rev=00
+ACTION simultaneous_release
+CASE simultaneous t=11000 sr=00 behavior=xx gate=01 gate_rev=10 accept=x
+ILLEGAL t=16000 sr=11 behavior=00 gate=00 gate_rev=00
+ACTION release_r_first
+CASE r_first t=25000 sr=00 behavior=01 gate=01 gate_rev=01 accept=0
+ILLEGAL t=30000 sr=11 behavior=00 gate=00 gate_rev=00
+ACTION release_s_first
+CASE s_first t=39000 sr=00 behavior=10 gate=10 gate_rev=10 accept=1
+RESULT PASS cases=3 behavior_sim=xx gate_sim=01 gate_rev_sim=10
+tb_sr_latch_recovery.sv:125: $finish called at 39000 (1ps)
+make_run_exit=0
+$ make fault
+iverilog -g2012 -Wall -s tb_wrong_simultaneous_assumption -o build/tb_wrong.vvp sr_latch_gate.v tb_wrong_simultaneous_assumption.sv
+ASSUME simultaneous release always produces q=1 qn=0
+OBSERVED gate=01 at t=11000
+FATAL: tb_wrong_simultaneous_assumption.sv:21: wrong deterministic assumption rejected
+       Time: 11000  Scope: tb_wrong_simultaneous_assumption
+wrong_assumption_exit=1
+make_fault_exit=0

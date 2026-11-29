@@ -1,0 +1,106 @@
+tool=Icarus Verilog version 13.0 (stable) (v13_0)
+experiment_root=$ROOT
+command_file=$ROOT/demo/config/relative.f
+
+===== root_relative =====
+cwd=$ROOT
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f demo/config/relative.f
+compile_exit_code=0
+TEST PASS path_probe dout=a5
+demo/tb/tb_path_probe.v:28: $finish called at 2000 (1ps)
+vvp_exit_code=0
+expectation=PASS observed=PASS
+
+===== command_dir_relative =====
+cwd=$ROOT/demo/config
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f relative.f
+demo/rtl/path_probe.v: No such file or directory
+error: Unable to find the root module "tb_path_probe" in the Verilog source.
+     : Perhaps ``-s tb_path_probe'' is incorrect?
+1 error(s) during elaboration.
+compile_exit_code=1
+first_error=demo/rtl/path_probe.v: No such file or directory
+vvp_exit_code=not_run
+expected_first_error=demo/rtl/path_probe.v: No such file or directory
+first_error_assertion=PASS
+expectation=COMPILE_FAIL observed=PASS
+
+===== outside_relative =====
+cwd=$ROOT/demo/outside
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f ../config/relative.f
+demo/rtl/path_probe.v: No such file or directory
+error: Unable to find the root module "tb_path_probe" in the Verilog source.
+     : Perhaps ``-s tb_path_probe'' is incorrect?
+1 error(s) during elaboration.
+compile_exit_code=1
+first_error=demo/rtl/path_probe.v: No such file or directory
+vvp_exit_code=not_run
+expected_first_error=demo/rtl/path_probe.v: No such file or directory
+first_error_assertion=PASS
+expectation=COMPILE_FAIL observed=PASS
+
+===== command_dir_absolute_f_relative_entries =====
+cwd=$ROOT/demo/config
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f $ROOT/demo/config/relative.f
+demo/rtl/path_probe.v: No such file or directory
+error: Unable to find the root module "tb_path_probe" in the Verilog source.
+     : Perhaps ``-s tb_path_probe'' is incorrect?
+1 error(s) during elaboration.
+compile_exit_code=1
+first_error=demo/rtl/path_probe.v: No such file or directory
+vvp_exit_code=not_run
+expected_first_error=demo/rtl/path_probe.v: No such file or directory
+first_error_assertion=PASS
+expectation=COMPILE_FAIL observed=PASS
+
+===== outside_absolute_f_relative_entries =====
+cwd=$ROOT/demo/outside
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f $ROOT/demo/config/relative.f
+demo/rtl/path_probe.v: No such file or directory
+error: Unable to find the root module "tb_path_probe" in the Verilog source.
+     : Perhaps ``-s tb_path_probe'' is incorrect?
+1 error(s) during elaboration.
+compile_exit_code=1
+first_error=demo/rtl/path_probe.v: No such file or directory
+vvp_exit_code=not_run
+expected_first_error=demo/rtl/path_probe.v: No such file or directory
+first_error_assertion=PASS
+expectation=COMPILE_FAIL observed=PASS
+
+===== generated_absolute_file =====
+absolute_file=$ROOT/build/absolute.f
+absolute_source_1=$ROOT/demo/rtl/path_probe.v
+absolute_source_2=$ROOT/demo/tb/tb_path_probe.v
+
+===== root_absolute =====
+cwd=$ROOT
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f $ROOT/build/absolute.f
+compile_exit_code=0
+TEST PASS path_probe dout=a5
+$ROOT/demo/tb/tb_path_probe.v:28: $finish called at 2000 (1ps)
+vvp_exit_code=0
+expectation=PASS observed=PASS
+
+===== command_dir_absolute =====
+cwd=$ROOT/demo/config
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f $ROOT/build/absolute.f
+compile_exit_code=0
+TEST PASS path_probe dout=a5
+$ROOT/demo/tb/tb_path_probe.v:28: $finish called at 2000 (1ps)
+vvp_exit_code=0
+expectation=PASS observed=PASS
+
+===== outside_absolute =====
+cwd=$ROOT/demo/outside
+command=iverilog -g2012 -s tb_path_probe -o <absolute-output> -f $ROOT/build/absolute.f
+compile_exit_code=0
+TEST PASS path_probe dout=a5
+$ROOT/demo/tb/tb_path_probe.v:28: $finish called at 2000 (1ps)
+vvp_exit_code=0
+expectation=PASS observed=PASS
+
+===== SUMMARY =====
+negative_cases=4
+first_error_assertions_passed=4
+unexpected_results=0
+RUN_EXIT_CODE=0

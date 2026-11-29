@@ -1,0 +1,29 @@
+$ make run
+mkdir -p build results
+iverilog -g2012 -Wall -s tb_sr_latch_recovery -o build/tb_recovery.vvp sr_latch_behavioral.v sr_latch_gate.v tb_sr_latch_recovery.sv
+vvp build/tb_recovery.vvp
+VCD info: dumpfile results/sr_latch_recovery.vcd opened for output.
+ILLEGAL t=5000 sr=11 behavior=00 gate=00
+ACTION simultaneous_release
+CASE simultaneous t=11000 sr=00 behavior=xx gate=01 accept=x
+ILLEGAL t=16000 sr=11 behavior=00 gate=00
+ACTION release_r_first
+CASE r_first t=25000 sr=00 behavior=10 gate=01 accept=1
+ERROR gate_r_first expected=10 actual=01
+ILLEGAL t=30000 sr=11 behavior=00 gate=00
+ACTION release_s_first
+CASE s_first t=39000 sr=00 behavior=01 gate=10 accept=0
+ERROR gate_s_first expected=01 actual=10
+RESULT FAIL errors=2
+FATAL: tb_sr_latch_recovery.sv:114: recovery matrix failed
+       Time: 39000  Scope: tb_sr_latch_recovery
+make: *** [run] Error 1
+make_run_exit=2
+$ make fault
+iverilog -g2012 -Wall -s tb_wrong_simultaneous_assumption -o build/tb_wrong.vvp sr_latch_gate.v tb_wrong_simultaneous_assumption.sv
+ASSUME simultaneous release always produces q=1 qn=0
+OBSERVED gate=01 at t=11000
+FATAL: tb_wrong_simultaneous_assumption.sv:21: wrong deterministic assumption rejected
+       Time: 11000  Scope: tb_wrong_simultaneous_assumption
+wrong_assumption_exit=1
+make_fault_exit=0

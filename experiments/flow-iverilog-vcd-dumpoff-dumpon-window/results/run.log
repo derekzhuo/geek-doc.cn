@@ -1,0 +1,41 @@
+$ make run
+bash run.sh
+$ iverilog -V
+Icarus Verilog version 13.0 (stable) (v13_0)
+$ iverilog -g2012 -Wall -s tb -o build/simv handshake_counter.v tb_window.v
+RC compile=0
+$ vvp build/simv
+VCD info: dumpfile build/window.vcd opened for output.
+REF t=5000 count=0 valid=0 ready=0 rst=1
+REF t=15000 count=0 valid=0 ready=0 rst=1
+REF t=25000 count=0 valid=0 ready=0 rst=0
+REF t=35000 count=1 valid=1 ready=1 rst=0
+MARK OFF id=1 t=41000 count=1 valid=1 ready=1 rst=0
+REF t=45000 count=2 valid=1 ready=1 rst=0
+MARK ON id=1 t=51000 count=2 valid=1 ready=1 rst=0
+REF t=55000 count=2 valid=0 ready=0 rst=0
+REF t=65000 count=2 valid=1 ready=0 rst=0
+MARK OFF id=2 t=71000 count=2 valid=1 ready=0 rst=0
+REF t=75000 count=2 valid=1 ready=0 rst=0
+REF t=85000 count=3 valid=1 ready=1 rst=0
+MARK ON id=2 t=91000 count=3 valid=1 ready=1 rst=0
+REF t=95000 count=3 valid=0 ready=0 rst=0
+REF t=105000 count=4 valid=1 ready=1 rst=0
+MARK OFF id=3 t=111000 count=4 valid=1 ready=1 rst=0
+REF t=115000 count=0 valid=0 ready=0 rst=1
+REF t=125000 count=0 valid=0 ready=0 rst=0
+MARK ON id=3 t=131000 count=0 valid=0 ready=0 rst=0
+REF t=135000 count=0 valid=0 ready=0 rst=0
+SIM_DONE t=141000 count=0
+tb_window.v:80: $finish called at 141000 (1ps)
+RC vvp=0
+$ python3 parse_vcd.py build/window.vcd results/sim.log
+WINDOW 1 off_ps=41000 on_ps=51000 interior_samples=0 first_count=2 first_valid=1 first_ready=1 first_rst=0 off_count=1 status=MATCH
+WINDOW 2 off_ps=71000 on_ps=91000 interior_samples=0 first_count=3 first_valid=1 first_ready=1 first_rst=0 off_count=2 status=MATCH
+WINDOW 3 off_ps=111000 on_ps=131000 interior_samples=0 first_count=0 first_valid=0 first_ready=0 first_rst=0 off_count=4 status=MATCH
+VCD_SUMMARY timestamps=30 watched_signals=4 windows=3
+VCD_CHECK PASS all_windows_empty_inside all_resume_values_match
+RC parse=0
+$ wc -c build/window.vcd
+    1072 build/window.vcd
+RC overall=0

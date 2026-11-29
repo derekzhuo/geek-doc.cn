@@ -1,0 +1,227 @@
+Yosys 0.33 (git sha1 2584903a060)
+
+===== CASE: missing-module =====
+$ yosys -Q -T -p "read_verilog rtl/counter.v; hierarchy -check -top counter; check; stat"
+
+-- Running command `read_verilog rtl/counter.v; hierarchy -check -top counter; check; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/counter.v
+Parsing Verilog input from `rtl/counter.v' to AST representation.
+Generating RTLIL representation for module `\counter'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+ERROR: Module `\tick_enable' referenced in module `\counter' in cell `\u_tick' is not part of the design.
+YOSYS_EXIT=1 EXPECTED_EXIT=1
+
+===== CASE: implicit-single-top =====
+$ yosys -Q -T -p "read_verilog rtl/counter.v rtl/tick_enable.v; hierarchy -check; check; stat"
+
+-- Running command `read_verilog rtl/counter.v rtl/tick_enable.v; hierarchy -check; check; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/counter.v
+Parsing Verilog input from `rtl/counter.v' to AST representation.
+Generating RTLIL representation for module `\counter'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/tick_enable.v
+Parsing Verilog input from `rtl/tick_enable.v' to AST representation.
+Generating RTLIL representation for module `\tick_enable'.
+Successfully finished Verilog frontend.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+4. Executing CHECK pass (checking for obvious problems).
+Checking module tick_enable...
+Checking module counter...
+Found and reported 0 problems.
+
+5. Printing statistics.
+
+=== tick_enable ===
+
+   Number of wires:                  2
+   Number of wire bits:              2
+   Number of public wires:           2
+   Number of public wire bits:       2
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  0
+
+=== counter ===
+
+   Number of wires:                  8
+   Number of wire bits:             17
+   Number of public wires:           5
+   Number of public wire bits:       8
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              1
+   Number of cells:                  3
+     $add                            1
+     $logic_not                      1
+     tick_enable                     1
+
+YOSYS_EXIT=0 EXPECTED_EXIT=0
+
+===== CASE: implicit-multi-top =====
+$ yosys -Q -T -p "read_verilog rtl/counter.v rtl/tick_enable.v rtl/detached.v; hierarchy -check; check; stat"
+
+-- Running command `read_verilog rtl/counter.v rtl/tick_enable.v rtl/detached.v; hierarchy -check; check; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/counter.v
+Parsing Verilog input from `rtl/counter.v' to AST representation.
+Generating RTLIL representation for module `\counter'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/tick_enable.v
+Parsing Verilog input from `rtl/tick_enable.v' to AST representation.
+Generating RTLIL representation for module `\tick_enable'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/detached.v
+Parsing Verilog input from `rtl/detached.v' to AST representation.
+Generating RTLIL representation for module `\detached'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module detached...
+Checking module tick_enable...
+Checking module counter...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== detached ===
+
+   Number of wires:                  4
+   Number of wire bits:              4
+   Number of public wires:           3
+   Number of public wire bits:       3
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  1
+     $xor                            1
+
+=== tick_enable ===
+
+   Number of wires:                  2
+   Number of wire bits:              2
+   Number of public wires:           2
+   Number of public wire bits:       2
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  0
+
+=== counter ===
+
+   Number of wires:                  8
+   Number of wire bits:             17
+   Number of public wires:           5
+   Number of public wire bits:       8
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              1
+   Number of cells:                  3
+     $add                            1
+     $logic_not                      1
+     tick_enable                     1
+
+YOSYS_EXIT=0 EXPECTED_EXIT=0
+
+===== CASE: explicit-fixed-top =====
+$ yosys -Q -T -p "read_verilog rtl/counter.v rtl/tick_enable.v rtl/detached.v; hierarchy -check -top counter; check; stat"
+
+-- Running command `read_verilog rtl/counter.v rtl/tick_enable.v rtl/detached.v; hierarchy -check -top counter; check; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/counter.v
+Parsing Verilog input from `rtl/counter.v' to AST representation.
+Generating RTLIL representation for module `\counter'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/tick_enable.v
+Parsing Verilog input from `rtl/tick_enable.v' to AST representation.
+Generating RTLIL representation for module `\tick_enable'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/detached.v
+Parsing Verilog input from `rtl/detached.v' to AST representation.
+Generating RTLIL representation for module `\detached'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \counter
+Used module:     \tick_enable
+
+4.2. Analyzing design hierarchy..
+Top module:  \counter
+Used module:     \tick_enable
+Removing unused module `\detached'.
+Removed 1 unused modules.
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module tick_enable...
+Checking module counter...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== tick_enable ===
+
+   Number of wires:                  2
+   Number of wire bits:              2
+   Number of public wires:           2
+   Number of public wire bits:       2
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  0
+
+=== counter ===
+
+   Number of wires:                  8
+   Number of wire bits:             17
+   Number of public wires:           5
+   Number of public wire bits:       8
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              1
+   Number of cells:                  3
+     $add                            1
+     $logic_not                      1
+     tick_enable                     1
+
+=== design hierarchy ===
+
+   counter                           1
+     tick_enable                     1
+
+   Number of wires:                 10
+   Number of wire bits:             19
+   Number of public wires:           7
+   Number of public wire bits:      10
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              1
+   Number of cells:                  2
+     $add                            1
+     $logic_not                      1
+
+YOSYS_EXIT=0 EXPECTED_EXIT=0
+
+===== REGRESSION SUMMARY =====
+missing-module: expected hierarchy error observed
+implicit-single-top: no explicit root, per-module statistics only
+implicit-multi-top: both roots retained, no ambiguity error
+explicit-fixed-top: counter retained, detached removed, check clean
+REGRESSION_FAILURES=0
+REGRESSION_PASS
