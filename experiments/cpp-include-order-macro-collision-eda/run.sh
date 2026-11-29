@@ -14,6 +14,8 @@ printf 'compiler: '
 expect_redefinition() {
     local name="$1"
     local source="$2"
+    local expected_error="$3"
+    local expected_previous="$4"
     "$CXX" "${FLAGS[@]}" "$source" -o ".build/$name" >"results/$name.log" 2>&1
     local rc=$?
     printf '[%s] compile_rc=%d\n' "$name" "$rc"
@@ -22,16 +24,22 @@ expect_redefinition() {
         failures=$((failures + 1))
         return
     fi
-    if ! grep -q 'macro redefined' "results/$name.log"; then
-        printf 'FAIL: %s lacks macro-redefinition diagnostic\n' "$name"
+    if ! grep -Fq "$expected_error" "results/$name.log" ||
+        ! grep -Fq "$expected_previous" "results/$name.log" ||
+        [[ $(grep -c 'error:' "results/$name.log") -ne 1 ]]; then
+        printf 'FAIL: %s has unexpected diagnostics\n' "$name"
         failures=$((failures + 1))
         return
     fi
     grep -m1 'error:.*macro redefined' "results/$name.log"
 }
 
-expect_redefinition order-vendor-first src/order_vendor_first.cpp
-expect_redefinition order-project-first src/order_project_first.cpp
+expect_redefinition order-vendor-first src/order_vendor_first.cpp \
+    'include/project/project_config.hpp:4:9: error' \
+    'include/vendor/eda_vendor.hpp:5:9: note'
+expect_redefinition order-project-first src/order_project_first.cpp \
+    'include/vendor/eda_vendor.hpp:5:9: error' \
+    'include/project/project_config.hpp:4:9: note'
 
 if ! "$CXX" "${FLAGS[@]}" src/undef_boundary.cpp -o .build/undef_boundary >results/undef-build.log 2>&1; then
     printf 'FAIL: undef build\n'
@@ -52,6 +60,16 @@ if ! "$CXX" -std=c++17 -Iinclude -E -dD src/preprocess_view.cpp >results/preproc
     failures=$((failures + 1))
 else
     grep -E '^#define EDA_MAX_CHANNELS|^#undef EDA_MAX_CHANNELS|vendor_before_undef|project_after_undef' results/preprocess_view.ii >results/preprocess-summary.log
+    if ! diff -u <(printf '%s\n' \
+        '#define EDA_MAX_CHANNELS 16' \
+        'int vendor_before_undef = vendor::channel_limit();' \
+        '#undef EDA_MAX_CHANNELS' \
+        '#define EDA_MAX_CHANNELS 8' \
+        'int project_after_undef = project::channel_limit();') \
+        results/preprocess-summary.log; then
+        printf 'FAIL: preprocessing boundary mismatch\n'
+        failures=$((failures + 1))
+    fi
     printf '[preprocess] preserved %s boundary lines\n' "$(wc -l <results/preprocess-summary.log | tr -d ' ')"
 fi
 

@@ -3,6 +3,36 @@ set -u
 
 mkdir -p build results
 
+check_vector_log() {
+    local log="$1"
+    local mode="$2"
+    local -a expected
+    if [ "$mode" = fault ]; then
+        expected=(
+            'VECTOR id=1 edge_ps=20000 change_ps=16000 lead_ps=4000 expected=1 actual=1 verdict=PASS'
+            'VECTOR id=2 edge_ps=40000 change_ps=37000 lead_ps=3000 expected=0 actual=0 verdict=PASS'
+            'VECTOR id=3 edge_ps=60000 change_ps=58000 lead_ps=2000 expected=1 actual=1 verdict=PASS'
+            'VECTOR id=4 edge_ps=80000 change_ps=78500 lead_ps=1500 expected=x actual=0 verdict=FAIL'
+            'VECTOR id=5 edge_ps=100000 change_ps=99000 lead_ps=1000 expected=x actual=1 verdict=FAIL'
+        )
+    else
+        expected=(
+            'VECTOR id=1 edge_ps=20000 change_ps=16000 lead_ps=4000 expected=1 actual=1 verdict=PASS'
+            'VECTOR id=2 edge_ps=40000 change_ps=37000 lead_ps=3000 expected=0 actual=0 verdict=PASS'
+            'VECTOR id=3 edge_ps=60000 change_ps=58000 lead_ps=2000 expected=1 actual=1 verdict=PASS'
+            'VECTOR id=4 edge_ps=80000 change_ps=78500 lead_ps=1500 expected=x actual=x verdict=PASS'
+            'VECTOR id=5 edge_ps=100000 change_ps=99000 lead_ps=1000 expected=x actual=x verdict=PASS'
+        )
+    fi
+    local line
+    for line in "${expected[@]}"; do
+        if ! grep -Fqx "$line" "$log"; then
+            echo "REGRESSION_FAIL $mode missing or mismatched vector: $line"
+            return 1
+        fi
+    done
+}
+
 run_vvp() {
     local image="$1"
     local log="$2"
@@ -38,18 +68,21 @@ recovery_rc=$?
 cat results/recovery.log
 echo "RECOVERY_VVP_EXIT_CODE=$recovery_rc"
 
-if [ "$normal_rc" -ne 0 ]; then
+if [ "$normal_rc" -ne 0 ] || ! grep -q 'TEST_PASS checks=5 errors=0' results/normal.log; then
     echo "REGRESSION_FAIL normal run did not pass"
     exit 13
 fi
+check_vector_log results/normal.log normal || exit 13
 if [ "$fault_rc" -ne 1 ] || ! grep -q 'TEST_FAIL checks=5 errors=2' results/fault.log; then
     echo "REGRESSION_FAIL injected fault was not caught with exactly two errors"
     exit 14
 fi
+check_vector_log results/fault.log fault || exit 14
 if [ "$recovery_rc" -ne 0 ] || ! grep -q 'TEST_PASS checks=5 errors=0' results/recovery.log; then
     echo "REGRESSION_FAIL corrected model did not clear the original failures"
     exit 15
 fi
+check_vector_log results/recovery.log recovery || exit 15
 if [ ! -s results/normal.vcd ] || [ ! -s results/fault.vcd ] || [ ! -s results/recovery.vcd ]; then
     echo "REGRESSION_FAIL missing or empty VCD"
     exit 16
