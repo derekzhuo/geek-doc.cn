@@ -1,0 +1,26 @@
+CYCLE n=1 rst_n=1 coin_valid=1 coin_value=5 balance=5 vend=0 change_valid=0 change_value=0
+CYCLE n=2 rst_n=1 coin_valid=1 coin_value=1 balance=6 vend=0 change_valid=0 change_value=0
+CYCLE n=3 rst_n=1 coin_valid=1 coin_value=1 balance=0 vend=1 change_valid=1 change_value=0
+CYCLE n=4 rst_n=1 coin_valid=0 coin_value=0 balance=0 vend=1 change_valid=0 change_value=0
+CHECK cycle=4 field=vend actual=1 expected=0
+CYCLE n=5 rst_n=1 coin_valid=1 coin_value=10 balance=0 vend=1 change_valid=1 change_value=3
+CYCLE n=6 rst_n=1 coin_valid=0 coin_value=0 balance=0 vend=1 change_valid=0 change_value=0
+CHECK cycle=6 field=vend actual=1 expected=0
+CYCLE n=7 rst_n=1 coin_valid=1 coin_value=10 balance=0 vend=1 change_valid=1 change_value=3
+CYCLE n=8 rst_n=1 coin_valid=1 coin_value=5 balance=0 vend=1 change_valid=0 change_value=0
+CHECK cycle=8 field=vend actual=1 expected=0
+CYCLE n=9 rst_n=1 coin_valid=0 coin_value=0 balance=0 vend=0 change_valid=0 change_value=0
+CYCLE n=10 rst_n=1 coin_valid=1 coin_value=5 balance=5 vend=0 change_valid=0 change_value=0
+CYCLE n=11 rst_n=1 coin_valid=1 coin_value=1 balance=6 vend=0 change_valid=0 change_value=0
+CYCLE n=12 rst_n=0 coin_valid=0 coin_value=0 balance=0 vend=0 change_valid=0 change_value=0
+CYCLE n=13 rst_n=1 coin_valid=0 coin_value=0 balance=0 vend=0 change_valid=0 change_value=0
+CYCLE n=14 rst_n=1 coin_valid=1 coin_value=1 balance=1 vend=0 change_valid=0 change_value=0
+CYCLE n=15 rst_n=1 coin_valid=1 coin_value=5 balance=6 vend=0 change_valid=0 change_value=0
+CYCLE n=16 rst_n=1 coin_valid=1 coin_value=1 balance=0 vend=1 change_valid=1 change_value=0
+CYCLE n=17 rst_n=1 coin_valid=0 coin_value=0 balance=0 vend=1 change_valid=0 change_value=0
+CHECK cycle=17 field=vend actual=1 expected=0
+CYCLE n=18 rst_n=1 coin_valid=0 coin_value=0 balance=0 vend=0 change_valid=0 change_value=0
+CHECK name=vend_count actual=8 expected=4
+TEST_FAIL checks=79 errors=5 vend=8 change=4 change_sum=6
+FATAL: tb_vending_machine.sv:123: directed transaction contract failed
+       Time: 196000  Scope: tb_vending_machine
