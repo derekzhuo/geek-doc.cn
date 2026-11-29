@@ -1,0 +1,36 @@
+ROW spec=RECOVER kind=LEGAL code=000 final=001 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=RECOVER kind=LEGAL code=001 final=011 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=RECOVER kind=LEGAL code=011 final=010 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=RECOVER kind=LEGAL code=010 final=110 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=RECOVER kind=LEGAL code=110 final=000 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+MISMATCH spec=RECOVER code=100 check=illegal_final_state actual=4 expected=0
+MISMATCH spec=RECOVER code=100 check=illegal_final_error actual=1 expected=0
+MISMATCH spec=RECOVER code=100 check=illegal_recovery_cycles actual=-1 expected=1
+ROW spec=RECOVER kind=ILLEGAL code=100 final=100 recovery_cycles=-1 error_injected=1 error_final=1 checks=5 status=FAIL
+MISMATCH spec=RECOVER code=101 check=illegal_final_state actual=5 expected=0
+MISMATCH spec=RECOVER code=101 check=illegal_final_error actual=1 expected=0
+MISMATCH spec=RECOVER code=101 check=illegal_recovery_cycles actual=-1 expected=1
+ROW spec=RECOVER kind=ILLEGAL code=101 final=101 recovery_cycles=-1 error_injected=1 error_final=1 checks=5 status=FAIL
+MISMATCH spec=RECOVER code=111 check=illegal_final_state actual=7 expected=0
+MISMATCH spec=RECOVER code=111 check=illegal_final_error actual=1 expected=0
+MISMATCH spec=RECOVER code=111 check=illegal_recovery_cycles actual=-1 expected=1
+ROW spec=RECOVER kind=ILLEGAL code=111 final=111 recovery_cycles=-1 error_injected=1 error_final=1 checks=5 status=FAIL
+ROW spec=HOLD kind=LEGAL code=000 final=001 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=HOLD kind=LEGAL code=001 final=011 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=HOLD kind=LEGAL code=011 final=010 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=HOLD kind=LEGAL code=010 final=110 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=HOLD kind=LEGAL code=110 final=000 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=HOLD kind=ILLEGAL code=100 final=100 recovery_cycles=-1 error_injected=0 error_final=0 checks=5 status=PASS
+ROW spec=HOLD kind=ILLEGAL code=101 final=101 recovery_cycles=-1 error_injected=0 error_final=0 checks=5 status=PASS
+ROW spec=HOLD kind=ILLEGAL code=111 final=111 recovery_cycles=-1 error_injected=0 error_final=0 checks=5 status=PASS
+ROW spec=REPORT kind=LEGAL code=000 final=001 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=REPORT kind=LEGAL code=001 final=011 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=REPORT kind=LEGAL code=011 final=010 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=REPORT kind=LEGAL code=010 final=110 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=REPORT kind=LEGAL code=110 final=000 recovery_cycles=0 error_injected=0 error_final=0 checks=4 status=PASS
+ROW spec=REPORT kind=ILLEGAL code=100 final=100 recovery_cycles=-1 error_injected=1 error_final=1 checks=5 status=PASS
+ROW spec=REPORT kind=ILLEGAL code=101 final=101 recovery_cycles=-1 error_injected=1 error_final=1 checks=5 status=PASS
+ROW spec=REPORT kind=ILLEGAL code=111 final=111 recovery_cycles=-1 error_injected=1 error_final=1 checks=5 status=PASS
+SUMMARY scenarios=24 legal=15 illegal=9 recover_illegal=3 hold_illegal=3 report_illegal=3 checks=105 assertion_failures=9 failed_rows=3
+FATAL: tb_fsm_illegal_matrix.sv:270: matrix failed with 9 mismatches
+       Time: 906000  Scope: tb_fsm_illegal_matrix
