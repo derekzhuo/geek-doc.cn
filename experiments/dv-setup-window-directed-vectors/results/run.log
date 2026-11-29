@@ -1,0 +1,37 @@
+$ make run
+COMPILE normal: iverilog -g2012 -Wall -s tb_setup_sweep -o build/normal.vvp teaching_setup_ff.sv tb_setup_sweep.sv
+RUN normal: vvp build/normal.vvp +VCD=results/normal.vcd
+VCD info: dumpfile results/normal.vcd opened for output.
+VECTOR id=1 edge_ps=20000 change_ps=16000 lead_ps=4000 expected=1 actual=1 verdict=PASS
+VECTOR id=2 edge_ps=40000 change_ps=37000 lead_ps=3000 expected=0 actual=0 verdict=PASS
+VECTOR id=3 edge_ps=60000 change_ps=58000 lead_ps=2000 expected=1 actual=1 verdict=PASS
+VECTOR id=4 edge_ps=80000 change_ps=78500 lead_ps=1500 expected=x actual=x verdict=PASS
+VECTOR id=5 edge_ps=100000 change_ps=99000 lead_ps=1000 expected=x actual=x verdict=PASS
+TEST_PASS checks=5 errors=0 window_ps=2000 final_time_ps=102000
+tb_setup_sweep.sv:79: $finish called at 102000 (1ps)
+NORMAL_VVP_EXIT_CODE=0
+COMPILE fault: iverilog -g2012 -Wall -DBUG_IGNORE_SETUP_WINDOW -s tb_setup_sweep -o build/fault.vvp teaching_setup_ff.sv tb_setup_sweep.sv
+RUN fault: vvp build/fault.vvp +VCD=results/fault.vcd
+VCD info: dumpfile results/fault.vcd opened for output.
+VECTOR id=1 edge_ps=20000 change_ps=16000 lead_ps=4000 expected=1 actual=1 verdict=PASS
+VECTOR id=2 edge_ps=40000 change_ps=37000 lead_ps=3000 expected=0 actual=0 verdict=PASS
+VECTOR id=3 edge_ps=60000 change_ps=58000 lead_ps=2000 expected=1 actual=1 verdict=PASS
+VECTOR id=4 edge_ps=80000 change_ps=78500 lead_ps=1500 expected=x actual=0 verdict=FAIL
+VECTOR id=5 edge_ps=100000 change_ps=99000 lead_ps=1000 expected=x actual=1 verdict=FAIL
+TEST_FAIL checks=5 errors=2 window_ps=2000 final_time_ps=102000
+FATAL: tb_setup_sweep.sv:83: setup-window directed sweep failed
+       Time: 102000  Scope: tb_setup_sweep
+FAULT_VVP_EXIT_CODE=1
+RUN recovery: vvp build/normal.vvp +VCD=results/recovery.vcd
+VCD info: dumpfile results/recovery.vcd opened for output.
+VECTOR id=1 edge_ps=20000 change_ps=16000 lead_ps=4000 expected=1 actual=1 verdict=PASS
+VECTOR id=2 edge_ps=40000 change_ps=37000 lead_ps=3000 expected=0 actual=0 verdict=PASS
+VECTOR id=3 edge_ps=60000 change_ps=58000 lead_ps=2000 expected=1 actual=1 verdict=PASS
+VECTOR id=4 edge_ps=80000 change_ps=78500 lead_ps=1500 expected=x actual=x verdict=PASS
+VECTOR id=5 edge_ps=100000 change_ps=99000 lead_ps=1000 expected=x actual=x verdict=PASS
+TEST_PASS checks=5 errors=0 window_ps=2000 final_time_ps=102000
+tb_setup_sweep.sv:79: $finish called at 102000 (1ps)
+RECOVERY_VVP_EXIT_CODE=0
+FAULT_MUTATION_CAUGHT=yes differing_cases=4,5
+RECOVERY_COVERS_ORIGINAL_FAILURES=yes cases=4,5
+REGRESSION_PASS normal_exit=0 fault_exit=1 recovery_exit=0 normal_checks=5 fault_errors=2 recovery_checks=5
