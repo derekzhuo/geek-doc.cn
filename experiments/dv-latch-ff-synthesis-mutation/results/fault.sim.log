@@ -1,0 +1,11 @@
+CHECK id=1 name=open_capture time=2000 comb=0 latch=0 ff=not_checked verdict=PASS
+CHECK id=2 name=clock_sample_zero time=4000 comb=0 latch=0 ff=0 verdict=PASS
+CHECK id=3 name=transparent_change time=6000 comb=1/1 latch=0/1 ff=0/0 verdict=FAIL
+CHECK id=4 name=closed_hold_zero time=8000 comb=1/1 latch=0/1 ff=0/0 verdict=FAIL
+CHECK id=5 name=closed_hold_one time=10000 comb=0/0 latch=0/1 ff=0/0 verdict=FAIL
+CHECK id=6 name=reopen_capture time=12000 comb=0 latch=0 ff=0 verdict=PASS
+CHECK id=7 name=clock_sample_one time=14000 comb=1/1 latch=0/1 ff=1/1 verdict=FAIL
+CHECK id=8 name=final_hold time=16000 comb=1/1 latch=0/1 ff=1/1 verdict=FAIL
+TEST_FAIL checks=8 errors=5
+FATAL: tb_storage_variants.sv:99: storage behavior mismatch
+       Time: 16000  Scope: tb_storage_variants

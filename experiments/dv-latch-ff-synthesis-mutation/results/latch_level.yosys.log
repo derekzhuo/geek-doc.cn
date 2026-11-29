@@ -1,0 +1,94 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog storage_variants.v; hierarchy -check -top latch_level; proc; check; stat' --
+
+1. Executing Verilog-2005 frontend: storage_variants.v
+Parsing Verilog input from `storage_variants.v' to AST representation.
+Generating RTLIL representation for module `\comb_complete'.
+Generating RTLIL representation for module `\latch_level'.
+Generating RTLIL representation for module `\latch_bad_posedge'.
+Generating RTLIL representation for module `\ff_posedge'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \latch_level
+
+2.2. Analyzing design hierarchy..
+Top module:  \latch_level
+Removing unused module `\ff_posedge'.
+Removing unused module `\latch_bad_posedge'.
+Removing unused module `\comb_complete'.
+Removed 3 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\latch_level.$proc$storage_variants.v:21$3'.
+     1/1: $0\q[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+Latch inferred for signal `\latch_level.\q' from process `\latch_level.$proc$storage_variants.v:21$3': $auto$proc_dlatch.cc:433:proc_dlatch$8
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\latch_level.$proc$storage_variants.v:21$3'.
+Removing empty process `latch_level.$proc$storage_variants.v:21$3'.
+Cleaned up 1 empty switch.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module latch_level.
+<suppressed ~7 debug messages>
+
+4. Executing CHECK pass (checking for obvious problems).
+Checking module latch_level...
+Found and reported 0 problems.
+
+5. Printing statistics.
+
+=== latch_level ===
+
+   Number of wires:                 11
+   Number of wire bits:             11
+   Number of public wires:           3
+   Number of public wire bits:       3
+   Number of ports:                  3
+   Number of port bits:              3
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $dlatch                         1
+     $not                            1
+
+End of script. Logfile hash: 6c2da68a19, CPU: user 0.03s system 0.00s, MEM: 7.04 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 41% 1x opt_expr (0 sec), 25% 2x read_verilog (0 sec), ...
