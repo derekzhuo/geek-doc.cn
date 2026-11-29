@@ -1,0 +1,15 @@
+CONFIG window_a_ps=2000 offset_a_ps=0 window_b_ps=2500 offset_b_ps=500 vectors=7
+VECTOR id=1 release_ps=15000 edge_ps=20000 lead_ps=5000 class=BOTH_SAFE exp_a=1 q_a=1 exp_b=1 q_b=1 exit_a=0 exit_b=0 delta=0 verdict=PASS
+VECTOR id=2 release_ps=46500 edge_ps=50000 lead_ps=3500 class=BOTH_SAFE exp_a=1 q_a=1 exp_b=1 q_b=1 exit_a=0 exit_b=0 delta=0 verdict=PASS
+VECTOR id=3 release_ps=77000 edge_ps=80000 lead_ps=3000 class=B_BOUNDARY exp_a=1 q_a=1 exp_b=1 q_b=1 exit_a=0 exit_b=0 delta=0 verdict=PASS
+MISMATCH id=4 register=B phase=release_edge expected=x actual=1
+VECTOR id=4 release_ps=107500 edge_ps=110000 lead_ps=2500 class=B_LATE exp_a=1 q_a=1 exp_b=x q_b=1 exit_a=0 exit_b=1 delta=1 verdict=FAIL
+MISMATCH id=5 register=B phase=release_edge expected=x actual=1
+VECTOR id=5 release_ps=138000 edge_ps=140000 lead_ps=2000 class=A_BOUNDARY_B_LATE exp_a=1 q_a=1 exp_b=x q_b=1 exit_a=0 exit_b=1 delta=1 verdict=FAIL
+MISMATCH id=6 register=A phase=release_edge expected=x actual=1
+MISMATCH id=6 register=B phase=release_edge expected=x actual=1
+VECTOR id=6 release_ps=168500 edge_ps=170000 lead_ps=1500 class=BOTH_LATE exp_a=x q_a=1 exp_b=x q_b=1 exit_a=1 exit_b=1 delta=0 verdict=FAIL
+MISMATCH id=7 register=A phase=release_edge expected=x actual=1
+MISMATCH id=7 register=B phase=release_edge expected=x actual=1
+VECTOR id=7 release_ps=199500 edge_ps=200000 lead_ps=500 class=BOTH_LATE exp_a=x q_a=1 exp_b=x q_b=1 exit_a=1 exit_b=1 delta=0 verdict=FAIL
+TEST_FAIL checks=28 errors=6 failed_vectors=4 vectors=7
