@@ -1,0 +1,41 @@
+CONFIG scenario=fixed active_edges=34 window_start_ns=15 window_stop_ns=355 sample_bin_ns=10 timescale=1ns/1ps
+Q_EVENT scenario=fixed index=1 time=15 value=1 en=1
+Q_EVENT scenario=fixed index=2 time=55 value=0 delta_ns=40 en=1
+CHECK name=fixed_event_2_interval_ns actual=40 expected=40 verdict=PASS
+Q_EVENT scenario=fixed index=3 time=95 value=1 delta_ns=40 en=1
+CHECK name=fixed_event_3_interval_ns actual=40 expected=40 verdict=PASS
+FULL_PERIOD scenario=fixed index=1 high_ns=40 period_ns=80 duty_pct=50.000
+CHECK name=fixed_period_1_high_ns actual=40 expected=40 verdict=PASS
+CHECK name=fixed_period_1_ns actual=80 expected=80 verdict=PASS
+Q_EVENT scenario=fixed index=4 time=135 value=0 delta_ns=40 en=1
+CHECK name=fixed_event_4_interval_ns actual=40 expected=40 verdict=PASS
+Q_EVENT scenario=fixed index=5 time=175 value=1 delta_ns=40 en=1
+CHECK name=fixed_event_5_interval_ns actual=40 expected=40 verdict=PASS
+FULL_PERIOD scenario=fixed index=2 high_ns=40 period_ns=80 duty_pct=50.000
+CHECK name=fixed_period_2_high_ns actual=40 expected=40 verdict=PASS
+CHECK name=fixed_period_2_ns actual=80 expected=80 verdict=PASS
+Q_EVENT scenario=fixed index=6 time=215 value=0 delta_ns=40 en=1
+CHECK name=fixed_event_6_interval_ns actual=40 expected=40 verdict=PASS
+Q_EVENT scenario=fixed index=7 time=255 value=1 delta_ns=40 en=1
+CHECK name=fixed_event_7_interval_ns actual=40 expected=40 verdict=PASS
+FULL_PERIOD scenario=fixed index=3 high_ns=40 period_ns=80 duty_pct=50.000
+CHECK name=fixed_period_3_high_ns actual=40 expected=40 verdict=PASS
+CHECK name=fixed_period_3_ns actual=80 expected=80 verdict=PASS
+Q_EVENT scenario=fixed index=8 time=295 value=0 delta_ns=40 en=1
+CHECK name=fixed_event_8_interval_ns actual=40 expected=40 verdict=PASS
+Q_EVENT scenario=fixed index=9 time=335 value=1 delta_ns=40 en=1
+CHECK name=fixed_event_9_interval_ns actual=40 expected=40 verdict=PASS
+FULL_PERIOD scenario=fixed index=4 high_ns=40 period_ns=80 duty_pct=50.000
+CHECK name=fixed_period_4_high_ns actual=40 expected=40 verdict=PASS
+CHECK name=fixed_period_4_ns actual=80 expected=80 verdict=PASS
+CHECK name=q_events actual=9 expected=9 verdict=PASS
+CHECK name=event_intervals actual=8 expected=8 verdict=PASS
+CHECK name=high_samples actual=18 expected=18 verdict=PASS
+CHECK name=sample_count actual=34 expected=34 verdict=PASS
+CHECK name=complete_periods actual=4 expected=4 verdict=PASS
+CHECK name=glitch_events actual=0 expected=0 verdict=PASS
+CHECK name=hold_window_events actual=0 expected=0 verdict=PASS
+CHECK name=unknown_events actual=0 expected=0 verdict=PASS
+METRIC scenario=fixed window_start_ns=15 window_stop_ns=355 events=9 event_intervals=8 min_interval_ns=40 max_interval_ns=40 mean_interval_ns=40.000 high_samples=18 samples=34 level_duty_pct=52.941 complete_periods=4 complete_period_high_ns=40 complete_period_ns=80 complete_period_duty_pct=50.000 glitch_events=0 hold_window_events=0
+TEST_PASS scenario=fixed checks=24 errors=0 final_time=356
+tb_tff_enable.sv:230: $finish called at 356000 (1ps)
