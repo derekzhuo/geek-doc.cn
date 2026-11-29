@@ -1,0 +1,168 @@
+COMMAND: make run
++ iverilog -g2012 -Wall -s tb_updown_counter -Ptb_updown_counter.SATURATE=0 -o build/wrap.vvp updown_counter.sv tb_updown_counter.sv
++ vvp build/wrap.vvp +VECTORS=vectors.txt +TRACE=build/wrap.trace
+TRACE_DONE spec=wrap steps=49 path=build/wrap.trace
+tb_updown_counter.sv:77: $finish called at 495001 (1ps)
++ iverilog -g2012 -Wall -s tb_updown_counter -Ptb_updown_counter.SATURATE=1 -o build/saturation.vvp updown_counter.sv tb_updown_counter.sv
++ vvp build/saturation.vvp +VECTORS=vectors.txt +TRACE=build/saturation.trace
+TRACE_DONE spec=saturation steps=49 path=build/saturation.trace
+tb_updown_counter.sv:77: $finish called at 495001 (1ps)
++ python3 reference_check.py --spec wrap --vectors vectors.txt --trace build/wrap.trace
+STEP spec=wrap step=1 time_ns=15 tag=reset_initial rst_n=0 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=2 time_ns=25 tag=reset_release_disabled rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=3 time_ns=35 tag=disabled_down_at_zero rst_n=1 en=0 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=4 time_ns=45 tag=up_from_zero rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=5 time_ns=55 tag=reverse_to_zero rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=6 time_ns=65 tag=down_at_zero rst_n=1 en=1 dir_up=0 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=7 time_ns=75 tag=reverse_from_zero rst_n=1 en=1 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=8 time_ns=85 tag=reverse_after_boundary rst_n=1 en=1 dir_up=0 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=9 time_ns=95 tag=disabled_after_boundary rst_n=1 en=0 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=10 time_ns=105 tag=disabled_before_reset rst_n=1 en=0 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=11 time_ns=115 tag=reset_priority_over_down rst_n=0 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=12 time_ns=125 tag=reset_release_hold rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=13 time_ns=135 tag=climb_01 rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=14 time_ns=145 tag=climb_02 rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=wrap step=15 time_ns=155 tag=climb_03 rst_n=1 en=1 dir_up=1 expected=3 actual=3 verdict=PASS
+STEP spec=wrap step=16 time_ns=165 tag=climb_04 rst_n=1 en=1 dir_up=1 expected=4 actual=4 verdict=PASS
+STEP spec=wrap step=17 time_ns=175 tag=climb_05 rst_n=1 en=1 dir_up=1 expected=5 actual=5 verdict=PASS
+STEP spec=wrap step=18 time_ns=185 tag=climb_06 rst_n=1 en=1 dir_up=1 expected=6 actual=6 verdict=PASS
+STEP spec=wrap step=19 time_ns=195 tag=climb_07 rst_n=1 en=1 dir_up=1 expected=7 actual=7 verdict=PASS
+STEP spec=wrap step=20 time_ns=205 tag=climb_08 rst_n=1 en=1 dir_up=1 expected=8 actual=8 verdict=PASS
+STEP spec=wrap step=21 time_ns=215 tag=climb_09 rst_n=1 en=1 dir_up=1 expected=9 actual=9 verdict=PASS
+STEP spec=wrap step=22 time_ns=225 tag=climb_10 rst_n=1 en=1 dir_up=1 expected=10 actual=10 verdict=PASS
+STEP spec=wrap step=23 time_ns=235 tag=climb_11 rst_n=1 en=1 dir_up=1 expected=11 actual=11 verdict=PASS
+STEP spec=wrap step=24 time_ns=245 tag=climb_12 rst_n=1 en=1 dir_up=1 expected=12 actual=12 verdict=PASS
+STEP spec=wrap step=25 time_ns=255 tag=climb_13 rst_n=1 en=1 dir_up=1 expected=13 actual=13 verdict=PASS
+STEP spec=wrap step=26 time_ns=265 tag=climb_14 rst_n=1 en=1 dir_up=1 expected=14 actual=14 verdict=PASS
+STEP spec=wrap step=27 time_ns=275 tag=climb_15 rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=28 time_ns=285 tag=disabled_down_at_max rst_n=1 en=0 dir_up=0 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=29 time_ns=295 tag=up_at_max rst_n=1 en=1 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=30 time_ns=305 tag=reverse_from_max rst_n=1 en=1 dir_up=0 expected=15 actual=15 verdict=PASS
+STEP spec=wrap step=31 time_ns=315 tag=reverse_after_max rst_n=1 en=1 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=32 time_ns=325 tag=reset_before_jitter rst_n=0 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=33 time_ns=335 tag=jitter_01_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=34 time_ns=345 tag=jitter_02_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=35 time_ns=355 tag=jitter_03_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=36 time_ns=365 tag=jitter_04_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=wrap step=37 time_ns=375 tag=jitter_05_down rst_n=1 en=1 dir_up=0 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=38 time_ns=385 tag=jitter_06_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=39 time_ns=395 tag=jitter_07_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=40 time_ns=405 tag=jitter_08_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=41 time_ns=415 tag=jitter_09_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=42 time_ns=425 tag=jitter_10_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=wrap step=43 time_ns=435 tag=jitter_11_down rst_n=1 en=1 dir_up=0 expected=1 actual=1 verdict=PASS
+STEP spec=wrap step=44 time_ns=445 tag=jitter_12_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=wrap step=45 time_ns=455 tag=disabled_freeze_interior rst_n=1 en=0 dir_up=0 expected=2 actual=2 verdict=PASS
+STEP spec=wrap step=46 time_ns=465 tag=reset_while_enabled rst_n=0 en=1 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=47 time_ns=475 tag=reset_stays_low rst_n=0 en=0 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=48 time_ns=485 tag=reset_release_no_ghost rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=wrap step=49 time_ns=495 tag=first_count_after_reset rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+TEST_PASS spec=wrap checks=55 errors=0 wrap_events=6 saturation_holds=0
++ python3 reference_check.py --spec saturation --vectors vectors.txt --trace build/saturation.trace
+STEP spec=saturation step=1 time_ns=15 tag=reset_initial rst_n=0 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=2 time_ns=25 tag=reset_release_disabled rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=3 time_ns=35 tag=disabled_down_at_zero rst_n=1 en=0 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=4 time_ns=45 tag=up_from_zero rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=5 time_ns=55 tag=reverse_to_zero rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=6 time_ns=65 tag=down_at_zero rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=7 time_ns=75 tag=reverse_from_zero rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=8 time_ns=85 tag=reverse_after_boundary rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=9 time_ns=95 tag=disabled_after_boundary rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=10 time_ns=105 tag=disabled_before_reset rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=11 time_ns=115 tag=reset_priority_over_down rst_n=0 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=12 time_ns=125 tag=reset_release_hold rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=13 time_ns=135 tag=climb_01 rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=14 time_ns=145 tag=climb_02 rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=15 time_ns=155 tag=climb_03 rst_n=1 en=1 dir_up=1 expected=3 actual=3 verdict=PASS
+STEP spec=saturation step=16 time_ns=165 tag=climb_04 rst_n=1 en=1 dir_up=1 expected=4 actual=4 verdict=PASS
+STEP spec=saturation step=17 time_ns=175 tag=climb_05 rst_n=1 en=1 dir_up=1 expected=5 actual=5 verdict=PASS
+STEP spec=saturation step=18 time_ns=185 tag=climb_06 rst_n=1 en=1 dir_up=1 expected=6 actual=6 verdict=PASS
+STEP spec=saturation step=19 time_ns=195 tag=climb_07 rst_n=1 en=1 dir_up=1 expected=7 actual=7 verdict=PASS
+STEP spec=saturation step=20 time_ns=205 tag=climb_08 rst_n=1 en=1 dir_up=1 expected=8 actual=8 verdict=PASS
+STEP spec=saturation step=21 time_ns=215 tag=climb_09 rst_n=1 en=1 dir_up=1 expected=9 actual=9 verdict=PASS
+STEP spec=saturation step=22 time_ns=225 tag=climb_10 rst_n=1 en=1 dir_up=1 expected=10 actual=10 verdict=PASS
+STEP spec=saturation step=23 time_ns=235 tag=climb_11 rst_n=1 en=1 dir_up=1 expected=11 actual=11 verdict=PASS
+STEP spec=saturation step=24 time_ns=245 tag=climb_12 rst_n=1 en=1 dir_up=1 expected=12 actual=12 verdict=PASS
+STEP spec=saturation step=25 time_ns=255 tag=climb_13 rst_n=1 en=1 dir_up=1 expected=13 actual=13 verdict=PASS
+STEP spec=saturation step=26 time_ns=265 tag=climb_14 rst_n=1 en=1 dir_up=1 expected=14 actual=14 verdict=PASS
+STEP spec=saturation step=27 time_ns=275 tag=climb_15 rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=28 time_ns=285 tag=disabled_down_at_max rst_n=1 en=0 dir_up=0 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=29 time_ns=295 tag=up_at_max rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=30 time_ns=305 tag=reverse_from_max rst_n=1 en=1 dir_up=0 expected=14 actual=14 verdict=PASS
+STEP spec=saturation step=31 time_ns=315 tag=reverse_after_max rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=32 time_ns=325 tag=reset_before_jitter rst_n=0 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=33 time_ns=335 tag=jitter_01_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=34 time_ns=345 tag=jitter_02_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=35 time_ns=355 tag=jitter_03_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=36 time_ns=365 tag=jitter_04_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=37 time_ns=375 tag=jitter_05_down rst_n=1 en=1 dir_up=0 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=38 time_ns=385 tag=jitter_06_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=39 time_ns=395 tag=jitter_07_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=40 time_ns=405 tag=jitter_08_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=41 time_ns=415 tag=jitter_09_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=42 time_ns=425 tag=jitter_10_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=43 time_ns=435 tag=jitter_11_down rst_n=1 en=1 dir_up=0 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=44 time_ns=445 tag=jitter_12_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=45 time_ns=455 tag=disabled_freeze_interior rst_n=1 en=0 dir_up=0 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=46 time_ns=465 tag=reset_while_enabled rst_n=0 en=1 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=47 time_ns=475 tag=reset_stays_low rst_n=0 en=0 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=48 time_ns=485 tag=reset_release_no_ghost rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=49 time_ns=495 tag=first_count_after_reset rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+TEST_PASS spec=saturation checks=55 errors=0 wrap_events=0 saturation_holds=2
++ iverilog -g2012 -Wall -s tb_updown_counter -Ptb_updown_counter.SATURATE=1 -o build/fault_saturation.vvp -DBUG_SATURATION_STICKS_ON_REVERSE updown_counter.sv tb_updown_counter.sv
++ vvp build/fault_saturation.vvp +VECTORS=vectors.txt +TRACE=build/fault_saturation.trace
+TRACE_DONE spec=saturation steps=49 path=build/fault_saturation.trace
+tb_updown_counter.sv:77: $finish called at 495001 (1ps)
++ python3 reference_check.py --spec saturation --vectors vectors.txt --trace build/fault_saturation.trace
+STEP spec=saturation step=1 time_ns=15 tag=reset_initial rst_n=0 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=2 time_ns=25 tag=reset_release_disabled rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=3 time_ns=35 tag=disabled_down_at_zero rst_n=1 en=0 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=4 time_ns=45 tag=up_from_zero rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=5 time_ns=55 tag=reverse_to_zero rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=6 time_ns=65 tag=down_at_zero rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=7 time_ns=75 tag=reverse_from_zero rst_n=1 en=1 dir_up=1 expected=1 actual=0 verdict=FAIL
+STEP spec=saturation step=8 time_ns=85 tag=reverse_after_boundary rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=9 time_ns=95 tag=disabled_after_boundary rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=10 time_ns=105 tag=disabled_before_reset rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=11 time_ns=115 tag=reset_priority_over_down rst_n=0 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=12 time_ns=125 tag=reset_release_hold rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=13 time_ns=135 tag=climb_01 rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=14 time_ns=145 tag=climb_02 rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=15 time_ns=155 tag=climb_03 rst_n=1 en=1 dir_up=1 expected=3 actual=3 verdict=PASS
+STEP spec=saturation step=16 time_ns=165 tag=climb_04 rst_n=1 en=1 dir_up=1 expected=4 actual=4 verdict=PASS
+STEP spec=saturation step=17 time_ns=175 tag=climb_05 rst_n=1 en=1 dir_up=1 expected=5 actual=5 verdict=PASS
+STEP spec=saturation step=18 time_ns=185 tag=climb_06 rst_n=1 en=1 dir_up=1 expected=6 actual=6 verdict=PASS
+STEP spec=saturation step=19 time_ns=195 tag=climb_07 rst_n=1 en=1 dir_up=1 expected=7 actual=7 verdict=PASS
+STEP spec=saturation step=20 time_ns=205 tag=climb_08 rst_n=1 en=1 dir_up=1 expected=8 actual=8 verdict=PASS
+STEP spec=saturation step=21 time_ns=215 tag=climb_09 rst_n=1 en=1 dir_up=1 expected=9 actual=9 verdict=PASS
+STEP spec=saturation step=22 time_ns=225 tag=climb_10 rst_n=1 en=1 dir_up=1 expected=10 actual=10 verdict=PASS
+STEP spec=saturation step=23 time_ns=235 tag=climb_11 rst_n=1 en=1 dir_up=1 expected=11 actual=11 verdict=PASS
+STEP spec=saturation step=24 time_ns=245 tag=climb_12 rst_n=1 en=1 dir_up=1 expected=12 actual=12 verdict=PASS
+STEP spec=saturation step=25 time_ns=255 tag=climb_13 rst_n=1 en=1 dir_up=1 expected=13 actual=13 verdict=PASS
+STEP spec=saturation step=26 time_ns=265 tag=climb_14 rst_n=1 en=1 dir_up=1 expected=14 actual=14 verdict=PASS
+STEP spec=saturation step=27 time_ns=275 tag=climb_15 rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=28 time_ns=285 tag=disabled_down_at_max rst_n=1 en=0 dir_up=0 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=29 time_ns=295 tag=up_at_max rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=30 time_ns=305 tag=reverse_from_max rst_n=1 en=1 dir_up=0 expected=14 actual=15 verdict=FAIL
+STEP spec=saturation step=31 time_ns=315 tag=reverse_after_max rst_n=1 en=1 dir_up=1 expected=15 actual=15 verdict=PASS
+STEP spec=saturation step=32 time_ns=325 tag=reset_before_jitter rst_n=0 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=33 time_ns=335 tag=jitter_01_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=34 time_ns=345 tag=jitter_02_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=35 time_ns=355 tag=jitter_03_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=36 time_ns=365 tag=jitter_04_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=37 time_ns=375 tag=jitter_05_down rst_n=1 en=1 dir_up=0 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=38 time_ns=385 tag=jitter_06_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=39 time_ns=395 tag=jitter_07_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=40 time_ns=405 tag=jitter_08_down rst_n=1 en=1 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=41 time_ns=415 tag=jitter_09_up rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=42 time_ns=425 tag=jitter_10_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=43 time_ns=435 tag=jitter_11_down rst_n=1 en=1 dir_up=0 expected=1 actual=1 verdict=PASS
+STEP spec=saturation step=44 time_ns=445 tag=jitter_12_up rst_n=1 en=1 dir_up=1 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=45 time_ns=455 tag=disabled_freeze_interior rst_n=1 en=0 dir_up=0 expected=2 actual=2 verdict=PASS
+STEP spec=saturation step=46 time_ns=465 tag=reset_while_enabled rst_n=0 en=1 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=47 time_ns=475 tag=reset_stays_low rst_n=0 en=0 dir_up=0 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=48 time_ns=485 tag=reset_release_no_ghost rst_n=1 en=0 dir_up=1 expected=0 actual=0 verdict=PASS
+STEP spec=saturation step=49 time_ns=495 tag=first_count_after_reset rst_n=1 en=1 dir_up=1 expected=1 actual=1 verdict=PASS
+TEST_FAIL spec=saturation checks=55 errors=2 wrap_events=0 saturation_holds=2
+EXPECTED_FAULT_CONFIRMED raw_exit=1 checks=55 errors=2 first=step7_reverse_from_zero second=step30_reverse_from_max
+ALL_PASS normal_specs=2 normal_checks=110 fault_checks=55 fault_errors=2
