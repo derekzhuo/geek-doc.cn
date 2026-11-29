@@ -52,7 +52,10 @@ grep -F 'RESULT: FAIL' results/fault.log >/dev/null
 grep -F 'SUMMARY events=8 resolved=4 unresolved=4 second_determinate=4 second_indeterminate=4 direct_determinate=4 direct_indeterminate=4 checks=96 errors=0' results/recovery.log >/dev/null
 grep -F 'RESULT: PASS' results/recovery.log >/dev/null
 
-cat results/normal.log results/fault.log results/recovery.log > results/run.log
+{
+    printf '%s\n' 'make run'
+    cat results/normal.log results/fault.log results/recovery.log
+} > results/run.log
 printf 'NORMAL: 8 vectors, 96 checks, errors=0\n'
 printf 'FAULT: bypass caught by 20 checks, original vvp exit=%s\n' "$fault_status"
 printf 'RECOVERY: same 8 vectors, 96 checks, errors=0\n'
