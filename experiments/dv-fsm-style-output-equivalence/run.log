@@ -1,0 +1,31 @@
+./run.sh
+iverilog -g2012 -Wall -s tb_style_equivalence -o build/normal.vvp fsm_one.v fsm_two.v fsm_three.v tb_style_equivalence.v
+vvp build/normal.vvp
+SUMMARY normal: cycles=24 checks=216 mismatches=0 PASS
+tb_style_equivalence.v:114: $finish called at 266000 (1ps)
+iverilog -g2012 -Wall -DINJECT_MISSING_DEFAULT -s tb_style_equivalence -o build/fault.vvp fsm_one.v fsm_two.v fsm_three_fault.v tb_style_equivalence.v
+vvp build/fault.vvp
+MISMATCH cycle=8 point=one-three-state expected=01 observed=10
+DIAG fault: missing hold default reuses stale DONE next-state value in WAIT
+MISMATCH cycle=8 point=one-three-busy expected=01 observed=00
+MISMATCH cycle=8 point=one-three-done expected=00 observed=01
+MISMATCH cycle=8 point=two-three-state expected=01 observed=10
+MISMATCH cycle=8 point=two-three-busy expected=01 observed=00
+MISMATCH cycle=8 point=two-three-done expected=00 observed=01
+MISMATCH cycle=9 point=one-three-state expected=10 observed=00
+MISMATCH cycle=9 point=one-three-done expected=01 observed=00
+MISMATCH cycle=9 point=two-three-state expected=10 observed=00
+MISMATCH cycle=9 point=two-three-done expected=01 observed=00
+MISMATCH cycle=10 point=one-three-state expected=00 observed=01
+MISMATCH cycle=10 point=one-three-busy expected=00 observed=01
+MISMATCH cycle=10 point=two-three-state expected=00 observed=01
+MISMATCH cycle=10 point=two-three-busy expected=00 observed=01
+MISMATCH cycle=11 point=one-three-state expected=00 observed=10
+MISMATCH cycle=11 point=one-three-done expected=00 observed=01
+MISMATCH cycle=11 point=two-three-state expected=00 observed=10
+MISMATCH cycle=11 point=two-three-done expected=00 observed=01
+SUMMARY fault-injection: cycles=24 checks=216 mismatches=18 FAIL
+FATAL: tb_style_equivalence.v:106: expected injected fault was detected
+       Time: 266000  Scope: tb_style_equivalence
+RAW fault vvp exit=1 (nonzero required)
+SUMMARY regression: normal=PASS fault_detected=PASS raw_fault_vvp=1 PASS
