@@ -19,27 +19,27 @@ expect_redefinition() {
     "$CXX" "${FLAGS[@]}" "$source" -o ".build/$name" >"results/$name.log" 2>&1
     local rc=$?
     printf '[%s] compile_rc=%d\n' "$name" "$rc"
-    if [[ $rc -eq 0 ]]; then
-        printf 'FAIL: %s unexpectedly compiled\n' "$name"
+    if [[ $rc -ne 1 ]]; then
+        printf 'FAIL: %s expected compile_rc=1, got %d\n' "$name" "$rc"
         failures=$((failures + 1))
         return
     fi
-    if ! grep -Fq "$expected_error" "results/$name.log" ||
-        ! grep -Fq "$expected_previous" "results/$name.log" ||
+    if ! grep -Fqx "$expected_error" "results/$name.log" ||
+        ! grep -Fqx "$expected_previous" "results/$name.log" ||
         [[ $(grep -c 'error:' "results/$name.log") -ne 1 ]]; then
         printf 'FAIL: %s has unexpected diagnostics\n' "$name"
         failures=$((failures + 1))
         return
     fi
-    grep -m1 'error:.*macro redefined' "results/$name.log"
+    grep -Fm1 'error:' "results/$name.log"
 }
 
 expect_redefinition order-vendor-first src/order_vendor_first.cpp \
-    'include/project/project_config.hpp:4:9: error' \
-    'include/vendor/eda_vendor.hpp:5:9: note'
+    "include/project/project_config.hpp:4:9: error: 'EDA_MAX_CHANNELS' macro redefined [-Werror,-Wmacro-redefined]" \
+    'include/vendor/eda_vendor.hpp:5:9: note: previous definition is here'
 expect_redefinition order-project-first src/order_project_first.cpp \
-    'include/vendor/eda_vendor.hpp:5:9: error' \
-    'include/project/project_config.hpp:4:9: note'
+    "include/vendor/eda_vendor.hpp:5:9: error: 'EDA_MAX_CHANNELS' macro redefined [-Werror,-Wmacro-redefined]" \
+    'include/project/project_config.hpp:4:9: note: previous definition is here'
 
 if ! "$CXX" "${FLAGS[@]}" src/undef_boundary.cpp -o .build/undef_boundary >results/undef-build.log 2>&1; then
     printf 'FAIL: undef build\n'
