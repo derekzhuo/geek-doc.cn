@@ -1,0 +1,62 @@
+COMMAND: iverilog -V
+Icarus Verilog version 13.0 (stable) (v13_0)
+COMMAND: make normal
+iverilog -g2012 -Wall -s tb_dff_sampling -o build/normal.vvp dff_sampling.sv tb_dff_sampling.sv
+VCD info: dumpfile results/normal.vcd opened for output.
+DRIVE mode=before_edge time=2 ns d=1
+CLK_EDGE count=1 time=5 ns d_at_active=1
+Q_EVENT id=1 time=5 ns q=1
+CHECK id=1 name=before_edge_capture time=6 ns expected_q=1 actual_q=1 expected_edges=1 actual_edges=1 expected_events=1 actual_events=1 expected_event_time=5 ns actual_event_time=5 ns verdict=PASS
+CLK_EDGE count=2 time=15 ns d_at_active=1
+SAME_EDGE_STROBE time=15 ns d_after_nba=0 q_after_nba=1
+CHECK id=2 name=same_edge_nba_old_sample time=16 ns expected_q=1 actual_q=1 expected_edges=2 actual_edges=2 expected_events=1 actual_events=1 expected_event_time=5 ns actual_event_time=5 ns verdict=PASS
+CLK_EDGE count=3 time=25 ns d_at_active=0
+Q_EVENT id=2 time=25 ns q=0
+CHECK id=3 name=same_edge_value_next_capture time=26 ns expected_q=0 actual_q=0 expected_edges=3 actual_edges=3 expected_events=2 actual_events=2 expected_event_time=25 ns actual_event_time=25 ns verdict=PASS
+CLK_EDGE count=4 time=35 ns d_at_active=0
+DRIVE mode=after_edge time=36 ns d=1
+CHECK id=4 name=after_edge_holds_until_next time=37 ns expected_q=0 actual_q=0 expected_edges=4 actual_edges=4 expected_events=2 actual_events=2 expected_event_time=25 ns actual_event_time=25 ns verdict=PASS
+CLK_EDGE count=5 time=45 ns d_at_active=1
+Q_EVENT id=3 time=45 ns q=1
+CHECK id=5 name=after_edge_next_capture time=46 ns expected_q=1 actual_q=1 expected_edges=5 actual_edges=5 expected_events=3 actual_events=3 expected_event_time=45 ns actual_event_time=45 ns verdict=PASS
+DRIVE mode=opposite_edge time=50 ns d=0
+CHECK id=6 name=opposite_edge_no_early_capture time=51 ns expected_q=1 actual_q=1 expected_edges=5 actual_edges=5 expected_events=3 actual_events=3 expected_event_time=45 ns actual_event_time=45 ns verdict=PASS
+CLK_EDGE count=6 time=55 ns d_at_active=0
+Q_EVENT id=4 time=55 ns q=0
+CHECK id=7 name=opposite_edge_next_capture time=56 ns expected_q=0 actual_q=0 expected_edges=6 actual_edges=6 expected_events=4 actual_events=4 expected_event_time=55 ns actual_event_time=55 ns verdict=PASS
+TEST_PASS checks=7 errors=0 final_edges=6 final_q_events=4 final_time=61 ns
+tb_dff_sampling.sv:125: $finish called at 61000 (1ps)
+NORMAL_VVP_EXIT_CODE=0
+NORMAL_MAKE_EXIT_CODE=0
+COMMAND: make fault
+iverilog -g2012 -Wall -DBUG_SAMPLE_NEGEDGE -s tb_dff_sampling -o build/fault.vvp dff_sampling.sv tb_dff_sampling.sv
+VCD info: dumpfile results/fault.vcd opened for output.
+Q_EVENT id=1 time=0 ns q=0
+DRIVE mode=before_edge time=2 ns d=1
+CLK_EDGE count=1 time=5 ns d_at_active=1
+CHECK id=1 name=before_edge_capture time=6 ns expected_q=1 actual_q=0 expected_edges=1 actual_edges=1 expected_events=1 actual_events=1 expected_event_time=5 ns actual_event_time=0 ns verdict=FAIL
+Q_EVENT id=2 time=10 ns q=1
+CLK_EDGE count=2 time=15 ns d_at_active=1
+SAME_EDGE_STROBE time=15 ns d_after_nba=0 q_after_nba=1
+CHECK id=2 name=same_edge_nba_old_sample time=16 ns expected_q=1 actual_q=1 expected_edges=2 actual_edges=2 expected_events=1 actual_events=2 expected_event_time=5 ns actual_event_time=10 ns verdict=FAIL
+Q_EVENT id=3 time=20 ns q=0
+CLK_EDGE count=3 time=25 ns d_at_active=0
+CHECK id=3 name=same_edge_value_next_capture time=26 ns expected_q=0 actual_q=0 expected_edges=3 actual_edges=3 expected_events=2 actual_events=3 expected_event_time=25 ns actual_event_time=20 ns verdict=FAIL
+CLK_EDGE count=4 time=35 ns d_at_active=0
+DRIVE mode=after_edge time=36 ns d=1
+CHECK id=4 name=after_edge_holds_until_next time=37 ns expected_q=0 actual_q=0 expected_edges=4 actual_edges=4 expected_events=2 actual_events=3 expected_event_time=25 ns actual_event_time=20 ns verdict=FAIL
+Q_EVENT id=4 time=40 ns q=1
+CLK_EDGE count=5 time=45 ns d_at_active=1
+CHECK id=5 name=after_edge_next_capture time=46 ns expected_q=1 actual_q=1 expected_edges=5 actual_edges=5 expected_events=3 actual_events=4 expected_event_time=45 ns actual_event_time=40 ns verdict=FAIL
+DRIVE mode=opposite_edge time=50 ns d=0
+Q_EVENT id=5 time=50 ns q=0
+CHECK id=6 name=opposite_edge_no_early_capture time=51 ns expected_q=1 actual_q=0 expected_edges=5 actual_edges=5 expected_events=3 actual_events=5 expected_event_time=45 ns actual_event_time=50 ns verdict=FAIL
+CLK_EDGE count=6 time=55 ns d_at_active=0
+CHECK id=7 name=opposite_edge_next_capture time=56 ns expected_q=0 actual_q=0 expected_edges=6 actual_edges=6 expected_events=4 actual_events=5 expected_event_time=55 ns actual_event_time=50 ns verdict=FAIL
+TEST_FAIL checks=7 errors=7 final_edges=6 final_q_events=5 final_time=61 ns
+FATAL: tb_dff_sampling.sv:129: sampling schedule self-check failed
+       Time: 61000  Scope: tb_dff_sampling
+FAULT_VVP_EXIT_CODE=1
+FAULT_MUTATION_CAUGHT=yes
+FAULT_EXPECTED_FAILURE_TARGET_EXIT_CODE=0
+REGRESSION_EXIT_CODE=0

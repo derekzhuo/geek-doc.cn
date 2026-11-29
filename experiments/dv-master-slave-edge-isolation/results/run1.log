@@ -1,0 +1,165 @@
+COMMAND=make run
+ROOT=$ROOT
+DATE=2026-11-30
+MODEL=zero-delay behavioral latches; timescale=1ns/1ps
+COMMAND=iverilog -V
+Icarus Verilog version 13.0 (stable) (v13_0)
+
+Copyright (c) 2000-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Preprocessor version 13.0 (stable) (v13_0)
+
+Copyright (c) 1999-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Parser/Elaborator version 13.0 (stable) (v13_0)
+
+Copyright (c) 1998-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+ FLAGS DLL vvp.tgt
+vvp.tgt: Icarus Verilog VVP Code Generator 13.0 (stable) (v13_0)
+
+Copyright (c) 2001-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+COMMAND=vvp -V
+Icarus Verilog runtime version 13.0 (stable) (v13_0)
+
+Copyright (c) 2001-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+COMMAND=iverilog -g2012 -Wall -s tb_master_slave -o build/normal.vvp master_slave_ff.sv tb_master_slave.sv
+NORMAL_COMPILE_EXIT_CODE=0
+COMMAND=vvp build/normal.vvp +VCD=results/normal.vcd
+VCD info: dumpfile results/normal.vcd opened for output.
+M_EVENT id=1 time=0 m=0
+M_EVENT id=2 time=2 m=1
+CHECK id=1 name=low_master_follows check_time=3 expected_m=1 actual_m=1 expected_q=x actual_q=x expected_m_time=2 last_m_event_time=2 expected_q_time=0 last_q_event_time=0 expected_m_events=2 actual_m_events=2 expected_q_events=0 actual_q_events=0 verdict=PASS
+Q_EVENT id=1 time=4 q=1
+CHECK id=2 name=first_rising_capture check_time=5 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=2 last_m_event_time=2 expected_q_time=4 last_q_event_time=4 expected_m_events=2 actual_m_events=2 expected_q_events=1 actual_q_events=1 verdict=PASS
+CHECK id=3 name=falling_edge_holds_q check_time=7 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=2 last_m_event_time=2 expected_q_time=4 last_q_event_time=4 expected_m_events=2 actual_m_events=2 expected_q_events=1 actual_q_events=1 verdict=PASS
+M_EVENT id=3 time=8 m=0
+CHECK id=4 name=next_value_only_in_m check_time=9 expected_m=0 actual_m=0 expected_q=1 actual_q=1 expected_m_time=8 last_m_event_time=8 expected_q_time=4 last_q_event_time=4 expected_m_events=3 actual_m_events=3 expected_q_events=1 actual_q_events=1 verdict=PASS
+Q_EVENT id=2 time=10 q=0
+CHECK id=5 name=target_rising_capture check_time=11 expected_m=0 actual_m=0 expected_q=0 actual_q=0 expected_m_time=8 last_m_event_time=8 expected_q_time=10 last_q_event_time=10 expected_m_events=3 actual_m_events=3 expected_q_events=2 actual_q_events=2 verdict=PASS
+CHECK id=6 name=high_input_isolated check_time=13 expected_m=0 actual_m=0 expected_q=0 actual_q=0 expected_m_time=8 last_m_event_time=8 expected_q_time=10 last_q_event_time=10 expected_m_events=3 actual_m_events=3 expected_q_events=2 actual_q_events=2 verdict=PASS
+M_EVENT id=4 time=14 m=1
+M_EVENT id=5 time=16 m=0
+M_EVENT id=6 time=18 m=1
+CHECK id=7 name=low_changes_do_not_touch_q check_time=19 expected_m=1 actual_m=1 expected_q=0 actual_q=0 expected_m_time=18 last_m_event_time=18 expected_q_time=10 last_q_event_time=10 expected_m_events=6 actual_m_events=6 expected_q_events=2 actual_q_events=2 verdict=PASS
+Q_EVENT id=3 time=20 q=1
+CHECK id=8 name=second_rising_capture check_time=21 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=18 last_m_event_time=18 expected_q_time=20 last_q_event_time=20 expected_m_events=6 actual_m_events=6 expected_q_events=3 actual_q_events=3 verdict=PASS
+CHECK id=9 name=high_change_leaves_both check_time=23 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=18 last_m_event_time=18 expected_q_time=20 last_q_event_time=20 expected_m_events=6 actual_m_events=6 expected_q_events=3 actual_q_events=3 verdict=PASS
+M_EVENT id=7 time=24 m=0
+M_EVENT id=8 time=26 m=1
+CHECK id=10 name=second_low_q_hold check_time=27 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=26 last_m_event_time=26 expected_q_time=20 last_q_event_time=20 expected_m_events=8 actual_m_events=8 expected_q_events=3 actual_q_events=3 verdict=PASS
+CHECK id=11 name=same_value_adds_no_q_event check_time=29 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=26 last_m_event_time=26 expected_q_time=20 last_q_event_time=20 expected_m_events=8 actual_m_events=8 expected_q_events=3 actual_q_events=3 verdict=PASS
+CHECK id=12 name=second_high_isolation check_time=31 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=26 last_m_event_time=26 expected_q_time=20 last_q_event_time=20 expected_m_events=8 actual_m_events=8 expected_q_events=3 actual_q_events=3 verdict=PASS
+M_EVENT id=9 time=32 m=0
+M_EVENT id=10 time=34 m=1
+CHECK id=13 name=final_low_hold check_time=35 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=34 last_m_event_time=34 expected_q_time=20 last_q_event_time=20 expected_m_events=10 actual_m_events=10 expected_q_events=3 actual_q_events=3 verdict=PASS
+CHECK id=14 name=final_edge_keeps_history check_time=37 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=34 last_m_event_time=34 expected_q_time=20 last_q_event_time=20 expected_m_events=10 actual_m_events=10 expected_q_events=3 actual_q_events=3 verdict=PASS
+TEST_PASS checks=14 errors=0 final_time=37
+tb_master_slave.sv:130: $finish called at 37000 (1ps)
+NORMAL_VVP_EXIT_CODE=0
+COMMAND=iverilog -g2012 -Wall -DBUG_REVERSED_PHASE -s tb_master_slave -o build/fault.vvp master_slave_ff.sv tb_master_slave.sv
+FAULT_COMPILE_EXIT_CODE=0
+COMMAND=vvp build/fault.vvp +VCD=results/fault.vcd
+VCD info: dumpfile results/fault.vcd opened for output.
+CHECK id=1 name=low_master_follows check_time=3 expected_m=1 actual_m=x expected_q=x actual_q=x expected_m_time=2 last_m_event_time=0 expected_q_time=0 last_q_event_time=0 expected_m_events=2 actual_m_events=0 expected_q_events=0 actual_q_events=0 verdict=FAIL
+M_EVENT id=1 time=4 m=1
+CHECK id=2 name=first_rising_capture check_time=5 expected_m=1 actual_m=1 expected_q=1 actual_q=x expected_m_time=2 last_m_event_time=4 expected_q_time=4 last_q_event_time=0 expected_m_events=2 actual_m_events=1 expected_q_events=1 actual_q_events=0 verdict=FAIL
+Q_EVENT id=1 time=6 q=1
+CHECK id=3 name=falling_edge_holds_q check_time=7 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=2 last_m_event_time=4 expected_q_time=4 last_q_event_time=6 expected_m_events=2 actual_m_events=1 expected_q_events=1 actual_q_events=1 verdict=FAIL
+CHECK id=4 name=next_value_only_in_m check_time=9 expected_m=0 actual_m=1 expected_q=1 actual_q=1 expected_m_time=8 last_m_event_time=4 expected_q_time=4 last_q_event_time=6 expected_m_events=3 actual_m_events=1 expected_q_events=1 actual_q_events=1 verdict=FAIL
+M_EVENT id=2 time=10 m=0
+CHECK id=5 name=target_rising_capture check_time=11 expected_m=0 actual_m=0 expected_q=0 actual_q=1 expected_m_time=8 last_m_event_time=10 expected_q_time=10 last_q_event_time=6 expected_m_events=3 actual_m_events=2 expected_q_events=2 actual_q_events=1 verdict=FAIL
+M_EVENT id=3 time=12 m=1
+CHECK id=6 name=high_input_isolated check_time=13 expected_m=0 actual_m=1 expected_q=0 actual_q=1 expected_m_time=8 last_m_event_time=12 expected_q_time=10 last_q_event_time=6 expected_m_events=3 actual_m_events=3 expected_q_events=2 actual_q_events=1 verdict=FAIL
+CHECK id=7 name=low_changes_do_not_touch_q check_time=19 expected_m=1 actual_m=1 expected_q=0 actual_q=1 expected_m_time=18 last_m_event_time=12 expected_q_time=10 last_q_event_time=6 expected_m_events=6 actual_m_events=3 expected_q_events=2 actual_q_events=1 verdict=FAIL
+CHECK id=8 name=second_rising_capture check_time=21 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=18 last_m_event_time=12 expected_q_time=20 last_q_event_time=6 expected_m_events=6 actual_m_events=3 expected_q_events=3 actual_q_events=1 verdict=FAIL
+M_EVENT id=4 time=22 m=0
+CHECK id=9 name=high_change_leaves_both check_time=23 expected_m=1 actual_m=0 expected_q=1 actual_q=1 expected_m_time=18 last_m_event_time=22 expected_q_time=20 last_q_event_time=6 expected_m_events=6 actual_m_events=4 expected_q_events=3 actual_q_events=1 verdict=FAIL
+Q_EVENT id=2 time=24 q=0
+CHECK id=10 name=second_low_q_hold check_time=27 expected_m=1 actual_m=0 expected_q=1 actual_q=0 expected_m_time=26 last_m_event_time=22 expected_q_time=20 last_q_event_time=24 expected_m_events=8 actual_m_events=4 expected_q_events=3 actual_q_events=2 verdict=FAIL
+M_EVENT id=5 time=28 m=1
+CHECK id=11 name=same_value_adds_no_q_event check_time=29 expected_m=1 actual_m=1 expected_q=1 actual_q=0 expected_m_time=26 last_m_event_time=28 expected_q_time=20 last_q_event_time=24 expected_m_events=8 actual_m_events=5 expected_q_events=3 actual_q_events=2 verdict=FAIL
+M_EVENT id=6 time=30 m=0
+CHECK id=12 name=second_high_isolation check_time=31 expected_m=1 actual_m=0 expected_q=1 actual_q=0 expected_m_time=26 last_m_event_time=30 expected_q_time=20 last_q_event_time=24 expected_m_events=8 actual_m_events=6 expected_q_events=3 actual_q_events=2 verdict=FAIL
+CHECK id=13 name=final_low_hold check_time=35 expected_m=1 actual_m=0 expected_q=1 actual_q=0 expected_m_time=34 last_m_event_time=30 expected_q_time=20 last_q_event_time=24 expected_m_events=10 actual_m_events=6 expected_q_events=3 actual_q_events=2 verdict=FAIL
+M_EVENT id=7 time=36 m=1
+CHECK id=14 name=final_edge_keeps_history check_time=37 expected_m=1 actual_m=1 expected_q=1 actual_q=0 expected_m_time=34 last_m_event_time=36 expected_q_time=20 last_q_event_time=24 expected_m_events=10 actual_m_events=7 expected_q_events=3 actual_q_events=2 verdict=FAIL
+TEST_FAIL checks=14 errors=14 final_time=37
+FATAL: tb_master_slave.sv:133: master/slave timestamp self-check failed
+       Time: 37000  Scope: tb_master_slave
+FAULT_VVP_EXIT_CODE=1
+FAULT_MUTATION_CAUGHT=yes
+REGRESSION_PASS normal_exit=0 fault_exit=nonzero expected_failure_caught=yes
+MAKE_TARGET_EXIT_CODE=0

@@ -1,0 +1,27 @@
+VCD info: dumpfile results/fault.vcd opened for output.
+CHECK id=1 name=low_master_follows check_time=3 expected_m=1 actual_m=x expected_q=x actual_q=x expected_m_time=2 last_m_event_time=0 expected_q_time=0 last_q_event_time=0 expected_m_events=2 actual_m_events=0 expected_q_events=0 actual_q_events=0 verdict=FAIL
+M_EVENT id=1 time=4 m=1
+CHECK id=2 name=first_rising_capture check_time=5 expected_m=1 actual_m=1 expected_q=1 actual_q=x expected_m_time=2 last_m_event_time=4 expected_q_time=4 last_q_event_time=0 expected_m_events=2 actual_m_events=1 expected_q_events=1 actual_q_events=0 verdict=FAIL
+Q_EVENT id=1 time=6 q=1
+CHECK id=3 name=falling_edge_holds_q check_time=7 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=2 last_m_event_time=4 expected_q_time=4 last_q_event_time=6 expected_m_events=2 actual_m_events=1 expected_q_events=1 actual_q_events=1 verdict=FAIL
+CHECK id=4 name=next_value_only_in_m check_time=9 expected_m=0 actual_m=1 expected_q=1 actual_q=1 expected_m_time=8 last_m_event_time=4 expected_q_time=4 last_q_event_time=6 expected_m_events=3 actual_m_events=1 expected_q_events=1 actual_q_events=1 verdict=FAIL
+M_EVENT id=2 time=10 m=0
+CHECK id=5 name=target_rising_capture check_time=11 expected_m=0 actual_m=0 expected_q=0 actual_q=1 expected_m_time=8 last_m_event_time=10 expected_q_time=10 last_q_event_time=6 expected_m_events=3 actual_m_events=2 expected_q_events=2 actual_q_events=1 verdict=FAIL
+M_EVENT id=3 time=12 m=1
+CHECK id=6 name=high_input_isolated check_time=13 expected_m=0 actual_m=1 expected_q=0 actual_q=1 expected_m_time=8 last_m_event_time=12 expected_q_time=10 last_q_event_time=6 expected_m_events=3 actual_m_events=3 expected_q_events=2 actual_q_events=1 verdict=FAIL
+CHECK id=7 name=low_changes_do_not_touch_q check_time=19 expected_m=1 actual_m=1 expected_q=0 actual_q=1 expected_m_time=18 last_m_event_time=12 expected_q_time=10 last_q_event_time=6 expected_m_events=6 actual_m_events=3 expected_q_events=2 actual_q_events=1 verdict=FAIL
+CHECK id=8 name=second_rising_capture check_time=21 expected_m=1 actual_m=1 expected_q=1 actual_q=1 expected_m_time=18 last_m_event_time=12 expected_q_time=20 last_q_event_time=6 expected_m_events=6 actual_m_events=3 expected_q_events=3 actual_q_events=1 verdict=FAIL
+M_EVENT id=4 time=22 m=0
+CHECK id=9 name=high_change_leaves_both check_time=23 expected_m=1 actual_m=0 expected_q=1 actual_q=1 expected_m_time=18 last_m_event_time=22 expected_q_time=20 last_q_event_time=6 expected_m_events=6 actual_m_events=4 expected_q_events=3 actual_q_events=1 verdict=FAIL
+Q_EVENT id=2 time=24 q=0
+CHECK id=10 name=second_low_q_hold check_time=27 expected_m=1 actual_m=0 expected_q=1 actual_q=0 expected_m_time=26 last_m_event_time=22 expected_q_time=20 last_q_event_time=24 expected_m_events=8 actual_m_events=4 expected_q_events=3 actual_q_events=2 verdict=FAIL
+M_EVENT id=5 time=28 m=1
+CHECK id=11 name=same_value_adds_no_q_event check_time=29 expected_m=1 actual_m=1 expected_q=1 actual_q=0 expected_m_time=26 last_m_event_time=28 expected_q_time=20 last_q_event_time=24 expected_m_events=8 actual_m_events=5 expected_q_events=3 actual_q_events=2 verdict=FAIL
+M_EVENT id=6 time=30 m=0
+CHECK id=12 name=second_high_isolation check_time=31 expected_m=1 actual_m=0 expected_q=1 actual_q=0 expected_m_time=26 last_m_event_time=30 expected_q_time=20 last_q_event_time=24 expected_m_events=8 actual_m_events=6 expected_q_events=3 actual_q_events=2 verdict=FAIL
+CHECK id=13 name=final_low_hold check_time=35 expected_m=1 actual_m=0 expected_q=1 actual_q=0 expected_m_time=34 last_m_event_time=30 expected_q_time=20 last_q_event_time=24 expected_m_events=10 actual_m_events=6 expected_q_events=3 actual_q_events=2 verdict=FAIL
+M_EVENT id=7 time=36 m=1
+CHECK id=14 name=final_edge_keeps_history check_time=37 expected_m=1 actual_m=1 expected_q=1 actual_q=0 expected_m_time=34 last_m_event_time=36 expected_q_time=20 last_q_event_time=24 expected_m_events=10 actual_m_events=7 expected_q_events=3 actual_q_events=2 verdict=FAIL
+TEST_FAIL checks=14 errors=14 final_time=37
+FATAL: tb_master_slave.sv:133: master/slave timestamp self-check failed
+       Time: 37000  Scope: tb_master_slave
