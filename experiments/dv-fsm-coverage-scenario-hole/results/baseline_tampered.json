@@ -1,0 +1,85 @@
+{
+  "mode": "baseline",
+  "states": [
+    "BUSY",
+    "DONE",
+    "FAIL1",
+    "FAIL2",
+    "IDLE",
+    "RECOVER"
+  ],
+  "transitions": {
+    "BUSY->DONE": 1,
+    "BUSY->FAIL1": 3,
+    "DONE->IDLE": 4,
+    "FAIL1->DONE": 2,
+    "FAIL1->FAIL2": 2,
+    "FAIL2->IDLE": 1,
+    "FAIL2->RECOVER": 1,
+    "IDLE->BUSY": 4,
+    "IDLE->RECOVER": 1,
+    "RECOVER->DONE": 1,
+    "RECOVER->FAIL1": 1
+  },
+  "scenario": "double_fail_recover_success",
+  "scenario_pattern": [
+    "FAIL1",
+    "FAIL2",
+    "RECOVER",
+    "DONE"
+  ],
+  "scenario_hits": 1,
+  "vectors": [
+    {
+      "name": "normal",
+      "history": [
+        "IDLE",
+        "BUSY",
+        "DONE",
+        "IDLE"
+      ]
+    },
+    {
+      "name": "single_fail",
+      "history": [
+        "IDLE",
+        "BUSY",
+        "FAIL1",
+        "DONE",
+        "IDLE"
+      ]
+    },
+    {
+      "name": "double_fail_recovery_fails",
+      "history": [
+        "IDLE",
+        "BUSY",
+        "FAIL1",
+        "FAIL2",
+        "RECOVER",
+        "FAIL1",
+        "DONE",
+        "IDLE"
+      ]
+    },
+    {
+      "name": "maintenance_success",
+      "history": [
+        "IDLE",
+        "RECOVER",
+        "DONE",
+        "IDLE"
+      ]
+    },
+    {
+      "name": "double_fail_abort",
+      "history": [
+        "IDLE",
+        "BUSY",
+        "FAIL1",
+        "FAIL2",
+        "IDLE"
+      ]
+    }
+  ]
+}

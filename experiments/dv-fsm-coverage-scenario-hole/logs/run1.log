@@ -1,0 +1,122 @@
+bash run.sh
+/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/run.py:16: DeprecationWarning: Simulator.build *verilog_sources* parameter is deprecated. Use the language-agnostic *sources* parameter instead.
+  runner.build(
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/.venv/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796060899
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/.venv/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running tb_fsm.collect_coverage (1/1)
+    30.00ns INFO     test                               VECTOR normal.start             STATE BUSY
+    40.00ns INFO     test                               VECTOR normal.success           STATE DONE
+    50.00ns INFO     test                               VECTOR normal.ack               STATE IDLE
+    60.00ns INFO     test                               VECTOR single.start             STATE BUSY
+    70.00ns INFO     test                               VECTOR single.fail1             STATE FAIL1
+    80.00ns INFO     test                               VECTOR single.success           STATE DONE
+    90.00ns INFO     test                               VECTOR single.ack               STATE IDLE
+   100.00ns INFO     test                               VECTOR recover_fail.start       STATE BUSY
+   110.00ns INFO     test                               VECTOR recover_fail.fail1       STATE FAIL1
+   120.00ns INFO     test                               VECTOR recover_fail.fail2       STATE FAIL2
+   130.00ns INFO     test                               VECTOR recover_fail.enter       STATE RECOVER
+   140.00ns INFO     test                               VECTOR recover_fail.fail_again  STATE FAIL1
+   150.00ns INFO     test                               VECTOR recover_fail.success     STATE DONE
+   160.00ns INFO     test                               VECTOR recover_fail.ack         STATE IDLE
+   170.00ns INFO     test                               VECTOR maintenance.enter        STATE RECOVER
+   180.00ns INFO     test                               VECTOR maintenance.success      STATE DONE
+   190.00ns INFO     test                               VECTOR maintenance.ack          STATE IDLE
+   200.00ns INFO     test                               VECTOR abort.start              STATE BUSY
+   210.00ns INFO     test                               VECTOR abort.fail1              STATE FAIL1
+   220.00ns INFO     test                               VECTOR abort.fail2              STATE FAIL2
+   230.00ns INFO     test                               VECTOR abort.idle               STATE IDLE
+   230.00ns INFO     test                               COLLECTED mode=baseline states=6 transitions=11 scenario_hits=0
+   230.00ns INFO     cocotb.regression                  tb_fsm.collect_coverage passed
+   230.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** tb_fsm.collect_coverage        PASS         230.00           0.00      58192.11  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                230.00           0.00      50857.50  **
+                                                        **************************************************************************************
+REPORT mode=baseline source=results/baseline.json
+STATES covered=6/6 missing=[]
+TRANSITIONS covered=11/11 missing=[]
+SCENARIO double_fail_recover_success hits=0 required_pattern=FAIL1/FAIL2/RECOVER/DONE scope=within_vector
+UNDECLARED states=[] transitions=[]
+RESULT GAP missing=double_fail_recover_success
+REPORT mode=baseline source=results/baseline_tampered.json
+STATES covered=6/6 missing=[]
+TRANSITIONS covered=11/11 missing=[]
+SCENARIO double_fail_recover_success hits=0 required_pattern=FAIL1/FAIL2/RECOVER/DONE scope=within_vector
+UNDECLARED states=[] transitions=[]
+INTEGRITY FAIL fields=scenario_hits reported=1 recomputed=0
+RESULT INVALID collector report disagrees with segmented histories
+test_collector_fields_must_match_history (__main__.CoverageCheckerTest.test_collector_fields_must_match_history) ... ok
+test_cross_vector_window_is_not_a_hit (__main__.CoverageCheckerTest.test_cross_vector_window_is_not_a_hit) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+SELFTEST reported_hit_tamper rejected PASS
+SELFTEST pattern_tamper rejected PASS
+SELFTEST cross_vector flattened_hits=1 segmented_hits=0 PASS
+/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/run.py:16: DeprecationWarning: Simulator.build *verilog_sources* parameter is deprecated. Use the language-agnostic *sources* parameter instead.
+  runner.build(
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/.venv/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/.venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796060900
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-coverage-scenario-hole/.venv/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running tb_fsm.collect_coverage (1/1)
+    30.00ns INFO     test                               VECTOR normal.start             STATE BUSY
+    40.00ns INFO     test                               VECTOR normal.success           STATE DONE
+    50.00ns INFO     test                               VECTOR normal.ack               STATE IDLE
+    60.00ns INFO     test                               VECTOR single.start             STATE BUSY
+    70.00ns INFO     test                               VECTOR single.fail1             STATE FAIL1
+    80.00ns INFO     test                               VECTOR single.success           STATE DONE
+    90.00ns INFO     test                               VECTOR single.ack               STATE IDLE
+   100.00ns INFO     test                               VECTOR recover_fail.start       STATE BUSY
+   110.00ns INFO     test                               VECTOR recover_fail.fail1       STATE FAIL1
+   120.00ns INFO     test                               VECTOR recover_fail.fail2       STATE FAIL2
+   130.00ns INFO     test                               VECTOR recover_fail.enter       STATE RECOVER
+   140.00ns INFO     test                               VECTOR recover_fail.fail_again  STATE FAIL1
+   150.00ns INFO     test                               VECTOR recover_fail.success     STATE DONE
+   160.00ns INFO     test                               VECTOR recover_fail.ack         STATE IDLE
+   170.00ns INFO     test                               VECTOR maintenance.enter        STATE RECOVER
+   180.00ns INFO     test                               VECTOR maintenance.success      STATE DONE
+   190.00ns INFO     test                               VECTOR maintenance.ack          STATE IDLE
+   200.00ns INFO     test                               VECTOR abort.start              STATE BUSY
+   210.00ns INFO     test                               VECTOR abort.fail1              STATE FAIL1
+   220.00ns INFO     test                               VECTOR abort.fail2              STATE FAIL2
+   230.00ns INFO     test                               VECTOR abort.idle               STATE IDLE
+   240.00ns INFO     test                               VECTOR target.start             STATE BUSY
+   250.00ns INFO     test                               VECTOR target.fail1             STATE FAIL1
+   260.00ns INFO     test                               VECTOR target.fail2             STATE FAIL2
+   270.00ns INFO     test                               VECTOR target.recover           STATE RECOVER
+   280.00ns INFO     test                               VECTOR target.success           STATE DONE
+   290.00ns INFO     test                               VECTOR target.ack               STATE IDLE
+   290.00ns INFO     test                               COLLECTED mode=full states=6 transitions=11 scenario_hits=1
+   290.00ns INFO     cocotb.regression                  tb_fsm.collect_coverage passed
+   290.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** tb_fsm.collect_coverage        PASS         290.00           0.00      60751.89  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                290.00           0.01      54264.81  **
+                                                        **************************************************************************************
+REPORT mode=full source=results/full.json
+STATES covered=6/6 missing=[]
+TRANSITIONS covered=11/11 missing=[]
+SCENARIO double_fail_recover_success hits=1 required_pattern=FAIL1/FAIL2/RECOVER/DONE scope=within_vector
+UNDECLARED states=[] transitions=[]
+RESULT PASS all declared states/transitions and target scenario covered
+RAW_COCOTB_EXIT baseline=0 full=0
+RAW_CHECK_EXIT baseline=2 full=0
+RAW_TAMPERED_CHECK_EXIT=3 RAW_CHECKER_SELFTEST_EXIT=0
+FINAL PASS expected baseline gap reproduced; checker mutations rejected; supplemented scenario closed
