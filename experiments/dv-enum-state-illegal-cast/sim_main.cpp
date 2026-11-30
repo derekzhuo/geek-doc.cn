@@ -26,9 +26,14 @@ int main(int argc, char** argv) {
     tick(top);
     std::printf("VERILATOR_RECOVER raw=%d state=%d busy=%d done=%d\n",
                 raw, top.state_o, top.busy, top.done);
+#ifndef EXPECT_SVA_FAILURE
     if (top.state_o != 0 || top.busy || top.done) return 1;
+#endif
   }
+  tick(top);
   top.final();
-  std::puts("VERILATOR_SVA_PASS scenarios=4");
+#ifndef EXPECT_SVA_FAILURE
+  std::puts("VERILATOR_SVA_PASS scenarios=4 settled=4");
+#endif
   return 0;
 }

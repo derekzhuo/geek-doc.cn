@@ -1,8 +1,9 @@
+make run
 bash run.sh
 NORMAL vvp_exit=0
-INDEPENDENT_CHECK_PASS mode=normal rows=10 checks=43 failed_rows=0
-FAULT vvp_exit=1 expected=nonzero
-INDEPENDENT_CHECK_PASS mode=fault rows=10 checks=43 failed_rows=6
+INDEPENDENT_CHECK_PASS mode=normal rows=10 checks=60 failed_rows=0
+FAULT vvp_exit=1 expected=1
+INDEPENDENT_CHECK_PASS mode=fault rows=10 checks=60 failed_rows=6
 FAULT_SCOPE_PASS failed_rows=6 legal_rows=4 illegal_cast_rows=4 force_rows=1 x_rows=1
 MISMATCH check=next_state actual=100 expected=000
 MISMATCH check=next_state actual=101 expected=000
@@ -10,10 +11,10 @@ MISMATCH check=next_state actual=110 expected=000
 MISMATCH check=next_state actual=111 expected=000
 MISMATCH check=release_recovered actual=110 expected=000
 MISMATCH check=x_recovered actual=xxx expected=000
-SUMMARY scenarios=10 checks=43 failures=6
-FATAL: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-enum-state-illegal-cast/tb.sv:118: SELF_CHECK_FAILED failures=6
+SUMMARY scenarios=10 checks=60 failures=6
+FATAL: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-enum-state-illegal-cast/tb.sv:122: SELF_CHECK_FAILED failures=6
 RECOVERY vvp_exit=0
-INDEPENDENT_CHECK_PASS mode=normal rows=10 checks=43 failed_rows=0
+INDEPENDENT_CHECK_PASS mode=normal rows=10 checks=60 failed_rows=0
 RECOVERY_IDENTICAL csv=identical simulation_log=identical
 VERILATOR_CAST raw=4 state=4
 VERILATOR_RECOVER raw=4 state=0 busy=0 done=0
@@ -23,5 +24,17 @@ VERILATOR_CAST raw=6 state=6
 VERILATOR_RECOVER raw=6 state=0 busy=0 done=0
 VERILATOR_CAST raw=7 state=7
 VERILATOR_RECOVER raw=7 state=0 busy=0 done=0
-VERILATOR_SVA_PASS scenarios=4
-ALL_PASS normal=0 fault=1 recovery=0 scenarios=10 checks=43 sva_scenarios=4
+VERILATOR_SVA_PASS scenarios=4 settled=4
+VERILATOR_CAST raw=4 state=4
+VERILATOR_RECOVER raw=4 state=4 busy=0 done=0
+[0] %Fatal: fsm.sv:58: Assertion failed in TOP.enum_fsm: SVA_RECOVERY_FAILED state=100
+%Error: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-enum-state-illegal-cast/fsm.sv:58: Verilog $stop
+Aborting...
+SVA_NEGATIVE_PASS expected_exit=1 diagnostic=SVA_RECOVERY_FAILED
+ALL_PASS normal=0 fault=1 recovery=0 scenarios=10 checks=60 sva_scenarios=4
+
+bash test-evidence-guards.sh
+PASS: four SVA consequents settled
+PASS: illegal-cycle done fault is bound to cast_done_safe
+PASS: truncated fault log is rejected
+PASS: SVA settlement, illegal-cycle outputs, and exact fault logs are enforced
