@@ -1,0 +1,103 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv -DFIX_CASE_MISSING comb_variants.sv; hierarchy -check -top comb_full_case; proc; check; stat' --
+
+1. Executing Verilog-2005 frontend: comb_variants.sv
+Parsing SystemVerilog input from `comb_variants.sv' to AST representation.
+Generating RTLIL representation for module `\comb_default_before'.
+Generating RTLIL representation for module `\comb_full_else'.
+Generating RTLIL representation for module `\comb_full_case'.
+Generating RTLIL representation for module `\comb_default_overwrite'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \comb_full_case
+
+2.2. Analyzing design hierarchy..
+Top module:  \comb_full_case
+Removing unused module `\comb_default_overwrite'.
+Removing unused module `\comb_full_else'.
+Removing unused module `\comb_default_before'.
+Removed 3 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $proc$comb_variants.sv:49$16 in module comb_full_case.
+Marked 1 switch rules as full_case in process $proc$comb_variants.sv:49$16 in module comb_full_case.
+Removed a total of 1 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\comb_full_case.$proc$comb_variants.sv:49$16'.
+     1/2: $1\status[0:0]
+     2/2: $1\y[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\comb_full_case.\status' from process `\comb_full_case.$proc$comb_variants.sv:49$16'.
+No latch inferred for signal `\comb_full_case.\y' from process `\comb_full_case.$proc$comb_variants.sv:49$16'.
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\comb_full_case.$proc$comb_variants.sv:49$16'.
+Removing empty process `comb_full_case.$proc$comb_variants.sv:49$16'.
+Cleaned up 1 empty switch.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module comb_full_case.
+<suppressed ~2 debug messages>
+
+4. Executing CHECK pass (checking for obvious problems).
+Checking module comb_full_case...
+Found and reported 0 problems.
+
+5. Printing statistics.
+
+=== comb_full_case ===
+
+   Number of wires:                 23
+   Number of wire bits:             24
+   Number of public wires:           5
+   Number of public wire bits:       6
+   Number of ports:                  5
+   Number of port bits:              6
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 14
+     $and                            1
+     $eq                             6
+     $logic_not                      2
+     $not                            1
+     $or                             1
+     $pmux                           2
+     $xor                            1
+
+End of script. Logfile hash: 796e9fc9d6, CPU: user 0.03s system 0.00s, MEM: 7.02 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 45% 2x read_verilog (0 sec), 29% 1x opt_expr (0 sec), ...

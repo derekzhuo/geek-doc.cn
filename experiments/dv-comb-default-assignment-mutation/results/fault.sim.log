@@ -1,0 +1,26 @@
+EXHAUSTIVE vectors=16 order=op,a,b reference=independent_function
+TRACE op=00 a=0 b=0 expected=10 default=10 else=10 case=10 overwrite=10
+TRACE op=00 a=0 b=1 expected=10 default=10 else=10 case=10 overwrite=10
+TRACE op=00 a=1 b=0 expected=10 default=10 else=10 case=10 overwrite=10
+TRACE op=00 a=1 b=1 expected=11 default=11 else=11 case=11 overwrite=11
+TRACE op=01 a=0 b=0 expected=10 default=10 else=10 case=10 overwrite=10
+TRACE op=01 a=0 b=1 expected=11 default=11 else=11 case=11 overwrite=11
+TRACE op=01 a=1 b=0 expected=11 default=11 else=11 case=11 overwrite=11
+TRACE op=01 a=1 b=1 expected=11 default=11 else=11 case=11 overwrite=11
+TRACE op=10 a=0 b=0 expected=10 default=10 else=10 case=10 overwrite=10
+TRACE op=10 a=0 b=1 expected=11 default=11 else=11 case=11 overwrite=11
+TRACE op=10 a=1 b=0 expected=11 default=11 else=11 case=11 overwrite=11
+TRACE op=10 a=1 b=1 expected=10 default=10 else=10 case=10 overwrite=11
+MISMATCH variant=default_overwrite op=10 a=1 b=1 actual=11 expected=10
+TRACE op=11 a=0 b=0 expected=01 default=01 else=01 case=00 overwrite=01
+MISMATCH variant=full_case op=11 a=0 b=0 actual=00 expected=01
+TRACE op=11 a=0 b=1 expected=01 default=01 else=01 case=00 overwrite=01
+MISMATCH variant=full_case op=11 a=0 b=1 actual=00 expected=01
+TRACE op=11 a=1 b=0 expected=00 default=00 else=00 case=00 overwrite=00
+TRACE op=11 a=1 b=1 expected=00 default=00 else=00 case=00 overwrite=00
+SUMMARY variant=default_before vectors=16 errors=0
+SUMMARY variant=full_else vectors=16 errors=0
+SUMMARY variant=full_case vectors=16 errors=2
+SUMMARY variant=default_overwrite vectors=16 errors=1
+FATAL: tb_comb_variants.sv:103: TEST_FAIL total_errors=3
+       Time: 16000  Scope: tb_comb_variants
