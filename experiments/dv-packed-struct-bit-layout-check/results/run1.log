@@ -1,0 +1,67 @@
+bash run.sh
+Icarus Verilog version 13.0 (stable) (v13_0)
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+=== SIM protocol_fixed ===
+$ iverilog -g2012  -s tb_packet_layout -o .build/protocol_fixed.vvp packet_pkg.sv tb_packet_layout.sv
+protocol_fixed compile_exit=0
+$ vvp .build/protocol_fixed.vvp
+SERIALIZED expected=0xa5daaabc actual=0xa5daaabc
+WIDTH_PASS total=32
+FIELD_PASS field=tag value=0xa5 bits=8
+FIELD_PASS field=channel value=0xd bits=4
+FIELD_PASS field=valid value=0x1 bits=1
+FIELD_PASS field=seq value=0x2a bits=7
+FIELD_PASS field=reserved value=0xabc bits=12
+LAYOUT_RESULT PASS total_width=32 fields=5
+tb_packet_layout.sv:72: $finish called at 1 (1s)
+protocol_fixed sim_exit=0
+=== SIM swapped_fields ===
+$ iverilog -g2012 -DSWAP_VALID_SEQUENCE -s tb_packet_layout -o .build/swapped_fields.vvp packet_pkg.sv tb_packet_layout.sv
+swapped_fields compile_exit=0
+$ vvp .build/swapped_fields.vvp
+SERIALIZED expected=0xa5daaabc actual=0xa5d55abc
+WIDTH_PASS total=32
+LAYOUT_FAIL field=serialized expected=0xa5daaabc actual=0xa5d55abc
+FIELD_PASS field=tag value=0xa5 bits=8
+FIELD_PASS field=channel value=0xd bits=4
+LAYOUT_FAIL field=valid expected=0x1 actual=0x0 width=1
+LAYOUT_FAIL field=seq expected=0x2a actual=0x55 width=7
+FIELD_PASS field=reserved value=0xabc bits=12
+LAYOUT_RESULT FAIL mismatches=3
+FATAL: tb_packet_layout.sv:69: packed layout does not match independent protocol expectation
+       Time: 1  Scope: tb_packet_layout
+swapped_fields sim_exit=1
+=== LINT deliberate 32-to-31-bit assignment ===
+$ verilator --lint-only -Wall --top-module lint_width packet_pkg.sv lint_width.sv
+%Warning-WIDTHTRUNC: lint_width.sv:21:24: Operator ASSIGNW expects 31 bits on the Assign RHS, but Assign RHS's VARREF 'packet' generates 32 bits.
+                                        : ... note: In instance 'lint_width'
+   21 |     assign narrow_wire = packet;
+      |                        ^
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-UNUSEDSIGNAL: lint_width.sv:10:22: Bits of signal are not used: 'packet'[31]
+                                          : ... note: In instance 'lint_width'
+   10 |     control_packet_t packet;
+      |                      ^~~~~~
+                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.054
+                       ... Use "/* verilator lint_off UNUSEDSIGNAL */" and lint_on around source to disable this message.
+%Error: Exiting due to 2 warning(s)
+lint_width exit=1
+=== RECOVERY: original declaration order, same protocol vector ===
+=== SIM recovered ===
+$ iverilog -g2012  -s tb_packet_layout -o .build/recovered.vvp packet_pkg.sv tb_packet_layout.sv
+recovered compile_exit=0
+$ vvp .build/recovered.vvp
+SERIALIZED expected=0xa5daaabc actual=0xa5daaabc
+WIDTH_PASS total=32
+FIELD_PASS field=tag value=0xa5 bits=8
+FIELD_PASS field=channel value=0xd bits=4
+FIELD_PASS field=valid value=0x1 bits=1
+FIELD_PASS field=seq value=0x2a bits=7
+FIELD_PASS field=reserved value=0xabc bits=12
+LAYOUT_RESULT PASS total_width=32 fields=5
+tb_packet_layout.sv:72: $finish called at 1 (1s)
+recovered sim_exit=0
+PASS: independent 32-bit expectation, five field offsets, exact swapped-layout failure, and recovery verified.
+PASS: Verilator WIDTHTRUNC check is separate evidence; it does not validate packed-field ordering.
+run_exit=0

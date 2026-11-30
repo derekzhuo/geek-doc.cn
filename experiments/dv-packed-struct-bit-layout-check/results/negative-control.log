@@ -1,0 +1,20 @@
+bash run.sh --negative-control
+=== NEGATIVE CONTROL: demand success from the swapped layout ===
+=== SIM negative_control ===
+$ iverilog -g2012 -DSWAP_VALID_SEQUENCE -s tb_packet_layout -o .build/negative_control.vvp packet_pkg.sv tb_packet_layout.sv
+negative_control compile_exit=0
+$ vvp .build/negative_control.vvp
+SERIALIZED expected=0xa5daaabc actual=0xa5d55abc
+WIDTH_PASS total=32
+LAYOUT_FAIL field=serialized expected=0xa5daaabc actual=0xa5d55abc
+FIELD_PASS field=tag value=0xa5 bits=8
+FIELD_PASS field=channel value=0xd bits=4
+LAYOUT_FAIL field=valid expected=0x1 actual=0x0 width=1
+LAYOUT_FAIL field=seq expected=0x2a actual=0x55 width=7
+FIELD_PASS field=reserved value=0xabc bits=12
+LAYOUT_RESULT FAIL mismatches=3
+FATAL: tb_packet_layout.sv:69: packed layout does not match independent protocol expectation
+       Time: 1  Scope: tb_packet_layout
+negative_control sim_exit=1
+NEGATIVE_CONTROL_FAIL expected success, observed intentional failure exit=1
+make: *** [negative-control] Error 1
