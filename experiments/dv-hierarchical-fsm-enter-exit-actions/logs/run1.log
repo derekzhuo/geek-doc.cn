@@ -1,0 +1,160 @@
++(eval):1> date '+%Y-%m-%d %H:%M:%S %Z'
+2026-12-01 01:34:07 CST
++(eval):1> /tmp/dv-hierarchical-fsm-venv/bin/python --version
+Python 3.13.7
++(eval):1> /tmp/dv-hierarchical-fsm-venv/bin/python -c 'import cocotb; print("cocotb=" + cocotb.__version__)'
+cocotb=2.1.0
++(eval):1> iverilog -V
+Icarus Verilog version 13.0 (stable) (v13_0)
+
+Copyright (c) 2000-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Preprocessor version 13.0 (stable) (v13_0)
+
+Copyright (c) 1999-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Parser/Elaborator version 13.0 (stable) (v13_0)
+
+Copyright (c) 1998-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+ FLAGS DLL vvp.tgt
+vvp.tgt: Icarus Verilog VVP Code Generator 13.0 (stable) (v13_0)
+
+Copyright (c) 2001-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
++(eval):1> make clean
+rm -rf build results __pycache__
++(eval):1> make test 'PYTHON=/tmp/dv-hierarchical-fsm-venv/bin/python'
+TESTCASE=test_normal_completion,test_parent_preemption,test_reentry_after_fault /tmp/dv-hierarchical-fsm-venv/bin/python run.py
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/private/tmp/dv-hierarchical-fsm-venv/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /private/tmp/dv-hierarchical-fsm-venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796060048
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /private/tmp/dv-hierarchical-fsm-venv/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_hierarchical_fsm.test_normal_completion (1/3)
+                                                            PREPARE advances to RUN; child_done leaves RUN and ACTIVE once.
+CONTRACT PASS normal_completion: enter_active=1 exit_active=1 enter_prepare=1
+CONTRACT PASS normal_completion: exit_prepare=1 enter_run=1 exit_run=1
+    55.00ns INFO     cocotb.regression                  test_hierarchical_fsm.test_normal_completion passed
+    55.00ns INFO     cocotb.regression                  running test_hierarchical_fsm.test_parent_preemption (2/3)
+                                                            Abort in RUN exits both child and parent exactly once.
+CONTRACT PASS parent_preemption: enter_active=1 exit_active=1 enter_prepare=1
+CONTRACT PASS parent_preemption: exit_prepare=1 enter_run=1 exit_run=1
+   110.00ns INFO     cocotb.regression                  test_hierarchical_fsm.test_parent_preemption passed
+   110.00ns INFO     cocotb.regression                  running test_hierarchical_fsm.test_reentry_after_fault (3/3)
+                                                            Starting from FAULT repeats entry actions, then completes normally.
+CONTRACT PASS reentry_after_fault: enter_active=2 exit_active=2 enter_prepare=2
+CONTRACT PASS reentry_after_fault: exit_prepare=2 enter_run=2 exit_run=2
+   205.00ns INFO     cocotb.regression                  test_hierarchical_fsm.test_reentry_after_fault passed
+   205.00ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                        ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************************
+                                                        ** test_hierarchical_fsm.test_normal_completion     PASS          55.00           0.00      39305.71  **
+                                                        ** test_hierarchical_fsm.test_parent_preemption     PASS          55.00           0.00      75591.30  **
+                                                        ** test_hierarchical_fsm.test_reentry_after_fault   PASS          95.00           0.00      91412.95  **
+                                                        ********************************************************************************************************
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                                  205.00           0.00      43013.63  **
+                                                        ********************************************************************************************************
++(eval):1> positive_status=0 
++(eval):1> make negative 'PYTHON=/tmp/dv-hierarchical-fsm-venv/bin/python'
+TESTCASE=test_duplicate_exit_rejected /tmp/dv-hierarchical-fsm-venv/bin/python run.py
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/private/tmp/dv-hierarchical-fsm-venv/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /private/tmp/dv-hierarchical-fsm-venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796060049
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /private/tmp/dv-hierarchical-fsm-venv/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_hierarchical_fsm.test_duplicate_exit_rejected (1/1)
+                                                            Negative control: injected duplicate parent exit must fail the contract.
+    65.00ns WARNING  cocotb.regression                  test_hierarchical_fsm.test_duplicate_exit_rejected failed
+                                                        Traceback (most recent call last):
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-hierarchical-fsm-enter-exit-actions/test_hierarchical_fsm.py", line 177, in test_duplicate_exit_rejected
+                                                            monitor.check(
+                                                            ~~~~~~~~~~~~~^
+                                                                {
+                                                                ^
+                                                            ...<7 lines>...
+                                                                "duplicate_exit_rejected",
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                            )
+                                                            ^
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-hierarchical-fsm-enter-exit-actions/test_hierarchical_fsm.py", line 45, in check
+                                                            assert observed[name] == expected_count, (
+                                                            ...<3 lines>...
+                                                            )
+                                                        AssertionError: CONTRACT FAIL duplicate_exit_rejected exit_active: observed=2 expected=1 event_cycles=[5, 7]
+                                                        assert 2 == 1
+    65.00ns INFO     cocotb.regression                  ************************************************************************************************************
+                                                        ** TEST                                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ************************************************************************************************************
+                                                        ** test_hierarchical_fsm.test_duplicate_exit_rejected   FAIL          65.00           0.00      57959.23  **
+                                                        ************************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                                       65.00           0.00      20542.65  **
+                                                        ************************************************************************************************************
+make: *** [negative] Error 1
++(eval):1> negative_status=2 
++(eval):1> /usr/bin/python3 -c 'import sys; print("POSITIVE_EXIT=" + sys.argv[1] + " NEGATIVE_EXIT=" + sys.argv[2])' 0 2
+POSITIVE_EXIT=0 NEGATIVE_EXIT=2
++(eval):1> test 0 -eq 0
++(eval):1> test 2 -ne 0
