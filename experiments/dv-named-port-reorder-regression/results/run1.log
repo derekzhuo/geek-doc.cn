@@ -1,0 +1,233 @@
+RUN_ID 20261201025441-27131
+VERSION Icarus Verilog version 13.0 (stable) (v13_0)
+VERSION Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+VERSION node v26.3.0
+CASE_BEGIN case=baseline_named style=named expectation=normal run_id=20261201025441-27131-baseline_named
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=baseline_named rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.922 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=baseline_named rc=0
+SIM_EXIT case=baseline_named rc=0
+VERIFY_PASS case=baseline_named observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=baseline_named rc=0
+CASE_EXIT case=baseline_named rc=0
+CASE_BEGIN case=baseline_positional style=positional expectation=normal run_id=20261201025441-27131-baseline_positional
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate  rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=baseline_positional rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.742 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate  rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=baseline_positional rc=0
+SIM_EXIT case=baseline_positional rc=0
+VERIFY_PASS case=baseline_positional observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=baseline_positional rc=0
+CASE_EXIT case=baseline_positional rc=0
+CASE_BEGIN case=swap_named style=named expectation=normal run_id=20261201025441-27131-swap_named
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPORT_SWAP_ENABLE_VALID -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=swap_named rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.009 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.009 s on 1 threads; allocated 7.707 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPORT_SWAP_ENABLE_VALID -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=swap_named rc=0
+SIM_EXIT case=swap_named rc=0
+VERIFY_PASS case=swap_named observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=swap_named rc=0
+CASE_EXIT case=swap_named rc=0
+CASE_BEGIN case=swap_positional style=positional expectation=functional_fault run_id=20261201025441-27131-swap_positional
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPORT_SWAP_ENABLE_VALID rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=swap_positional rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.695 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPORT_SWAP_ENABLE_VALID rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=swap_positional rc=0
+SIM_EXIT case=swap_positional rc=0
+VERIFY_EXPECTED_FAIL case=swap_positional observations=8 mismatches=4
+FAULT_SIGNATURE 1:result_valid:1!=0 2:result_valid:0!=1 5:result_valid:0!=1 6:result_valid:1!=0
+VERIFY_EXIT case=swap_positional rc=1
+CASE_EXIT case=swap_positional rc=1 expected=functional_failure
+EXPECTED_NONZERO case=swap_positional rc=1
+CASE_BEGIN case=recovered_swap_positional style=positional expectation=normal run_id=20261201025441-27131-recovered_swap_positional
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate  rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=recovered_swap_positional rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.691 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate  rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=recovered_swap_positional rc=0
+SIM_EXIT case=recovered_swap_positional rc=0
+VERIFY_PASS case=recovered_swap_positional observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=recovered_swap_positional rc=0
+CASE_EXIT case=recovered_swap_positional rc=0
+RECOVERY_CMP_PASS observations=8 identical=1
+MUTATION_REPLAY mutation=swap_enable_valid fault=swap_positional fault_rc=1 recovery=recovered_swap_positional recovery_rc=0
+CASE_BEGIN case=missing_named style=named expectation=functional_fault run_id=20261201025441-27131-missing_named
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DOMIT_VALID -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=missing_named rc=1
+LINT %Warning-PINMISSING: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:15:16: Instance has missing pin: 'valid'
+LINT    15 |     scale_gate dut (
+LINT       |                ^~~
+LINT                      /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/rtl/scale_gate.sv:15:23: ... Location of port declaration
+LINT    15 |     input  wire       valid,
+LINT       |                       ^~~~~
+LINT                      ... For warning description see https://verilator.org/warn/PINMISSING?v=5.054
+LINT                      ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+LINT %Error: Exiting due to 1 warning(s)
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DOMIT_VALID -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=missing_named rc=0
+COMPILE /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:15: warning: Instantiating module scale_gate with dangling input port 2 (valid) floating.
+SIM_EXIT case=missing_named rc=0
+VERIFY_EXPECTED_FAIL case=missing_named observations=8 mismatches=13
+FAULT_SIGNATURE 0:result_valid:z!=0 1:result_valid:z!=0 1:result:000x!=0000 2:result_valid:z!=1 3:result_valid:z!=1 3:result:000x!=000e 4:result_valid:z!=1 4:result:0xxx!=01fe 5:result_valid:z!=1 6:result_valid:z!=0 6:result:00xx!=0000 7:result_valid:z!=1 7:result:000x!=0006
+VERIFY_EXIT case=missing_named rc=1
+CASE_EXIT case=missing_named rc=1 expected=functional_failure
+EXPECTED_NONZERO case=missing_named rc=1
+CASE_BEGIN case=recovered_missing_named style=named expectation=normal run_id=20261201025441-27131-recovered_missing_named
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=recovered_missing_named rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.789 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=recovered_missing_named rc=0
+SIM_EXIT case=recovered_missing_named rc=0
+VERIFY_PASS case=recovered_missing_named observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=recovered_missing_named rc=0
+CASE_EXIT case=recovered_missing_named rc=0
+RECOVERY_CMP_PASS observations=8 identical=1
+MUTATION_REPLAY mutation=delete_named_valid fault=missing_named fault_rc=1 recovery=recovered_missing_named recovery_rc=0
+CASE_BEGIN case=missing_positional style=positional expectation=functional_fault run_id=20261201025441-27131-missing_positional
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DOMIT_VALID rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=missing_positional rc=1
+LINT %Warning-PINNOCONNECT: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:41:29: Instance pin is not connected: '__pinNumber2'
+LINT    41 |     scale_gate dut (enable, , data, result_valid, result);
+LINT       |                             ^
+LINT                        ... For warning description see https://verilator.org/warn/PINNOCONNECT?v=5.054
+LINT                        ... Use "/* verilator lint_off PINNOCONNECT */" and lint_on around source to disable this message.
+LINT %Error: Exiting due to 1 warning(s)
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DOMIT_VALID rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=missing_positional rc=0
+COMPILE /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:41: warning: Instantiating module scale_gate with dangling input port 2 (valid) floating.
+SIM_EXIT case=missing_positional rc=0
+VERIFY_EXPECTED_FAIL case=missing_positional observations=8 mismatches=13
+FAULT_SIGNATURE 0:result_valid:z!=0 1:result_valid:z!=0 1:result:000x!=0000 2:result_valid:z!=1 3:result_valid:z!=1 3:result:000x!=000e 4:result_valid:z!=1 4:result:0xxx!=01fe 5:result_valid:z!=1 6:result_valid:z!=0 6:result:00xx!=0000 7:result_valid:z!=1 7:result:000x!=0006
+VERIFY_EXIT case=missing_positional rc=1
+CASE_EXIT case=missing_positional rc=1 expected=functional_failure
+EXPECTED_NONZERO case=missing_positional rc=1
+CASE_BEGIN case=recovered_missing_positional style=positional expectation=normal run_id=20261201025441-27131-recovered_missing_positional
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate  rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=recovered_missing_positional rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.691 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate  rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=recovered_missing_positional rc=0
+SIM_EXIT case=recovered_missing_positional rc=0
+VERIFY_PASS case=recovered_missing_positional observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=recovered_missing_positional rc=0
+CASE_EXIT case=recovered_missing_positional rc=0
+CASE_BEGIN case=add_named_legacy style=named expectation=functional_fault run_id=20261201025441-27131-add_named_legacy
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPORT_ADD_READY -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=add_named_legacy rc=1
+LINT %Warning-PINMISSING: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:31:16: Instance has missing pin: 'ready'
+LINT    31 |     scale_gate dut (
+LINT       |                ^~~
+LINT                      /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/rtl/scale_gate.sv:22:23: ... Location of port declaration
+LINT    22 |     input  wire       ready
+LINT       |                       ^~~~~
+LINT                      ... For warning description see https://verilator.org/warn/PINMISSING?v=5.054
+LINT                      ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+LINT %Error: Exiting due to 1 warning(s)
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPORT_ADD_READY -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=add_named_legacy rc=0
+COMPILE /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:31: warning: Instantiating module scale_gate with dangling input port 6 (ready) floating.
+SIM_EXIT case=add_named_legacy rc=0
+VERIFY_EXPECTED_FAIL case=add_named_legacy observations=8 mismatches=8
+FAULT_SIGNATURE 2:result_valid:x!=1 3:result_valid:x!=1 3:result:000x!=000e 4:result_valid:x!=1 4:result:0xxx!=01fe 5:result_valid:x!=1 7:result_valid:x!=1 7:result:000x!=0006
+VERIFY_EXIT case=add_named_legacy rc=1
+CASE_EXIT case=add_named_legacy rc=1 expected=functional_failure
+EXPECTED_NONZERO case=add_named_legacy rc=1
+CASE_BEGIN case=add_named_fixed style=named expectation=normal run_id=20261201025441-27131-add_named_fixed
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPORT_ADD_READY -DADD_READY_EXPLICIT -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=add_named_fixed rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.009 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.009 s on 1 threads; allocated 7.719 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPORT_ADD_READY -DADD_READY_EXPLICIT -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=add_named_fixed rc=0
+SIM_EXIT case=add_named_fixed rc=0
+VERIFY_PASS case=add_named_fixed observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=add_named_fixed rc=0
+CASE_EXIT case=add_named_fixed rc=0
+CASE_BEGIN case=add_positional_legacy style=positional expectation=functional_fault run_id=20261201025441-27131-add_positional_legacy
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPORT_ADD_READY rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=add_positional_legacy rc=1
+LINT %Warning-PINMISSING: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:45:16: Instance has missing pin: 'ready'
+LINT    45 |     scale_gate dut (enable, valid, data, result_valid, result);
+LINT       |                ^~~
+LINT                      /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/rtl/scale_gate.sv:22:23: ... Location of port declaration
+LINT    22 |     input  wire       ready
+LINT       |                       ^~~~~
+LINT                      ... For warning description see https://verilator.org/warn/PINMISSING?v=5.054
+LINT                      ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+LINT %Error: Exiting due to 1 warning(s)
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPORT_ADD_READY rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=add_positional_legacy rc=0
+COMPILE /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-named-port-reorder-regression/tb/tb_scale_gate.sv:45: warning: Instantiating module scale_gate with dangling input port 6 (ready) floating.
+SIM_EXIT case=add_positional_legacy rc=0
+VERIFY_EXPECTED_FAIL case=add_positional_legacy observations=8 mismatches=8
+FAULT_SIGNATURE 2:result_valid:x!=1 3:result_valid:x!=1 3:result:000x!=000e 4:result_valid:x!=1 4:result:0xxx!=01fe 5:result_valid:x!=1 7:result_valid:x!=1 7:result:000x!=0006
+VERIFY_EXIT case=add_positional_legacy rc=1
+CASE_EXIT case=add_positional_legacy rc=1 expected=functional_failure
+EXPECTED_NONZERO case=add_positional_legacy rc=1
+CASE_BEGIN case=add_positional_fixed style=positional expectation=normal run_id=20261201025441-27131-add_positional_fixed
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPORT_ADD_READY -DADD_READY_EXPLICIT rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=add_positional_fixed rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.010 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.010 s on 1 threads; allocated 7.824 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPORT_ADD_READY -DADD_READY_EXPLICIT rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=add_positional_fixed rc=0
+SIM_EXIT case=add_positional_fixed rc=0
+VERIFY_PASS case=add_positional_fixed observations=8 fields=16 mismatches=0
+VERIFY_EXIT case=add_positional_fixed rc=0
+CASE_EXIT case=add_positional_fixed rc=0
+CASE_BEGIN case=param_named style=named expectation=functional_fault run_id=20261201025441-27131-param_named
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPARAM_GAIN_3 -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=param_named rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.009 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.009 s on 1 threads; allocated 7.707 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPARAM_GAIN_3 -DCONNECTION_NAMED rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=param_named rc=0
+SIM_EXIT case=param_named rc=0
+VERIFY_EXPECTED_FAIL case=param_named observations=8 mismatches=3
+FAULT_SIGNATURE 3:result:0015!=000e 4:result:02fd!=01fe 7:result:0009!=0006
+VERIFY_EXIT case=param_named rc=1
+CASE_EXIT case=param_named rc=1 expected=functional_failure
+EXPECTED_NONZERO case=param_named rc=1
+CASE_BEGIN case=param_positional style=positional expectation=functional_fault run_id=20261201025441-27131-param_positional
+LINT_CMD verilator --lint-only -Wall --timing --top-module tb_scale_gate -DPARAM_GAIN_3 rtl/scale_gate.sv tb/tb_scale_gate.sv
+LINT_EXIT case=param_positional rc=0
+LINT - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+LINT - Verilator: Built from 0.053 MB sources in 4 modules, into 0.036 MB in 3 C++ files needing 0.000 MB
+LINT - Verilator: Walltime 0.009 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.009 s on 1 threads; allocated 7.805 MB
+COMPILE_CMD iverilog -g2012 -Wall -s tb_scale_gate -DPARAM_GAIN_3 rtl/scale_gate.sv tb/tb_scale_gate.sv
+COMPILE_EXIT case=param_positional rc=0
+SIM_EXIT case=param_positional rc=0
+VERIFY_EXPECTED_FAIL case=param_positional observations=8 mismatches=3
+FAULT_SIGNATURE 3:result:0015!=000e 4:result:02fd!=01fe 7:result:0009!=0006
+VERIFY_EXIT case=param_positional rc=1
+CASE_EXIT case=param_positional rc=1 expected=functional_failure
+EXPECTED_NONZERO case=param_positional rc=1
+NEGATIVE_REJECT name=empty_log rc=2
+NEGATIVE_REJECT name=self_report_only rc=2
+NEGATIVE_REJECT name=wrong_pass_count rc=2
+NEGATIVE_REJECT name=stale_run_id rc=2
+NEGATIVE_REJECT name=missing_observation rc=2
+RUN_PASS normal=8 functional_faults=7 compile_faults=0 mutations_replayed=2 recovery_rc=0 negative_rejects=5
