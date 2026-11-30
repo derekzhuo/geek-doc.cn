@@ -1,0 +1,13 @@
+read_verilog -sv src/counter_flag.v
+hierarchy -check -top counter_flag
+proc
+opt
+check
+stat
+write_json results/counter_proc.json
+synth -top counter_flag
+check
+stat
+write_json results/counter_synth.json
+rename counter_flag counter_flag_netlist
+write_verilog -noattr build/counter_netlist.v

@@ -1,0 +1,43 @@
+RUN_BEGIN label=function_compile
+TOOL_EXIT label=function_compile expected=0 actual=0
+RUN_BEGIN label=function_rtl_sim
+TOOL_EXIT label=function_rtl_sim expected=0 actual=0
+OBSERVED FUNCTION_PASS vectors=16 errors=0
+RUN_BEGIN label=function_synth
+TOOL_EXIT label=function_synth expected=0 actual=0
+RUN_BEGIN label=function_netlist_compile
+TOOL_EXIT label=function_netlist_compile expected=0 actual=0
+RUN_BEGIN label=function_netlist_sim
+TOOL_EXIT label=function_netlist_sim expected=0 actual=0
+OBSERVED FUNCTION_PASS vectors=16 errors=0
+RUN_BEGIN label=timed_compile
+TOOL_EXIT label=timed_compile expected=0 actual=0
+RUN_BEGIN label=timed_rtl_sim
+TOOL_EXIT label=timed_rtl_sim expected=0 actual=0
+OBSERVED TIMED_TASK_BEFORE time=1000 sum=xx
+OBSERVED TIMED_TASK_AFTER time=6000 sum=3
+RUN_BEGIN label=timed_synth
+TOOL_EXIT label=timed_synth expected=1 actual=1
+EXPECTED_DIAGNOSTIC label=timed_synth text=timed_task.v:11_ERROR_syntax_error unexpected_@
+RUN_BEGIN label=output_task_compile
+TOOL_EXIT label=output_task_compile expected=0 actual=0
+RUN_BEGIN label=output_task_rtl_sim
+TOOL_EXIT label=output_task_rtl_sim expected=0 actual=0
+OBSERVED OUTPUT_TASK_PASS vectors=16 errors=0
+RUN_BEGIN label=output_task_synth
+TOOL_EXIT label=output_task_synth expected=0 actual=0
+RUN_BEGIN label=output_task_netlist_compile
+TOOL_EXIT label=output_task_netlist_compile expected=0 actual=0
+RUN_BEGIN label=output_task_netlist_sim
+TOOL_EXIT label=output_task_netlist_sim expected=0 actual=0
+OBSERVED OUTPUT_TASK_PASS vectors=16 errors=0
+RUN_BEGIN label=timed_rerun_compile
+TOOL_EXIT label=timed_rerun_compile expected=0 actual=0
+RUN_BEGIN label=timed_rerun_sim
+TOOL_EXIT label=timed_rerun_sim expected=0 actual=0
+OBSERVED TIMED_TASK_PASS wait=posedge_clk result=3
+RUN_BEGIN label=timed_rerun_synth
+TOOL_EXIT label=timed_rerun_synth expected=1 actual=1
+EXPECTED_DIAGNOSTIC label=timed_rerun_synth text=timed_task.v:11_ERROR_syntax_error unexpected_@
+RUN_PASS function_rtl_vectors=16 function_netlist_vectors=16 output_task_rtl_vectors=16 output_task_netlist_vectors=16 timed_sim_passes=2 timed_expected_synthesis_failures=2
+OBSERVED_RUN_EXIT=0

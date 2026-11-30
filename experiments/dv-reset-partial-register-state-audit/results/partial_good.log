@@ -1,0 +1,65 @@
+rm -f /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/results/partial_good.xml
+/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/.venv/lib/python3.13/site-packages/cocotb_tools/makefiles/simulators/Makefile.icarus:67: Using MODULE is deprecated, please use COCOTB_TEST_MODULES instead.
+rm -f /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/results/partial_good.xml
+COCOTB_TEST_MODULES=test_reset_audit COCOTB_TESTCASE=  COCOTB_TOPLEVEL=reset_audit TOPLEVEL_LANG=verilog       \
+		 /usr/local/bin/vvp -m /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/.venv/lib/python3.13/site-packages/cocotb/libs/libcocotbvpi_icarus.so   build/partial_good/sim.vvp   
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/.venv/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/.venv/bin/python3.13
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796065910
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-reset-partial-register-state-audit/.venv/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_reset_audit.partial_reset_transaction_audit (1/1)
+                                                            Scoreboard state comes only from the stimulus, never from DUT internals.
+     0.00ns INFO     test                               RESET cycle=0 action=ASSERT
+     0.00ns INFO     test                               SAMPLE variant=partial_good cycle=0 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0x00 expected_valid=0 expected_data=none verdict=PASS
+    10.00ns INFO     test                               SAMPLE variant=partial_good cycle=1 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0x00 expected_valid=0 expected_data=none verdict=PASS
+    10.00ns INFO     test                               HOLD cycle=1 out_data=0x00 verdict=LEGAL
+    20.00ns INFO     test                               TX cycle=2 id=1 data=0x11
+    20.00ns INFO     test                               SAMPLE variant=partial_good cycle=2 rst_n=1 in_valid=1 in_data=0x11 out_valid=1 out_data=0x11 expected_valid=1 expected_data=0x11 verdict=PASS
+    20.00ns INFO     test                               OUT cycle=2 expected_id=1 data=0x11
+    30.00ns INFO     test                               RESET cycle=3 action=ASSERT
+    30.00ns INFO     test                               SAMPLE variant=partial_good cycle=3 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0x11 expected_valid=0 expected_data=none verdict=PASS
+    30.00ns INFO     test                               HOLD cycle=3 out_data=0x11 verdict=LEGAL
+    40.00ns INFO     test                               SAMPLE variant=partial_good cycle=4 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0x11 expected_valid=0 expected_data=none verdict=PASS
+    40.00ns INFO     test                               HOLD cycle=4 out_data=0x11 verdict=LEGAL
+    50.00ns INFO     test                               SAMPLE variant=partial_good cycle=5 rst_n=1 in_valid=0 in_data=0x00 out_valid=0 out_data=0x11 expected_valid=0 expected_data=none verdict=PASS
+    50.00ns INFO     test                               HOLD cycle=5 out_data=0x11 verdict=LEGAL
+    60.00ns INFO     test                               TX cycle=6 id=2 data=0xA5
+    60.00ns INFO     test                               SAMPLE variant=partial_good cycle=6 rst_n=1 in_valid=1 in_data=0xA5 out_valid=1 out_data=0xA5 expected_valid=1 expected_data=0xA5 verdict=PASS
+    60.00ns INFO     test                               OUT cycle=6 expected_id=2 data=0xA5
+    70.00ns INFO     test                               SAMPLE variant=partial_good cycle=7 rst_n=1 in_valid=0 in_data=0x00 out_valid=0 out_data=0xA5 expected_valid=0 expected_data=none verdict=PASS
+    70.00ns INFO     test                               HOLD cycle=7 out_data=0xA5 verdict=LEGAL
+    80.00ns INFO     test                               RESET cycle=8 action=ASSERT
+    80.00ns INFO     test                               SAMPLE variant=partial_good cycle=8 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0xA5 expected_valid=0 expected_data=none verdict=PASS
+    80.00ns INFO     test                               HOLD cycle=8 out_data=0xA5 verdict=LEGAL
+    90.00ns INFO     test                               SAMPLE variant=partial_good cycle=9 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0xA5 expected_valid=0 expected_data=none verdict=PASS
+    90.00ns INFO     test                               HOLD cycle=9 out_data=0xA5 verdict=LEGAL
+   100.00ns INFO     test                               SAMPLE variant=partial_good cycle=10 rst_n=1 in_valid=0 in_data=0x00 out_valid=0 out_data=0xA5 expected_valid=0 expected_data=none verdict=PASS
+   100.00ns INFO     test                               HOLD cycle=10 out_data=0xA5 verdict=LEGAL
+   110.00ns INFO     test                               SAMPLE variant=partial_good cycle=11 rst_n=1 in_valid=0 in_data=0x00 out_valid=0 out_data=0xA5 expected_valid=0 expected_data=none verdict=PASS
+   110.00ns INFO     test                               HOLD cycle=11 out_data=0xA5 verdict=LEGAL
+   120.00ns INFO     test                               TX cycle=12 id=3 data=0x5A
+   120.00ns INFO     test                               SAMPLE variant=partial_good cycle=12 rst_n=1 in_valid=1 in_data=0x5A out_valid=1 out_data=0x5A expected_valid=1 expected_data=0x5A verdict=PASS
+   120.00ns INFO     test                               OUT cycle=12 expected_id=3 data=0x5A
+   130.00ns INFO     test                               RESET cycle=13 action=ASSERT
+   130.00ns INFO     test                               SAMPLE variant=partial_good cycle=13 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0x5A expected_valid=0 expected_data=none verdict=PASS
+   130.00ns INFO     test                               HOLD cycle=13 out_data=0x5A verdict=LEGAL
+   140.00ns INFO     test                               SAMPLE variant=partial_good cycle=14 rst_n=0 in_valid=0 in_data=0x00 out_valid=0 out_data=0x5A expected_valid=0 expected_data=none verdict=PASS
+   140.00ns INFO     test                               HOLD cycle=14 out_data=0x5A verdict=LEGAL
+   150.00ns INFO     test                               TX cycle=15 id=4 data=0xC3
+   150.00ns INFO     test                               SAMPLE variant=partial_good cycle=15 rst_n=1 in_valid=1 in_data=0xC3 out_valid=1 out_data=0xC3 expected_valid=1 expected_data=0xC3 verdict=PASS
+   150.00ns INFO     test                               OUT cycle=15 expected_id=4 data=0xC3
+   160.00ns INFO     test                               SAMPLE variant=partial_good cycle=16 rst_n=1 in_valid=0 in_data=0x00 out_valid=0 out_data=0xC3 expected_valid=0 expected_data=none verdict=PASS
+   160.00ns INFO     test                               HOLD cycle=16 out_data=0xC3 verdict=LEGAL
+   161.00ns INFO     test                               RESULT variant=partial_good cycles=17 resets=4 driven=4 outputs=4 legal_holds=12 errors=0
+   161.00ns INFO     cocotb.regression                  test_reset_audit.partial_reset_transaction_audit passed
+   161.00ns INFO     cocotb.regression                  **********************************************************************************************************
+                                                        ** TEST                                              STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************************
+                                                        ** test_reset_audit.partial_reset_transaction_audit   PASS         161.00           0.00      39651.48  **
+                                                        **********************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                                    161.00           0.00      34188.08  **
+                                                        **********************************************************************************************************

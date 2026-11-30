@@ -1,0 +1,35 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv rtl/loop_cut.sv; hierarchy -check -top loop_cut; check; scc -expect 0' --
+
+1. Executing Verilog-2005 frontend: rtl/loop_cut.sv
+Parsing SystemVerilog input from `rtl/loop_cut.sv' to AST representation.
+Generating RTLIL representation for module `\loop_cut'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \loop_cut
+
+2.2. Analyzing design hierarchy..
+Top module:  \loop_cut
+Removed 0 unused modules.
+
+3. Executing CHECK pass (checking for obvious problems).
+Checking module loop_cut...
+Found and reported 0 problems.
+
+4. Executing SCC pass (detecting logic loops).
+Found 0 SCCs in module loop_cut.
+Found and expected 0 SCCs.
+
+End of script. Logfile hash: e5c77881b1, CPU: user 0.02s system 0.00s, MEM: 6.33 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 51% 2x read_verilog (0 sec), 28% 1x scc (0 sec), ...

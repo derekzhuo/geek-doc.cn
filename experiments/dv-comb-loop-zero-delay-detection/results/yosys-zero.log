@@ -1,0 +1,44 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv rtl/loop_zero.sv; hierarchy -check -top loop_zero; check; scc -expect 1' --
+
+1. Executing Verilog-2005 frontend: rtl/loop_zero.sv
+Parsing SystemVerilog input from `rtl/loop_zero.sv' to AST representation.
+Generating RTLIL representation for module `\loop_zero'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \loop_zero
+
+2.2. Analyzing design hierarchy..
+Top module:  \loop_zero
+Removed 0 unused modules.
+
+3. Executing CHECK pass (checking for obvious problems).
+Checking module loop_zero...
+Warning: found logic loop in module loop_zero:
+    cell $not$rtl/loop_zero.sv:10$2 ($not) source: rtl/loop_zero.sv:10.16-10.18
+      A[0] --> Y[0]
+    cell $not$rtl/loop_zero.sv:11$3 ($not) source: rtl/loop_zero.sv:11.16-11.18
+      A[0] --> Y[0]
+    cell $not$rtl/loop_zero.sv:9$1 ($not) source: rtl/loop_zero.sv:9.16-9.18
+      A[0] --> Y[0]
+Found and reported 1 problems.
+
+4. Executing SCC pass (detecting logic loops).
+Found an SCC: $not$rtl/loop_zero.sv:11$3 $not$rtl/loop_zero.sv:10$2 $not$rtl/loop_zero.sv:9$1
+Found 1 SCCs in module loop_zero.
+Found and expected 1 SCCs.
+
+Warnings: 1 unique messages, 1 total
+End of script. Logfile hash: 35f9208045, CPU: user 0.02s system 0.00s, MEM: 6.38 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 50% 2x read_verilog (0 sec), 27% 1x scc (0 sec), ...

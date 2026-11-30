@@ -4,35 +4,47 @@
 
 这个最小工程把 24 位计数器从 Verilog 构建为 iCE40HX1K 比特流，并自动验证三件事：完整链能产出 JSON、ASC、BIN；输入不变时第二次 `make` 不调用任何工具；`make clean` 后重建的三个产物与首次构建逐字节一致。
 
-## 运行
+## 一键运行
 
-准备 Docker，并在本地载入 `geek-eda:0.4-flow`。`run.sh` 会先核对镜像 ID，只有镜像与下列值完全一致才继续：
-
-```bash
-sha256:75f1c71377eb080f820431c0a207ebf284b02d6d258f4d51a6c1bd8e01056348
-```
-
-随后在本目录执行：
+准备 Docker，在本目录执行：
 
 ```bash
 bash run.sh
 ```
 
-脚本依次执行完整构建、无变化二次构建、clean 后重建。每一步的 stdout、stderr、断言结果和退出状态分别写入 `results/full-build.log`、`results/incremental.log`、`results/clean-rebuild.log`。任何命令或断言失败都会使脚本非零退出，只有全部检查通过才打印 `ALL_PASS`。
+脚本先从本目录的 `Dockerfile` 构建 `ice40-makefile-reproducible:local`，再启动容器执行三组实验，不要求预载任何私有或本地已有镜像。需要强制重新下载基座信息并安装软件包、完全不使用 Docker 层缓存时执行：
 
-已有工具链的 Linux 环境也可以不使用 Docker，直接运行 `make ci`；这条路径验证干净构建和产物存在性，但不包含镜像 ID 检查及三组哈希对账。
+```bash
+bash run.sh --no-cache
+```
+
+也可以分开执行等价命令：
+
+```bash
+docker build --platform linux/amd64 --progress=plain -t ice40-makefile-reproducible:local .
+docker run --rm --platform linux/amd64 \
+  --mount "type=bind,src=${PWD},dst=/work" --workdir /work \
+  ice40-makefile-reproducible:local bash ./verify.sh
+```
+
+Dockerfile 固定 Ubuntu 24.04 基座摘要，以及 make、Yosys、fpga-icestorm、nextpnr-ice40 四个直接安装包的完整版本。默认平台为 `linux/amd64`；其他 CPU 架构需要显式模拟或调整基座与软件包，不能把本记录的位级一致结论外推到未测试平台。构建需要访问 Ubuntu 软件源，离线环境要提前准备等价的软件包镜像或缓存；APT 源网络不可用时应让构建失败，而不是换用版本不明的宿主机工具。
+
+镜像构建的完整 stdout、stderr 和退出状态写入 `results/image-build.log`。随后依次执行完整构建、无变化二次构建、clean 后重建，分别写入 `results/full-build.log`、`results/incremental.log`、`results/clean-rebuild.log`。任何命令或断言失败都会使脚本非零退出，只有全部检查通过才打印 `ALL_PASS`。
+
+已有相同版本工具链的 Linux 环境也可以不使用 Docker，直接运行 `make ci`；这条路径只验证干净构建和产物存在性，不包含 Dockerfile 环境核验及三组哈希对账。
 
 ## 文件与依赖
 
+- `Dockerfile`：固定基座摘要和四个直接依赖包版本，只安装本实验工具。
 - `rtl/blink.v`：计数器 RTL。
 - `constraints/blink.pcf`：iCE40HX1K TQ144 管脚约束，时钟、复位、LED 分别使用 21、62、99 脚。
 - `toolchain.mk`：器件、封装、12 MHz 目标、布局种子 1 和工具名。
 - `Makefile`：RTL→JSON→ASC→BIN 文件依赖，另含 `verify`、`versions`、`clean`、`ci` 目标。
 - `verify.sh`：三组实验及哈希、时间戳、非空文件断言。
-- `ci.yml`：push、pull_request、手动触发示例；运行器需预载同一镜像。
-- `results/`：真实运行记录和首次构建哈希基线。
+- `ci.yml`：push、pull_request、手动触发示例；CI 同样从 Dockerfile 构建环境，需要 Ubuntu 软件源网络。
+- `results/`：真实镜像构建与运行记录、首次构建哈希基线。
 
-构建目录和比特流等产物由 `.gitignore` 排除，执行 `make clean` 可全部删除。
+构建目录和比特流等产物由 `.gitignore` 排除，执行 `make clean` 可全部删除。`.dockerignore` 避免把本地产物和历次日志送入镜像构建上下文。
 
 ## 本次结果
 
@@ -43,3 +55,5 @@ bash run.sh
 ```bash
 ff7b08d93e26e9e683c75abba2ce4b91692242b386c7060afa3e383971fd4c89
 ```
+
+该哈希结论只适用于本文固定环境和输入，不表示跨工具版本也能得到相同比特流。

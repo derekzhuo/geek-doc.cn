@@ -1,0 +1,8 @@
+CMD[fault_sim]=vvp build/fault.vvp +RUN_ID=20261130T191246Z-33252 +CSV=results/fault.csv 
+FAULT_OBS run_id=20261130T191246Z-33252 id=F1 a=0 b=0 y=0 resolution_expected=0 functional_expected=0
+FAULT_OBS run_id=20261130T191246Z-33252 id=F2 a=0 b=1 y=x resolution_expected=x functional_expected=1
+FAULT_OBS run_id=20261130T191246Z-33252 id=F3 a=1 b=0 y=x resolution_expected=x functional_expected=1
+FAULT_OBS run_id=20261130T191246Z-33252 id=F4 a=1 b=1 y=1 resolution_expected=1 functional_expected=0
+FAULT_SUMMARY vectors=4 resolution_errors=0 conflicts=2
+tb/fault_tb.sv:42: $finish called at 4000 (1ps)
+EXIT[fault_sim]=0

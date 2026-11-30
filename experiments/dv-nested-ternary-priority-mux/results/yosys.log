@@ -1,0 +1,799 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Executing script file `equiv.ys' --
+
+1. Executing Verilog-2005 frontend: rtl_variants.v
+Parsing Verilog input from `rtl_variants.v' to AST representation.
+Generating RTLIL representation for module `\nested_ternary'.
+Generating RTLIL representation for module `\nested_if'.
+Generating RTLIL representation for module `\nested_case'.
+Generating RTLIL representation for module `\nested_fault'.
+Generating RTLIL representation for module `\nested_recovered'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl_variants.v:31$4 in module nested_case.
+Marked 2 switch rules as full_case in process $proc$rtl_variants.v:16$3 in module nested_if.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~3 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\nested_case.$proc$rtl_variants.v:31$4'.
+     1/1: $1\y[0:0]
+Creating decoders for process `\nested_if.$proc$rtl_variants.v:16$3'.
+     1/2: $2\y[0:0]
+     2/2: $1\y[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\nested_case.\y' from process `\nested_case.$proc$rtl_variants.v:31$4'.
+No latch inferred for signal `\nested_if.\y' from process `\nested_if.$proc$rtl_variants.v:16$3'.
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\nested_case.$proc$rtl_variants.v:31$4'.
+Removing empty process `nested_case.$proc$rtl_variants.v:31$4'.
+Found and cleaned up 2 empty switches in `\nested_if.$proc$rtl_variants.v:16$3'.
+Removing empty process `nested_if.$proc$rtl_variants.v:16$3'.
+Cleaned up 3 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_recovered.
+Optimizing module nested_fault.
+Optimizing module nested_case.
+<suppressed ~2 debug messages>
+Optimizing module nested_if.
+Optimizing module nested_ternary.
+
+4. Executing OPT pass (performing simple optimizations).
+
+4.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_recovered.
+Optimizing module nested_fault.
+Optimizing module nested_case.
+Optimizing module nested_if.
+Optimizing module nested_ternary.
+
+4.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+4.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \nested_recovered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_fault..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_case..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$18.
+Running muxtree optimizer on module \nested_ternary..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 1 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \nested_recovered.
+  Optimizing cells in module \nested_fault.
+  Optimizing cells in module \nested_case.
+  Optimizing cells in module \nested_if.
+  Optimizing cells in module \nested_ternary.
+Performed a total of 0 changes.
+
+4.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+4.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \nested_recovered..
+Finding unused cells or wires in module \nested_fault..
+Finding unused cells or wires in module \nested_case..
+Finding unused cells or wires in module \nested_if..
+Finding unused cells or wires in module \nested_ternary..
+Removed 0 unused cells and 16 unused wires.
+<suppressed ~5 debug messages>
+
+4.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_case.
+Optimizing module nested_fault.
+Optimizing module nested_if.
+Optimizing module nested_recovered.
+Optimizing module nested_ternary.
+
+4.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \nested_case..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_fault..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_recovered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_ternary..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \nested_case.
+  Optimizing cells in module \nested_fault.
+  Optimizing cells in module \nested_if.
+  Optimizing cells in module \nested_recovered.
+  Optimizing cells in module \nested_ternary.
+Performed a total of 0 changes.
+
+4.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+4.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \nested_case..
+Finding unused cells or wires in module \nested_fault..
+Finding unused cells or wires in module \nested_if..
+Finding unused cells or wires in module \nested_recovered..
+Finding unused cells or wires in module \nested_ternary..
+
+4.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_case.
+Optimizing module nested_fault.
+Optimizing module nested_if.
+Optimizing module nested_recovered.
+Optimizing module nested_ternary.
+
+4.16. Finished OPT passes. (There is nothing left to do.)
+
+5. Printing statistics.
+
+=== nested_case ===
+
+   Number of wires:                  7
+   Number of wire bits:              7
+   Number of public wires:           6
+   Number of public wire bits:       6
+   Number of ports:                  6
+   Number of port bits:              6
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $mux                            2
+
+=== nested_fault ===
+
+   Number of wires:                  7
+   Number of wire bits:              7
+   Number of public wires:           6
+   Number of public wire bits:       6
+   Number of ports:                  6
+   Number of port bits:              6
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $mux                            2
+
+=== nested_if ===
+
+   Number of wires:                  7
+   Number of wire bits:              7
+   Number of public wires:           6
+   Number of public wire bits:       6
+   Number of ports:                  6
+   Number of port bits:              6
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $mux                            2
+
+=== nested_recovered ===
+
+   Number of wires:                  7
+   Number of wire bits:              7
+   Number of public wires:           6
+   Number of public wire bits:       6
+   Number of ports:                  6
+   Number of port bits:              6
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $mux                            2
+
+=== nested_ternary ===
+
+   Number of wires:                  7
+   Number of wire bits:              7
+   Number of public wires:           6
+   Number of public wire bits:       6
+   Number of ports:                  6
+   Number of port bits:              6
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $mux                            2
+
+6. Executing JSON backend.
+
+7. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter_if" with gold cell "nested_ternary" and gate cell "nested_if".
+
+7.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+7.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter_if.
+
+8. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 8 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+Import show expression: \in_c0
+Import show expression: \in_c1
+Import show expression: \in_d0
+Import show expression: \in_d1
+Import show expression: \in_d2
+Import show expression: \trigger
+
+Solving problem with 44 variables and 103 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+9. Executing Verilog-2005 frontend: rtl_variants.v
+Parsing Verilog input from `rtl_variants.v' to AST representation.
+Generating RTLIL representation for module `\nested_ternary'.
+Generating RTLIL representation for module `\nested_if'.
+Generating RTLIL representation for module `\nested_case'.
+Generating RTLIL representation for module `\nested_fault'.
+Generating RTLIL representation for module `\nested_recovered'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+11. Executing PROC pass (convert processes to netlists).
+
+11.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl_variants.v:31$31 in module nested_case.
+Marked 2 switch rules as full_case in process $proc$rtl_variants.v:16$30 in module nested_if.
+Removed a total of 0 dead cases.
+
+11.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+11.4. Executing PROC_INIT pass (extract init attributes).
+
+11.5. Executing PROC_ARST pass (detect async resets in processes).
+
+11.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~3 debug messages>
+
+11.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\nested_case.$proc$rtl_variants.v:31$31'.
+     1/1: $1\y[0:0]
+Creating decoders for process `\nested_if.$proc$rtl_variants.v:16$30'.
+     1/2: $2\y[0:0]
+     2/2: $1\y[0:0]
+
+11.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\nested_case.\y' from process `\nested_case.$proc$rtl_variants.v:31$31'.
+No latch inferred for signal `\nested_if.\y' from process `\nested_if.$proc$rtl_variants.v:16$30'.
+
+11.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+11.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+11.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\nested_case.$proc$rtl_variants.v:31$31'.
+Removing empty process `nested_case.$proc$rtl_variants.v:31$31'.
+Found and cleaned up 2 empty switches in `\nested_if.$proc$rtl_variants.v:16$30'.
+Removing empty process `nested_if.$proc$rtl_variants.v:16$30'.
+Cleaned up 3 empty switches.
+
+11.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_recovered.
+Optimizing module nested_fault.
+Optimizing module nested_case.
+<suppressed ~2 debug messages>
+Optimizing module nested_if.
+Optimizing module nested_ternary.
+
+12. Executing OPT pass (performing simple optimizations).
+
+12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_recovered.
+Optimizing module nested_fault.
+Optimizing module nested_case.
+Optimizing module nested_if.
+Optimizing module nested_ternary.
+
+12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+12.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \nested_recovered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_fault..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_case..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$45.
+Running muxtree optimizer on module \nested_ternary..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 1 multiplexer ports.
+<suppressed ~5 debug messages>
+
+12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \nested_recovered.
+  Optimizing cells in module \nested_fault.
+  Optimizing cells in module \nested_case.
+  Optimizing cells in module \nested_if.
+  Optimizing cells in module \nested_ternary.
+Performed a total of 0 changes.
+
+12.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+12.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \nested_recovered..
+Finding unused cells or wires in module \nested_fault..
+Finding unused cells or wires in module \nested_case..
+Finding unused cells or wires in module \nested_if..
+Finding unused cells or wires in module \nested_ternary..
+Removed 0 unused cells and 16 unused wires.
+<suppressed ~5 debug messages>
+
+12.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_case.
+Optimizing module nested_fault.
+Optimizing module nested_if.
+Optimizing module nested_recovered.
+Optimizing module nested_ternary.
+
+12.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+12.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \nested_case..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_fault..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_recovered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_ternary..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+12.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \nested_case.
+  Optimizing cells in module \nested_fault.
+  Optimizing cells in module \nested_if.
+  Optimizing cells in module \nested_recovered.
+  Optimizing cells in module \nested_ternary.
+Performed a total of 0 changes.
+
+12.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+12.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \nested_case..
+Finding unused cells or wires in module \nested_fault..
+Finding unused cells or wires in module \nested_if..
+Finding unused cells or wires in module \nested_recovered..
+Finding unused cells or wires in module \nested_ternary..
+
+12.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_case.
+Optimizing module nested_fault.
+Optimizing module nested_if.
+Optimizing module nested_recovered.
+Optimizing module nested_ternary.
+
+12.16. Finished OPT passes. (There is nothing left to do.)
+
+13. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter_case" with gold cell "nested_ternary" and gate cell "nested_case".
+
+13.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+13.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter_case.
+
+14. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 8 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+Import show expression: \in_c0
+Import show expression: \in_c1
+Import show expression: \in_d0
+Import show expression: \in_d1
+Import show expression: \in_d2
+Import show expression: \trigger
+
+Solving problem with 44 variables and 103 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+15. Executing Verilog-2005 frontend: rtl_variants.v
+Parsing Verilog input from `rtl_variants.v' to AST representation.
+Generating RTLIL representation for module `\nested_ternary'.
+Generating RTLIL representation for module `\nested_if'.
+Generating RTLIL representation for module `\nested_case'.
+Generating RTLIL representation for module `\nested_fault'.
+Generating RTLIL representation for module `\nested_recovered'.
+Successfully finished Verilog frontend.
+
+16. Executing HIERARCHY pass (managing design hierarchy).
+
+17. Executing PROC pass (convert processes to netlists).
+
+17.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+17.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl_variants.v:31$58 in module nested_case.
+Marked 2 switch rules as full_case in process $proc$rtl_variants.v:16$57 in module nested_if.
+Removed a total of 0 dead cases.
+
+17.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 2 assignments to connections.
+
+17.4. Executing PROC_INIT pass (extract init attributes).
+
+17.5. Executing PROC_ARST pass (detect async resets in processes).
+
+17.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~3 debug messages>
+
+17.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\nested_case.$proc$rtl_variants.v:31$58'.
+     1/1: $1\y[0:0]
+Creating decoders for process `\nested_if.$proc$rtl_variants.v:16$57'.
+     1/2: $2\y[0:0]
+     2/2: $1\y[0:0]
+
+17.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\nested_case.\y' from process `\nested_case.$proc$rtl_variants.v:31$58'.
+No latch inferred for signal `\nested_if.\y' from process `\nested_if.$proc$rtl_variants.v:16$57'.
+
+17.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+17.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+17.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\nested_case.$proc$rtl_variants.v:31$58'.
+Removing empty process `nested_case.$proc$rtl_variants.v:31$58'.
+Found and cleaned up 2 empty switches in `\nested_if.$proc$rtl_variants.v:16$57'.
+Removing empty process `nested_if.$proc$rtl_variants.v:16$57'.
+Cleaned up 3 empty switches.
+
+17.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_recovered.
+Optimizing module nested_fault.
+Optimizing module nested_case.
+<suppressed ~2 debug messages>
+Optimizing module nested_if.
+Optimizing module nested_ternary.
+
+18. Executing OPT pass (performing simple optimizations).
+
+18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_recovered.
+Optimizing module nested_fault.
+Optimizing module nested_case.
+Optimizing module nested_if.
+Optimizing module nested_ternary.
+
+18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+18.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \nested_recovered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_fault..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_case..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$72.
+Running muxtree optimizer on module \nested_ternary..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 1 multiplexer ports.
+<suppressed ~5 debug messages>
+
+18.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \nested_recovered.
+  Optimizing cells in module \nested_fault.
+  Optimizing cells in module \nested_case.
+  Optimizing cells in module \nested_if.
+  Optimizing cells in module \nested_ternary.
+Performed a total of 0 changes.
+
+18.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+18.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+18.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \nested_recovered..
+Finding unused cells or wires in module \nested_fault..
+Finding unused cells or wires in module \nested_case..
+Finding unused cells or wires in module \nested_if..
+Finding unused cells or wires in module \nested_ternary..
+Removed 0 unused cells and 16 unused wires.
+<suppressed ~5 debug messages>
+
+18.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_case.
+Optimizing module nested_fault.
+Optimizing module nested_if.
+Optimizing module nested_recovered.
+Optimizing module nested_ternary.
+
+18.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+18.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \nested_case..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_fault..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_recovered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \nested_ternary..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+18.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \nested_case.
+  Optimizing cells in module \nested_fault.
+  Optimizing cells in module \nested_if.
+  Optimizing cells in module \nested_recovered.
+  Optimizing cells in module \nested_ternary.
+Performed a total of 0 changes.
+
+18.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\nested_case'.
+Finding identical cells in module `\nested_fault'.
+Finding identical cells in module `\nested_if'.
+Finding identical cells in module `\nested_recovered'.
+Finding identical cells in module `\nested_ternary'.
+Removed a total of 0 cells.
+
+18.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+18.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \nested_case..
+Finding unused cells or wires in module \nested_fault..
+Finding unused cells or wires in module \nested_if..
+Finding unused cells or wires in module \nested_recovered..
+Finding unused cells or wires in module \nested_ternary..
+
+18.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module nested_case.
+Optimizing module nested_fault.
+Optimizing module nested_if.
+Optimizing module nested_recovered.
+Optimizing module nested_ternary.
+
+18.16. Finished OPT passes. (There is nothing left to do.)
+
+19. Executing MITER pass (creating miter circuit).
+Creating miter cell "miter_fault" with gold cell "nested_ternary" and gate cell "nested_fault".
+
+19.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+19.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module miter_fault.
+
+20. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 8 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+Import show expression: \in_c0
+Import show expression: \in_c1
+Import show expression: \in_d0
+Import show expression: \in_d1
+Import show expression: \in_d2
+Import show expression: \trigger
+
+Solving problem with 46 variables and 109 clauses..
+SAT proof finished - model found: FAIL!
+
+   ______                   ___       ___       _ _            _ _ 
+  (_____ \                 / __)     / __)     (_) |          | | |
+   _____) )___ ___   ___ _| |__    _| |__ _____ _| | _____  __| | |
+  |  ____/ ___) _ \ / _ (_   __)  (_   __|____ | | || ___ |/ _  |_|
+  | |   | |  | |_| | |_| || |       | |  / ___ | | || ____( (_| |_ 
+  |_|   |_|   \___/ \___/ |_|       |_|  \_____|_|\_)_____)\____|_|
+
+
+  Signal Name             Dec       Hex           Bin
+  --------------- ----------- --------- -------------
+  \in_c0                    1         1             1
+  \in_c1                    1         1             1
+  \in_d0                    0         0             0
+  \in_d1                    1         1             1
+  \in_d2                    0         0             0
+  \trigger                  1         1             1
+
+End of script. Logfile hash: 9f8bd9e29e, CPU: user 0.12s system 0.01s, MEM: 8.23 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 41% 15x opt_expr (0 sec), 19% 9x opt_merge (0 sec), ...

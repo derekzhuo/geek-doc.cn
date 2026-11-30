@@ -1,0 +1,12 @@
+CMD[logic_variable_verilator]=verilator --lint-only -Wall -Wno-DECLFILENAME --top-module logic_variable_bad rtl/logic_variable_bad.sv 
+%Warning-MULTIDRIVEN: rtl/logic_variable_bad.sv:4:16: Bit [0] of signal 'y' have multiple combinational drivers. This can cause performance degradation.
+                      rtl/logic_variable_bad.sv:6:12: ... Location of offending driver
+    6 |   assign y = a;
+      |            ^
+                      rtl/logic_variable_bad.sv:7:12: ... Location of offending driver
+    7 |   assign y = b;
+      |            ^
+                      ... For warning description see https://verilator.org/warn/MULTIDRIVEN?v=5.054
+                      ... Use "/* verilator lint_off MULTIDRIVEN */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+EXIT[logic_variable_verilator]=1 expected=nonzero

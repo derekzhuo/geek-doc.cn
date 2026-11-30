@@ -1,0 +1,13 @@
+read_verilog -sv src/delay_line.v
+hierarchy -check -top delay_line
+proc
+opt
+check
+stat
+write_json results/delay_proc.json
+synth -top delay_line
+check
+stat
+write_json results/delay_synth.json
+rename delay_line delay_line_netlist
+write_verilog -noattr build/delay_netlist.v

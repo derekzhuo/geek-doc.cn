@@ -1,0 +1,19 @@
+#!/bin/sh
+# 最小 udhcpc 回调：把 DHCP 租约写进网卡、默认路由与 resolv.conf
+case "$1" in
+	deconfig)
+		ifconfig "$interface" 0.0.0.0 2>/dev/null
+		;;
+	bound|renew)
+		ifconfig "$interface" "$ip" netmask "${subnet:-255.255.255.0}" up
+		if [ -n "$router" ]; then
+			gw=$(echo "$router" | cut -d' ' -f1)
+			route del default gw "$gw" 2>/dev/null
+			route add default gw "$gw"
+		fi
+		if [ -n "$dns" ]; then
+			ns=$(echo "$dns" | cut -d' ' -f1)
+			echo "nameserver $ns" > /etc/resolv.conf
+		fi
+		;;
+esac

@@ -1,0 +1,25 @@
+read_verilog rtl_variants.v
+hierarchy -check
+proc
+opt
+stat
+write_json results/proc_network.json
+
+miter -equiv -flatten nested_ternary nested_if miter_if
+sat -verify -prove trigger 0 -show-inputs -show-outputs miter_if
+
+design -reset
+read_verilog rtl_variants.v
+hierarchy -check
+proc
+opt
+miter -equiv -flatten nested_ternary nested_case miter_case
+sat -verify -prove trigger 0 -show-inputs -show-outputs miter_case
+
+design -reset
+read_verilog rtl_variants.v
+hierarchy -check
+proc
+opt
+miter -equiv -flatten nested_ternary nested_fault miter_fault
+sat -prove trigger 0 -show-inputs -show-outputs miter_fault
