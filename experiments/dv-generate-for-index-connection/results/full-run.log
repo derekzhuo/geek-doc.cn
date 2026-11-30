@@ -1,0 +1,234 @@
+$ make run
+CASE variant=correct N=1
+COMPILE_EXIT variant=correct N=1 rc=0
+TRACE cycle=0 cell=0 q=1
+TRACE cycle=1 cell=0 q=0
+TRACE cycle=2 cell=0 q=0
+TRACE cycle=3 cell=0 q=0
+TRACE cycle=4 cell=0 q=0
+TRACE cycle=5 cell=0 q=0
+TEST_COMPLETE N=1 errors=0
+tb_pulse_chain.sv:62: $finish called at 83000 (1ps)
+SIM_EXIT variant=correct N=1 rc=0
+VERIFY_PASS mode=normal N=1 traces=6 mismatches=0
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.018 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.008 s (elab=0.001, cvt=0.002, bld=0.000); cpu 0.008 s on 1 threads; allocated 7.328 MB
+LINT_EXIT variant=correct N=1 rc=0
+CASE variant=correct N=2
+COMPILE_EXIT variant=correct N=2 rc=0
+TRACE cycle=0 cell=1 q=0
+TRACE cycle=0 cell=0 q=1
+TRACE cycle=1 cell=0 q=0
+TRACE cycle=1 cell=1 q=1
+TRACE cycle=2 cell=1 q=0
+TRACE cycle=2 cell=0 q=0
+TRACE cycle=3 cell=0 q=0
+TRACE cycle=3 cell=1 q=0
+TRACE cycle=4 cell=1 q=0
+TRACE cycle=4 cell=0 q=0
+TRACE cycle=5 cell=0 q=0
+TRACE cycle=5 cell=1 q=0
+TRACE cycle=6 cell=1 q=0
+TRACE cycle=6 cell=0 q=0
+TEST_COMPLETE N=2 errors=0
+tb_pulse_chain.sv:62: $finish called at 93000 (1ps)
+SIM_EXIT variant=correct N=2 rc=0
+VERIFY_PASS mode=normal N=2 traces=14 mismatches=0
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.019 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.008 s (elab=0.001, cvt=0.002, bld=0.000); cpu 0.008 s on 1 threads; allocated 7.328 MB
+LINT_EXIT variant=correct N=2 rc=0
+CASE variant=correct N=5
+COMPILE_EXIT variant=correct N=5 rc=0
+TRACE cycle=0 cell=4 q=0
+TRACE cycle=0 cell=3 q=0
+TRACE cycle=0 cell=2 q=0
+TRACE cycle=0 cell=1 q=0
+TRACE cycle=0 cell=0 q=1
+TRACE cycle=1 cell=0 q=0
+TRACE cycle=1 cell=1 q=1
+TRACE cycle=1 cell=2 q=0
+TRACE cycle=1 cell=3 q=0
+TRACE cycle=1 cell=4 q=0
+TRACE cycle=2 cell=4 q=0
+TRACE cycle=2 cell=3 q=0
+TRACE cycle=2 cell=2 q=1
+TRACE cycle=2 cell=1 q=0
+TRACE cycle=2 cell=0 q=0
+TRACE cycle=3 cell=0 q=0
+TRACE cycle=3 cell=1 q=0
+TRACE cycle=3 cell=2 q=0
+TRACE cycle=3 cell=3 q=1
+TRACE cycle=3 cell=4 q=0
+TRACE cycle=4 cell=4 q=1
+TRACE cycle=4 cell=3 q=0
+TRACE cycle=4 cell=2 q=0
+TRACE cycle=4 cell=1 q=0
+TRACE cycle=4 cell=0 q=0
+TRACE cycle=5 cell=0 q=0
+TRACE cycle=5 cell=1 q=0
+TRACE cycle=5 cell=2 q=0
+TRACE cycle=5 cell=3 q=0
+TRACE cycle=5 cell=4 q=0
+TRACE cycle=6 cell=4 q=0
+TRACE cycle=6 cell=3 q=0
+TRACE cycle=6 cell=2 q=0
+TRACE cycle=6 cell=1 q=0
+TRACE cycle=6 cell=0 q=0
+TRACE cycle=7 cell=0 q=0
+TRACE cycle=7 cell=1 q=0
+TRACE cycle=7 cell=2 q=0
+TRACE cycle=7 cell=3 q=0
+TRACE cycle=7 cell=4 q=0
+TRACE cycle=8 cell=4 q=0
+TRACE cycle=8 cell=3 q=0
+TRACE cycle=8 cell=2 q=0
+TRACE cycle=8 cell=1 q=0
+TRACE cycle=8 cell=0 q=0
+TRACE cycle=9 cell=0 q=0
+TRACE cycle=9 cell=1 q=0
+TRACE cycle=9 cell=2 q=0
+TRACE cycle=9 cell=3 q=0
+TRACE cycle=9 cell=4 q=0
+TEST_COMPLETE N=5 errors=0
+tb_pulse_chain.sv:62: $finish called at 123000 (1ps)
+SIM_EXIT variant=correct N=5 rc=0
+VERIFY_PASS mode=normal N=5 traces=50 mismatches=0
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.019 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.008 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.008 s on 1 threads; allocated 7.477 MB
+LINT_EXIT variant=correct N=5 rc=0
+VERIFY_FAIL empty log: results/checker_empty.log
+CHECKER_REJECT_EXIT name=empty rc=1
+VERIFY_FAIL trace count actual=0 expected=6
+CHECKER_REJECT_EXIT name=claim_only rc=1
+VERIFY_FAIL normal mismatches=1 first=0/0:expected1:actual0
+CHECKER_REJECT_EXIT name=wrong_trace rc=1
+CASE variant=mutant N=5
+COMPILE_EXIT variant=mutant N=5 rc=0
+TRACE cycle=0 cell=4 q=0
+TRACE cycle=0 cell=3 q=0
+TRACE cycle=0 cell=2 q=0
+TRACE cycle=0 cell=1 q=1
+MISMATCH cycle=0 cell=1 expected=0 actual=1
+TRACE cycle=0 cell=0 q=1
+TRACE cycle=1 cell=0 q=0
+TRACE cycle=1 cell=1 q=0
+MISMATCH cycle=1 cell=1 expected=1 actual=0
+TRACE cycle=1 cell=2 q=1
+MISMATCH cycle=1 cell=2 expected=0 actual=1
+TRACE cycle=1 cell=3 q=1
+MISMATCH cycle=1 cell=3 expected=0 actual=1
+TRACE cycle=1 cell=4 q=0
+TRACE cycle=2 cell=4 q=1
+MISMATCH cycle=2 cell=4 expected=0 actual=1
+TRACE cycle=2 cell=3 q=0
+TRACE cycle=2 cell=2 q=0
+MISMATCH cycle=2 cell=2 expected=1 actual=0
+TRACE cycle=2 cell=1 q=0
+TRACE cycle=2 cell=0 q=0
+TRACE cycle=3 cell=0 q=0
+TRACE cycle=3 cell=1 q=0
+TRACE cycle=3 cell=2 q=0
+TRACE cycle=3 cell=3 q=0
+MISMATCH cycle=3 cell=3 expected=1 actual=0
+TRACE cycle=3 cell=4 q=0
+TRACE cycle=4 cell=4 q=0
+MISMATCH cycle=4 cell=4 expected=1 actual=0
+TRACE cycle=4 cell=3 q=0
+TRACE cycle=4 cell=2 q=0
+TRACE cycle=4 cell=1 q=0
+TRACE cycle=4 cell=0 q=0
+TRACE cycle=5 cell=0 q=0
+TRACE cycle=5 cell=1 q=0
+TRACE cycle=5 cell=2 q=0
+TRACE cycle=5 cell=3 q=0
+TRACE cycle=5 cell=4 q=0
+TRACE cycle=6 cell=4 q=0
+TRACE cycle=6 cell=3 q=0
+TRACE cycle=6 cell=2 q=0
+TRACE cycle=6 cell=1 q=0
+TRACE cycle=6 cell=0 q=0
+TRACE cycle=7 cell=0 q=0
+TRACE cycle=7 cell=1 q=0
+TRACE cycle=7 cell=2 q=0
+TRACE cycle=7 cell=3 q=0
+TRACE cycle=7 cell=4 q=0
+TRACE cycle=8 cell=4 q=0
+TRACE cycle=8 cell=3 q=0
+TRACE cycle=8 cell=2 q=0
+TRACE cycle=8 cell=1 q=0
+TRACE cycle=8 cell=0 q=0
+TRACE cycle=9 cell=0 q=0
+TRACE cycle=9 cell=1 q=0
+TRACE cycle=9 cell=2 q=0
+TRACE cycle=9 cell=3 q=0
+TRACE cycle=9 cell=4 q=0
+FATAL: tb_pulse_chain.sv:64: TEST_FAIL N=5 errors=8
+       Time: 123000  Scope: tb_pulse_chain
+SIM_EXIT variant=mutant N=5 rc=1
+VERIFY_PASS mode=mutant N=5 traces=50 expected_mismatches=8 first=cycle0/cell1
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.019 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.008 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.008 s on 1 threads; allocated 7.367 MB
+LINT_EXIT variant=mutant N=5 rc=0
+CASE variant=recovered N=5
+COMPILE_EXIT variant=recovered N=5 rc=0
+TRACE cycle=0 cell=4 q=0
+TRACE cycle=0 cell=3 q=0
+TRACE cycle=0 cell=2 q=0
+TRACE cycle=0 cell=1 q=0
+TRACE cycle=0 cell=0 q=1
+TRACE cycle=1 cell=0 q=0
+TRACE cycle=1 cell=1 q=1
+TRACE cycle=1 cell=2 q=0
+TRACE cycle=1 cell=3 q=0
+TRACE cycle=1 cell=4 q=0
+TRACE cycle=2 cell=4 q=0
+TRACE cycle=2 cell=3 q=0
+TRACE cycle=2 cell=2 q=1
+TRACE cycle=2 cell=1 q=0
+TRACE cycle=2 cell=0 q=0
+TRACE cycle=3 cell=0 q=0
+TRACE cycle=3 cell=1 q=0
+TRACE cycle=3 cell=2 q=0
+TRACE cycle=3 cell=3 q=1
+TRACE cycle=3 cell=4 q=0
+TRACE cycle=4 cell=4 q=1
+TRACE cycle=4 cell=3 q=0
+TRACE cycle=4 cell=2 q=0
+TRACE cycle=4 cell=1 q=0
+TRACE cycle=4 cell=0 q=0
+TRACE cycle=5 cell=0 q=0
+TRACE cycle=5 cell=1 q=0
+TRACE cycle=5 cell=2 q=0
+TRACE cycle=5 cell=3 q=0
+TRACE cycle=5 cell=4 q=0
+TRACE cycle=6 cell=4 q=0
+TRACE cycle=6 cell=3 q=0
+TRACE cycle=6 cell=2 q=0
+TRACE cycle=6 cell=1 q=0
+TRACE cycle=6 cell=0 q=0
+TRACE cycle=7 cell=0 q=0
+TRACE cycle=7 cell=1 q=0
+TRACE cycle=7 cell=2 q=0
+TRACE cycle=7 cell=3 q=0
+TRACE cycle=7 cell=4 q=0
+TRACE cycle=8 cell=4 q=0
+TRACE cycle=8 cell=3 q=0
+TRACE cycle=8 cell=2 q=0
+TRACE cycle=8 cell=1 q=0
+TRACE cycle=8 cell=0 q=0
+TRACE cycle=9 cell=0 q=0
+TRACE cycle=9 cell=1 q=0
+TRACE cycle=9 cell=2 q=0
+TRACE cycle=9 cell=3 q=0
+TRACE cycle=9 cell=4 q=0
+TEST_COMPLETE N=5 errors=0
+tb_pulse_chain.sv:62: $finish called at 123000 (1ps)
+SIM_EXIT variant=recovered N=5 rc=0
+VERIFY_PASS mode=normal N=5 traces=50 mismatches=0
+RECOVERY_CMP_EXIT rc=0
+RECOVERY_MATCH variant=recovered N=5 reference=correct_N5_sim.log
+RUN_PASS normal_N=1,2,5 mutant_N=5_failed_as_expected recovery_N=5_identical
