@@ -1,0 +1,125 @@
+bash run.sh
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+
+=== named_expand_broken ===
+$ verilator --lint-only -Wall --top-module named_expand_broken port_width_leaf.sv named_expand_broken.sv
+%Warning-WIDTHEXPAND: named_expand_broken.sv:6:10: Input port connection 'data_in' expects 8 bits on the pin connection, but pin connection's VARREF 'narrow' generates 4 bits.
+                                                 : ... note: In instance 'named_expand_broken'
+    6 |         .data_in  (narrow),
+      |          ^~~~~~~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.054
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+named_expand_broken exit=1
+
+=== named_trunc_broken ===
+$ verilator --lint-only -Wall --top-module named_trunc_broken port_width_leaf.sv named_trunc_broken.sv
+%Warning-WIDTHTRUNC: named_trunc_broken.sv:8:10: Input port connection 'data_in' expects 8 bits on the pin connection, but pin connection's VARREF 'wide' generates 16 bits.
+                                               : ... note: In instance 'named_trunc_broken'
+    8 |         .data_in  (wide),
+      |          ^~~~~~~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+named_trunc_broken exit=1
+
+=== positional_expand_broken ===
+$ verilator --lint-only -Wall --top-module positional_expand_broken port_width_leaf.sv positional_expand_broken.sv
+%Warning-WIDTHEXPAND: positional_expand_broken.sv:5:29: Input port connection 'data_in' expects 8 bits on the pin connection, but pin connection's VARREF 'narrow' generates 4 bits.
+                                                      : ... note: In instance 'positional_expand_broken'
+    5 |     port_width_leaf u_leaf (narrow, result);
+      |                             ^~~~~~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.054
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+positional_expand_broken exit=1
+
+=== positional_trunc_broken ===
+$ verilator --lint-only -Wall --top-module positional_trunc_broken port_width_leaf.sv positional_trunc_broken.sv
+%Warning-WIDTHTRUNC: positional_trunc_broken.sv:7:29: Input port connection 'data_in' expects 8 bits on the pin connection, but pin connection's VARREF 'wide' generates 16 bits.
+                                                    : ... note: In instance 'positional_trunc_broken'
+    7 |     port_width_leaf u_leaf (wide, result);
+      |                             ^~~~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+positional_trunc_broken exit=1
+
+=== implicit_expand_broken ===
+$ verilator --lint-only -Wall --top-module implicit_expand_broken port_width_leaf.sv implicit_expand_broken.sv
+%Warning-IMPLICIT: implicit_expand_broken.sv:5:12: Signal definition not found, creating implicitly: 'implicit_bus'
+    5 |     assign implicit_bus = narrow;
+      |            ^~~~~~~~~~~~
+                   ... For warning description see https://verilator.org/warn/IMPLICIT?v=5.054
+                   ... Use "/* verilator lint_off IMPLICIT */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: implicit_expand_broken.sv:5:25: Operator ASSIGNW expects 1 bits on the Assign RHS, but Assign RHS's VARREF 'narrow' generates 4 bits.
+                                                   : ... note: In instance 'implicit_expand_broken'
+    5 |     assign implicit_bus = narrow;
+      |                         ^
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.054
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: implicit_expand_broken.sv:7:10: Input port connection 'data_in' expects 8 bits on the pin connection, but pin connection's VARREF 'implicit_bus' generates 1 bits.
+                                                    : ... note: In instance 'implicit_expand_broken'
+    7 |         .data_in  (implicit_bus),
+      |          ^~~~~~~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.054
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-UNUSEDSIGNAL: implicit_expand_broken.sv:2:23: Bits of signal are not used: 'narrow'[3:1]
+                                                     : ... note: In instance 'implicit_expand_broken'
+    2 |     input  wire [3:0] narrow,
+      |                       ^~~~~~
+                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.054
+                       ... Use "/* verilator lint_off UNUSEDSIGNAL */" and lint_on around source to disable this message.
+%Error: Exiting due to 4 warning(s)
+implicit_expand_broken exit=1
+
+=== named_expand_fixed ===
+$ verilator --lint-only -Wall --top-module named_expand_fixed port_width_leaf.sv named_expand_fixed.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.047 MB sources in 4 modules, into 0.014 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.006 s on 1 threads; allocated 7.094 MB
+named_expand_fixed exit=0
+named_expand_fixed audit: zero target diagnostics
+
+=== named_trunc_fixed ===
+$ verilator --lint-only -Wall --top-module named_trunc_fixed port_width_leaf.sv named_trunc_fixed.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.014 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.007 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.007 s on 1 threads; allocated 7.102 MB
+named_trunc_fixed exit=0
+named_trunc_fixed audit: zero target diagnostics
+
+=== positional_expand_fixed ===
+$ verilator --lint-only -Wall --top-module positional_expand_fixed port_width_leaf.sv positional_expand_fixed.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.047 MB sources in 4 modules, into 0.015 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.006 s on 1 threads; allocated 7.086 MB
+positional_expand_fixed exit=0
+positional_expand_fixed audit: zero target diagnostics
+
+=== positional_trunc_fixed ===
+$ verilator --lint-only -Wall --top-module positional_trunc_fixed port_width_leaf.sv positional_trunc_fixed.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.015 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.007 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.007 s on 1 threads; allocated 7.086 MB
+positional_trunc_fixed exit=0
+positional_trunc_fixed audit: zero target diagnostics
+
+=== implicit_expand_fixed ===
+$ verilator --lint-only -Wall --top-module implicit_expand_fixed port_width_leaf.sv implicit_expand_fixed.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.014 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.006 s on 1 threads; allocated 7.098 MB
+implicit_expand_fixed exit=0
+implicit_expand_fixed audit: zero target diagnostics
+
+=== waived_trunc ===
+$ verilator --lint-only -Wall --top-module waived_trunc port_width_leaf.sv waived_trunc.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.048 MB sources in 4 modules, into 0.013 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.007 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.007 s on 1 threads; allocated 7.125 MB
+waived_trunc exit=0
+waived_trunc audit: zero target diagnostics
+
+PASS: 5 broken cases failed with exact codes/lines; 5 fixed cases and 1 scoped waiver exited 0.
+PASS: positional and named connections both covered; implicit-net chain and zero-warning recovery verified.
