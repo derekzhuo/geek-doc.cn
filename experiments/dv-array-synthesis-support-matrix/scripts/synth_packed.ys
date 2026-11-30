@@ -1,0 +1,11 @@
+read_verilog -sv src/packed_array.sv
+hierarchy -check -top packed_array
+proc
+opt
+memory_collect
+stat
+write_json build/packed_array_generic.json
+synth -top packed_array
+stat
+write_json build/packed_array_mapped.json
+write_verilog build/packed_array_netlist.v

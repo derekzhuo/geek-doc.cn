@@ -1,0 +1,220 @@
+COMMAND id=version_iverilog argv=iverilog -V 
+RAW id=version_iverilog exit=0
+COMMAND id=version_yosys argv=yosys -V 
+RAW id=version_yosys exit=0
+COMMAND id=version_verilator argv=verilator --version 
+RAW id=version_verilator exit=0
+TOOL iverilog version=Icarus Verilog version 13.0 (stable) (v13_0)
+TOOL yosys version=Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+TOOL verilator version=Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+COMMAND id=iverilog_fixed_unpacked argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv 
+RAW id=iverilog_fixed_unpacked exit=0
+COMMAND id=vvp_fixed_unpacked argv=vvp build/iverilog_fixed_unpacked.vvp 
+RAW id=vvp_fixed_unpacked exit=0
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a5 PASS
+CHECK array=fixed_unpacked step=1 expected=99 actual=99 PASS
+CHECK array=fixed_unpacked step=2 expected=dd actual=dd PASS
+CHECK array=fixed_unpacked step=3 expected=11 actual=11 PASS
+SUMMARY array=fixed_unpacked checks=4 passed=4 failed=0
+RESULT array=fixed_unpacked PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
+COMMAND id=verilator_fixed_unpacked argv=verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp 
+RAW id=verilator_fixed_unpacked exit=0
+COMMAND id=verilator_run_fixed_unpacked argv=build/verilator_fixed_unpacked/Vfixed_unpacked_array 
+RAW id=verilator_run_fixed_unpacked exit=0
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a5 PASS
+CHECK array=fixed_unpacked step=1 expected=99 actual=99 PASS
+CHECK array=fixed_unpacked step=2 expected=dd actual=dd PASS
+CHECK array=fixed_unpacked step=3 expected=11 actual=11 PASS
+SUMMARY array=fixed_unpacked checks=4 passed=4 failed=0
+RESULT array=fixed_unpacked PASS
+COMMAND id=yosys_fixed_unpacked argv=yosys -s scripts/synth_fixed_unpacked.ys 
+RAW id=yosys_fixed_unpacked exit=0
+=== fixed_unpacked_array ===
+   Number of wires:                  8
+   Number of wire bits:             38
+   Number of public wires:           5
+   Number of public wire bits:      20
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  4
+     $mem_v2                         1
+     $mux                            3
+=== fixed_unpacked_array ===
+   Number of wires:                 33
+   Number of wire bits:             76
+   Number of public wires:           9
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     $_ANDNOT_                       4
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         1
+     $_ORNOT_                        2
+     $_OR_                           1
+=== fixed_unpacked_array ===
+   Number of wires:                 33
+   Number of wire bits:             76
+   Number of public wires:           9
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     $_ANDNOT_                       4
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         1
+     $_ORNOT_                        2
+     $_OR_                           1
+COMMAND id=iverilog_packed argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array -DARRAY_NAME=\"packed\" -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv 
+RAW id=iverilog_packed exit=0
+COMMAND id=vvp_packed argv=vvp build/iverilog_packed.vvp 
+RAW id=vvp_packed exit=0
+CHECK array=packed step=0 expected=a5 actual=a5 PASS
+CHECK array=packed step=1 expected=99 actual=99 PASS
+CHECK array=packed step=2 expected=dd actual=dd PASS
+CHECK array=packed step=3 expected=11 actual=11 PASS
+SUMMARY array=packed checks=4 passed=4 failed=0
+RESULT array=packed PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
+COMMAND id=verilator_packed argv=verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp 
+RAW id=verilator_packed exit=0
+COMMAND id=verilator_run_packed argv=build/verilator_packed/Vpacked_array 
+RAW id=verilator_run_packed exit=0
+CHECK array=packed step=0 expected=a5 actual=a5 PASS
+CHECK array=packed step=1 expected=99 actual=99 PASS
+CHECK array=packed step=2 expected=dd actual=dd PASS
+CHECK array=packed step=3 expected=11 actual=11 PASS
+SUMMARY array=packed checks=4 passed=4 failed=0
+RESULT array=packed PASS
+COMMAND id=yosys_packed argv=yosys -s scripts/synth_packed.ys 
+RAW id=yosys_packed exit=0
+=== packed_array ===
+   Number of wires:                 12
+   Number of wire bits:            245
+   Number of public wires:           6
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  8
+     $and                            1
+     $dffe                           1
+     $neg                            1
+     $not                            1
+     $or                             1
+     $shift                          2
+     $shiftx                         1
+=== packed_array ===
+   Number of wires:                205
+   Number of wire bits:            251
+   Number of public wires:           6
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                239
+     $_ANDNOT_                      66
+     $_AND_                          1
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         8
+     $_NOR_                          1
+     $_NOT_                          9
+     $_ORNOT_                        8
+     $_OR_                          89
+     $_XNOR_                         1
+=== packed_array ===
+   Number of wires:                205
+   Number of wire bits:            251
+   Number of public wires:           6
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                239
+     $_ANDNOT_                      66
+     $_AND_                          1
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         8
+     $_NOR_                          1
+     $_NOT_                          9
+     $_ORNOT_                        8
+     $_OR_                          89
+     $_XNOR_                         1
+COMMAND id=iverilog_dynamic argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array -DARRAY_NAME=\"dynamic\" -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv 
+RAW id=iverilog_dynamic exit=0
+COMMAND id=vvp_dynamic argv=vvp build/iverilog_dynamic.vvp 
+RAW id=vvp_dynamic exit=0
+CHECK array=dynamic step=0 expected=a5 actual=a5 PASS
+CHECK array=dynamic step=1 expected=99 actual=99 PASS
+CHECK array=dynamic step=2 expected=dd actual=dd PASS
+CHECK array=dynamic step=3 expected=11 actual=11 PASS
+SUMMARY array=dynamic checks=4 passed=4 failed=0
+RESULT array=dynamic PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
+COMMAND id=verilator_dynamic argv=verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp 
+RAW id=verilator_dynamic exit=0
+COMMAND id=verilator_run_dynamic argv=build/verilator_dynamic/Vdynamic_array 
+RAW id=verilator_run_dynamic exit=0
+CHECK array=dynamic step=0 expected=a5 actual=a5 PASS
+CHECK array=dynamic step=1 expected=99 actual=99 PASS
+CHECK array=dynamic step=2 expected=dd actual=dd PASS
+CHECK array=dynamic step=3 expected=11 actual=11 PASS
+SUMMARY array=dynamic checks=4 passed=4 failed=0
+RESULT array=dynamic PASS
+COMMAND id=yosys_dynamic argv=yosys -s scripts/synth_dynamic.ys 
+RAW id=yosys_dynamic exit=1
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Executing script file `scripts/synth_dynamic.ys' --
+
+1. Executing Verilog-2005 frontend: src/dynamic_array.sv
+src/dynamic_array.sv:8: ERROR: syntax error, unexpected ']'
+COMMAND id=iverilog_fault argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv 
+RAW id=iverilog_fault exit=0
+COMMAND id=vvp_fault argv=vvp build/iverilog_fault.vvp 
+RAW id=vvp_fault exit=1
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a4 FAIL
+CHECK array=fixed_unpacked step=1 expected=99 actual=98 FAIL
+CHECK array=fixed_unpacked step=2 expected=dd actual=dc FAIL
+CHECK array=fixed_unpacked step=3 expected=11 actual=10 FAIL
+SUMMARY array=fixed_unpacked checks=4 passed=0 failed=4
+FATAL: src/tb_arrays.sv:60: injected read fault detected
+       Time: 29000  Scope: tb_arrays
+COMMAND id=iverilog_recovery argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv 
+RAW id=iverilog_recovery exit=0
+COMMAND id=vvp_recovery argv=vvp build/iverilog_recovery.vvp 
+RAW id=vvp_recovery exit=0
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a5 PASS
+CHECK array=fixed_unpacked step=1 expected=99 actual=99 PASS
+CHECK array=fixed_unpacked step=2 expected=dd actual=dd PASS
+CHECK array=fixed_unpacked step=3 expected=11 actual=11 PASS
+SUMMARY array=fixed_unpacked checks=4 passed=4 failed=0
+RESULT array=fixed_unpacked PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
+RESULT regression PASS

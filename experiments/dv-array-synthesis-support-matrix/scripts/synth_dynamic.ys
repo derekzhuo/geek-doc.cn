@@ -1,0 +1,11 @@
+read_verilog -sv src/dynamic_array.sv
+hierarchy -check -top dynamic_array
+proc
+opt
+memory_collect
+stat
+write_json build/dynamic_array_generic.json
+synth -top dynamic_array
+stat
+write_json build/dynamic_array_mapped.json
+write_verilog build/dynamic_array_netlist.v

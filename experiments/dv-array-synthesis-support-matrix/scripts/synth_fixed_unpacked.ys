@@ -1,0 +1,11 @@
+read_verilog -sv src/fixed_unpacked_array.sv
+hierarchy -check -top fixed_unpacked_array
+proc
+opt
+memory_collect
+stat
+write_json build/fixed_unpacked_array_generic.json
+synth -top fixed_unpacked_array
+stat
+write_json build/fixed_unpacked_array_mapped.json
+write_verilog build/fixed_unpacked_array_netlist.v

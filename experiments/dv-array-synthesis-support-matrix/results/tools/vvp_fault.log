@@ -1,0 +1,9 @@
+COMMAND id=vvp_fault argv=vvp build/iverilog_fault.vvp 
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a4 FAIL
+CHECK array=fixed_unpacked step=1 expected=99 actual=98 FAIL
+CHECK array=fixed_unpacked step=2 expected=dd actual=dc FAIL
+CHECK array=fixed_unpacked step=3 expected=11 actual=10 FAIL
+SUMMARY array=fixed_unpacked checks=4 passed=0 failed=4
+FATAL: src/tb_arrays.sv:60: injected read fault detected
+       Time: 29000  Scope: tb_arrays
+RAW id=vvp_fault exit=1

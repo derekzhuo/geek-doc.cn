@@ -1,0 +1,216 @@
+{
+  "creator": "Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)",
+  "modules": {
+    "fixed_unpacked_array": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "src/fixed_unpacked_array.sv:1.1-21.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "we": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "addr": {
+          "direction": "input",
+          "bits": [ 4, 5 ]
+        },
+        "wdata": {
+          "direction": "input",
+          "bits": [ 6, 7, 8, 9, 10, 11, 12, 13 ]
+        },
+        "rdata": {
+          "direction": "output",
+          "bits": [ 14, 15, 16, 17, 18, 19, 20, 21 ]
+        }
+      },
+      "cells": {
+        "$procmux$12": {
+          "hide_name": 1,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": "00000000000000000000000000000001"
+          },
+          "attributes": {
+            "full_case": "00000000000000000000000000000001",
+            "src": "src/fixed_unpacked_array.sv:11.13-11.15|src/fixed_unpacked_array.sv:11.9-12.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "0" ],
+            "B": [ "1" ],
+            "S": [ 3 ],
+            "Y": [ 22 ]
+          }
+        },
+        "$procmux$15": {
+          "hide_name": 1,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": "00000000000000000000000000001000"
+          },
+          "attributes": {
+            "full_case": "00000000000000000000000000000001",
+            "src": "src/fixed_unpacked_array.sv:11.13-11.15|src/fixed_unpacked_array.sv:11.9-12.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "x", "x", "x", "x", "x", "x", "x", "x" ],
+            "B": [ 6, 7, 8, 9, 10, 11, 12, 13 ],
+            "S": [ 3 ],
+            "Y": [ 23, 24, 25, 26, 27, 28, 29, 30 ]
+          }
+        },
+        "$procmux$18": {
+          "hide_name": 1,
+          "type": "$mux",
+          "parameters": {
+            "WIDTH": "00000000000000000000000000000010"
+          },
+          "attributes": {
+            "full_case": "00000000000000000000000000000001",
+            "src": "src/fixed_unpacked_array.sv:11.13-11.15|src/fixed_unpacked_array.sv:11.9-12.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "S": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ "x", "x" ],
+            "B": [ 4, 5 ],
+            "S": [ 3 ],
+            "Y": [ 31, 32 ]
+          }
+        },
+        "mem": {
+          "hide_name": 0,
+          "type": "$mem_v2",
+          "parameters": {
+            "ABITS": "00000000000000000000000000000010",
+            "INIT": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "MEMID": "\\mem",
+            "OFFSET": "00000000000000000000000000000000",
+            "RD_ARST_VALUE": "xxxxxxxx",
+            "RD_CE_OVER_SRST": "0",
+            "RD_CLK_ENABLE": "0",
+            "RD_CLK_POLARITY": "0",
+            "RD_COLLISION_X_MASK": "0",
+            "RD_INIT_VALUE": "xxxxxxxx",
+            "RD_PORTS": "00000000000000000000000000000001",
+            "RD_SRST_VALUE": "xxxxxxxx",
+            "RD_TRANSPARENCY_MASK": "0",
+            "RD_WIDE_CONTINUATION": "0",
+            "SIZE": "00000000000000000000000000000100",
+            "WIDTH": "00000000000000000000000000001000",
+            "WR_CLK_ENABLE": "1",
+            "WR_CLK_POLARITY": "1",
+            "WR_PORTS": "00000000000000000000000000000001",
+            "WR_PRIORITY_MASK": "0",
+            "WR_WIDE_CONTINUATION": "0"
+          },
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:8.17-8.20"
+          },
+          "port_directions": {
+            "RD_ADDR": "input",
+            "RD_ARST": "input",
+            "RD_CLK": "input",
+            "RD_DATA": "output",
+            "RD_EN": "input",
+            "RD_SRST": "input",
+            "WR_ADDR": "input",
+            "WR_CLK": "input",
+            "WR_DATA": "input",
+            "WR_EN": "input"
+          },
+          "connections": {
+            "RD_ADDR": [ 4, 5 ],
+            "RD_ARST": [ "0" ],
+            "RD_CLK": [ "x" ],
+            "RD_DATA": [ 14, 15, 16, 17, 18, 19, 20, 21 ],
+            "RD_EN": [ "1" ],
+            "RD_SRST": [ "0" ],
+            "WR_ADDR": [ 31, 32 ],
+            "WR_CLK": [ 2 ],
+            "WR_DATA": [ 23, 24, 25, 26, 27, 28, 29, 30 ],
+            "WR_EN": [ 22, 22, 22, 22, 22, 22, 22, 22 ]
+          }
+        }
+      },
+      "netnames": {
+        "$0$memwr$\\mem$src/fixed_unpacked_array.sv:12$1_ADDR[1:0]$3": {
+          "hide_name": 1,
+          "bits": [ 31, 32 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:10.5-13.8"
+          }
+        },
+        "$0$memwr$\\mem$src/fixed_unpacked_array.sv:12$1_DATA[7:0]$4": {
+          "hide_name": 1,
+          "bits": [ 23, 24, 25, 26, 27, 28, 29, 30 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:10.5-13.8"
+          }
+        },
+        "$0$memwr$\\mem$src/fixed_unpacked_array.sv:12$1_EN[7:0]$5": {
+          "hide_name": 1,
+          "bits": [ 22, 22, 22, 22, 22, 22, 22, 22 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:10.5-13.8"
+          }
+        },
+        "addr": {
+          "hide_name": 0,
+          "bits": [ 4, 5 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:4.24-4.28"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:2.24-2.27"
+          }
+        },
+        "rdata": {
+          "hide_name": 0,
+          "bits": [ 14, 15, 16, 17, 18, 19, 20, 21 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:6.24-6.29"
+          }
+        },
+        "wdata": {
+          "hide_name": 0,
+          "bits": [ 6, 7, 8, 9, 10, 11, 12, 13 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:5.24-5.29"
+          }
+        },
+        "we": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "src/fixed_unpacked_array.sv:3.24-3.26"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,683 @@
+bash -x ./run.sh
++ set -uo pipefail
++++ dirname ./run.sh
+++ cd .
+++ pwd
++ ROOT=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix
++ cd /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix
++ rm -rf build results
++ mkdir -p build results/tools
++ MAIN_LOG=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
++ :
++ run_cmd version_iverilog iverilog -V
++ local id=version_iverilog
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_iverilog.log
++ local rendered
+++ printf '%q ' iverilog -V
++ rendered='iverilog -V '
++ printf 'COMMAND id=%s argv=%s\n' version_iverilog 'iverilog -V '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_iverilog.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=version_iverilog argv=iverilog -V 
++ iverilog -V
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' version_iverilog 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_iverilog.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=version_iverilog exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd version_yosys yosys -V
++ local id=version_yosys
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_yosys.log
++ local rendered
+++ printf '%q ' yosys -V
++ rendered='yosys -V '
++ printf 'COMMAND id=%s argv=%s\n' version_yosys 'yosys -V '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_yosys.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=version_yosys argv=yosys -V 
++ yosys -V
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' version_yosys 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_yosys.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=version_yosys exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd version_verilator verilator --version
++ local id=version_verilator
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_verilator.log
++ local rendered
+++ printf '%q ' verilator --version
++ rendered='verilator --version '
++ printf 'COMMAND id=%s argv=%s\n' version_verilator 'verilator --version '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_verilator.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=version_verilator argv=verilator --version 
++ verilator --version
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' version_verilator 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/version_verilator.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=version_verilator exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
+++ iverilog -V
+++ grep -m1 'Icarus Verilog version'
++ note 'TOOL iverilog version=Icarus Verilog version 13.0 (stable) (v13_0)'
++ printf '%s\n' 'TOOL iverilog version=Icarus Verilog version 13.0 (stable) (v13_0)'
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+TOOL iverilog version=Icarus Verilog version 13.0 (stable) (v13_0)
+++ yosys -V
++ note 'TOOL yosys version=Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)'
++ printf '%s\n' 'TOOL yosys version=Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)'
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+TOOL yosys version=Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+++ verilator --version
++ note 'TOOL verilator version=Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101'
++ printf '%s\n' 'TOOL verilator version=Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101'
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+TOOL verilator version=Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
++ for spec in fixed_unpacked:fixed_unpacked_array packed:packed_array dynamic:dynamic_array
++ name=fixed_unpacked
++ top=fixed_unpacked_array
++ run_cmd iverilog_fixed_unpacked iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ local id=iverilog_fixed_unpacked
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_fixed_unpacked.log
++ local rendered
+++ printf '%q ' iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ rendered='iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv '
++ printf 'COMMAND id=%s argv=%s\n' iverilog_fixed_unpacked 'iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=iverilog_fixed_unpacked argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv 
++ iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -o build/iverilog_fixed_unpacked.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' iverilog_fixed_unpacked 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=iverilog_fixed_unpacked exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd vvp_fixed_unpacked vvp build/iverilog_fixed_unpacked.vvp
++ local id=vvp_fixed_unpacked
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fixed_unpacked.log
++ local rendered
+++ printf '%q ' vvp build/iverilog_fixed_unpacked.vvp
++ rendered='vvp build/iverilog_fixed_unpacked.vvp '
++ printf 'COMMAND id=%s argv=%s\n' vvp_fixed_unpacked 'vvp build/iverilog_fixed_unpacked.vvp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=vvp_fixed_unpacked argv=vvp build/iverilog_fixed_unpacked.vvp 
++ vvp build/iverilog_fixed_unpacked.vvp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' vvp_fixed_unpacked 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=vvp_fixed_unpacked exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a5 PASS
+CHECK array=fixed_unpacked step=1 expected=99 actual=99 PASS
+CHECK array=fixed_unpacked step=2 expected=dd actual=dd PASS
+CHECK array=fixed_unpacked step=3 expected=11 actual=11 PASS
+SUMMARY array=fixed_unpacked checks=4 passed=4 failed=0
+RESULT array=fixed_unpacked PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
++ return 0
++ run_cmd verilator_fixed_unpacked verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp
++ local id=verilator_fixed_unpacked
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_fixed_unpacked.log
++ local rendered
+++ printf '%q ' verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp
++ rendered='verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp '
++ printf 'COMMAND id=%s argv=%s\n' verilator_fixed_unpacked 'verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=verilator_fixed_unpacked argv=verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp 
++ verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_fixed_unpacked --top-module fixed_unpacked_array src/fixed_unpacked_array.sv src/tb_verilator_fixed_unpacked.cpp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' verilator_fixed_unpacked 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=verilator_fixed_unpacked exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd verilator_run_fixed_unpacked build/verilator_fixed_unpacked/Vfixed_unpacked_array
++ local id=verilator_run_fixed_unpacked
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_fixed_unpacked.log
++ local rendered
+++ printf '%q ' build/verilator_fixed_unpacked/Vfixed_unpacked_array
++ rendered='build/verilator_fixed_unpacked/Vfixed_unpacked_array '
++ printf 'COMMAND id=%s argv=%s\n' verilator_run_fixed_unpacked 'build/verilator_fixed_unpacked/Vfixed_unpacked_array '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=verilator_run_fixed_unpacked argv=build/verilator_fixed_unpacked/Vfixed_unpacked_array 
++ build/verilator_fixed_unpacked/Vfixed_unpacked_array
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' verilator_run_fixed_unpacked 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=verilator_run_fixed_unpacked exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a5 PASS
+CHECK array=fixed_unpacked step=1 expected=99 actual=99 PASS
+CHECK array=fixed_unpacked step=2 expected=dd actual=dd PASS
+CHECK array=fixed_unpacked step=3 expected=11 actual=11 PASS
+SUMMARY array=fixed_unpacked checks=4 passed=4 failed=0
+RESULT array=fixed_unpacked PASS
++ return 0
++ run_cmd yosys_fixed_unpacked yosys -s scripts/synth_fixed_unpacked.ys
++ local id=yosys_fixed_unpacked
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_fixed_unpacked.log
++ local rendered
+++ printf '%q ' yosys -s scripts/synth_fixed_unpacked.ys
++ rendered='yosys -s scripts/synth_fixed_unpacked.ys '
++ printf 'COMMAND id=%s argv=%s\n' yosys_fixed_unpacked 'yosys -s scripts/synth_fixed_unpacked.ys '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=yosys_fixed_unpacked argv=yosys -s scripts/synth_fixed_unpacked.ys 
++ yosys -s scripts/synth_fixed_unpacked.ys
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' yosys_fixed_unpacked 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=yosys_fixed_unpacked exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ grep -E '^===|^   Number|^     \$|Warning:|ERROR:' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_fixed_unpacked.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+=== fixed_unpacked_array ===
+   Number of wires:                  8
+   Number of wire bits:             38
+   Number of public wires:           5
+   Number of public wire bits:      20
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  4
+     $mem_v2                         1
+     $mux                            3
+=== fixed_unpacked_array ===
+   Number of wires:                 33
+   Number of wire bits:             76
+   Number of public wires:           9
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     $_ANDNOT_                       4
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         1
+     $_ORNOT_                        2
+     $_OR_                           1
+=== fixed_unpacked_array ===
+   Number of wires:                 33
+   Number of wire bits:             76
+   Number of public wires:           9
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     $_ANDNOT_                       4
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         1
+     $_ORNOT_                        2
+     $_OR_                           1
++ return 0
++ for spec in fixed_unpacked:fixed_unpacked_array packed:packed_array dynamic:dynamic_array
++ name=packed
++ top=packed_array
++ run_cmd iverilog_packed iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array '-DARRAY_NAME="packed"' -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv
++ local id=iverilog_packed
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_packed.log
++ local rendered
+++ printf '%q ' iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array '-DARRAY_NAME="packed"' -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv
++ rendered='iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array -DARRAY_NAME=\"packed\" -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv '
++ printf 'COMMAND id=%s argv=%s\n' iverilog_packed 'iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array -DARRAY_NAME=\"packed\" -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=iverilog_packed argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array -DARRAY_NAME=\"packed\" -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv 
++ iverilog -g2012 -s tb_arrays -DDUT_MODULE=packed_array '-DARRAY_NAME="packed"' -o build/iverilog_packed.vvp src/packed_array.sv src/tb_arrays.sv
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' iverilog_packed 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=iverilog_packed exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd vvp_packed vvp build/iverilog_packed.vvp
++ local id=vvp_packed
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_packed.log
++ local rendered
+++ printf '%q ' vvp build/iverilog_packed.vvp
++ rendered='vvp build/iverilog_packed.vvp '
++ printf 'COMMAND id=%s argv=%s\n' vvp_packed 'vvp build/iverilog_packed.vvp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=vvp_packed argv=vvp build/iverilog_packed.vvp 
++ vvp build/iverilog_packed.vvp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' vvp_packed 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=vvp_packed exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=packed step=0 expected=a5 actual=a5 PASS
+CHECK array=packed step=1 expected=99 actual=99 PASS
+CHECK array=packed step=2 expected=dd actual=dd PASS
+CHECK array=packed step=3 expected=11 actual=11 PASS
+SUMMARY array=packed checks=4 passed=4 failed=0
+RESULT array=packed PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
++ return 0
++ run_cmd verilator_packed verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp
++ local id=verilator_packed
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_packed.log
++ local rendered
+++ printf '%q ' verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp
++ rendered='verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp '
++ printf 'COMMAND id=%s argv=%s\n' verilator_packed 'verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=verilator_packed argv=verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp 
++ verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_packed --top-module packed_array src/packed_array.sv src/tb_verilator_packed.cpp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' verilator_packed 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=verilator_packed exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd verilator_run_packed build/verilator_packed/Vpacked_array
++ local id=verilator_run_packed
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_packed.log
++ local rendered
+++ printf '%q ' build/verilator_packed/Vpacked_array
++ rendered='build/verilator_packed/Vpacked_array '
++ printf 'COMMAND id=%s argv=%s\n' verilator_run_packed 'build/verilator_packed/Vpacked_array '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=verilator_run_packed argv=build/verilator_packed/Vpacked_array 
++ build/verilator_packed/Vpacked_array
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' verilator_run_packed 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=verilator_run_packed exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=packed step=0 expected=a5 actual=a5 PASS
+CHECK array=packed step=1 expected=99 actual=99 PASS
+CHECK array=packed step=2 expected=dd actual=dd PASS
+CHECK array=packed step=3 expected=11 actual=11 PASS
+SUMMARY array=packed checks=4 passed=4 failed=0
+RESULT array=packed PASS
++ return 0
++ run_cmd yosys_packed yosys -s scripts/synth_packed.ys
++ local id=yosys_packed
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_packed.log
++ local rendered
+++ printf '%q ' yosys -s scripts/synth_packed.ys
++ rendered='yosys -s scripts/synth_packed.ys '
++ printf 'COMMAND id=%s argv=%s\n' yosys_packed 'yosys -s scripts/synth_packed.ys '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=yosys_packed argv=yosys -s scripts/synth_packed.ys 
++ yosys -s scripts/synth_packed.ys
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' yosys_packed 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=yosys_packed exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ grep -E '^===|^   Number|^     \$|Warning:|ERROR:' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_packed.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+=== packed_array ===
+   Number of wires:                 12
+   Number of wire bits:            245
+   Number of public wires:           6
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  8
+     $and                            1
+     $dffe                           1
+     $neg                            1
+     $not                            1
+     $or                             1
+     $shift                          2
+     $shiftx                         1
+=== packed_array ===
+   Number of wires:                205
+   Number of wire bits:            251
+   Number of public wires:           6
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                239
+     $_ANDNOT_                      66
+     $_AND_                          1
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         8
+     $_NOR_                          1
+     $_NOT_                          9
+     $_ORNOT_                        8
+     $_OR_                          89
+     $_XNOR_                         1
+=== packed_array ===
+   Number of wires:                205
+   Number of wire bits:            251
+   Number of public wires:           6
+   Number of public wire bits:      52
+   Number of ports:                  5
+   Number of port bits:             20
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                239
+     $_ANDNOT_                      66
+     $_AND_                          1
+     $_DFFE_PP_                     32
+     $_MUX_                         24
+     $_NAND_                         8
+     $_NOR_                          1
+     $_NOT_                          9
+     $_ORNOT_                        8
+     $_OR_                          89
+     $_XNOR_                         1
++ return 0
++ for spec in fixed_unpacked:fixed_unpacked_array packed:packed_array dynamic:dynamic_array
++ name=dynamic
++ top=dynamic_array
++ run_cmd iverilog_dynamic iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array '-DARRAY_NAME="dynamic"' -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv
++ local id=iverilog_dynamic
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_dynamic.log
++ local rendered
+++ printf '%q ' iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array '-DARRAY_NAME="dynamic"' -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv
++ rendered='iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array -DARRAY_NAME=\"dynamic\" -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv '
++ printf 'COMMAND id=%s argv=%s\n' iverilog_dynamic 'iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array -DARRAY_NAME=\"dynamic\" -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=iverilog_dynamic argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array -DARRAY_NAME=\"dynamic\" -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv 
++ iverilog -g2012 -s tb_arrays -DDUT_MODULE=dynamic_array '-DARRAY_NAME="dynamic"' -o build/iverilog_dynamic.vvp src/dynamic_array.sv src/tb_arrays.sv
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' iverilog_dynamic 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=iverilog_dynamic exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd vvp_dynamic vvp build/iverilog_dynamic.vvp
++ local id=vvp_dynamic
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_dynamic.log
++ local rendered
+++ printf '%q ' vvp build/iverilog_dynamic.vvp
++ rendered='vvp build/iverilog_dynamic.vvp '
++ printf 'COMMAND id=%s argv=%s\n' vvp_dynamic 'vvp build/iverilog_dynamic.vvp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=vvp_dynamic argv=vvp build/iverilog_dynamic.vvp 
++ vvp build/iverilog_dynamic.vvp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' vvp_dynamic 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=vvp_dynamic exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=dynamic step=0 expected=a5 actual=a5 PASS
+CHECK array=dynamic step=1 expected=99 actual=99 PASS
+CHECK array=dynamic step=2 expected=dd actual=dd PASS
+CHECK array=dynamic step=3 expected=11 actual=11 PASS
+SUMMARY array=dynamic checks=4 passed=4 failed=0
+RESULT array=dynamic PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
++ return 0
++ run_cmd verilator_dynamic verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp
++ local id=verilator_dynamic
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_dynamic.log
++ local rendered
+++ printf '%q ' verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp
++ rendered='verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp '
++ printf 'COMMAND id=%s argv=%s\n' verilator_dynamic 'verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=verilator_dynamic argv=verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp 
++ verilator --cc --exe --build -Wno-fatal -Wno-TIMESCALEMOD --Mdir build/verilator_dynamic --top-module dynamic_array src/dynamic_array.sv src/tb_verilator_dynamic.cpp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' verilator_dynamic 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=verilator_dynamic exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd verilator_run_dynamic build/verilator_dynamic/Vdynamic_array
++ local id=verilator_run_dynamic
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_dynamic.log
++ local rendered
+++ printf '%q ' build/verilator_dynamic/Vdynamic_array
++ rendered='build/verilator_dynamic/Vdynamic_array '
++ printf 'COMMAND id=%s argv=%s\n' verilator_run_dynamic 'build/verilator_dynamic/Vdynamic_array '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=verilator_run_dynamic argv=build/verilator_dynamic/Vdynamic_array 
++ build/verilator_dynamic/Vdynamic_array
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' verilator_run_dynamic 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=verilator_run_dynamic exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/verilator_run_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=dynamic step=0 expected=a5 actual=a5 PASS
+CHECK array=dynamic step=1 expected=99 actual=99 PASS
+CHECK array=dynamic step=2 expected=dd actual=dd PASS
+CHECK array=dynamic step=3 expected=11 actual=11 PASS
+SUMMARY array=dynamic checks=4 passed=4 failed=0
+RESULT array=dynamic PASS
++ return 0
++ run_cmd yosys_dynamic yosys -s scripts/synth_dynamic.ys
++ local id=yosys_dynamic
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_dynamic.log
++ local rendered
+++ printf '%q ' yosys -s scripts/synth_dynamic.ys
++ rendered='yosys -s scripts/synth_dynamic.ys '
++ printf 'COMMAND id=%s argv=%s\n' yosys_dynamic 'yosys -s scripts/synth_dynamic.ys '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=yosys_dynamic argv=yosys -s scripts/synth_dynamic.ys 
++ yosys -s scripts/synth_dynamic.ys
++ local rc=1
++ printf 'RAW id=%s exit=%d\n' yosys_dynamic 1
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=yosys_dynamic exit=1
++ case "$id" in
++ '[' 1 -ne 0 ']'
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/yosys_dynamic.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Executing script file `scripts/synth_dynamic.ys' --
+
+1. Executing Verilog-2005 frontend: src/dynamic_array.sv
+src/dynamic_array.sv:8: ERROR: syntax error, unexpected ']'
++ return 0
++ run_cmd iverilog_fault iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ local id=iverilog_fault
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_fault.log
++ local rendered
+++ printf '%q ' iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ rendered='iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv '
++ printf 'COMMAND id=%s argv=%s\n' iverilog_fault 'iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_fault.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=iverilog_fault argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv 
++ iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -DMUTATE_READ -DEXPECT_FAULT -o build/iverilog_fault.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' iverilog_fault 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_fault.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=iverilog_fault exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd vvp_fault vvp build/iverilog_fault.vvp
++ local id=vvp_fault
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fault.log
++ local rendered
+++ printf '%q ' vvp build/iverilog_fault.vvp
++ rendered='vvp build/iverilog_fault.vvp '
++ printf 'COMMAND id=%s argv=%s\n' vvp_fault 'vvp build/iverilog_fault.vvp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fault.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=vvp_fault argv=vvp build/iverilog_fault.vvp 
++ vvp build/iverilog_fault.vvp
++ local rc=1
++ printf 'RAW id=%s exit=%d\n' vvp_fault 1
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fault.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=vvp_fault exit=1
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_fault.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a4 FAIL
+CHECK array=fixed_unpacked step=1 expected=99 actual=98 FAIL
+CHECK array=fixed_unpacked step=2 expected=dd actual=dc FAIL
+CHECK array=fixed_unpacked step=3 expected=11 actual=10 FAIL
+SUMMARY array=fixed_unpacked checks=4 passed=0 failed=4
+FATAL: src/tb_arrays.sv:60: injected read fault detected
+       Time: 29000  Scope: tb_arrays
++ return 0
++ run_cmd iverilog_recovery iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ local id=iverilog_recovery
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_recovery.log
++ local rendered
+++ printf '%q ' iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ rendered='iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv '
++ printf 'COMMAND id=%s argv=%s\n' iverilog_recovery 'iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_recovery.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=iverilog_recovery argv=iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array -DARRAY_NAME=\"fixed_unpacked\" -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv 
++ iverilog -g2012 -s tb_arrays -DDUT_MODULE=fixed_unpacked_array '-DARRAY_NAME="fixed_unpacked"' -o build/iverilog_recovery.vvp src/fixed_unpacked_array.sv src/tb_arrays.sv
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' iverilog_recovery 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/iverilog_recovery.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=iverilog_recovery exit=0
++ case "$id" in
++ '[' 0 -ne 0 ']'
++ return 0
++ run_cmd vvp_recovery vvp build/iverilog_recovery.vvp
++ local id=vvp_recovery
++ shift
++ local raw=/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_recovery.log
++ local rendered
+++ printf '%q ' vvp build/iverilog_recovery.vvp
++ rendered='vvp build/iverilog_recovery.vvp '
++ printf 'COMMAND id=%s argv=%s\n' vvp_recovery 'vvp build/iverilog_recovery.vvp '
++ tee /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_recovery.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+COMMAND id=vvp_recovery argv=vvp build/iverilog_recovery.vvp 
++ vvp build/iverilog_recovery.vvp
++ local rc=0
++ printf 'RAW id=%s exit=%d\n' vvp_recovery 0
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_recovery.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RAW id=vvp_recovery exit=0
++ case "$id" in
++ grep -v -E '^(COMMAND|RAW)' /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tools/vvp_recovery.log
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+CHECK array=fixed_unpacked step=0 expected=a5 actual=a5 PASS
+CHECK array=fixed_unpacked step=1 expected=99 actual=99 PASS
+CHECK array=fixed_unpacked step=2 expected=dd actual=dd PASS
+CHECK array=fixed_unpacked step=3 expected=11 actual=11 PASS
+SUMMARY array=fixed_unpacked checks=4 passed=4 failed=0
+RESULT array=fixed_unpacked PASS
+src/tb_arrays.sv:68: $finish called at 29000 (1ps)
++ return 0
++ node scripts/check-results.mjs /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix --write-matrix /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/matrix.tsv
+CHECK baseline versions=3 arrays=3 normal_checks=28 fault_checks=4 fault_exit=1 recovery_exit=0 PASS
+CHECK synthesis fixed_unpacked=PASS packed=PASS dynamic=FAIL_PARSE PASS
++ base_rc=0
++ node scripts/check-results.mjs /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix --self-test
+NEGATIVE name=empty-log rejected=1 reason=empty aggregate log
+NEGATIVE name=self-reported-counts-without-checks rejected=1 reason=vvp_fixed_unpacked: expected four CHECK records, got 0
+NEGATIVE name=wrong-pass-count rejected=1 reason=vvp_fixed_unpacked: summary counts disagree with recomputed 4/0
+NEGATIVE name=promote-dynamic-synthesis-failure rejected=1 reason=yosys_dynamic: expected raw exit 1, got 0
+NEGATIVE name=delete-dynamic-diagnostic rejected=1 reason=dynamic-array Yosys diagnostic was removed or changed
+NEGATIVE name=flip-injected-failure-to-pass rejected=1 reason=vvp_fault: status does not match expected/actual at step 0
+NEGATIVE name=delete-recovery-block rejected=1 reason=missing command block: vvp_recovery
+NEGATIVE_SUMMARY cases=7 rejected=7 PASS
++ negative_rc=0
++ '[' 0 -eq 0 ']'
++ '[' 0 -eq 0 ']'
++ note 'RESULT regression PASS'
++ printf '%s\n' 'RESULT regression PASS'
++ tee -a /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-array-synthesis-support-matrix/results/tool.log
+RESULT regression PASS
++ exit 0
