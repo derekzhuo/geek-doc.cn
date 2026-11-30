@@ -1,0 +1,27 @@
+bash run.sh
+NORMAL vvp_exit=0
+INDEPENDENT_CHECK_PASS mode=normal rows=10 checks=43 failed_rows=0
+FAULT vvp_exit=1 expected=nonzero
+INDEPENDENT_CHECK_PASS mode=fault rows=10 checks=43 failed_rows=6
+FAULT_SCOPE_PASS failed_rows=6 legal_rows=4 illegal_cast_rows=4 force_rows=1 x_rows=1
+MISMATCH check=next_state actual=100 expected=000
+MISMATCH check=next_state actual=101 expected=000
+MISMATCH check=next_state actual=110 expected=000
+MISMATCH check=next_state actual=111 expected=000
+MISMATCH check=release_recovered actual=110 expected=000
+MISMATCH check=x_recovered actual=xxx expected=000
+SUMMARY scenarios=10 checks=43 failures=6
+FATAL: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-enum-state-illegal-cast/tb.sv:118: SELF_CHECK_FAILED failures=6
+RECOVERY vvp_exit=0
+INDEPENDENT_CHECK_PASS mode=normal rows=10 checks=43 failed_rows=0
+RECOVERY_IDENTICAL csv=identical simulation_log=identical
+VERILATOR_CAST raw=4 state=4
+VERILATOR_RECOVER raw=4 state=0 busy=0 done=0
+VERILATOR_CAST raw=5 state=5
+VERILATOR_RECOVER raw=5 state=0 busy=0 done=0
+VERILATOR_CAST raw=6 state=6
+VERILATOR_RECOVER raw=6 state=0 busy=0 done=0
+VERILATOR_CAST raw=7 state=7
+VERILATOR_RECOVER raw=7 state=0 busy=0 done=0
+VERILATOR_SVA_PASS scenarios=4
+ALL_PASS normal=0 fault=1 recovery=0 scenarios=10 checks=43 sva_scenarios=4

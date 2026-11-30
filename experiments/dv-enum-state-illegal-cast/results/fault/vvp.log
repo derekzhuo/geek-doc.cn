@@ -1,0 +1,19 @@
+OBS scenario=LEGAL_IDLE injected=000 final=001 busy=1 done=0 checks=4 status=PASS
+OBS scenario=LEGAL_LOAD injected=001 final=011 busy=1 done=0 checks=8 status=PASS
+OBS scenario=LEGAL_RUN injected=011 final=010 busy=0 done=1 checks=12 status=PASS
+OBS scenario=LEGAL_DONE injected=010 final=000 busy=0 done=0 checks=16 status=PASS
+MISMATCH check=next_state actual=100 expected=000
+OBS scenario=CAST4 injected=100 final=100 busy=0 done=0 checks=20 status=FAIL
+MISMATCH check=next_state actual=101 expected=000
+OBS scenario=CAST5 injected=101 final=101 busy=0 done=0 checks=24 status=FAIL
+MISMATCH check=next_state actual=110 expected=000
+OBS scenario=CAST6 injected=110 final=110 busy=0 done=0 checks=28 status=FAIL
+MISMATCH check=next_state actual=111 expected=000
+OBS scenario=CAST7 injected=111 final=111 busy=0 done=0 checks=32 status=FAIL
+MISMATCH check=release_recovered actual=110 expected=000
+OBS scenario=FORCE6 injected=110 final=110 busy=0 done=0 checks=37 status=FAIL
+MISMATCH check=x_recovered actual=xxx expected=000
+OBS scenario=X injected=xxx final=xxx busy=0 done=0 checks=43 status=FAIL
+SUMMARY scenarios=10 checks=43 failures=6
+FATAL: /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-enum-state-illegal-cast/tb.sv:118: SELF_CHECK_FAILED failures=6
+       Time: 306000  Scope: tb

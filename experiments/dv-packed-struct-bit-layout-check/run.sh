@@ -19,8 +19,8 @@ run_sim() {
         return "$compile_rc"
     fi
     echo "$ vvp $BUILD_DIR/$name.vvp"
-    vvp "$BUILD_DIR/$name.vvp"
-    local sim_rc=$?
+    vvp "$BUILD_DIR/$name.vvp" 2>&1 | tee "$BUILD_DIR/$name.log"
+    local sim_rc=${PIPESTATUS[0]}
     echo "$name sim_exit=$sim_rc"
     return "$sim_rc"
 }
@@ -69,6 +69,20 @@ if [[ $swapped_rc -ne 1 ]]; then
     echo "RUN_FAIL swapped layout returned unexpected exit=$swapped_rc instead of 1"
     exit 1
 fi
+swapped_log="$BUILD_DIR/swapped_fields.log"
+required_diagnostics=(
+    'LAYOUT_FAIL field=serialized expected=0xa5daaabc actual=0xa5d55abc'
+    'WIDTH_PASS total=32'
+    'LAYOUT_FAIL field=valid expected=0x1 actual=0x0 width=1'
+    'LAYOUT_FAIL field=seq expected=0x2a actual=0x55 width=7'
+    'LAYOUT_RESULT FAIL mismatches=3'
+)
+for diagnostic in "${required_diagnostics[@]}"; do
+    if ! grep -F "$diagnostic" "$swapped_log" >/dev/null; then
+        echo "RUN_FAIL swapped layout missing exact diagnostic: $diagnostic"
+        exit 1
+    fi
+done
 
 echo "=== LINT deliberate 32-to-31-bit assignment ==="
 echo "$ verilator --lint-only -Wall --top-module lint_width packet_pkg.sv lint_width.sv"
