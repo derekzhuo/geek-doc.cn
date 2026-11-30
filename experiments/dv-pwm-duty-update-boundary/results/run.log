@@ -1,0 +1,16 @@
+bash run.sh
+STIMULUS cycles=11 counts_per_cycle=8 samples=88 mid_period_count=3 values=0,1,6,7
+EXPECTED_MODEL source=independent_node immediate_cycles=11 shadow_cycles=11 samples_per_mode=88
+TEST_PASS mode=immediate samples=88 cycles=11 sample_errors=0 high_mismatches=0
+TEST_PASS mode=shadow samples=88 cycles=11 sample_errors=0 high_mismatches=0
+HIGH_MISMATCH mode=fault cycle=1 expected=2 actual=5
+HIGH_MISMATCH mode=fault cycle=2 expected=7 actual=4
+HIGH_MISMATCH mode=fault cycle=4 expected=0 actual=2
+HIGH_MISMATCH mode=fault cycle=6 expected=6 actual=7
+HIGH_MISMATCH mode=fault cycle=8 expected=7 actual=4
+FATAL: tb_pwm_update.sv:109: TEST_FAIL mode=fault samples=88 cycles=11 sample_errors=12 high_mismatches=5
+MODE immediate raw_vvp_exit=0 samples=88 cycles=11 sample_mismatches=0 high_mismatches=0 failing_cycles=none
+MODE shadow raw_vvp_exit=0 samples=88 cycles=11 sample_mismatches=0 high_mismatches=0 failing_cycles=none
+MODE fault raw_vvp_exit=1 samples=88 cycles=11 sample_mismatches=12 high_mismatches=5 failing_cycles=1,2,4,6,8
+BOUNDARY immediate_high=2,5,4,1,2,6,7,7,4,0,0 shadow_high=2,2,7,1,0,6,6,7,7,0,0
+VERIFY_PASS raw_vvp=0/0/1 samples_per_mode=88 cycles_per_mode=11 fault_cycles=1,2,4,6,8
