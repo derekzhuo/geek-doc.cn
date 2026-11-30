@@ -1,0 +1,23 @@
+$ make -C /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-signed-width-expression-matrix run
+bash run.sh
++ iverilog -g2012 -Wall  -s expression_matrix_tb -o build/baseline.vvp expression_matrix_tb.sv
++ vvp build/baseline.vvp
+CHECK_PASS observations=40 comparisons=120 mismatches=0
+NEGATIVE_REJECT name=empty rc=1
+NEGATIVE_REJECT name=summary_only rc=1
+NEGATIVE_REJECT name=wrong_count rc=1
+NEGATIVE_REJECT name=missing_observation rc=1
+NEGATIVE_TEST_PASS cases=4
++ iverilog -g2012 -Wall -DMUTANT_DROP_CASTS -s expression_matrix_tb -o build/mutant.vvp expression_matrix_tb.sv
++ vvp build/mutant.vvp
+MISMATCH id=cast4_0 field=wide expected=ffff actual=f
+MISMATCH id=cast4_1 field=wide expected=fffd actual=1d
+MISMATCH id=cast4_2 field=wide expected=6 actual=16
+MISMATCH id=cast4_3 field=wide expected=fff7 actual=17
+CHECK_FAIL observations=40 comparisons=120 mismatches=4
+MUTANT_REJECT name=drop_casts rc=1
++ iverilog -g2012 -Wall  -s expression_matrix_tb -o build/recovered.vvp expression_matrix_tb.sv
++ vvp build/recovered.vvp
+CHECK_PASS observations=40 comparisons=120 mismatches=0
+RECOVERY_PASS baseline_matches_recovered=1
+RUN_PASS
