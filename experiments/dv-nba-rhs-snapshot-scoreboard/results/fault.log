@@ -1,0 +1,30 @@
+ACTIVE cycle=1 time=15 rhs_din=11 rhs_s1=00 rhs_s2=00 old_s1=00 old_s2=00 old_s3=00
+CHECK_FAIL cycle=1 stage=s1 actual=00 expected=11 time=15
+NBA cycle=1 time=15 new_s1=11 new_s2=00 new_s3=00
+ACTIVE cycle=2 time=25 rhs_din=22 rhs_s1=11 rhs_s2=00 old_s1=11 old_s2=00 old_s3=00
+CHECK_FAIL cycle=2 stage=s1 actual=11 expected=22 time=25
+CHECK_FAIL cycle=2 stage=s2 actual=00 expected=11 time=25
+NBA cycle=2 time=25 new_s1=22 new_s2=11 new_s3=00
+ACTIVE cycle=3 time=35 rhs_din=33 rhs_s1=22 rhs_s2=11 old_s1=22 old_s2=11 old_s3=00
+CHECK_FAIL cycle=3 stage=s1 actual=22 expected=33 time=35
+CHECK_FAIL cycle=3 stage=s2 actual=11 expected=22 time=35
+CHECK_FAIL cycle=3 stage=s3 actual=00 expected=11 time=35
+NBA cycle=3 time=35 new_s1=33 new_s2=22 new_s3=11
+ACTIVE cycle=4 time=45 rhs_din=44 rhs_s1=33 rhs_s2=22 old_s1=33 old_s2=22 old_s3=11
+CHECK_FAIL cycle=4 stage=s1 actual=33 expected=44 time=45
+CHECK_FAIL cycle=4 stage=s2 actual=22 expected=33 time=45
+CHECK_FAIL cycle=4 stage=s3 actual=11 expected=22 time=45
+NBA cycle=4 time=45 new_s1=44 new_s2=33 new_s3=22
+ACTIVE cycle=5 time=55 rhs_din=55 rhs_s1=44 rhs_s2=33 old_s1=44 old_s2=33 old_s3=22
+CHECK_FAIL cycle=5 stage=s1 actual=44 expected=55 time=55
+CHECK_FAIL cycle=5 stage=s2 actual=33 expected=44 time=55
+CHECK_FAIL cycle=5 stage=s3 actual=22 expected=33 time=55
+NBA cycle=5 time=55 new_s1=55 new_s2=44 new_s3=33
+ACTIVE cycle=6 time=65 rhs_din=66 rhs_s1=55 rhs_s2=44 old_s1=55 old_s2=44 old_s3=33
+CHECK_FAIL cycle=6 stage=s1 actual=55 expected=66 time=65
+CHECK_FAIL cycle=6 stage=s2 actual=44 expected=55 time=65
+CHECK_FAIL cycle=6 stage=s3 actual=33 expected=44 time=65
+NBA cycle=6 time=65 new_s1=66 new_s2=55 new_s3=44
+SCOREBOARD_FAIL checks=18 failures=15 sample=active
+FATAL: tb/tb_pipe3.sv:91: scoreboard sampling-point self-check failed
+       Time: 70000  Scope: tb_pipe3
