@@ -1,0 +1,20 @@
+%Warning-MULTIDRIVENPROC: assignment_matrix.v:39:13: Variable written to in always block also written by another always block: 'y'
+                                                   : ... note: In instance 'multi_reg'
+                          assignment_matrix.v:39:13: 
+   39 |   always @* y = b;
+      |             ^
+                          assignment_matrix.v:38:13: ... Location of other write
+   38 |   always @* y = a;
+      |             ^
+                          ... For warning description see https://verilator.org/warn/MULTIDRIVENPROC?v=5.054
+                          ... Use "/* verilator lint_off MULTIDRIVENPROC */" and lint_on around source to disable this message.
+%Warning-MULTIDRIVEN: assignment_matrix.v:37:57: Bit [0] of signal 'y' have multiple combinational drivers. This can cause performance degradation.
+                      assignment_matrix.v:38:15: ... Location of offending driver
+   38 |   always @* y = a;
+      |               ^
+                      assignment_matrix.v:39:15: ... Location of offending driver
+   39 |   always @* y = b;
+      |               ^
+                      ... For warning description see https://verilator.org/warn/MULTIDRIVEN?v=5.054
+                      ... Use "/* verilator lint_off MULTIDRIVEN */" and lint_on around source to disable this message.
+%Error: Exiting due to 2 warning(s)
