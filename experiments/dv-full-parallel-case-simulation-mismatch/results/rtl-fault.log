@@ -1,0 +1,25 @@
+VECTOR full sel=00 base=0 directive=0 fixed=0 expected=0
+VECTOR full sel=01 base=1 directive=1 fixed=1 expected=1
+VECTOR full sel=10 base=1 directive=1 fixed=0 expected=0
+MISMATCH rtl_full_vs_spec sel=10 expected=0 observed=1
+VECTOR full sel=11 base=1 directive=1 fixed=0 expected=0
+MISMATCH rtl_full_vs_spec sel=11 expected=0 observed=1
+VECTOR full sel=0x base=1 directive=1 fixed=0 expected=0
+MISMATCH rtl_full_vs_spec sel=0x expected=0 observed=1
+VECTOR full sel=1x base=1 directive=1 fixed=0 expected=0
+MISMATCH rtl_full_vs_spec sel=1x expected=0 observed=1
+VECTOR full sel=x0 base=1 directive=1 fixed=0 expected=0
+MISMATCH rtl_full_vs_spec sel=x0 expected=0 observed=1
+VECTOR full sel=z1 base=1 directive=1 fixed=0 expected=0
+MISMATCH rtl_full_vs_spec sel=z1 expected=0 observed=1
+VECTOR parallel req=00 base=0 directive=0 fixed=0 expected=0
+VECTOR parallel req=01 base=0 directive=0 fixed=0 expected=0
+VECTOR parallel req=10 base=1 directive=1 fixed=1 expected=1
+VECTOR parallel req=11 base=0 directive=0 fixed=0 expected=0
+VECTOR parallel req=0x base=0 directive=0 fixed=0 expected=0
+VECTOR parallel req=1x base=1 directive=1 fixed=1 expected=1
+VECTOR parallel req=x0 base=0 directive=0 fixed=0 expected=0
+VECTOR parallel req=z1 base=0 directive=0 fixed=0 expected=0
+SUMMARY rtl_fault: baseline_directive_diffs=0 spec_diffs=6 FAIL
+FATAL: tb_case_directives.v:164: expected incomplete-case mismatch was detected
+       Time: 17000  Scope: tb_case_directives
