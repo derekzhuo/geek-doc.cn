@@ -1,0 +1,437 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog rtl_variants.v; proc; opt; techmap; opt; miter -equiv -flatten overlap_if overlap_case_parallel overlap_miter; sat -prove trigger 0 -show-inputs -show-outputs overlap_miter' --
+
+1. Executing Verilog-2005 frontend: rtl_variants.v
+Parsing Verilog input from `rtl_variants.v' to AST representation.
+Generating RTLIL representation for module `\mutex_if'.
+Generating RTLIL representation for module `\mutex_case_parallel'.
+Generating RTLIL representation for module `\overlap_if'.
+Generating RTLIL representation for module `\overlap_case_ordered'.
+Generating RTLIL representation for module `\overlap_case_parallel'.
+Successfully finished Verilog frontend.
+
+2. Executing PROC pass (convert processes to netlists).
+
+2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl_variants.v:79$9 in module overlap_case_parallel.
+Marked 1 switch rules as full_case in process $proc$rtl_variants.v:61$8 in module overlap_case_ordered.
+Marked 2 switch rules as full_case in process $proc$rtl_variants.v:44$7 in module overlap_if.
+Marked 1 switch rules as full_case in process $proc$rtl_variants.v:25$4 in module mutex_case_parallel.
+Marked 2 switch rules as full_case in process $proc$rtl_variants.v:10$1 in module mutex_if.
+Removed a total of 0 dead cases.
+
+2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 5 assignments to connections.
+
+2.4. Executing PROC_INIT pass (extract init attributes).
+
+2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~7 debug messages>
+
+2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\overlap_case_parallel.$proc$rtl_variants.v:79$9'.
+     1/1: $1\y[0:0]
+Creating decoders for process `\overlap_case_ordered.$proc$rtl_variants.v:61$8'.
+     1/1: $1\y[0:0]
+Creating decoders for process `\overlap_if.$proc$rtl_variants.v:44$7'.
+     1/2: $2\y[0:0]
+     2/2: $1\y[0:0]
+Creating decoders for process `\mutex_case_parallel.$proc$rtl_variants.v:25$4'.
+     1/1: $1\y[0:0]
+Creating decoders for process `\mutex_if.$proc$rtl_variants.v:10$1'.
+     1/2: $2\y[0:0]
+     2/2: $1\y[0:0]
+
+2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\overlap_case_parallel.\y' from process `\overlap_case_parallel.$proc$rtl_variants.v:79$9'.
+No latch inferred for signal `\overlap_case_ordered.\y' from process `\overlap_case_ordered.$proc$rtl_variants.v:61$8'.
+No latch inferred for signal `\overlap_if.\y' from process `\overlap_if.$proc$rtl_variants.v:44$7'.
+No latch inferred for signal `\mutex_case_parallel.\y' from process `\mutex_case_parallel.$proc$rtl_variants.v:25$4'.
+No latch inferred for signal `\mutex_if.\y' from process `\mutex_if.$proc$rtl_variants.v:10$1'.
+
+2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\overlap_case_parallel.$proc$rtl_variants.v:79$9'.
+Removing empty process `overlap_case_parallel.$proc$rtl_variants.v:79$9'.
+Found and cleaned up 1 empty switch in `\overlap_case_ordered.$proc$rtl_variants.v:61$8'.
+Removing empty process `overlap_case_ordered.$proc$rtl_variants.v:61$8'.
+Found and cleaned up 2 empty switches in `\overlap_if.$proc$rtl_variants.v:44$7'.
+Removing empty process `overlap_if.$proc$rtl_variants.v:44$7'.
+Found and cleaned up 1 empty switch in `\mutex_case_parallel.$proc$rtl_variants.v:25$4'.
+Removing empty process `mutex_case_parallel.$proc$rtl_variants.v:25$4'.
+Found and cleaned up 2 empty switches in `\mutex_if.$proc$rtl_variants.v:10$1'.
+Removing empty process `mutex_if.$proc$rtl_variants.v:10$1'.
+Cleaned up 7 empty switches.
+
+2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module overlap_case_parallel.
+<suppressed ~2 debug messages>
+Optimizing module overlap_case_ordered.
+<suppressed ~2 debug messages>
+Optimizing module overlap_if.
+Optimizing module mutex_case_parallel.
+<suppressed ~2 debug messages>
+Optimizing module mutex_if.
+
+3. Executing OPT pass (performing simple optimizations).
+
+3.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module overlap_case_parallel.
+Optimizing module overlap_case_ordered.
+Optimizing module overlap_if.
+Optimizing module mutex_case_parallel.
+Optimizing module mutex_if.
+
+3.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\overlap_case_parallel'.
+Finding identical cells in module `\overlap_case_ordered'.
+Finding identical cells in module `\overlap_if'.
+Finding identical cells in module `\mutex_case_parallel'.
+Finding identical cells in module `\mutex_if'.
+Removed a total of 0 cells.
+
+3.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \overlap_case_parallel..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \overlap_case_ordered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \overlap_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$23.
+Running muxtree optimizer on module \mutex_case_parallel..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \mutex_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$36.
+Removed 2 multiplexer ports.
+<suppressed ~5 debug messages>
+
+3.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \overlap_case_parallel.
+  Optimizing cells in module \overlap_case_ordered.
+  Optimizing cells in module \overlap_if.
+  Optimizing cells in module \mutex_case_parallel.
+  Optimizing cells in module \mutex_if.
+Performed a total of 0 changes.
+
+3.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\overlap_case_parallel'.
+Finding identical cells in module `\overlap_case_ordered'.
+Finding identical cells in module `\overlap_if'.
+Finding identical cells in module `\mutex_case_parallel'.
+Finding identical cells in module `\mutex_if'.
+Removed a total of 0 cells.
+
+3.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \overlap_case_parallel..
+Finding unused cells or wires in module \overlap_case_ordered..
+Finding unused cells or wires in module \overlap_if..
+Finding unused cells or wires in module \mutex_case_parallel..
+Finding unused cells or wires in module \mutex_if..
+Removed 0 unused cells and 31 unused wires.
+<suppressed ~5 debug messages>
+
+3.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mutex_case_parallel.
+Optimizing module mutex_if.
+Optimizing module overlap_case_ordered.
+Optimizing module overlap_case_parallel.
+Optimizing module overlap_if.
+
+3.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+3.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \mutex_case_parallel..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \mutex_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \overlap_case_ordered..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \overlap_case_parallel..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module \overlap_if..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+3.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \mutex_case_parallel.
+  Optimizing cells in module \mutex_if.
+  Optimizing cells in module \overlap_case_ordered.
+  Optimizing cells in module \overlap_case_parallel.
+  Optimizing cells in module \overlap_if.
+Performed a total of 0 changes.
+
+3.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mutex_case_parallel'.
+Finding identical cells in module `\mutex_if'.
+Finding identical cells in module `\overlap_case_ordered'.
+Finding identical cells in module `\overlap_case_parallel'.
+Finding identical cells in module `\overlap_if'.
+Removed a total of 0 cells.
+
+3.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mutex_case_parallel..
+Finding unused cells or wires in module \mutex_if..
+Finding unused cells or wires in module \overlap_case_ordered..
+Finding unused cells or wires in module \overlap_case_parallel..
+Finding unused cells or wires in module \overlap_if..
+
+3.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mutex_case_parallel.
+Optimizing module mutex_if.
+Optimizing module overlap_case_ordered.
+Optimizing module overlap_case_parallel.
+Optimizing module overlap_if.
+
+3.16. Finished OPT passes. (There is nothing left to do.)
+
+4. Executing TECHMAP pass (map to technology primitives).
+
+4.1. Executing Verilog-2005 frontend: /usr/local/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/local/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+4.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $mux.
+Using template $paramod$c5c783b17ab1d780abfad8cfe6563a0a7b47a3b0\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $eq.
+No more expansions possible.
+<suppressed ~108 debug messages>
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mutex_case_parallel.
+<suppressed ~4 debug messages>
+Optimizing module mutex_if.
+<suppressed ~6 debug messages>
+Optimizing module overlap_case_ordered.
+Optimizing module overlap_case_parallel.
+Optimizing module overlap_if.
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mutex_case_parallel'.
+Finding identical cells in module `\mutex_if'.
+Finding identical cells in module `\overlap_case_ordered'.
+Finding identical cells in module `\overlap_case_parallel'.
+Finding identical cells in module `\overlap_if'.
+Removed a total of 0 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \mutex_case_parallel..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \mutex_if..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \overlap_case_ordered..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \overlap_case_parallel..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \overlap_if..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \mutex_case_parallel.
+  Optimizing cells in module \mutex_if.
+  Optimizing cells in module \overlap_case_ordered.
+  Optimizing cells in module \overlap_case_parallel.
+  Optimizing cells in module \overlap_if.
+Performed a total of 0 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mutex_case_parallel'.
+Finding identical cells in module `\mutex_if'.
+Finding identical cells in module `\overlap_case_ordered'.
+Finding identical cells in module `\overlap_case_parallel'.
+Finding identical cells in module `\overlap_if'.
+Removed a total of 0 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mutex_case_parallel..
+Finding unused cells or wires in module \mutex_if..
+Finding unused cells or wires in module \overlap_case_ordered..
+Finding unused cells or wires in module \overlap_case_parallel..
+Finding unused cells or wires in module \overlap_if..
+Removed 2 unused cells and 33 unused wires.
+<suppressed ~5 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mutex_case_parallel.
+Optimizing module mutex_if.
+Optimizing module overlap_case_ordered.
+Optimizing module overlap_case_parallel.
+Optimizing module overlap_if.
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \mutex_case_parallel..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \mutex_if..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \overlap_case_ordered..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \overlap_case_parallel..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \overlap_if..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \mutex_case_parallel.
+  Optimizing cells in module \mutex_if.
+  Optimizing cells in module \overlap_case_ordered.
+  Optimizing cells in module \overlap_case_parallel.
+  Optimizing cells in module \overlap_if.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\mutex_case_parallel'.
+Finding identical cells in module `\mutex_if'.
+Finding identical cells in module `\overlap_case_ordered'.
+Finding identical cells in module `\overlap_case_parallel'.
+Finding identical cells in module `\overlap_if'.
+Removed a total of 0 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \mutex_case_parallel..
+Finding unused cells or wires in module \mutex_if..
+Finding unused cells or wires in module \overlap_case_ordered..
+Finding unused cells or wires in module \overlap_case_parallel..
+Finding unused cells or wires in module \overlap_if..
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module mutex_case_parallel.
+Optimizing module mutex_if.
+Optimizing module overlap_case_ordered.
+Optimizing module overlap_case_parallel.
+Optimizing module overlap_if.
+
+5.16. Finished OPT passes. (There is nothing left to do.)
+
+6. Executing MITER pass (creating miter circuit).
+Creating miter cell "overlap_miter" with gold cell "overlap_if" and gate cell "overlap_case_parallel".
+
+6.1. Executing FLATTEN pass (flatten design).
+<suppressed ~2 debug messages>
+
+6.2. Executing OPT_EXPR pass (perform const folding).
+Optimizing module overlap_miter.
+
+7. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 11 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+Import show expression: \in_data_hi
+Import show expression: \in_data_lo
+Import show expression: \in_req_hi
+Import show expression: \in_req_lo
+Import show expression: \trigger
+
+Solving problem with 58 variables and 142 clauses..
+SAT proof finished - model found: FAIL!
+
+   ______                   ___       ___       _ _            _ _ 
+  (_____ \                 / __)     / __)     (_) |          | | |
+   _____) )___ ___   ___ _| |__    _| |__ _____ _| | _____  __| | |
+  |  ____/ ___) _ \ / _ (_   __)  (_   __|____ | | || ___ |/ _  |_|
+  | |   | |  | |_| | |_| || |       | |  / ___ | | || ____( (_| |_ 
+  |_|   |_|   \___/ \___/ |_|       |_|  \_____|_|\_)_____)\____|_|
+
+
+  Signal Name              Dec       Hex           Bin
+  ---------------- ----------- --------- -------------
+  \in_data_hi                0         0             0
+  \in_data_lo                1         1             1
+  \in_req_hi                 1         1             1
+  \in_req_lo                 1         1             1
+  \trigger                   1         1             1
+
+End of script. Logfile hash: 0ffce422a7, CPU: user 0.09s system 0.01s, MEM: 9.66 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 35% 8x opt_expr (0 sec), 17% 6x opt_merge (0 sec), ...
