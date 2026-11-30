@@ -1,0 +1,201 @@
+make run
++ iverilog -V
++ tee results/iverilog_version.log
+Icarus Verilog version 13.0 (stable) (v13_0)
+
+Copyright (c) 2000-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Preprocessor version 13.0 (stable) (v13_0)
+
+Copyright (c) 1999-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Parser/Elaborator version 13.0 (stable) (v13_0)
+
+Copyright (c) 1998-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+ FLAGS DLL vvp.tgt
+vvp.tgt: Icarus Verilog VVP Code Generator 13.0 (stable) (v13_0)
+
+Copyright (c) 2001-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
++ verilator --version
++ tee results/verilator_version.log
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
++ iverilog -g2012 -Wall -s tb_comb_variants -o build/fault.vvp comb_variants.sv tb_comb_variants.sv
++ tee results/fault_compile.log
+comb_variants.sv:53: warning: System task ($display) cannot be synthesized in an always_comb process.
++ fault_compile_rc=0
++ printf 'FAULT_COMPILE_EXIT_CODE=%d\n' 0
+FAULT_COMPILE_EXIT_CODE=0
++ vvp build/fault.vvp
++ tee results/fault.log
+ENTER time=0 process=always_comb
+TRACE time=0 step=0 a=0 b=0 bias=x explicit=x wildcard=x always_comb=x
+PASS check=step0_explicit time=0 value=x
+PASS check=step0_wildcard time=0 value=x
+PASS check=step0_always_comb time=0 value=x
+ENTER time=1000 process=always_comb
+TRACE time=1000 step=1 a=0 b=0 bias=0 explicit=x wildcard=x always_comb=0
+FAIL check=step1_explicit time=1000 actual=x expected=0
+FAIL check=step1_wildcard time=1000 actual=x expected=0
+PASS check=step1_always_comb time=1000 value=0
+ENTER time=2000 process=always_comb
+TRACE time=2000 step=2 a=0 b=0 bias=1 explicit=x wildcard=x always_comb=1
+FAIL check=step2_explicit time=2000 actual=x expected=1
+FAIL check=step2_wildcard time=2000 actual=x expected=1
+PASS check=step2_always_comb time=2000 value=1
+ENTER time=3000 process=wildcard
+ENTER time=3000 process=explicit
+ENTER time=3000 process=always_comb
+TRACE time=3000 step=3 a=1 b=0 bias=1 explicit=0 wildcard=0 always_comb=0
+PASS check=step3_explicit time=3000 value=0
+PASS check=step3_wildcard time=3000 value=0
+PASS check=step3_always_comb time=3000 value=0
+ENTER time=4000 process=wildcard
+ENTER time=4000 process=explicit
+ENTER time=4000 process=always_comb
+TRACE time=4000 step=4 a=1 b=1 bias=1 explicit=1 wildcard=1 always_comb=1
+PASS check=step4_explicit time=4000 value=1
+PASS check=step4_wildcard time=4000 value=1
+PASS check=step4_always_comb time=4000 value=1
+TEST_SUMMARY checks=15 errors=4 explicit_y=1 wildcard_y=1 always_y=1
+FATAL: tb_comb_variants.sv:83: sensitivity self-check failed errors=4
+       Time: 5005  Scope: tb_comb_variants
++ fault_sim_rc=1
++ printf 'FAULT_VVP_EXIT_CODE=%d\n' 1
+FAULT_VVP_EXIT_CODE=1
++ iverilog -g2012 -Wall -DFIX_SENSITIVITY -s tb_comb_variants -o build/recovered.vvp comb_variants.sv tb_comb_variants.sv
++ tee results/recovered_compile.log
+comb_variants.sv:53: warning: System task ($display) cannot be synthesized in an always_comb process.
+comb_variants.sv:37: warning: System task ($display) cannot be synthesized in an always_comb process.
++ recovered_compile_rc=0
++ printf 'RECOVERED_COMPILE_EXIT_CODE=%d\n' 0
+RECOVERED_COMPILE_EXIT_CODE=0
++ vvp build/recovered.vvp
++ tee results/recovered.log
+ENTER time=0 process=always_comb
+ENTER time=0 process=wildcard
+TRACE time=0 step=0 a=0 b=0 bias=x explicit=x wildcard=x always_comb=x
+PASS check=step0_explicit time=0 value=x
+PASS check=step0_wildcard time=0 value=x
+PASS check=step0_always_comb time=0 value=x
+ENTER time=1000 process=explicit
+ENTER time=1000 process=always_comb
+ENTER time=1000 process=wildcard
+TRACE time=1000 step=1 a=0 b=0 bias=0 explicit=0 wildcard=0 always_comb=0
+PASS check=step1_explicit time=1000 value=0
+PASS check=step1_wildcard time=1000 value=0
+PASS check=step1_always_comb time=1000 value=0
+ENTER time=2000 process=explicit
+ENTER time=2000 process=always_comb
+ENTER time=2000 process=wildcard
+TRACE time=2000 step=2 a=0 b=0 bias=1 explicit=1 wildcard=1 always_comb=1
+PASS check=step2_explicit time=2000 value=1
+PASS check=step2_wildcard time=2000 value=1
+PASS check=step2_always_comb time=2000 value=1
+ENTER time=3000 process=explicit
+ENTER time=3000 process=always_comb
+ENTER time=3000 process=wildcard
+TRACE time=3000 step=3 a=1 b=0 bias=1 explicit=0 wildcard=0 always_comb=0
+PASS check=step3_explicit time=3000 value=0
+PASS check=step3_wildcard time=3000 value=0
+PASS check=step3_always_comb time=3000 value=0
+ENTER time=4000 process=explicit
+ENTER time=4000 process=always_comb
+ENTER time=4000 process=wildcard
+TRACE time=4000 step=4 a=1 b=1 bias=1 explicit=1 wildcard=1 always_comb=1
+PASS check=step4_explicit time=4000 value=1
+PASS check=step4_wildcard time=4000 value=1
+PASS check=step4_always_comb time=4000 value=1
+TEST_SUMMARY checks=15 errors=0 explicit_y=1 wildcard_y=1 always_y=1
+TEST_PASS checks=15 errors=0
+tb_comb_variants.sv:85: $finish called at 5005 (1ps)
++ recovered_sim_rc=0
++ printf 'RECOVERED_VVP_EXIT_CODE=%d\n' 0
+RECOVERED_VVP_EXIT_CODE=0
++ verilator --lint-only -Wall --top-module lint_missing lint_missing.sv
++ tee results/lint_fault.log
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.033 MB sources in 3 modules, into 0.016 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.009 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.008 s on 1 threads; allocated 7.086 MB
++ lint_fault_rc=0
++ printf 'LINT_FAULT_EXIT_CODE=%d\n' 0
+LINT_FAULT_EXIT_CODE=0
++ verilator --lint-only -Wall -DFIX_SENSITIVITY --top-module lint_missing lint_missing.sv
++ tee results/lint_recovered.log
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.033 MB sources in 3 modules, into 0.014 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.006 s on 1 threads; allocated 6.934 MB
++ lint_recovered_rc=0
++ printf 'LINT_RECOVERED_EXIT_CODE=%d\n' 0
+LINT_RECOVERED_EXIT_CODE=0
+++ grep -c Warning-SENSITIVITY results/lint_fault.log
++ lint_sensitivity_count=0
++ printf 'LINT_SENSITIVITY_DIAGNOSTIC_COUNT=%d\n' 0
+LINT_SENSITIVITY_DIAGNOSTIC_COUNT=0
+++ grep -c '^FAIL check=' results/fault.log
++ fault_fail_count=4
+++ grep -c '^PASS check=' results/recovered.log
++ recovered_pass_count=15
++ printf 'FAULT_FAIL_COUNT=%d\n' 4
+FAULT_FAIL_COUNT=4
++ printf 'RECOVERED_PASS_COUNT=%d\n' 15
+RECOVERED_PASS_COUNT=15
++ set +x
+RUN_PASS fault_checks=15 fault_errors=4 recovered_checks=15 recovered_errors=0

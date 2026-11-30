@@ -1,0 +1,32 @@
+ENTER time=0 process=always_comb
+TRACE time=0 step=0 a=0 b=0 bias=x explicit=x wildcard=x always_comb=x
+PASS check=step0_explicit time=0 value=x
+PASS check=step0_wildcard time=0 value=x
+PASS check=step0_always_comb time=0 value=x
+ENTER time=1000 process=always_comb
+TRACE time=1000 step=1 a=0 b=0 bias=0 explicit=x wildcard=x always_comb=0
+FAIL check=step1_explicit time=1000 actual=x expected=0
+FAIL check=step1_wildcard time=1000 actual=x expected=0
+PASS check=step1_always_comb time=1000 value=0
+ENTER time=2000 process=always_comb
+TRACE time=2000 step=2 a=0 b=0 bias=1 explicit=x wildcard=x always_comb=1
+FAIL check=step2_explicit time=2000 actual=x expected=1
+FAIL check=step2_wildcard time=2000 actual=x expected=1
+PASS check=step2_always_comb time=2000 value=1
+ENTER time=3000 process=wildcard
+ENTER time=3000 process=explicit
+ENTER time=3000 process=always_comb
+TRACE time=3000 step=3 a=1 b=0 bias=1 explicit=0 wildcard=0 always_comb=0
+PASS check=step3_explicit time=3000 value=0
+PASS check=step3_wildcard time=3000 value=0
+PASS check=step3_always_comb time=3000 value=0
+ENTER time=4000 process=wildcard
+ENTER time=4000 process=explicit
+ENTER time=4000 process=always_comb
+TRACE time=4000 step=4 a=1 b=1 bias=1 explicit=1 wildcard=1 always_comb=1
+PASS check=step4_explicit time=4000 value=1
+PASS check=step4_wildcard time=4000 value=1
+PASS check=step4_always_comb time=4000 value=1
+TEST_SUMMARY checks=15 errors=4 explicit_y=1 wildcard_y=1 always_y=1
+FATAL: tb_comb_variants.sv:83: sensitivity self-check failed errors=4
+       Time: 5005  Scope: tb_comb_variants
