@@ -30,8 +30,8 @@ const rows = lines.slice(1).map(line => {
 });
 if (rows.length !== expected.length) problems.push(`row count ${rows.length} != ${expected.length}`);
 let cumulative = 0;
-const expectedChecks = { LEGAL_IDLE:4, LEGAL_LOAD:4, LEGAL_RUN:4, LEGAL_DONE:4,
-  CAST4:4, CAST5:4, CAST6:4, CAST7:4, FORCE6:5, X:6 };
+const expectedChecks = { LEGAL_IDLE:6, LEGAL_LOAD:6, LEGAL_RUN:6, LEGAL_DONE:6,
+  CAST4:6, CAST5:6, CAST6:6, CAST7:6, FORCE6:6, X:6 };
 const failed = [];
 for (let i = 0; i < Math.min(rows.length, expected.length); i++) {
   const got = rows[i], want = expected[i];
