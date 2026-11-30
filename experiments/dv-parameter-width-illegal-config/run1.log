@@ -1,0 +1,78 @@
+bash ./run.sh
++ iverilog -g2012 -Wall -s tb -Ptb.W=1 -Ptb.DEPTH=4 -Ptb.ADDR_W=2 -o build/w1_d4_a2.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[w1_d4_a2]=0
++ vvp build/w1_d4_a2.vvp
+FUNCTION_PASS W=1 DEPTH=4 ADDR_W=2 vectors=8 errors=0
+tb_param_mem.sv:46: $finish called at 54000 (1ps)
+SIM_EXIT[w1_d4_a2]=0
++ iverilog -g2012 -Wall -s tb -Ptb.W=8 -Ptb.DEPTH=1 -Ptb.ADDR_W=1 -o build/depth1_w8_a1.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[depth1_w8_a1]=0
++ vvp build/depth1_w8_a1.vvp
+FUNCTION_PASS W=8 DEPTH=1 ADDR_W=1 vectors=2 errors=0
+tb_param_mem.sv:46: $finish called at 21000 (1ps)
+SIM_EXIT[depth1_w8_a1]=0
++ iverilog -g2012 -Wall -s tb -Ptb.W=4 -Ptb.DEPTH=3 -Ptb.ADDR_W=2 -o build/nonpow_d3_a2.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[nonpow_d3_a2]=0
++ vvp build/nonpow_d3_a2.vvp
+FUNCTION_PASS W=4 DEPTH=3 ADDR_W=2 vectors=6 errors=0
+tb_param_mem.sv:46: $finish called at 43000 (1ps)
+SIM_EXIT[nonpow_d3_a2]=0
++ iverilog -g2012 -Wall -s tb -Ptb.W=4 -Ptb.DEPTH=3 -Ptb.ADDR_W=3 -o build/nonpow_d3_a3.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[nonpow_d3_a3]=0
++ vvp build/nonpow_d3_a3.vvp
+FUNCTION_PASS W=4 DEPTH=3 ADDR_W=3 vectors=6 errors=0
+tb_param_mem.sv:46: $finish called at 43000 (1ps)
+SIM_EXIT[nonpow_d3_a3]=0
++ iverilog -g2012 -Wall -s tb -Ptb.W=4 -Ptb.DEPTH=5 -Ptb.ADDR_W=3 -o build/nonpow_d5_a3.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[nonpow_d5_a3]=0
++ vvp build/nonpow_d5_a3.vvp
+FUNCTION_PASS W=4 DEPTH=5 ADDR_W=3 vectors=10 errors=0
+tb_param_mem.sv:46: $finish called at 65000 (1ps)
+SIM_EXIT[nonpow_d5_a3]=0
++ iverilog -g2012 -Wall -s tb -Ptb.W=0 -Ptb.DEPTH=4 -Ptb.ADDR_W=2 -o build/zero_w.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[zero_w]=0
++ vvp build/zero_w.vvp
+CONFIG_REJECT reason=W_RANGE W=0 DEPTH=4 ADDR_W=2
+FATAL: param_mem.sv:19: W must be at least 1
+       Time: 0  Scope: tb.dut
+SIM_EXIT[zero_w]=1
++ iverilog -g2012 -Wall -s tb -Ptb.W=8 -Ptb.DEPTH=0 -Ptb.ADDR_W=1 -o build/zero_depth.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[zero_depth]=0
++ vvp build/zero_depth.vvp
+CONFIG_REJECT reason=DEPTH_RANGE W=8 DEPTH=0 ADDR_W=1
+FATAL: param_mem.sv:22: DEPTH must be at least 1
+       Time: 0  Scope: tb.dut
+SIM_EXIT[zero_depth]=1
++ iverilog -g2012 -Wall -s tb -Ptb.W=8 -Ptb.DEPTH=1 -Ptb.ADDR_W=0 -o build/zero_addr.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[zero_addr]=0
++ vvp build/zero_addr.vvp
+CONFIG_REJECT reason=ADDR_RANGE W=8 DEPTH=1 ADDR_W=0
+FATAL: param_mem.sv:25: ADDR_W must be at least 1
+       Time: 0  Scope: tb.dut
+SIM_EXIT[zero_addr]=1
++ iverilog -g2012 -Wall -s tb -Ptb.W=4 -Ptb.DEPTH=3 -Ptb.ADDR_W=1 -o build/nonpow_short.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[nonpow_short]=0
++ vvp build/nonpow_short.vvp
+CONFIG_REJECT reason=ADDR_CAPACITY W=4 DEPTH=3 ADDR_W=1 REQUIRED=2
+FATAL: param_mem.sv:28: ADDR_W cannot address every entry
+       Time: 0  Scope: tb.dut
+SIM_EXIT[nonpow_short]=1
++ iverilog -g2012 -Wall -s tb -Ptb.W=4 -Ptb.DEPTH=5 -Ptb.ADDR_W=2 -o build/capacity_short.vvp param_mem.sv tb_param_mem.sv
+COMPILE_EXIT[capacity_short]=0
++ vvp build/capacity_short.vvp
+CONFIG_REJECT reason=ADDR_CAPACITY W=4 DEPTH=5 ADDR_W=2 REQUIRED=3
+FATAL: param_mem.sv:28: ADDR_W cannot address every entry
+       Time: 0  Scope: tb.dut
+SIM_EXIT[capacity_short]=1
++ node validate_results.mjs results
+CHECK_PASS case=w1_d4_a2 source=FUNCTION compile_rc=0 sim_rc=0
+CHECK_PASS case=depth1_w8_a1 source=FUNCTION compile_rc=0 sim_rc=0
+CHECK_PASS case=nonpow_d3_a2 source=FUNCTION compile_rc=0 sim_rc=0
+CHECK_PASS case=nonpow_d3_a3 source=FUNCTION compile_rc=0 sim_rc=0
+CHECK_PASS case=nonpow_d5_a3 source=FUNCTION compile_rc=0 sim_rc=0
+CHECK_PASS case=zero_w source=SELF_INITIAL compile_rc=0 sim_rc=1
+CHECK_PASS case=zero_depth source=SELF_INITIAL compile_rc=0 sim_rc=1
+CHECK_PASS case=zero_addr source=SELF_INITIAL compile_rc=0 sim_rc=1
+CHECK_PASS case=nonpow_short source=SELF_INITIAL compile_rc=0 sim_rc=1
+CHECK_PASS case=capacity_short source=SELF_INITIAL compile_rc=0 sim_rc=1
+INDEPENDENT_CHECK_PASS cases=10 valid=5 rejected=5
