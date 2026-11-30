@@ -1,0 +1,18 @@
+%Warning-MULTIDRIVEN: driver_variants.sv:42:5: Variable written to in always_comb also written by other process (IEEE 1800-2023 9.2.2.2): 'y'
+                                             : ... note: In instance 'mixed_cont_proc'
+                      driver_variants.sv:42:5: 
+   42 |     y = b;
+      |     ^
+                      driver_variants.sv:40:10: ... Location of other write
+   40 |   assign y = a;
+      |          ^
+                      ... For warning description see https://verilator.org/warn/MULTIDRIVEN?v=5.054
+                      ... Use "/* verilator lint_off MULTIDRIVEN */" and lint_on around source to disable this message.
+%Warning-MULTIDRIVEN: driver_variants.sv:37:16: Bit [0] of signal 'y' have multiple combinational drivers. This can cause performance degradation.
+                      driver_variants.sv:40:12: ... Location of offending driver
+   40 |   assign y = a;
+      |            ^
+                      driver_variants.sv:42:7: ... Location of offending driver
+   42 |     y = b;
+      |       ^
+%Error: Exiting due to 2 warning(s)

@@ -1,0 +1,348 @@
+bash run.sh
+EXPERIMENT logic_single_driver_rule date=2026-12-01
+HOST arch=x86_64 macos=26.5.2
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+v26.3.0
+Icarus Verilog version 13.0 (stable) (v13_0)
+
+Copyright (c) 2000-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Preprocessor version 13.0 (stable) (v13_0)
+
+Copyright (c) 1999-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+Icarus Verilog Parser/Elaborator version 13.0 (stable) (v13_0)
+
+Copyright (c) 1998-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+ FLAGS DLL vvp.tgt
+vvp.tgt: Icarus Verilog VVP Code Generator 13.0 (stable) (v13_0)
+
+Copyright (c) 2001-2026 Stephen Williams (steve@icarus.com)
+
+  This program is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along
+  with this program; if not, write to the Free Software Foundation, Inc.,
+  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+
+
+CMD[iverilog_single_cont]: iverilog -g2012 -Wall -s single_cont -o build/iverilog_single_cont.vvp driver_variants.sv
++ iverilog -g2012 -Wall -s single_cont -o build/iverilog_single_cont.vvp driver_variants.sv
++ local rc=0
++ set +x
+EXIT[iverilog_single_cont]=0 expected=zero
+
+CMD[verilator_single_cont]: verilator --lint-only -Wall -Wno-DECLFILENAME --top-module single_cont driver_variants.sv
++ verilator --lint-only -Wall -Wno-DECLFILENAME --top-module single_cont driver_variants.sv
++ local rc=0
++ set +x
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 7 modules, into 0.013 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.008 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.007 s on 1 threads; allocated 7.016 MB
+EXIT[verilator_single_cont]=0 expected=zero
+
+CMD[iverilog_single_proc]: iverilog -g2012 -Wall -s single_proc -o build/iverilog_single_proc.vvp driver_variants.sv
++ iverilog -g2012 -Wall -s single_proc -o build/iverilog_single_proc.vvp driver_variants.sv
++ local rc=0
++ set +x
+EXIT[iverilog_single_proc]=0 expected=zero
+
+CMD[verilator_single_proc]: verilator --lint-only -Wall -Wno-DECLFILENAME --top-module single_proc driver_variants.sv
++ verilator --lint-only -Wall -Wno-DECLFILENAME --top-module single_proc driver_variants.sv
++ local rc=0
++ set +x
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 7 modules, into 0.013 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.007 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.007 s on 1 threads; allocated 6.930 MB
+EXIT[verilator_single_proc]=0 expected=zero
+
+CMD[iverilog_dual_wire_logic]: iverilog -g2012 -Wall -s dual_wire_logic -o build/iverilog_dual_wire_logic.vvp driver_variants.sv
++ iverilog -g2012 -Wall -s dual_wire_logic -o build/iverilog_dual_wire_logic.vvp driver_variants.sv
++ local rc=0
++ set +x
+EXIT[iverilog_dual_wire_logic]=0 expected=zero
+
+CMD[verilator_dual_wire_logic]: verilator --lint-only -Wall -Wno-DECLFILENAME --top-module dual_wire_logic driver_variants.sv
++ verilator --lint-only -Wall -Wno-DECLFILENAME --top-module dual_wire_logic driver_variants.sv
++ local rc=0
++ set +x
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 7 modules, into 0.014 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.006 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.006 s on 1 threads; allocated 6.887 MB
+EXIT[verilator_dual_wire_logic]=0 expected=zero
+
+CMD[iverilog_dual_cont]: iverilog -g2012 -Wall -DINJECT_DUAL_CONT -s dual_cont -o build/iverilog_dual_cont.vvp driver_variants.sv
++ iverilog -g2012 -Wall -DINJECT_DUAL_CONT -s dual_cont -o build/iverilog_dual_cont.vvp driver_variants.sv
++ local rc=1
++ set +x
+driver_variants.sv:28: error: Variable 'y' cannot have multiple drivers.
+1 error(s) during elaboration.
+EXIT[iverilog_dual_cont]=1 expected=nonzero
+
+CMD[verilator_dual_cont]: verilator --lint-only -Wall -Wno-DECLFILENAME -DINJECT_DUAL_CONT --top-module dual_cont driver_variants.sv
++ verilator --lint-only -Wall -Wno-DECLFILENAME -DINJECT_DUAL_CONT --top-module dual_cont driver_variants.sv
++ local rc=1
++ set +x
+%Warning-MULTIDRIVEN: driver_variants.sv:24:16: Bit [0] of signal 'y' have multiple combinational drivers. This can cause performance degradation.
+                      driver_variants.sv:27:12: ... Location of offending driver
+   27 |   assign y = a;
+      |            ^
+                      driver_variants.sv:28:12: ... Location of offending driver
+   28 |   assign y = b;
+      |            ^
+                      ... For warning description see https://verilator.org/warn/MULTIDRIVEN?v=5.054
+                      ... Use "/* verilator lint_off MULTIDRIVEN */" and lint_on around source to disable this message.
+%Error: Exiting due to 1 warning(s)
+EXIT[verilator_dual_cont]=1 expected=nonzero
+
+CMD[iverilog_mixed_cont_proc]: iverilog -g2012 -Wall -DINJECT_MIXED -s mixed_cont_proc -o build/iverilog_mixed_cont_proc.vvp driver_variants.sv
++ iverilog -g2012 -Wall -DINJECT_MIXED -s mixed_cont_proc -o build/iverilog_mixed_cont_proc.vvp driver_variants.sv
++ local rc=1
++ set +x
+driver_variants.sv:42: error: Cannot perform procedural assignment to variable 'y' because it is also continuously assigned.
+Elaboration failed
+EXIT[iverilog_mixed_cont_proc]=1 expected=nonzero
+
+CMD[verilator_mixed_cont_proc]: verilator --lint-only -Wall -Wno-DECLFILENAME -DINJECT_MIXED --top-module mixed_cont_proc driver_variants.sv
++ verilator --lint-only -Wall -Wno-DECLFILENAME -DINJECT_MIXED --top-module mixed_cont_proc driver_variants.sv
++ local rc=1
++ set +x
+%Warning-MULTIDRIVEN: driver_variants.sv:42:5: Variable written to in always_comb also written by other process (IEEE 1800-2023 9.2.2.2): 'y'
+                                             : ... note: In instance 'mixed_cont_proc'
+                      driver_variants.sv:42:5: 
+   42 |     y = b;
+      |     ^
+                      driver_variants.sv:40:10: ... Location of other write
+   40 |   assign y = a;
+      |          ^
+                      ... For warning description see https://verilator.org/warn/MULTIDRIVEN?v=5.054
+                      ... Use "/* verilator lint_off MULTIDRIVEN */" and lint_on around source to disable this message.
+%Warning-MULTIDRIVEN: driver_variants.sv:37:16: Bit [0] of signal 'y' have multiple combinational drivers. This can cause performance degradation.
+                      driver_variants.sv:40:12: ... Location of offending driver
+   40 |   assign y = a;
+      |            ^
+                      driver_variants.sv:42:7: ... Location of offending driver
+   42 |     y = b;
+      |       ^
+%Error: Exiting due to 2 warning(s)
+EXIT[verilator_mixed_cont_proc]=1 expected=nonzero
+
+CMD[iverilog_baseline_compile]: iverilog -g2012 -Wall -s tb_single_driver -o build/iverilog_baseline.vvp driver_variants.sv tb_single_driver.sv
++ iverilog -g2012 -Wall -s tb_single_driver -o build/iverilog_baseline.vvp driver_variants.sv tb_single_driver.sv
++ local rc=0
++ set +x
+EXIT[iverilog_baseline_compile]=0 expected=zero
+
+CMD[iverilog_baseline_run]: vvp build/iverilog_baseline.vvp +CSV=results/single_driver.csv +VCD=results/single_driver.vcd
++ vvp build/iverilog_baseline.vvp +CSV=results/single_driver.csv +VCD=results/single_driver.vcd
++ local rc=0
++ set +x
+VCD info: dumpfile results/single_driver.vcd opened for output.
+PASS undriven_logic=x
+PASS vector=1 a=0 b=0 cont=0 proc=0 resolved=0
+PASS vector=2 a=0 b=1 cont=1 proc=1 resolved=x
+PASS vector=3 a=1 b=0 cont=1 proc=1 resolved=x
+PASS vector=4 a=1 b=1 cont=0 proc=0 resolved=1
+PASS vector=5 a=0 b=x cont=x proc=x resolved=x
+PASS vector=6 a=x b=0 cont=x proc=x resolved=x
+PASS vector=7 a=1 b=x cont=x proc=x resolved=x
+PASS vector=8 a=x b=1 cont=x proc=x resolved=x
+PASS vector=9 a=x b=x cont=x proc=x resolved=x
+BASELINE_SUMMARY vectors=9 undriven_checks=1 errors=0
+BASELINE_PASS
+tb_single_driver.sv:85: $finish called at 10000 (1ps)
+EXIT[iverilog_baseline_run]=0 expected=zero
+
+CMD[verilator_baseline_compile]: verilator --cc --exe --build --trace --x-initial 0 -Wall -Wno-DECLFILENAME -Wno-UNDRIVEN --top-module verilator_baseline_wrapper --Mdir build/verilator_baseline driver_variants.sv verilator_wrappers.sv verilator_baseline_main.cpp
++ verilator --cc --exe --build --trace --x-initial 0 -Wall -Wno-DECLFILENAME -Wno-UNDRIVEN --top-module verilator_baseline_wrapper --Mdir build/verilator_baseline driver_variants.sv verilator_wrappers.sv verilator_baseline_main.cpp
++ local rc=0
++ set +x
+c++  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_baseline_wrapper.h>"     -Os  -c -o verilator_baseline_main.o ../../verilator_baseline_main.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_baseline_wrapper.h>"     -c -o verilated.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_baseline_wrapper.h>"     -c -o verilated_vcd_c.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_vcd_c.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_baseline_wrapper.h>"     -c -o verilated_threads.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp
+python3 /usr/local/Cellar/verilator/5.054/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vverilator_baseline_wrapper.cpp Vverilator_baseline_wrapper___024root__0.cpp Vverilator_baseline_wrapper__Trace__0.cpp Vverilator_baseline_wrapper___024root__Slow.cpp Vverilator_baseline_wrapper___024root__0__Slow.cpp Vverilator_baseline_wrapper__Syms__Slow.cpp Vverilator_baseline_wrapper__Trace__0__Slow.cpp Vverilator_baseline_wrapper__TraceDecls__0__Slow.cpp > Vverilator_baseline_wrapper__ALL.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_baseline_wrapper.h>"     -c -o Vverilator_baseline_wrapper__ALL.o Vverilator_baseline_wrapper__ALL.cpp
+c++  -Wl,-U,__Z15vl_time_stamp64v,-U,__Z13sc_time_stampv,-U,_vlog_startup_routines   verilator_baseline_main.o verilated.o verilated_vcd_c.o verilated_threads.o Vverilator_baseline_wrapper__ALL.a    -pthread -lpthread   -o Vverilator_baseline_wrapper
+rm Vverilator_baseline_wrapper__ALL.verilator_deplist.tmp
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.047 MB sources in 9 modules, into 0.048 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 10.355 s (elab=0.001, cvt=0.007, bld=10.337); cpu 0.018 s on 1 threads; allocated 7.754 MB
+EXIT[verilator_baseline_compile]=0 expected=zero
+
+CMD[verilator_baseline_run]: build/verilator_baseline/Vverilator_baseline_wrapper +CSV=results/verilator_single_driver.csv +VCD=results/verilator_single_driver.vcd
++ build/verilator_baseline/Vverilator_baseline_wrapper +CSV=results/verilator_single_driver.csv +VCD=results/verilator_single_driver.vcd
++ local rc=0
++ set +x
+PASS verilator_vector=1 a=0 b=0 cont=0 proc=0 resolved=0 undriven=0
+PASS verilator_vector=2 a=0 b=1 cont=1 proc=1 resolved=0 undriven=0
+PASS verilator_vector=3 a=1 b=0 cont=1 proc=1 resolved=1 undriven=0
+PASS verilator_vector=4 a=1 b=1 cont=0 proc=0 resolved=1 undriven=0
+VERILATOR_BASELINE_SUMMARY vectors=4 errors=0 semantics=two_state x_initial=0
+EXIT[verilator_baseline_run]=0 expected=zero
+
+CMD[iverilog_recovered_dual_compile]: iverilog -g2012 -Wall -s tb_recovered -o build/iverilog_recovered_dual.vvp driver_variants.sv tb_recovered.sv
++ iverilog -g2012 -Wall -s tb_recovered -o build/iverilog_recovered_dual.vvp driver_variants.sv tb_recovered.sv
++ local rc=0
++ set +x
+EXIT[iverilog_recovered_dual_compile]=0 expected=zero
+
+CMD[iverilog_recovered_dual_run]: vvp build/iverilog_recovered_dual.vvp +CSV=results/recovered_dual.csv +VCD=results/recovered_dual.vcd
++ vvp build/iverilog_recovered_dual.vvp +CSV=results/recovered_dual.csv +VCD=results/recovered_dual.vcd
++ local rc=0
++ set +x
+VCD info: dumpfile results/recovered_dual.vcd opened for output.
+PASS recovered_vector=1 a=0 b=0 dual=0 mixed=0
+PASS recovered_vector=2 a=0 b=1 dual=1 mixed=1
+PASS recovered_vector=3 a=1 b=0 dual=1 mixed=1
+PASS recovered_vector=4 a=1 b=1 dual=0 mixed=0
+PASS recovered_vector=5 a=0 b=x dual=x mixed=x
+PASS recovered_vector=6 a=x b=0 dual=x mixed=x
+PASS recovered_vector=7 a=1 b=x dual=x mixed=x
+PASS recovered_vector=8 a=x b=1 dual=x mixed=x
+PASS recovered_vector=9 a=x b=x dual=x mixed=x
+RECOVERY_SUMMARY vectors=9 errors=0
+RECOVERY_PASS
+tb_recovered.sv:60: $finish called at 9000 (1ps)
+EXIT[iverilog_recovered_dual_run]=0 expected=zero
+
+CMD[verilator_recovered_dual_compile]: verilator --cc --exe --build --trace --x-initial 0 -Wall -Wno-DECLFILENAME --top-module verilator_recovered_wrapper --Mdir build/verilator_recovered_dual driver_variants.sv verilator_wrappers.sv verilator_recovered_main.cpp
++ verilator --cc --exe --build --trace --x-initial 0 -Wall -Wno-DECLFILENAME --top-module verilator_recovered_wrapper --Mdir build/verilator_recovered_dual driver_variants.sv verilator_wrappers.sv verilator_recovered_main.cpp
++ local rc=0
++ set +x
+c++  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -Os  -c -o verilator_recovered_main.o ../../verilator_recovered_main.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o verilated.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o verilated_vcd_c.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_vcd_c.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o verilated_threads.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp
+python3 /usr/local/Cellar/verilator/5.054/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vverilator_recovered_wrapper.cpp Vverilator_recovered_wrapper___024root__0.cpp Vverilator_recovered_wrapper__Trace__0.cpp Vverilator_recovered_wrapper___024root__Slow.cpp Vverilator_recovered_wrapper___024root__0__Slow.cpp Vverilator_recovered_wrapper__Syms__Slow.cpp Vverilator_recovered_wrapper__Trace__0__Slow.cpp Vverilator_recovered_wrapper__TraceDecls__0__Slow.cpp > Vverilator_recovered_wrapper__ALL.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o Vverilator_recovered_wrapper__ALL.o Vverilator_recovered_wrapper__ALL.cpp
+c++  -Wl,-U,__Z15vl_time_stamp64v,-U,__Z13sc_time_stampv,-U,_vlog_startup_routines   verilator_recovered_main.o verilated.o verilated_vcd_c.o verilated_threads.o Vverilator_recovered_wrapper__ALL.a    -pthread -lpthread   -o Vverilator_recovered_wrapper
+rm Vverilator_recovered_wrapper__ALL.verilator_deplist.tmp
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.047 MB sources in 9 modules, into 0.045 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 9.980 s (elab=0.000, cvt=0.004, bld=9.968); cpu 0.012 s on 1 threads; allocated 7.543 MB
+EXIT[verilator_recovered_dual_compile]=0 expected=zero
+
+CMD[verilator_recovered_dual_run]: build/verilator_recovered_dual/Vverilator_recovered_wrapper +CSV=results/verilator_recovered_dual.csv +VCD=results/verilator_recovered_dual.vcd
++ build/verilator_recovered_dual/Vverilator_recovered_wrapper +CSV=results/verilator_recovered_dual.csv +VCD=results/verilator_recovered_dual.vcd
++ local rc=0
++ set +x
+PASS verilator_recovered_vector=1 a=0 b=0 dual=0 mixed=0
+PASS verilator_recovered_vector=2 a=0 b=1 dual=1 mixed=1
+PASS verilator_recovered_vector=3 a=1 b=0 dual=1 mixed=1
+PASS verilator_recovered_vector=4 a=1 b=1 dual=0 mixed=0
+VERILATOR_RECOVERY_SUMMARY vectors=4 errors=0
+EXIT[verilator_recovered_dual_run]=0 expected=zero
+
+CMD[iverilog_recovered_mixed_compile]: iverilog -g2012 -Wall -s tb_recovered -o build/iverilog_recovered_mixed.vvp driver_variants.sv tb_recovered.sv
++ iverilog -g2012 -Wall -s tb_recovered -o build/iverilog_recovered_mixed.vvp driver_variants.sv tb_recovered.sv
++ local rc=0
++ set +x
+EXIT[iverilog_recovered_mixed_compile]=0 expected=zero
+
+CMD[iverilog_recovered_mixed_run]: vvp build/iverilog_recovered_mixed.vvp +CSV=results/recovered_mixed.csv +VCD=results/recovered_mixed.vcd
++ vvp build/iverilog_recovered_mixed.vvp +CSV=results/recovered_mixed.csv +VCD=results/recovered_mixed.vcd
++ local rc=0
++ set +x
+VCD info: dumpfile results/recovered_mixed.vcd opened for output.
+PASS recovered_vector=1 a=0 b=0 dual=0 mixed=0
+PASS recovered_vector=2 a=0 b=1 dual=1 mixed=1
+PASS recovered_vector=3 a=1 b=0 dual=1 mixed=1
+PASS recovered_vector=4 a=1 b=1 dual=0 mixed=0
+PASS recovered_vector=5 a=0 b=x dual=x mixed=x
+PASS recovered_vector=6 a=x b=0 dual=x mixed=x
+PASS recovered_vector=7 a=1 b=x dual=x mixed=x
+PASS recovered_vector=8 a=x b=1 dual=x mixed=x
+PASS recovered_vector=9 a=x b=x dual=x mixed=x
+RECOVERY_SUMMARY vectors=9 errors=0
+RECOVERY_PASS
+tb_recovered.sv:60: $finish called at 9000 (1ps)
+EXIT[iverilog_recovered_mixed_run]=0 expected=zero
+
+CMD[verilator_recovered_mixed_compile]: verilator --cc --exe --build --trace --x-initial 0 -Wall -Wno-DECLFILENAME --top-module verilator_recovered_wrapper --Mdir build/verilator_recovered_mixed driver_variants.sv verilator_wrappers.sv verilator_recovered_main.cpp
++ verilator --cc --exe --build --trace --x-initial 0 -Wall -Wno-DECLFILENAME --top-module verilator_recovered_wrapper --Mdir build/verilator_recovered_mixed driver_variants.sv verilator_wrappers.sv verilator_recovered_main.cpp
++ local rc=0
++ set +x
+c++  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -Os  -c -o verilator_recovered_main.o ../../verilator_recovered_main.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o verilated.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o verilated_vcd_c.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_vcd_c.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o verilated_threads.o /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp
+python3 /usr/local/Cellar/verilator/5.054/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vverilator_recovered_wrapper.cpp Vverilator_recovered_wrapper___024root__0.cpp Vverilator_recovered_wrapper__Trace__0.cpp Vverilator_recovered_wrapper___024root__Slow.cpp Vverilator_recovered_wrapper___024root__0__Slow.cpp Vverilator_recovered_wrapper__Syms__Slow.cpp Vverilator_recovered_wrapper__Trace__0__Slow.cpp Vverilator_recovered_wrapper__TraceDecls__0__Slow.cpp > Vverilator_recovered_wrapper__ALL.cpp
+c++ -Os  -I.  -MMD -I/usr/local/Cellar/verilator/5.054/share/verilator/include -I/usr/local/Cellar/verilator/5.054/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fbracket-depth=4096 -fcf-protection=none -Xclang -fno-pch-timestamp -Qunused-arguments -Wno-bool-operation -Wno-c++11-narrowing -Wno-constant-logical-operand -Wno-int-in-bool-context -Wno-non-pod-varargs -Wno-parentheses-equality -Wno-shadow -Wno-sign-compare -Wno-tautological-bitwise-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unnecessary-virtual-specifier -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-vla-cxx-extension  -DVM_PREFIX_INCLUDE="<Vverilator_recovered_wrapper.h>"     -c -o Vverilator_recovered_wrapper__ALL.o Vverilator_recovered_wrapper__ALL.cpp
+c++  -Wl,-U,__Z15vl_time_stamp64v,-U,__Z13sc_time_stampv,-U,_vlog_startup_routines   verilator_recovered_main.o verilated.o verilated_vcd_c.o verilated_threads.o Vverilator_recovered_wrapper__ALL.a    -pthread -lpthread   -o Vverilator_recovered_wrapper
+rm Vverilator_recovered_wrapper__ALL.verilator_deplist.tmp
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.047 MB sources in 9 modules, into 0.045 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 10.113 s (elab=0.000, cvt=0.004, bld=10.101); cpu 0.013 s on 1 threads; allocated 7.562 MB
+EXIT[verilator_recovered_mixed_compile]=0 expected=zero
+
+CMD[verilator_recovered_mixed_run]: build/verilator_recovered_mixed/Vverilator_recovered_wrapper +CSV=results/verilator_recovered_mixed.csv +VCD=results/verilator_recovered_mixed.vcd
++ build/verilator_recovered_mixed/Vverilator_recovered_wrapper +CSV=results/verilator_recovered_mixed.csv +VCD=results/verilator_recovered_mixed.vcd
++ local rc=0
++ set +x
+PASS verilator_recovered_vector=1 a=0 b=0 dual=0 mixed=0
+PASS verilator_recovered_vector=2 a=0 b=1 dual=1 mixed=1
+PASS verilator_recovered_vector=3 a=1 b=0 dual=1 mixed=1
+PASS verilator_recovered_vector=4 a=1 b=1 dual=0 mixed=0
+VERILATOR_RECOVERY_SUMMARY vectors=4 errors=0
+EXIT[verilator_recovered_mixed_run]=0 expected=zero
+
+REFERENCE_CHECK: node validate_results.mjs results
+REFERENCE_PASS icarus_baseline=9 verilator_baseline=4 icarus_wire_conflicts=6 recovery_vectors=9+9+4+4 undriven_logic=x
+EXIT_ASSERT_PASS legal=0 faults=nonzero recovery=0
+VALIDATION_PASS original_dual_and_mixed_failures_recovered_with_same_vectors
+EXIT[validation]=0
+RESULT_SUMMARY unexpected_exit_or_validation_failures=0
+RUN_PASS
+RAW make_run_exit=0
