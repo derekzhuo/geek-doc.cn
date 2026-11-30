@@ -1,0 +1,29 @@
+{
+  "interface": {
+    "clock": "clk rising edge",
+    "reset": "rst_n synchronous active-low",
+    "outputs": ["ready", "busy", "done"]
+  },
+  "requirements": [
+    {
+      "id": "REQ-RESET-001",
+      "statement": "同步复位撤销后的 IDLE 拍必须 ready=1、busy=0、done=0。",
+      "cocotb_test": "test_reset_outputs"
+    },
+    {
+      "id": "REQ-START-002",
+      "statement": "IDLE 采样 start=1 后进入 RUN；hold=1 期间 busy=1，ready 与 done 保持 0。",
+      "cocotb_test": "test_start_and_hold"
+    },
+    {
+      "id": "REQ-DONE-003",
+      "statement": "RUN 采样 hold=0 后 done 恰好拉高一个完整周期，同时 busy=0、ready=0；下一拍回 IDLE。",
+      "cocotb_test": "test_done_single_cycle"
+    },
+    {
+      "id": "REQ-RESTART-004",
+      "statement": "ready 再次有效后必须能接受新 start；连续完成两笔事务不得残留 done。",
+      "cocotb_test": "test_two_transactions"
+    }
+  ]
+}

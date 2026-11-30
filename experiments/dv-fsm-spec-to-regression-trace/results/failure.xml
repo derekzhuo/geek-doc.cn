@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="1.764" timestamp="2026-12-01T02:14:14.582362+08:00" hostname="derekzhuodeMacBook-Pro.local"><testcase classname="test_regression" name="test_requirement[REQ-RESET-001]" time="0.396" /><testcase classname="test_regression" name="test_requirement[REQ-START-002]" time="0.415" /><testcase classname="test_regression" name="test_requirement[REQ-DONE-003]" time="0.403"><failure message="SystemExit: 1">requirement_id = 'REQ-DONE-003', testcase = 'test_done_single_cycle'
+
+    @pytest.mark.parametrize(("requirement_id", "testcase"), CASES, ids=[item[0] for item in CASES])
+    def test_requirement(requirement_id, testcase):
+        """每个 pytest 参数只运行规格中绑定的 cocotb 用例。"""
+        work_root = Path(os.environ.get("WORK_ROOT", ROOT / ".work"))
+        phase = os.environ.get("TRACE_PHASE", "manual")
+        build_dir = work_root / phase / requirement_id
+        trace_results = os.environ.get("TRACE_RESULTS_DIR")
+        if trace_results:
+            result_xml = Path(trace_results).resolve() / f"{phase}.{requirement_id}.cocotb.xml"
+        else:
+            result_xml = build_dir / "cocotb.xml"
+        defines = {"BREAK_DONE_PULSE": 1} if os.environ.get("BREAK_DONE_PULSE") == "1" else {}
+    
+        runner = get_runner("icarus")
+        runner.build(
+            sources=[ROOT / "request_controller.v"],
+            hdl_toplevel="request_controller",
+            build_dir=build_dir,
+            defines=defines,
+            always=True,
+            timescale=("1ns", "1ps"),
+        )
+&gt;       runner.test(
+            hdl_toplevel="request_controller",
+            test_module="test_controller",
+            testcase=testcase,
+            build_dir=build_dir,
+            test_dir=ROOT,
+            results_xml=str(result_xml),
+        )
+E       SystemExit: 1
+
+test_regression.py:35: SystemExit</failure></testcase><testcase classname="test_regression" name="test_requirement[REQ-RESTART-004]" time="0.407" /></testsuite></testsuites>

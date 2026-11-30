@@ -1,0 +1,98 @@
+===== PHASE baseline injected=0 =====
+$ python3 -m pytest -q test_regression.py
+....                                                                     [100%]
+4 passed in 1.66s
+RAW_EXIT_CODE phase=baseline code=0 expected=0
+===== PHASE failure injected=1 =====
+$ BREAK_DONE_PULSE=1 python3 -m pytest -q test_regression.py
+..F.                                                                     [100%]
+=================================== FAILURES ===================================
+________________________ test_requirement[REQ-DONE-003] ________________________
+
+requirement_id = 'REQ-DONE-003', testcase = 'test_done_single_cycle'
+
+    @pytest.mark.parametrize(("requirement_id", "testcase"), CASES, ids=[item[0] for item in CASES])
+    def test_requirement(requirement_id, testcase):
+        """每个 pytest 参数只运行规格中绑定的 cocotb 用例。"""
+        work_root = Path(os.environ.get("WORK_ROOT", ROOT / ".work"))
+        phase = os.environ.get("TRACE_PHASE", "manual")
+        build_dir = work_root / phase / requirement_id
+        trace_results = os.environ.get("TRACE_RESULTS_DIR")
+        if trace_results:
+            result_xml = Path(trace_results).resolve() / f"{phase}.{requirement_id}.cocotb.xml"
+        else:
+            result_xml = build_dir / "cocotb.xml"
+        defines = {"BREAK_DONE_PULSE": 1} if os.environ.get("BREAK_DONE_PULSE") == "1" else {}
+    
+        runner = get_runner("icarus")
+        runner.build(
+            sources=[ROOT / "request_controller.v"],
+            hdl_toplevel="request_controller",
+            build_dir=build_dir,
+            defines=defines,
+            always=True,
+            timescale=("1ns", "1ps"),
+        )
+>       runner.test(
+            hdl_toplevel="request_controller",
+            test_module="test_controller",
+            testcase=testcase,
+            build_dir=build_dir,
+            test_dir=ROOT,
+            results_xml=str(result_xml),
+        )
+E       SystemExit: 1
+
+test_regression.py:35: SystemExit
+----------------------------- Captured stdout call -----------------------------
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/private/tmp/dv052-venv-313/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /private/tmp/dv052-venv-313/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1796062455
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /private/tmp/dv052-venv-313/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_controller.test_done_single_cycle (1/1)
+                                                            REQ-DONE-003
+    50.00ns WARNING  cocotb.regression                  test_controller.test_done_single_cycle failed
+                                                        Traceback (most recent call last):
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-spec-to-regression-trace/test_controller.py", line 98, in test_done_single_cycle
+                                                            assert dut.done.value == 0, "REQ-DONE-003: done must be a one-cycle pulse"
+                                                        AssertionError: REQ-DONE-003: done must be a one-cycle pulse
+                                                        assert Logic('1') == 0
+                                                         +  where Logic('1') = LogicObject(request_controller.done).value
+                                                         +    where LogicObject(request_controller.done) = HierarchyObject(request_controller with definition request_controller (at /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-spec-to-regression-trace/request_controller.v)).done
+    50.00ns INFO     cocotb.regression                  ************************************************************************************************
+                                                        ** TEST                                    STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ************************************************************************************************
+                                                        ** test_controller.test_done_single_cycle   FAIL          50.00           0.00      54563.46  **
+                                                        ************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                           50.00           0.00      18010.84  **
+                                                        ************************************************************************************************
+------------------------------ Captured log call -------------------------------
+INFO     Icarus:runner.py:734 Running command iverilog -o /private/tmp/dv052-work/failure/REQ-DONE-003/sim.vvp -s request_controller -g2012 -DBREAK_DONE_PULSE=1 -f /private/tmp/dv052-work/failure/REQ-DONE-003/cmds.f /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-spec-to-regression-trace/request_controller.v in directory /private/tmp/dv052-work/failure/REQ-DONE-003
+INFO     Icarus:runner.py:734 Running command vvp -m /private/tmp/dv052-venv-313/lib/python3.13/site-packages/cocotb/libs/libcocotbvpi_icarus.so /private/tmp/dv052-work/failure/REQ-DONE-003/sim.vvp -none in directory /Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-spec-to-regression-trace
+ERROR    Icarus:runner.py:674 ERROR: Failed 1 of 1 tests.
+=========================== short test summary info ============================
+FAILED test_regression.py::test_requirement[REQ-DONE-003] - SystemExit: 1
+1 failed, 3 passed in 1.76s
+RAW_EXIT_CODE phase=failure code=1 expected=1
+===== PHASE recovered injected=0 =====
+$ python3 -m pytest -q test_regression.py
+....                                                                     [100%]
+4 passed in 1.76s
+RAW_EXIT_CODE phase=recovered code=0 expected=0
+MAPPING_OK requirements=4 unique_cocotb_tests=4
+COCOTB_BINDING_OK phase=baseline actual_tests=4
+RESULT_OK phase=baseline raw_exit=0 total=4 passed=4 failed=0 skipped=0 failed_ids=none
+COCOTB_BINDING_OK phase=failure actual_tests=4
+RESULT_OK phase=failure raw_exit=1 total=4 passed=3 failed=1 skipped=0 failed_ids=REQ-DONE-003
+COCOTB_BINDING_OK phase=recovered actual_tests=4
+RESULT_OK phase=recovered raw_exit=0 total=4 passed=4 failed=0 skipped=0 failed_ids=none
+RECOVERY_OK REQ-DONE-003 FAIL->PASS; all other tests passed in every phase
+SELFTEST_MUTANT name=swapped_mapping exit=1 diagnostic=VERIFY_ERROR ACTUAL_TEST_MISMATCH phase=baseline id=REQ-RESET-001 expected=test_start_and_hold actual=test_reset_outputs
+SELFTEST_MUTANT name=skipped_case exit=1 diagnostic=VERIFY_ERROR PYTEST_SKIPPED_CASE phase=baseline id=REQ-START-002
+SELFTEST_MUTANT name=skipped_count exit=1 diagnostic=VERIFY_ERROR XML_SKIPPED_COUNT_MISMATCH source=baseline.xml declared=0 actual=1
+SELFTEST_OK rejected=3 accepted=0 expected_diagnostics=3
+ALL_PHASES_MATCH_EXPECTATIONS
