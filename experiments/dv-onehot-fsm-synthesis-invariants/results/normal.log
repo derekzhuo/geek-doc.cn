@@ -1,0 +1,20 @@
+CHECK kind=reset expected=001 actual=001 bd=00 PASS
+CHECK kind=legal expected=010 actual=010 bd=10 PASS
+LEGAL transition=IDLE_TO_RUN
+CHECK kind=legal expected=100 actual=100 bd=01 PASS
+LEGAL transition=RUN_TO_DONE
+CHECK kind=legal expected=001 actual=001 bd=00 PASS
+LEGAL transition=DONE_TO_IDLE
+WITNESS inject=000 release_before_next_posedge=1
+CHECK kind=illegal expected=001 actual=001 bd=00 PASS
+WITNESS inject=011 release_before_next_posedge=1
+CHECK kind=illegal expected=001 actual=001 bd=00 PASS
+WITNESS inject=101 release_before_next_posedge=1
+CHECK kind=illegal expected=001 actual=001 bd=00 PASS
+WITNESS inject=110 release_before_next_posedge=1
+CHECK kind=illegal expected=001 actual=001 bd=00 PASS
+WITNESS inject=111 release_before_next_posedge=1
+CHECK kind=illegal expected=001 actual=001 bd=00 PASS
+SUMMARY tests=9 passed=9 failed=0
+RESULT PASS
+tb/tb_onehot_fsm.sv:88: $finish called at 96000 (1ps)

@@ -1,0 +1,21 @@
+CHECK kind=reset expected=001 actual=001 bd=00 PASS
+CHECK kind=legal expected=010 actual=010 bd=10 PASS
+LEGAL transition=IDLE_TO_RUN
+CHECK kind=legal expected=100 actual=100 bd=01 PASS
+LEGAL transition=RUN_TO_DONE
+CHECK kind=legal expected=001 actual=001 bd=00 PASS
+LEGAL transition=DONE_TO_IDLE
+WITNESS inject=000 release_before_next_posedge=1
+DIAG kind=illegal expected=001 actual=000 expected_bd=00 actual_bd=00
+WITNESS inject=011 release_before_next_posedge=1
+DIAG kind=illegal expected=001 actual=011 expected_bd=00 actual_bd=00
+WITNESS inject=101 release_before_next_posedge=1
+DIAG kind=illegal expected=001 actual=101 expected_bd=00 actual_bd=00
+WITNESS inject=110 release_before_next_posedge=1
+DIAG kind=illegal expected=001 actual=110 expected_bd=00 actual_bd=00
+WITNESS inject=111 release_before_next_posedge=1
+DIAG kind=illegal expected=001 actual=111 expected_bd=00 actual_bd=00
+SUMMARY tests=9 passed=4 failed=5
+RESULT FAIL
+FATAL: tb/tb_onehot_fsm.sv:91: onehot recovery witness rejected the faulty default
+       Time: 96000  Scope: tb_onehot_fsm

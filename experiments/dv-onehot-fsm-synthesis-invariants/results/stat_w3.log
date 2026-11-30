@@ -1,0 +1,640 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv rtl/onehot_fsm.sv synth/stat_wrappers.sv; synth -top stat_w3 -flatten; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/onehot_fsm.sv
+Parsing SystemVerilog input from `rtl/onehot_fsm.sv' to AST representation.
+Generating RTLIL representation for module `\onehot_fsm'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: synth/stat_wrappers.sv
+Parsing SystemVerilog input from `synth/stat_wrappers.sv' to AST representation.
+Generating RTLIL representation for module `\stat_w3'.
+Generating RTLIL representation for module `\stat_w5'.
+Successfully finished Verilog frontend.
+
+3. Executing SYNTH pass.
+
+3.1. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1.1. Analyzing design hierarchy..
+Top module:  \stat_w3
+Used module:     \onehot_fsm
+Parameter \STATE_W = 3
+
+3.1.2. Executing AST frontend in derive mode using pre-parsed AST for module `\onehot_fsm'.
+Parameter \STATE_W = 3
+Generating RTLIL representation for module `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011'.
+
+3.1.3. Analyzing design hierarchy..
+Top module:  \stat_w3
+Used module:     $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011
+
+3.1.4. Analyzing design hierarchy..
+Top module:  \stat_w3
+Used module:     $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011
+Removing unused module `\stat_w5'.
+Removing unused module `\onehot_fsm'.
+Removed 2 unused modules.
+
+3.2. Executing PROC pass (convert processes to netlists).
+
+3.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/onehot_fsm.sv:60$6 in module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.
+Marked 1 switch rules as full_case in process $proc$rtl/onehot_fsm.sv:48$5 in module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.
+Marked 4 switch rules as full_case in process $proc$rtl/onehot_fsm.sv:32$4 in module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.
+Removed a total of 0 dead cases.
+
+3.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 3 assignments to connections.
+
+3.2.4. Executing PROC_INIT pass (extract init attributes).
+
+3.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~6 debug messages>
+
+3.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:60$6'.
+     1/2: $1\busy[0:0]
+     2/2: $1\done[0:0]
+Creating decoders for process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:48$5'.
+     1/1: $0\state[2:0]
+Creating decoders for process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:32$4'.
+     1/4: $4\next_state[2:0]
+     2/4: $3\next_state[2:0]
+     3/4: $2\next_state[2:0]
+     4/4: $1\next_state[2:0]
+
+3.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.\busy' from process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:60$6'.
+No latch inferred for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.\done' from process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:60$6'.
+No latch inferred for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.\next_state' from process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:32$4'.
+
+3.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.\state' using process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:48$5'.
+  created $dff cell `$procdff$43' with positive edge clock.
+
+3.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:60$6'.
+Removing empty process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:60$6'.
+Found and cleaned up 1 empty switch in `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:48$5'.
+Removing empty process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:48$5'.
+Found and cleaned up 4 empty switches in `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:32$4'.
+Removing empty process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.$proc$rtl/onehot_fsm.sv:32$4'.
+Cleaned up 6 empty switches.
+
+3.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+Optimizing module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.
+
+3.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000011.
+<suppressed ~1 debug messages>
+
+3.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+Removed 0 unused cells and 17 unused wires.
+<suppressed ~1 debug messages>
+
+3.6. Executing CHECK pass (checking for obvious problems).
+Checking module stat_w3...
+Found and reported 0 problems.
+
+3.7. Executing OPT pass (performing simple optimizations).
+
+3.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+3.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stat_w3..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $flatten\dut.$procmux$21.
+    dead port 2/2 on $mux $flatten\dut.$procmux$28.
+    dead port 2/2 on $mux $flatten\dut.$procmux$36.
+Removed 3 multiplexer ports.
+<suppressed ~3 debug messages>
+
+3.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stat_w3.
+Performed a total of 0 changes.
+
+3.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
+
+3.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+3.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stat_w3..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~3 debug messages>
+
+3.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stat_w3.
+Performed a total of 0 changes.
+
+3.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.7.16. Finished OPT passes. (There is nothing left to do.)
+
+3.8. Executing FSM pass (extract and optimize FSM).
+
+3.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+Found FSM state register stat_w3.dut.state.
+
+3.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+Extracting FSM `\dut.state' from module `\stat_w3'.
+  found $dff cell for state register: $flatten\dut.$procdff$43
+  root of input selection tree: $flatten\dut.$0\state[2:0]
+  found reset state: 3'001 (guessed from mux tree)
+  found ctrl input: \rst
+  found ctrl input: $flatten\dut.$procmux$13_CMP
+  found ctrl input: $flatten\dut.$procmux$10_CMP
+  found ctrl input: $flatten\dut.$procmux$37_CMP
+  found state code: 3'001
+  found ctrl input: \ack
+  found ctrl input: \finish
+  found state code: 3'100
+  found ctrl input: \start
+  found state code: 3'010
+  found ctrl output: $flatten\dut.$procmux$37_CMP
+  found ctrl output: $flatten\dut.$procmux$13_CMP
+  found ctrl output: $flatten\dut.$procmux$10_CMP
+  ctrl inputs: { \ack \finish \start \rst }
+  ctrl outputs: { $flatten\dut.$0\state[2:0] $flatten\dut.$procmux$10_CMP $flatten\dut.$procmux$13_CMP $flatten\dut.$procmux$37_CMP }
+  transition:      3'100 4'0--0 ->      3'100 6'100010
+  transition:      3'100 4'1--0 ->      3'001 6'001010
+  transition:      3'100 4'---1 ->      3'001 6'001010
+  transition:      3'010 4'-0-0 ->      3'010 6'010100
+  transition:      3'010 4'-1-0 ->      3'100 6'100100
+  transition:      3'010 4'---1 ->      3'001 6'001100
+  transition:      3'001 4'--00 ->      3'001 6'001001
+  transition:      3'001 4'--10 ->      3'010 6'010001
+  transition:      3'001 4'---1 ->      3'001 6'001001
+
+3.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\dut.state$45' from module `\stat_w3'.
+
+3.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+Removed 9 unused cells and 9 unused wires.
+<suppressed ~11 debug messages>
+
+3.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+Optimizing FSM `$fsm$\dut.state$45' from module `\stat_w3'.
+  Removing unused output signal $flatten\dut.$procmux$37_CMP.
+  Removing unused output signal $flatten\dut.$0\state[2:0] [0].
+  Removing unused output signal $flatten\dut.$0\state[2:0] [1].
+  Removing unused output signal $flatten\dut.$0\state[2:0] [2].
+
+3.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+Recoding FSM `$fsm$\dut.state$45' from module `\stat_w3' using `auto' encoding:
+  mapping auto encoding to `one-hot` for this FSM.
+  100 -> -1-
+  010 -> 1--
+  001 -> --1
+
+3.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+FSM `$fsm$\dut.state$45' from module `stat_w3':
+-------------------------------------
+
+  Information on FSM $fsm$\dut.state$45 (\dut.state):
+
+  Number of input signals:    4
+  Number of output signals:   2
+  Number of state bits:       3
+
+  Input signals:
+    0: \rst
+    1: \start
+    2: \finish
+    3: \ack
+
+  Output signals:
+    0: $flatten\dut.$procmux$13_CMP
+    1: $flatten\dut.$procmux$10_CMP
+
+  State encoding:
+    0:      3'-1-
+    1:      3'1--
+    2:      3'--1  <RESET STATE>
+
+  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
+      0:     0 4'0--0   ->     0 2'01
+      1:     0 4'1--0   ->     2 2'01
+      2:     0 4'---1   ->     2 2'01
+      3:     1 4'-1-0   ->     0 2'10
+      4:     1 4'-0-0   ->     1 2'10
+      5:     1 4'---1   ->     2 2'10
+      6:     2 4'--10   ->     1 2'00
+      7:     2 4'--00   ->     2 2'00
+      8:     2 4'---1   ->     2 2'00
+
+-------------------------------------
+
+3.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+Mapping FSM `$fsm$\dut.state$45' from module `\stat_w3'.
+
+3.9. Executing OPT pass (performing simple optimizations).
+
+3.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+<suppressed ~4 debug messages>
+
+3.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stat_w3..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+3.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stat_w3.
+Performed a total of 0 changes.
+
+3.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+Removed 0 unused cells and 7 unused wires.
+<suppressed ~1 debug messages>
+
+3.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+3.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stat_w3..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+3.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stat_w3.
+Performed a total of 0 changes.
+
+3.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.9.16. Finished OPT passes. (There is nothing left to do.)
+
+3.10. Executing WREDUCE pass (reducing word size of cells).
+
+3.11. Executing PEEPOPT pass (run peephole optimizers).
+
+3.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module stat_w3:
+  created 0 $alu and 0 $macc cells.
+
+3.14. Executing SHARE pass (SAT-based resource sharing).
+
+3.15. Executing OPT pass (performing simple optimizations).
+
+3.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stat_w3..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+3.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stat_w3.
+Performed a total of 0 changes.
+
+3.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.15.9. Finished OPT passes. (There is nothing left to do.)
+
+3.16. Executing MEMORY pass.
+
+3.16.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+3.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+3.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+3.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+3.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+3.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+3.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+3.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+3.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.18. Executing OPT pass (performing simple optimizations).
+
+3.18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+<suppressed ~2 debug messages>
+
+3.18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.18.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.18.5. Finished fast OPT passes.
+
+3.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+3.20. Executing OPT pass (performing simple optimizations).
+
+3.20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \stat_w3..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+3.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \stat_w3.
+Performed a total of 0 changes.
+
+3.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.20.6. Executing OPT_SHARE pass.
+
+3.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+
+3.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.20.10. Finished OPT passes. (There is nothing left to do.)
+
+3.21. Executing TECHMAP pass (map to technology primitives).
+
+3.21.1. Executing Verilog-2005 frontend: /usr/local/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/local/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+3.21.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $dff.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $and.
+No more expansions possible.
+<suppressed ~89 debug messages>
+
+3.22. Executing OPT pass (performing simple optimizations).
+
+3.22.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+<suppressed ~6 debug messages>
+
+3.22.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+Removed 0 unused cells and 9 unused wires.
+<suppressed ~1 debug messages>
+
+3.22.5. Finished fast OPT passes.
+
+3.23. Executing ABC pass (technology mapping using ABC).
+
+3.23.1. Extracting gate netlist of module `\stat_w3' to `<abc-temp-dir>/input.blif'..
+Extracted 25 gates and 32 wires to a netlist network with 7 inputs and 3 outputs.
+
+3.23.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + dretime 
+ABC: + map 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+3.23.1.2. Re-integrating ABC results.
+ABC RESULTS:             ORNOT cells:        3
+ABC RESULTS:            ANDNOT cells:        6
+ABC RESULTS:                OR cells:        7
+ABC RESULTS:        internal signals:       22
+ABC RESULTS:           input signals:        7
+ABC RESULTS:          output signals:        3
+Removing temp directory.
+
+3.24. Executing OPT pass (performing simple optimizations).
+
+3.24.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module stat_w3.
+
+3.24.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\stat_w3'.
+Removed a total of 0 cells.
+
+3.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+3.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \stat_w3..
+Removed 0 unused cells and 30 unused wires.
+<suppressed ~1 debug messages>
+
+3.24.5. Finished fast OPT passes.
+
+3.25. Executing HIERARCHY pass (managing design hierarchy).
+
+3.25.1. Analyzing design hierarchy..
+Top module:  \stat_w3
+
+3.25.2. Analyzing design hierarchy..
+Top module:  \stat_w3
+Removed 0 unused modules.
+
+3.26. Printing statistics.
+
+=== stat_w3 ===
+
+   Number of wires:                 31
+   Number of wire bits:             33
+   Number of public wires:          15
+   Number of public wire bits:      17
+   Number of ports:                  7
+   Number of port bits:              7
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 20
+     $_ANDNOT_                       6
+     $_DFF_P_                        3
+     $_ORNOT_                        3
+     $_OR_                           7
+     $scopeinfo                      1
+
+3.27. Executing CHECK pass (checking for obvious problems).
+Checking module stat_w3...
+Found and reported 0 problems.
+
+4. Printing statistics.
+
+=== stat_w3 ===
+
+   Number of wires:                 31
+   Number of wire bits:             33
+   Number of public wires:          15
+   Number of public wire bits:      17
+   Number of ports:                  7
+   Number of port bits:              7
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 20
+     $_ANDNOT_                       6
+     $_DFF_P_                        3
+     $_ORNOT_                        3
+     $_OR_                           7
+     $scopeinfo                      1
+
+End of script. Logfile hash: 192c9af5af, CPU: user 0.09s system 0.01s, MEM: 10.47 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 46% 1x abc (0 sec), 14% 15x opt_expr (0 sec), ...

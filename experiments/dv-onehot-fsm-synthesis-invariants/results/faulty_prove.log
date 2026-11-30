@@ -1,0 +1,57 @@
+SBY  2:10:04 [formal/witness_faulty_prove] Removing directory '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/witness_faulty_prove'.
+SBY  2:10:04 [formal/witness_faulty_prove] Copy '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/rtl/onehot_fsm.sv' to '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/witness_faulty_prove/src/onehot_fsm.sv'.
+SBY  2:10:04 [formal/witness_faulty_prove] Copy '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/onehot_formal.sv' to '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/witness_faulty_prove/src/onehot_formal.sv'.
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0: smtbmc z3
+SBY  2:10:04 [formal/witness_faulty_prove] base: starting process "cd formal/witness_faulty_prove/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  2:10:04 [formal/witness_faulty_prove] base: finished (returncode=0)
+SBY  2:10:04 [formal/witness_faulty_prove] prep: starting process "cd formal/witness_faulty_prove/model; yosys -ql design_prep.log design_prep.ys"
+SBY  2:10:04 [formal/witness_faulty_prove] prep: finished (returncode=0)
+SBY  2:10:04 [formal/witness_faulty_prove] smt2: starting process "cd formal/witness_faulty_prove/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY  2:10:04 [formal/witness_faulty_prove] smt2: finished (returncode=0)
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: starting process "cd formal/witness_faulty_prove; yosys-smtbmc -s z3 --presat --noprogress -t 12  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: starting process "cd formal/witness_faulty_prove; yosys-smtbmc -s z3 --presat -i --noprogress -t 12  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Solver: z3
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Solver: z3
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 12..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 11..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 10..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 3..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 9..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 3..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 8..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  BMC failed!
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Assert failed in onehot_formal: a_default_recovery
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Writing trace to VCD file: engine_0/trace.vcd
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 7..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 6..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 5..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 4..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 3..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace_tb.v
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 2..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Writing trace to constraints file: engine_0/trace.smtc
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 1..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace.yw
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Trying induction in step 0..
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Temporal induction failed!
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Assert failed in onehot_formal: a_default_recovery
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: ##   0:00:00  Writing trace to VCD file: engine_0/trace_induct.vcd
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: ##   0:00:00  Status: failed
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: finished (returncode=1)
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.basecase: Status returned by engine for basecase: FAIL
+SBY  2:10:04 [formal/witness_faulty_prove] engine_0.induction: terminating process
+SBY  2:10:04 [formal/witness_faulty_prove] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  2:10:04 [formal/witness_faulty_prove] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  2:10:04 [formal/witness_faulty_prove] summary: engine_0 (smtbmc z3) returned FAIL for basecase
+SBY  2:10:04 [formal/witness_faulty_prove] summary: counterexample trace [basecase]: formal/witness_faulty_prove/engine_0/trace.vcd
+SBY  2:10:04 [formal/witness_faulty_prove] summary:   failed assertion onehot_formal.a_default_recovery at onehot_formal.sv:40.13-40.60 step 3
+SBY  2:10:04 [formal/witness_faulty_prove] summary: counterexample trace [induction]: formal/witness_faulty_prove/engine_0/trace_induct.vcd
+SBY  2:10:04 [formal/witness_faulty_prove] summary:   failed assertion onehot_formal.a_default_recovery at onehot_formal.sv:40.13-40.60
+SBY  2:10:04 [formal/witness_faulty_prove] DONE (FAIL, rc=2)
+SBY  2:10:04 The following tasks failed: ['faulty_prove']

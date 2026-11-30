@@ -1,0 +1,38 @@
+SBY  2:10:04 [formal/witness_cover] Removing directory '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/witness_cover'.
+SBY  2:10:04 [formal/witness_cover] Copy '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/rtl/onehot_fsm.sv' to '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/witness_cover/src/onehot_fsm.sv'.
+SBY  2:10:04 [formal/witness_cover] Copy '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/onehot_formal.sv' to '/private/tmp/geekdoc-dv044-dv045-integration/experiments/dv-onehot-fsm-synthesis-invariants/formal/witness_cover/src/onehot_formal.sv'.
+SBY  2:10:04 [formal/witness_cover] engine_0: smtbmc z3
+SBY  2:10:04 [formal/witness_cover] base: starting process "cd formal/witness_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY  2:10:04 [formal/witness_cover] base: finished (returncode=0)
+SBY  2:10:04 [formal/witness_cover] prep: starting process "cd formal/witness_cover/model; yosys -ql design_prep.log design_prep.ys"
+SBY  2:10:04 [formal/witness_cover] prep: finished (returncode=0)
+SBY  2:10:04 [formal/witness_cover] smt2: starting process "cd formal/witness_cover/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY  2:10:04 [formal/witness_cover] smt2: finished (returncode=0)
+SBY  2:10:04 [formal/witness_cover] engine_0: starting process "cd formal/witness_cover; yosys-smtbmc -s z3 --presat -c --noprogress -t 12  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Solver: z3
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Reached cover statement in step 2 at onehot_formal: c_multihot_witness
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Reached cover statement in step 3 at onehot_formal: c_zero_recovers
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY  2:10:04 [formal/witness_cover] engine_0: ##   0:00:00  Status: passed
+SBY  2:10:04 [formal/witness_cover] engine_0: finished (returncode=0)
+SBY  2:10:04 [formal/witness_cover] engine_0: Status returned by engine: pass
+SBY  2:10:04 [formal/witness_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  2:10:04 [formal/witness_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  2:10:04 [formal/witness_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY  2:10:04 [formal/witness_cover] summary: cover trace: formal/witness_cover/engine_0/trace0.vcd
+SBY  2:10:04 [formal/witness_cover] summary:   reached cover statement onehot_formal.c_multihot_witness at onehot_formal.sv:45.9-47.35 step 2
+SBY  2:10:04 [formal/witness_cover] summary: cover trace: formal/witness_cover/engine_0/trace1.vcd
+SBY  2:10:04 [formal/witness_cover] summary:   reached cover statement onehot_formal.c_zero_recovers at onehot_formal.sv:50.9-52.35 step 3
+SBY  2:10:04 [formal/witness_cover] DONE (PASS, rc=0)

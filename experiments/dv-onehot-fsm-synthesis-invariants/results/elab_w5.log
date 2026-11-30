@@ -1,0 +1,160 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv rtl/onehot_fsm.sv synth/stat_wrappers.sv; hierarchy -top stat_w5; proc; stat -width' --
+
+1. Executing Verilog-2005 frontend: rtl/onehot_fsm.sv
+Parsing SystemVerilog input from `rtl/onehot_fsm.sv' to AST representation.
+Generating RTLIL representation for module `\onehot_fsm'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: synth/stat_wrappers.sv
+Parsing SystemVerilog input from `synth/stat_wrappers.sv' to AST representation.
+Generating RTLIL representation for module `\stat_w3'.
+Generating RTLIL representation for module `\stat_w5'.
+Successfully finished Verilog frontend.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \stat_w5
+Used module:     \onehot_fsm
+Parameter \STATE_W = 5
+
+3.2. Executing AST frontend in derive mode using pre-parsed AST for module `\onehot_fsm'.
+Parameter \STATE_W = 5
+Generating RTLIL representation for module `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101'.
+
+3.3. Analyzing design hierarchy..
+Top module:  \stat_w5
+Used module:     $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101
+
+3.4. Analyzing design hierarchy..
+Top module:  \stat_w5
+Used module:     $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101
+Removing unused module `\stat_w3'.
+Removing unused module `\onehot_fsm'.
+Removed 2 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/onehot_fsm.sv:60$6 in module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.
+Marked 1 switch rules as full_case in process $proc$rtl/onehot_fsm.sv:48$5 in module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.
+Marked 4 switch rules as full_case in process $proc$rtl/onehot_fsm.sv:32$4 in module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 3 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~6 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:60$6'.
+     1/2: $1\busy[0:0]
+     2/2: $1\done[0:0]
+Creating decoders for process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:48$5'.
+     1/1: $0\state[4:0]
+Creating decoders for process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:32$4'.
+     1/4: $4\next_state[4:0]
+     2/4: $3\next_state[4:0]
+     3/4: $2\next_state[4:0]
+     4/4: $1\next_state[4:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.\busy' from process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:60$6'.
+No latch inferred for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.\done' from process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:60$6'.
+No latch inferred for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.\next_state' from process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:32$4'.
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.\state' using process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:48$5'.
+  created $dff cell `$procdff$43' with positive edge clock.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:60$6'.
+Removing empty process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:60$6'.
+Found and cleaned up 1 empty switch in `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:48$5'.
+Removing empty process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:48$5'.
+Found and cleaned up 4 empty switches in `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:32$4'.
+Removing empty process `$paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.$proc$rtl/onehot_fsm.sv:32$4'.
+Cleaned up 6 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101.
+Optimizing module stat_w5.
+
+5. Printing statistics.
+
+=== $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101 ===
+
+   Number of wires:                 41
+   Number of wire bits:            105
+   Number of public wires:           9
+   Number of public wire bits:      17
+   Number of ports:                  7
+   Number of port bits:              7
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 19
+     $dff_5                          1
+     $eq_5                           8
+     $mux_1                          2
+     $mux_5                          7
+     $pmux_5                         1
+
+=== stat_w5 ===
+
+   Number of wires:                  7
+   Number of wire bits:              7
+   Number of public wires:           7
+   Number of public wire bits:       7
+   Number of ports:                  7
+   Number of port bits:              7
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  1
+     $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101      1
+
+=== design hierarchy ===
+
+   stat_w5                           1
+     $paramod\onehot_fsm\STATE_W=s32'00000000000000000000000000000101      1
+
+   Number of wires:                 48
+   Number of wire bits:            112
+   Number of public wires:          16
+   Number of public wire bits:      24
+   Number of ports:                 14
+   Number of port bits:             14
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 19
+     $dff_5                          1
+     $eq_5                           8
+     $mux_1                          2
+     $mux_5                          7
+     $pmux_5                         1
+
+End of script. Logfile hash: fceb06b36f, CPU: user 0.03s system 0.00s, MEM: 7.25 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 30% 3x read_verilog (0 sec), 23% 1x opt_expr (0 sec), ...
