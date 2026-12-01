@@ -1,0 +1,123 @@
+== tool versions ==
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+cmake version 4.4.4
+1.13.2
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+
+== clean build (rm -rf build, 3 rounds) ==
+clean configure_ms_samples="6593 6529 6691" median_ms=6593
+clean build_ms_samples="7794 7865 7942" median_ms=7865
+clean total_edges=22
+generated_cpp_per_top=5
+
+== baseline simulation output ==
+sim_a cycles=24 checksum=0x2b98c29
+sim_b cycles=24 checksum=0x2c85433
+noop ninja_ms_samples="48 48 47 47 46" median_ms=47
+noop_message="ninja: no work to do."
+
+== ninja edge inputs (manifest-driven dependency graph) ==
+CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp:
+  input: CUSTOM_COMMAND
+    /usr/local/share/verilator/bin/verilator
+    /usr/local/Cellar/verilator/5.054/bin/verilator_bin
+    /usr/local/share/verilator/include/verilated_std.sv
+    /usr/local/share/verilator/include/verilated_std_waiver.vlt
+    /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/mod_a.sv
+    /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/shared_pkg.sv
+    /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/top_a.sv
+  outputs:
+    cmake_object_order_depends_target_sim_a
+CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b.cpp:
+  input: CUSTOM_COMMAND
+    /usr/local/share/verilator/bin/verilator
+    /usr/local/Cellar/verilator/5.054/bin/verilator_bin
+    /usr/local/share/verilator/include/verilated_std.sv
+    /usr/local/share/verilator/include/verilated_std_waiver.vlt
+    /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/mod_b.sv
+    /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/shared_pkg.sv
+    /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/top_b.sv
+  outputs:
+    cmake_object_order_depends_target_sim_b
+
+== scenario: pkg (5 toggle rounds) ==
+pkg wall_ms_samples="2075 2220 2518 3378 3870" median_ms=2518
+pkg edges_per_round generate="2 2 2 2 2" compile="12 12 12 12 12" link="2 2 2 2 2"
+pkg generated_files_content_changed_total=5 over_5
+pkg explain_reasons:
+  ninja explain: recorded mtime of CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/shared_pkg.sv (1796145798942696477 vs 1796145802467833500)
+  ninja explain: recorded mtime of CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b.cpp older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/shared_pkg.sv (1796145798943349243 vs 1796145802467833500)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp (1796145801859141132 vs 1796145802893840779)
+  ninja explain: output CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__0.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__0.cpp (1796145801875467859 vs 1796145802895294588)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp (1796145801888790759 vs 1796145802894580372)
+  ninja explain: output CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__Slow.cpp (1796145801870003423 vs 1796145802893620466)
+  ninja explain: output CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__0__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__0__Slow.cpp (1796145801894651215 vs 1796145802894403419)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp (1796145801894354774 vs 1796145802895496673)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root.h (1796145801931760578 vs 1796145802893494996)
+  ninja explain: output CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root.h (1796145801944721675 vs 1796145802893269989)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a__Syms__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root.h (1796145801921354565 vs 1796145802893494996)
+  ninja explain: output CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b__Syms__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root.h (1796145801948958849 vs 1796145802893269989)
+  ninja explain: output CMakeFiles/sim_a.dir/sim/sim_main.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.h (1796145802108876901 vs 1796145802892190089)
+  ninja explain: output CMakeFiles/sim_b.dir/sim/sim_main.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b.h (1796145802108906720 vs 1796145802891915504)
+  ninja explain: CMakeFiles/sim_a.dir/sim/sim_main.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a__Syms__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_b.dir/sim/sim_main.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__0.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b___024root__0__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_b.dir/CMakeFiles/sim_b.dir/Vtop_b.dir/Vtop_b__Syms__Slow.cpp.o is dirty
+sim_a cycles=24 checksum=0x2b98c29
+sim_b cycles=24 checksum=0x2c85433
+
+== scenario: mod_a (5 toggle rounds) ==
+mod_a wall_ms_samples="2023 1595 1959 2245 2351" median_ms=2023
+mod_a edges_per_round generate="1 1 1 1 1" compile="6 6 6 6 6" link="1 1 1 1 1"
+mod_a generated_files_content_changed_total=15 over_5
+mod_a explain_reasons:
+  ninja explain: recorded mtime of CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/mod_a.sv (1796145813350981303 vs 1796145815744287229)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp (1796145815156337460 vs 1796145816160976908)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp (1796145815186808710 vs 1796145816161695986)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp (1796145815199731539 vs 1796145816162459827)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a__Syms__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root.h (1796145815234645203 vs 1796145816160652949)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root.h (1796145815226843105 vs 1796145816160652949)
+  ninja explain: output CMakeFiles/sim_a.dir/sim/sim_main.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.h (1796145815399649921 vs 1796145816159496272)
+  ninja explain: CMakeFiles/sim_a.dir/sim/sim_main.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a__Syms__Slow.cpp.o is dirty
+sim_a cycles=24 checksum=0x2b98c29
+sim_b cycles=24 checksum=0x2c85433
+
+== scenario: comment (5 toggle rounds) ==
+comment wall_ms_samples="2273 2415 2423 1422 1424" median_ms=2273
+comment edges_per_round generate="1 1 1 1 1" compile="6 6 6 6 6" link="1 1 1 1 1"
+comment generated_files_content_changed_total=0 over_5
+comment explain_reasons:
+  ninja explain: recorded mtime of CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/rtl/top_a.sv (1796145826499070456 vs 1796145827997713484)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp (1796145827644373184 vs 1796145828234322959)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp (1796145827657286689 vs 1796145828234727614)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp (1796145827659608721 vs 1796145828235155347)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root.h (1796145827689156646 vs 1796145828234142385)
+  ninja explain: output CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a__Syms__Slow.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root.h (1796145827686664119 vs 1796145828234142385)
+  ninja explain: output CMakeFiles/sim_a.dir/sim/sim_main.cpp.o older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-cmake-header-rebuild-scope/build/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.h (1796145827791992840 vs 1796145828233506851)
+  ninja explain: CMakeFiles/sim_a.dir/sim/sim_main.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a___024root__0__Slow.cpp.o is dirty
+  ninja explain: CMakeFiles/sim_a.dir/CMakeFiles/sim_a.dir/Vtop_a.dir/Vtop_a__Syms__Slow.cpp.o is dirty
+sim_a cycles=24 checksum=0x2b98c29
+sim_b cycles=24 checksum=0x2c85433
+
+== restore check ==
+rtl_sources_restored=PASS (git diff empty)
+sim_a cycles=24 checksum=0x2b98c29
+sim_b cycles=24 checksum=0x2c85433
+done
