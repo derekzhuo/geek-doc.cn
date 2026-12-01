@@ -1,0 +1,51 @@
+* LDO 关断反向电流三场景教学仿真
+* 同一输入掉电时序下对比：A 无防护（体二极管回灌）/ B 反向阻断 / C 主动放电
+* 元件参数为教学示意值，非某颗具体 LDO 芯片实测；体二极管用独立 D 显式建模，
+* 串联 0V 电压源当电流表测其支路电流，便于观测输出→输入的回灌方向与电荷量。
+.options noautoorder
+
+* ---- 共用激励 ----
+* 输入 3.3V 保持到 2ms，2.0~2.2ms 线性掉到 0
+vin vin 0 PWL(0 3.3  2.0m 3.3  2.2m 0  4m 0)
+* pass 管使能：2ms 关断
+vshud shud 0 PWL(0 5  1.999m 5  2.0m 0  4m 0)
+* 放电开关使能：2.05ms 后导通
+vdis dis 0 PWL(0 0  2.05m 0  2.06m 5  4m 5)
+
+* ---- 模型 ----
+* pass/放电开关：Ron 导通、Roff 关断；理想阻断支路由高 Roff 双向阻断
+.model sw_pass SW(Ron=0.1 Roff=1e8 Vt=2.5 Vh=0.1)
+.model sw_dis  SW(Ron=2   Roff=1e8 Vt=2.5 Vh=0.1)
+* pass 器件体二极管：硅结正向压降约 0.6~0.7V
+.model dbody D(Is=2e-15 N=1.0 Rs=0.05)
+
+* ---- 场景 A：无反向防护，pass 开关 + 体二极管（Vda 为电流表）----
+Spa vin outA shud 0 sw_pass
+DbodyA outA da dbody
+Vda da vin 0
+CoutA outA 0 10u ic=3.0
+RloadA outA 0 100
+
+* ---- 场景 B：反向阻断（背靠背/理想二极管控制器的理想等效，关断后无体二极管通路）----
+Spb vin outB shud 0 sw_pass
+CoutB outB 0 10u ic=3.0
+RloadB outB 0 100
+
+* ---- 场景 C：同 A，关断后投入主动放电开关（Vdc 为电流表）----
+Spc vin outC shud 0 sw_pass
+DbodyC outC dc dbody
+Vdc dc vin 0
+CoutC outC 0 10u ic=3.0
+RloadC outC 0 100
+Sdis outC 0 dis 0 sw_dis
+
+.tran 2u 4m uic
+
+.control
+run
+* 列顺序：time, v(vin), v(outA), v(outB), v(outC), 体二极管电流 A, 体二极管电流 C
+wrdata ldo_reverse.csv v(vin) v(outA) v(outB) v(outC) i(Vda) i(Vdc)
+quit
+.endc
+
+.end
