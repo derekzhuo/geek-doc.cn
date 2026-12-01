@@ -1,0 +1,58 @@
+--- 1 cold base build ---
+Config: (default) ignore_headers_in_manifest = 
+Trying direct lookup
+Executing /usr/bin/g++ -O2 -std=c++17 -Iobj_dir -Igen -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -E -o /work/.ccache-debug/tmp/cpp_stdout.tmp.u2c97b.ii cpp/checker.cpp
+Executing /usr/bin/g++ -O2 -std=c++17 -Iobj_dir -Igen -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -c -fdiagnostics-color -o build/checker.o cpp/checker.cpp
+Added result key to manifest 4b41a6m8m14mcea0dcao22iub8e9o7v1a
+Result: cache_miss
+Result: direct_cache_miss
+Result: local_storage_miss
+Result: local_storage_read_miss
+Result: local_storage_read_miss
+Result: local_storage_write
+Result: local_storage_write
+Result: preprocessed_cache_miss
+--- 2 no-change rebuild ---
+Config: (default) ignore_headers_in_manifest = 
+Trying direct lookup
+Got result key from manifest
+Result: direct_cache_hit
+Result: local_storage_hit
+Result: local_storage_read_hit
+Result: local_storage_read_hit
+--- 3 comment-only header change ---
+Config: (default) ignore_headers_in_manifest = 
+Trying direct lookup
+Did not find result key in manifest
+Executing /usr/bin/g++ -O2 -std=c++17 -Iobj_dir -Igen -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -E -o /work/.ccache-debug/tmp/cpp_stdout.tmp.X8uJkt.ii cpp/checker.cpp
+Added result key to manifest 4b41a6m8m14mcea0dcao22iub8e9o7v1a
+Result: direct_cache_miss
+Result: local_storage_hit
+Result: local_storage_read_hit
+Result: local_storage_read_hit
+Result: local_storage_write
+Result: preprocessed_cache_hit
+--- 4 header content value change ---
+Config: (default) ignore_headers_in_manifest = 
+Trying direct lookup
+Did not find result key in manifest
+Executing /usr/bin/g++ -O2 -std=c++17 -Iobj_dir -Igen -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -E -o /work/.ccache-debug/tmp/cpp_stdout.tmp.eeNCrd.ii cpp/checker.cpp
+Executing /usr/bin/g++ -O2 -std=c++17 -Iobj_dir -Igen -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -c -fdiagnostics-color -o build/checker.o cpp/checker.cpp
+Added result key to manifest 4b41a6m8m14mcea0dcao22iub8e9o7v1a
+Result: cache_miss
+Result: direct_cache_miss
+Result: local_storage_miss
+Result: local_storage_read_hit
+Result: local_storage_read_miss
+Result: local_storage_write
+Result: local_storage_write
+Result: preprocessed_cache_miss
+Cacheable calls:      4 /   4 (100.0%)
+  Hits:               2 /   4 (50.00%)
+    Direct:           1 /   2 (50.00%)
+    Preprocessed:     1 /   2 (50.00%)
+  Misses:             2 /   4 (50.00%)
+Local storage:
+  Cache size (GiB): 0.0 / 5.0 ( 0.00%)
+  Hits:               2 /   4 (50.00%)
+  Misses:             2 /   4 (50.00%)
