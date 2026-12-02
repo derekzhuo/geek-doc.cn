@@ -22,7 +22,8 @@ make clean
 ```
 
 环境：Verilator 5.054。注意 5.054 的 `--x-initial` 只接受 `0 / fast / unique`，
-旧资料里的 `1` 已被移除（传入即报错，见 run1.log 早期手工记录）。
+旧资料里的 `1` 已被移除，传入即报 `Unknown setting for --x-initial: '1'`
+（探针输出与生成代码钩子计数见 `xinitial-1-rejected.log`）。
 
 ## 关键结论（以本机 run1.log 为准）
 

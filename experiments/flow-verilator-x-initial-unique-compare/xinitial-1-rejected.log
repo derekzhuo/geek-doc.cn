@@ -1,0 +1,10 @@
+$ verilator --x-initial 1 --cc rtl/unreset_counter.sv --top-module unreset_counter
+%Error: Unknown setting for --x-initial: '1'
+        ... Suggest '0', 'fast', or 'unique'
+        ... See the manual at https://verilator.org/verilator_doc.html?v=5.054 for more assistance.
+%Error: Exiting due to 1 error(s)
+exit=1
+$ grep -c VL_SCOPED_RAND_RESET_I build/xunique/Vtb_xinit___024root__0__Slow.cpp
+5
+$ grep -c VL_SCOPED_RAND_RESET_I build/x0/Vtb_xinit___024root__0__Slow.cpp
+0
