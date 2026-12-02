@@ -1,6 +1,6 @@
 # Verilator 生成文件陈旧依赖实验（--MMD depfile 与 CMake/Ninja）
 
-**对应教程**：<https://geek-doc.cn/eda/flow/verilator-generated-deps-stale-header.html>
+**对应教程**：<https://geek-doc.cn/eda/flow-verilator-generated-deps-stale-header.html>
 
 用一个带 DPI-C 调用、并通过 `` `include `` 引入参数头 `params.svh` 的 SystemVerilog
 设计，演示在手写 CMake 自定义命令集成 Verilator 时，为什么必须把 `--MMD` 产出的
