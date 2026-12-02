@@ -1,0 +1,105 @@
+
+===== S1 configure and build Debug / Release / RelWithDebInfo =====
++ cmake -S . -B build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/derekzhuo/Project/geek-doc.cn/experiments/cmake-relwithdebinfo-assert-simulation/build-debug
++ cmake --build build-debug
+[1/2] Building CXX object CMakeFiles/sim.dir/src/sim.cpp.o
+[2/2] Linking CXX executable sim
++ cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/derekzhuo/Project/geek-doc.cn/experiments/cmake-relwithdebinfo-assert-simulation/build-release
++ cmake --build build-release
+[1/2] Building CXX object CMakeFiles/sim.dir/src/sim.cpp.o
+[2/2] Linking CXX executable sim
++ cmake -S . -B build-relwithdebinfo -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/derekzhuo/Project/geek-doc.cn/experiments/cmake-relwithdebinfo-assert-simulation/build-relwithdebinfo
++ cmake --build build-relwithdebinfo
+[1/2] Building CXX object CMakeFiles/sim.dir/src/sim.cpp.o
+[2/2] Linking CXX executable sim
+
+===== S1 actual compile flags per config (from compile_commands.json) =====
+--- debug ---
+-g 
+--- release ---
+-DNDEBUG -O3 
+--- relwithdebinfo ---
+-DNDEBUG -O2 -g 
+
+===== S2 normal run: NDEBUG state and throughput =====
+--- debug ---
++ ./build-debug/sim
+NDEBUG=undefined assert_enabled=1
+checksum=2657439486528150332
+iterations=200000000 elapsed=0.7977 throughput=250.73 Miter/s
+--- release ---
++ ./build-release/sim
+NDEBUG=defined assert_enabled=0
+checksum=2657439486528150332
+iterations=200000000 elapsed=0.3348 throughput=597.45 Miter/s
+--- relwithdebinfo ---
++ ./build-relwithdebinfo/sim
+NDEBUG=defined assert_enabled=0
+checksum=2657439486528150332
+iterations=200000000 elapsed=0.3361 throughput=594.97 Miter/s
+
+===== S3 inject failure: assert vs SIM_CHECK (rc and stderr recorded) =====
+--- debug ---
+Assertion failed: (invariant == 1 && "standard assert: injected invariant violation"), function main, file sim.cpp, line 42.
+NDEBUG=undefined assert_enabled=1
+exit rc = 134
+--- release ---
+SIM_CHECK failed: invariant == 1 at /Users/derekzhuo/Project/geek-doc.cn/experiments/cmake-relwithdebinfo-assert-simulation/src/sim.cpp:46
+NDEBUG=defined assert_enabled=0
+exit rc = 134
+--- relwithdebinfo ---
+SIM_CHECK failed: invariant == 1 at /Users/derekzhuo/Project/geek-doc.cn/experiments/cmake-relwithdebinfo-assert-simulation/src/sim.cpp:46
+NDEBUG=defined assert_enabled=0
+exit rc = 134
+
+===== S4 custom RelWithDebInfo without NDEBUG keeps -O2 -g and re-enables assert =====
++ cmake -S . -B build-relwithassert -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/derekzhuo/Project/geek-doc.cn/experiments/cmake-relwithdebinfo-assert-simulation/build-relwithassert
++ cmake --build build-relwithassert
+[1/2] Building CXX object CMakeFiles/sim.dir/src/sim.cpp.o
+[2/2] Linking CXX executable sim
+-O2 -g 
++ ./build-relwithassert/sim
+NDEBUG=undefined assert_enabled=1
+checksum=2657439486528150332
+iterations=200000000 elapsed=0.3359 throughput=595.42 Miter/s
+Assertion failed: (invariant == 1 && "standard assert: injected invariant violation"), function main, file sim.cpp, line 42.
+NDEBUG=undefined assert_enabled=1
+fail-mode exit rc = 134 (expect SIGABRT=134, assert fires again)
+
+===== ALL SCENARIOS COMPLETE =====

@@ -1,0 +1,265 @@
+
+===== S1 clean build with depfile (build-dep) =====
++ cmake -S . -B build-dep -G Ninja -DUSE_DEPFILE=ON
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep
++ cmake --build build-dep
+[1/12] Verilator generating Vdut model (USE_DEPFILE=ON)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.434 MB
+[2/12] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+[3/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+[4/12] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+[5/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+[6/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+[7/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+[8/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+[9/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+[10/12] Building CXX object CMakeFiles/sim.dir/usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp.o
+[11/12] Building CXX object CMakeFiles/sim.dir/usr/local/Cellar/verilator/5.054/share/verilator/include/verilated.cpp.o
+[12/12] Linking CXX executable sim
++ ./build-dep/sim
+cycle 1 result=11
+cycle 2 result=22
+cycle 3 result=33
+cycle 4 result=44
+PASS stale header lab smoke
+
+===== S1 depfile content (note rtl/params.svh is tracked) =====
+/Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.mk /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms__Slow.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0__Slow.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__Slow.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__ver.d /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut_classes.mk  : /usr/local/Cellar/verilator/5.054/bin/verilator_bin /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/rtl/dut.sv /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/rtl/params.svh /usr/local/Cellar/verilator/5.054/bin/verilator_bin /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_std.sv /usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_std_waiver.vlt 
+
+===== S2 edit params.svh BIAS 0 -> 100, ninja -d explain =====
+// Included parameter header. The whole lab hinges on whether the build system
+// notices edits to a file reached only through `include.
+localparam int EXTRA_BIAS = 100;
++ cmake --build build-dep -- -d explain
+ninja explain: recorded mtime of verilated/Vdut/generate.stamp older than most recent input /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/rtl/params.svh (1796232835901843090 vs 1796232839352238071)
+[1/10] Verilator generating Vdut model (USE_DEPFILE=ON)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.434 MB
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.h is dirty
+[2/10] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+[3/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+[4/10] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0__Slow.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0__Slow.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h is dirty
+[5/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms__Slow.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms__Slow.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h is dirty
+[6/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h is dirty
+[7/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h is dirty
+[8/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__Slow.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__Slow.cpp is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h is dirty
+ninja explain: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h is dirty
+[9/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+ninja explain: CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o is dirty
+ninja explain: CMakeFiles/sim.dir/sim/sim_main.cpp.o is dirty
+[10/10] Linking CXX executable sim
++ ./build-dep/sim
+cycle 1 result=111
+cycle 2 result=122
+cycle 3 result=133
+cycle 4 result=144
+PASS stale header lab smoke
+
+===== S3 clean build WITHOUT depfile (build-nodep) =====
++ cmake -S . -B build-nodep -G Ninja -DUSE_DEPFILE=OFF
+-- The CXX compiler identification is AppleClang 21.0.0.21000101
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-nodep
++ cmake --build build-nodep
+[1/12] Verilator generating Vdut model (USE_DEPFILE=OFF)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.438 MB
+[2/12] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+[3/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+[4/12] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+[5/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+[6/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+[7/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+[8/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+[9/12] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+[10/12] Building CXX object CMakeFiles/sim.dir/usr/local/Cellar/verilator/5.054/share/verilator/include/verilated_threads.cpp.o
+[11/12] Building CXX object CMakeFiles/sim.dir/usr/local/Cellar/verilator/5.054/share/verilator/include/verilated.cpp.o
+[12/12] Linking CXX executable sim
++ ./build-nodep/sim
+cycle 1 result=11
+cycle 2 result=22
+cycle 3 result=33
+cycle 4 result=44
+PASS stale header lab smoke
+
+===== S3 edit params.svh BIAS 0 -> 200, ninja sees no work (STALE) =====
+// Included parameter header. The whole lab hinges on whether the build system
+// notices edits to a file reached only through `include.
+localparam int EXTRA_BIAS = 200;
++ cmake --build build-nodep -- -d explain
+ninja: no work to do.
++ ./build-nodep/sim
+cycle 1 result=11
+cycle 2 result=22
+cycle 3 result=33
+cycle 4 result=44
+PASS stale header lab smoke
+
+===== S3 stale proof: sim still prints old values; force regeneration via stamp =====
++ rm build-nodep/verilated/Vdut/generate.stamp
++ cmake --build build-nodep
+[1/10] Verilator generating Vdut model (USE_DEPFILE=OFF)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.551 MB
+[2/10] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+[3/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+[4/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+[5/10] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+[6/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+[7/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+[8/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+[9/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+[10/10] Linking CXX executable sim
++ ./build-nodep/sim
+cycle 1 result=211
+cycle 2 result=222
+cycle 3 result=233
+cycle 4 result=244
+PASS stale header lab smoke
+
+===== S4a delete Vdut__Dpi.h: BYPRODUCTS makes Ninja regenerate it (rc=0) =====
++ cmake --build build-dep
+[1/10] Verilator generating Vdut model (USE_DEPFILE=ON)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.434 MB
+[2/10] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+[3/10] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+[4/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+[5/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+[6/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+[7/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+[8/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+[9/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+[10/10] Linking CXX executable sim
++ rm build-dep/verilated/Vdut/Vdut__Dpi.h
+[1/10] Verilator generating Vdut model (USE_DEPFILE=ON)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.523 MB
+[2/10] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+[3/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+[4/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+[5/10] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+[6/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+[7/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+[8/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+[9/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+[10/10] Linking CXX executable sim
+build rc after header delete = 0 (BYPRODUCTS self-heals)
++ ./build-dep/sim
+cycle 1 result=11
+cycle 2 result=22
+cycle 3 result=33
+cycle 4 result=44
+PASS stale header lab smoke
+
+===== S4b hand-edit generated header, then touch RTL: edit is overwritten =====
+0
+1
++ touch rtl/dut.sv
++ cmake --build build-dep
+[1/10] Verilator generating Vdut model (USE_DEPFILE=ON)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.032 MB sources in 3 modules, into 0.035 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.000, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.484 MB
+[2/10] Building CXX object CMakeFiles/sim.dir/cpp/dpi_impl.cpp.o
+[3/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Dpi.cpp.o
+[4/10] Building CXX object CMakeFiles/sim.dir/sim/sim_main.cpp.o
+[5/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__Slow.cpp.o
+[6/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0__Slow.cpp.o
+[7/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut.cpp.o
+[8/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut__Syms__Slow.cpp.o
+[9/10] Building CXX object CMakeFiles/sim.dir/verilated/Vdut/Vdut___024root__0.cpp.o
+[10/10] Linking CXX executable sim
+marker count after regeneration (expect 0): 0
++ ./build-dep/sim
+cycle 1 result=11
+cycle 2 result=22
+cycle 3 result=33
+cycle 4 result=44
+PASS stale header lab smoke
+
+===== S5 inject syntax error into dut.sv =====
+[1/10] Verilator generating Vdut model (USE_DEPFILE=ON)
+FAILED: [code=1] verilated/Vdut/generate.stamp verilated/Vdut/Vdut.cpp verilated/Vdut/Vdut__Dpi.cpp verilated/Vdut/Vdut__Syms__Slow.cpp verilated/Vdut/Vdut___024root__0.cpp verilated/Vdut/Vdut___024root__0__Slow.cpp verilated/Vdut/Vdut___024root__Slow.cpp verilated/Vdut/Vdut.h verilated/Vdut/Vdut__Dpi.h verilated/Vdut/Vdut__Syms.h verilated/Vdut/Vdut___024root.h verilated/Vdut/Vdut__pch.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/generate.stamp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms__Slow.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__0__Slow.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root__Slow.cpp /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Dpi.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__Syms.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut___024root.h /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__pch.h 
+cd /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep && /usr/local/bin/verilator --cc --MMD --no-timing -I/Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/rtl --top-module dut --Mdir /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/rtl/dut.sv && /usr/local/bin/cmake -E touch /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/generate.stamp && /usr/local/bin/cmake -E cmake_transform_depfile Ninja gccdepfile /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/verilated/Vdut/Vdut__ver.d /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/build-dep/CMakeFiles/d/9f80fbdd7f9385323915da3cd22037ab04c095791013811458320e077c42f61f.d
+%Error: /Users/derekzhuo/Project/geek-doc.cn/experiments/verilator-generated-deps-stale-header/rtl/dut.sv:23:1: syntax error, unexpected IDENTIFIER
+   23 | this_is_not_legal_systemverilog;
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ... See the manual at https://verilator.org/verilator_doc.html?v=5.054 for more assistance.
+%Error: Exiting due to 1 error(s)
+ninja: build stopped: subcommand failed.
+build rc with syntax error = 1 (expected nonzero)
++ cmake --build build-dep
+[1/10] Verilator generating Vdut model (USE_DEPFILE=ON)
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.002 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.001 s on 1 threads; allocated 2.922 MB
++ ./build-dep/sim
+cycle 1 result=11
+cycle 2 result=22
+cycle 3 result=33
+cycle 4 result=44
+PASS stale header lab smoke
+
+===== ALL SCENARIOS COMPLETE =====

@@ -1,0 +1,115 @@
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+== make all ==
+mkdir -p build
+mkdir -p logs
+== build --x-initial 0 (USE_RESET=0)
+== build --x-initial fast (USE_RESET=0)
+== build --x-initial unique (USE_RESET=0)
+== unique build under runtime rand reset modes and seeds
+build/xunique/Vtb_xinit +verilator+rand+reset+0 > logs/run-unique-rand0.log 2>&1 || true
+build/xunique/Vtb_xinit +verilator+rand+reset+1 > logs/run-unique-rand1.log 2>&1 || true
+build/xunique/Vtb_xinit +verilator+rand+reset+2 +verilator+seed+1 > logs/run-unique-rand2-seed1.log 2>&1 || true
+build/xunique/Vtb_xinit +verilator+rand+reset+2 +verilator+seed+2 > logs/run-unique-rand2-seed2.log 2>&1 || true
+build/xunique/Vtb_xinit +verilator+rand+reset+2 +verilator+seed+1 > logs/run-unique-rand2-seed1-rerun.log 2>&1 || true
+cfg USE_RESET=0 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=01 rolled=0
+step=3 rst_n=1 count=02 rolled=0
+step=4 rst_n=1 count=03 rolled=0
+step=5 rst_n=1 count=04 rolled=0
+step=6 rst_n=1 count=05 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=01 rolled=0
+step=3 rst_n=1 count=02 rolled=0
+step=4 rst_n=1 count=03 rolled=0
+step=5 rst_n=1 count=04 rolled=0
+step=6 rst_n=1 count=05 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=01 rolled=0
+step=3 rst_n=1 count=02 rolled=0
+step=4 rst_n=1 count=03 rolled=0
+step=5 rst_n=1 count=04 rolled=0
+step=6 rst_n=1 count=05 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=01 rolled=0
+step=3 rst_n=1 count=02 rolled=0
+step=4 rst_n=1 count=03 rolled=0
+step=5 rst_n=1 count=04 rolled=0
+step=6 rst_n=1 count=05 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=ff rolled=1
+step=1 rst_n=0 count=ff rolled=1
+step=2 rst_n=0 count=00 rolled=1
+step=3 rst_n=1 count=01 rolled=0
+step=4 rst_n=1 count=02 rolled=0
+step=5 rst_n=1 count=03 rolled=0
+step=6 rst_n=1 count=04 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=6e rolled=0
+step=1 rst_n=0 count=6e rolled=0
+step=2 rst_n=0 count=6f rolled=0
+step=3 rst_n=1 count=70 rolled=0
+step=4 rst_n=1 count=71 rolled=0
+step=5 rst_n=1 count=72 rolled=0
+step=6 rst_n=1 count=73 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=82 rolled=0
+step=1 rst_n=0 count=82 rolled=0
+step=2 rst_n=0 count=83 rolled=0
+step=3 rst_n=1 count=84 rolled=0
+step=4 rst_n=1 count=85 rolled=0
+step=5 rst_n=1 count=86 rolled=0
+step=6 rst_n=1 count=87 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=0 powerup count=6e rolled=0
+step=1 rst_n=0 count=6e rolled=0
+step=2 rst_n=0 count=6f rolled=0
+step=3 rst_n=1 count=70 rolled=0
+step=4 rst_n=1 count=71 rolled=0
+step=5 rst_n=1 count=72 rolled=0
+step=6 rst_n=1 count=73 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+== build --x-initial 0 (USE_RESET=1)
+== build --x-initial fast (USE_RESET=1)
+== build --x-initial unique (USE_RESET=1)
+cfg USE_RESET=1 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=00 rolled=0
+step=3 rst_n=1 count=00 rolled=0
+step=4 rst_n=1 count=01 rolled=0
+step=5 rst_n=1 count=02 rolled=0
+step=6 rst_n=1 count=03 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=1 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=00 rolled=0
+step=3 rst_n=1 count=00 rolled=0
+step=4 rst_n=1 count=01 rolled=0
+step=5 rst_n=1 count=02 rolled=0
+step=6 rst_n=1 count=03 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
+cfg USE_RESET=1 powerup count=00 rolled=0
+step=1 rst_n=0 count=00 rolled=0
+step=2 rst_n=0 count=00 rolled=0
+step=3 rst_n=1 count=00 rolled=0
+step=4 rst_n=1 count=01 rolled=0
+step=5 rst_n=1 count=02 rolled=0
+step=6 rst_n=1 count=03 rolled=0
+PASS x-initial observe run
+- tb/tb_xinit.sv:38: Verilog $finish
