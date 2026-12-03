@@ -1,0 +1,23 @@
+环境: macOS, Apple clang 21.0.0, Verilator 5.054 (2026-11-01), GNU make
+模型: rtl/mac_chain.sv 16 级乘加链; 激励 tb.cpp 63 位 Galois LFSR
+长仿真: 2000000 周期, 每档冷构建后跑 3 次
+
+-O0  gen=0.15s build=5.46s
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=1.1326 kcycles_s=1765.8
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=1.1364 kcycles_s=1760.0
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=1.1385 kcycles_s=1756.7
+-O2  gen=0.15s build=8.26s
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=0.2133 kcycles_s=9376.1
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=0.2109 kcycles_s=9482.1
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=0.2108 kcycles_s=9486.3
+-O3  gen=0.15s build=8.46s
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=0.2112 kcycles_s=9469.0
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=0.2116 kcycles_s=9450.0
+  cycles=2000000 checksum=0x3c22074241649330 runtime_s=0.2112 kcycles_s=9470.8
+
+短冒烟 5000 周期 (verilate+build+run 一次性总墙钟):
+  -O0 real 5.88s
+  -O2 real 8.73s
+  -O3 real 8.85s
+
+正确性: 三档 checksum 逐位一致; -O2 相对 -O0 吞吐约 5.4x; -O3 相对 -O2 约 +1~2%
