@@ -1,6 +1,6 @@
 # 实验索引
 
-> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **463 个实验目录**。
+> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **568 个实验目录**。
 
 每个实验都有独立目录和 README。教程链接指向中文讲解；“实验材料”列出目录内可见的日志、数据、图或波形，具体复现方式以各实验 README 为准。
 
@@ -10,13 +10,13 @@
 |---|---:|
 | 开源 EDA 入门 | 12 |
 | 可运行模板 | 21 |
-| 排错案例 | 152 |
+| 排错案例 | 155 |
 | 数字设计实验 | 18 |
-| 芯片参考与器件实验 | 30 |
+| 芯片参考与器件实验 | 31 |
 | 性能剖析 | 3 |
 | 验证方法学 | 4 |
-| 综合实验 | 130 |
-| EDA 流程实操 | 63 |
+| 综合实验 | 220 |
+| EDA 流程实操 | 74 |
 | OpenSTA / 时序分析 | 5 |
 | Vivado / XSim / XDC | 25 |
 
@@ -173,6 +173,8 @@
 | 排错案例 | [ts-vivado-xdc-input-delay-no-clock](./ts-vivado-xdc-input-delay-no-clock/) | [教程](https://geek-doc.cn/fpga/beginner/ts-vivado-xdc-input-delay-no-clock.html) | 日志/数据 |
 | 排错案例 | [ts-vivado-xdc-invalid-package-pin](./ts-vivado-xdc-invalid-package-pin/) | [教程](https://geek-doc.cn/fpga/beginner/ts-vivado-xdc-invalid-package-pin.html) | 日志/数据 |
 | 排错案例 | [ts-vivado-xdc-multicycle-path](./ts-vivado-xdc-multicycle-path/) | [教程](https://geek-doc.cn/fpga/beginner/ts-vivado-xdc-multicycle-path.html) | 日志/数据 |
+| 排错案例 | [XSim 43-3985：非法 xelab 选项与旧快照续跑对照](./ts-xsim-43-3985-unrecognised-option/) | [教程](https://geek-doc.cn/eda/ts-xsim-43-3985-unrecognised-option.html) | 日志/数据 + 图/波形 |
+| 排错案例 | [XSim 43-4316 输入文件找不到复现](./ts-xsim-43-4316-input-file-not-found/) | [教程](https://geek-doc.cn/eda/ts-xsim-43-4316-input-file-not-found.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-assertion-failure](./ts-xsim-assertion-failure/) | [教程](https://geek-doc.cn/eda/ts-xsim-assertion-failure.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-elab-module-not-found — XSim elaboration 找不到模块的报错与修复对照](./ts-xsim-elab-module-not-found/) | [教程](https://geek-doc.cn/eda/ts-xsim-elab-module-not-found.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-elab-timescale — xelab 报「模块缺 timescale」复现与修复](./ts-xsim-elab-timescale/) | [教程](https://geek-doc.cn/fpga/beginner/ts-xsim-elab-timescale.html) | 日志/数据 |
@@ -185,6 +187,7 @@
 | 排错案例 | [ts-xsim-vcd-export-error — XSim 批处理导出 VCD 的报错与修复对照](./ts-xsim-vcd-export-error/) | [教程](https://geek-doc.cn/eda/ts-xsim-vcd-export-error.html) | 日志/数据 + 图/波形 |
 | 排错案例 | [ts-xsim-vrfc-10-1412-syntax-error](./ts-xsim-vrfc-10-1412-syntax-error/) | [教程](https://geek-doc.cn/fpga/beginner/ts-xsim-vrfc-10-1412-syntax-error.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-vrfc-10-2071-implicit-net-redeclare](./ts-xsim-vrfc-10-2071-implicit-net-redeclare/) | [教程](https://geek-doc.cn/fpga/beginner/ts-xsim-vrfc-10-2071-implicit-net-redeclare.html) | 日志/数据 |
+| 排错案例 | [XSim VRFC 10-552 匿名顺序块声明复现](./ts-xsim-vrfc-10-552-unnamed-block-declaration/) | [教程](https://geek-doc.cn/eda/ts-xsim-vrfc-10-552-unnamed-block-declaration.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-vrfc-10-91-hierarchical-name](./ts-xsim-vrfc-10-91-hierarchical-name/) | [教程](https://geek-doc.cn/fpga/beginner/ts-xsim-vrfc-10-91-hierarchical-name.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-wave-invalid-command — XSim 报 `invalid command name "wave"`](./ts-xsim-wave-invalid-command/) | [教程](https://geek-doc.cn/fpga/beginner/ts-xsim-wave-invalid-command.html) | 日志/数据 |
 | 排错案例 | [ts-xsim-x-propagation-hang](./ts-xsim-x-propagation-hang/) | [教程](https://geek-doc.cn/eda/ts-xsim-x-propagation-hang.html) | 日志/数据 |
@@ -249,6 +252,7 @@
 | 芯片参考与器件实验 | [chip-ref-lm7805：LM7805 输入扫描与 12V 负载瞬态、热账实测](./chip-ref-lm7805/) | [教程](https://geek-doc.cn/chip-design/chip-ref/lm7805.html) | 日志/数据 |
 | 芯片参考与器件实验 | [MAX485 半双工收发器行为仿真](./chip-ref-max485/) | [教程](https://geek-doc.cn/chip-design/chip-ref/max485.html) | 日志/数据 |
 | 芯片参考与器件实验 | [chip-ref-mp1584：MP1584 高频降压纹波与 150k/1.5MHz 频率对照实测](./chip-ref-mp1584/) | [教程](https://geek-doc.cn/chip-design/chip-ref/mp1584.html) | 日志/数据 |
+| 芯片参考与器件实验 | [MP2307DN：12V 转 5V 同步 buck 接线与功率级仿真](./chip-ref-mp2307/) | [教程](https://geek-doc.cn/chip-design/chip-ref/mp2307.html) | 日志/数据 |
 | 芯片参考与器件实验 | [chip-ref-mt3608：MT3608 升压模块 3.7V→5V 纹波、负载步进与开关电流裕量实测](./chip-ref-mt3608/) | [教程](https://geek-doc.cn/chip-design/chip-ref/mt3608.html) | 日志/数据 |
 | 芯片参考与器件实验 | [chip-ref-ne555：LTspice 非稳态振荡频率/占空比实测](./chip-ref-ne555/) | [教程](https://geek-doc.cn/chip-design/chip-ref/ne555.html) | 日志/数据 |
 | 芯片参考与器件实验 | [chip-ref-stm32f103c8t6：XSim 复现 USART 波特率发生器双 APB 域实测](./chip-ref-stm32f103c8t6/) | [教程](https://geek-doc.cn/chip-design/chip-ref/stm32f103c8t6.html) | 日志/数据 |
@@ -265,6 +269,8 @@
 | 验证方法学 | [SVA 断言入门：req/ack 协议的形式验证（sva-assertion-basics-sby）](./sva-assertion-basics-sby/) | [教程](https://geek-doc.cn/chip-design/verification/sva-assertion-basics-sby.html) | output/ |
 | 验证方法学 | [用 SVA 给 AXI-Lite slave 做形式检查（sva-check-axi-lite-sby）](./sva-check-axi-lite-sby/) | [教程](https://geek-doc.cn/chip-design/verification/sva-check-axi-lite-sby.html) | output/ |
 | 综合实验 | [AXI4 时序逐拍走查（axi4-timing-waveform-walkthrough）](./axi4-timing-waveform-walkthrough/) | [教程](https://geek-doc.cn/chip-design/intermediate/axi4-timing-waveform-walkthrough.html) | output/ |
+| 综合实验 | [ccache direct 与 preprocessor 模式对照实验（Verilator 生成头场景）](./ccache-direct-vs-preprocessor-verilator/) | [教程](https://geek-doc.cn/concepts/cpp-perf/ccache-direct-vs-preprocessor-verilator.html) | 日志/数据 |
+| 综合实验 | [CMake RelWithDebInfo 与断言可见性实验](./cmake-relwithdebinfo-assert-simulation/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cmake-relwithdebinfo-assert-simulation.html) | 日志/数据 |
 | 综合实验 | [codex-agents-md-nested-rules — 多级 AGENTS.md 嵌套优先级实测](./codex-agents-md-nested-rules/) | [教程](https://geek-doc.cn/ai-tools/codex/codex-agents-md-nested-rules.html) | 日志/数据 |
 | 综合实验 | [Codex config.toml 八字段探针](./codex-config-toml-fields/) | [教程](https://geek-doc.cn/ai-tools/codex/codex-config-toml-fields.html) | output/ |
 | 综合实验 | [Codex filesystem MCP 最小复现](./codex-mcp-setup-practice/) | [教程](https://geek-doc.cn/ai-tools/codex/codex-mcp-setup-practice.html) | 见 README |
@@ -274,6 +280,7 @@
 | 综合实验 | [ASan / TSan / UBSan 运行时开销：同一工作负载的五构建对照基准](./cpp-asan-tsan-ubsan-overhead/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-asan-tsan-ubsan-overhead.html) | 日志/数据 |
 | 综合实验 | [自动向量化对照基准（循环形态、restrict、对齐与展开干预）](./cpp-autovectorization-pragmas-alignment/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-autovectorization-pragmas-alignment.html) | 日志/数据 |
 | 综合实验 | [异常、错误码与 Expected：三种错误传递机制的路径级成本基准](./cpp-exception-vs-error-code-cost/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-exception-vs-error-code-cost.html) | 日志/数据 |
+| 综合实验 | [EDA 第三方头与项目宏冲突对照](./cpp-include-order-macro-collision-eda/) | [教程](https://geek-doc.cn/languages/cpp/intermediate/cpp-include-order-macro-collision-eda.html) | 日志/数据 |
 | 综合实验 | [输入解析四路径吞吐基准（cpp-iostream-scanf-custom-parser）](./cpp-iostream-scanf-custom-parser/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-iostream-scanf-custom-parser.html) | 日志/数据 |
 | 综合实验 | [四链接器全量/增量链接对照：ld.bfd / gold / lld / mold（cpp-linker-mold-lld-gold-benchmark）](./cpp-linker-mold-lld-gold-benchmark/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-linker-mold-lld-gold-benchmark.html) | 日志/数据 |
 | 综合实验 | [C++ 链接时优化三档对照：无 LTO / 全量 LTO / ThinLTO（cpp-lto-thin-full-benchmark）](./cpp-lto-thin-full-benchmark/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-lto-thin-full-benchmark.html) | 日志/数据 |
@@ -283,6 +290,7 @@
 | 综合实验 | [RVO/NRVO、移动语义与 noexcept：vector 扩容为什么有时偷偷拷贝](./cpp-rvo-nrvo-move-noexcept/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-rvo-nrvo-move-noexcept.html) | 日志/数据 |
 | 综合实验 | [shared_ptr 原子引用计数争用：线程扫档实测](./cpp-shared-ptr-refcount-contention/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-shared-ptr-refcount-contention.html) | 日志/数据 |
 | 综合实验 | [自旋锁、互斥锁与自适应锁的临界区长度扫档基准](./cpp-spin-mutex-futex-critical-section/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-spin-mutex-futex-critical-section.html) | 日志/数据 |
+| 综合实验 | [C++ 分离调试信息实测：strip 后还能不能用 gdb 还原崩溃栈](./cpp-split-debug-info-simulator-size/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-split-debug-info-simulator-size.html) | 日志/数据 |
 | 综合实验 | [std::function 小对象缓冲阈值实测](./cpp-std-function-heap-alloc-threshold/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-std-function-heap-alloc-threshold.html) | 日志/数据 |
 | 综合实验 | [std::string SSO、移动成本与 string_view 去拷贝边界实测](./cpp-string-sso-move-string-view/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-string-sso-move-string-view.html) | 日志/数据 |
 | 综合实验 | [map / unordered_map / 排序 vector 查找性能对照基准](./cpp-unordered-map-sorted-vector-lookup/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-unordered-map-sorted-vector-lookup.html) | 日志/数据 |
@@ -290,6 +298,82 @@
 | 综合实验 | [vector / deque / list 遍历与插删成本基准](./cpp-vector-deque-list-traversal/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-vector-deque-list-traversal.html) | 日志/数据 |
 | 综合实验 | [虚函数去虚化条件基准：五种调用形态 × none/LTO/PGO 三档（cpp-virtual-devirtualization-conditions）](./cpp-virtual-devirtualization-conditions/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cpp-virtual-devirtualization-conditions.html) | 日志/数据 |
 | 综合实验 | [digital-ic-p01-logic-lab](./digital-ic-p01-logic-lab/) | [教程](https://geek-doc.cn/chip-design/beginner/seed-why-binary-zero-one.html) | 见 README |
+| 综合实验 | [always_comb 敏感列表与函数引用实验](./dv-always-comb-sensitivity-function/) | [教程](https://geek-doc.cn/chip-design/verification/dv-always-comb-sensitivity-function.html) | 日志/数据 |
+| 综合实验 | [SystemVerilog 数组综合支持矩阵实验](./dv-array-synthesis-support-matrix/) | [教程](https://geek-doc.cn/chip-design/verification/dv-array-synthesis-support-matrix.html) | 日志/数据 |
+| 综合实验 | [异步复位释放窗口定向实验](./dv-async-reset-release-window/) | [教程](https://geek-doc.cn/chip-design/verification/dv-async-reset-release-window.html) | 日志/数据 |
+| 综合实验 | [级联计数器终端使能边界实验](./dv-cascade-counter-terminal-enable/) | [教程](https://geek-doc.cn/chip-design/verification/dv-cascade-counter-terminal-enable.html) | 见 README |
+| 综合实验 | [case / casez / casex 四态选择实验](./dv-casez-casex-x-propagation-test/) | [教程](https://geek-doc.cn/chip-design/verification/dv-casez-casex-x-propagation-test.html) | 日志/数据 |
+| 综合实验 | [时钟使能与门控的逐节点翻转实验](./dv-clock-enable-vs-gating-activity/) | [教程](https://geek-doc.cn/chip-design/verification/dv-clock-enable-vs-gating-activity.html) | 日志/数据 |
+| 综合实验 | [组合逻辑默认赋值与分支覆盖实验](./dv-comb-default-assignment-mutation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-comb-default-assignment-mutation.html) | 日志/数据 |
+| 综合实验 | [组合环路零延时仿真检测实验](./dv-comb-loop-zero-delay-detection/) | [教程](https://geek-doc.cn/chip-design/verification/dv-comb-loop-zero-delay-detection.html) | 日志/数据 |
+| 综合实验 | [D 锁存器透明窗时间戳自检](./dv-d-latch-transparent-window-test/) | [教程](https://geek-doc.cn/chip-design/verification/dv-d-latch-transparent-window-test.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [dv-delay-rtl-tb-dual-use](./dv-delay-rtl-tb-dual-use/) | 待补链接 | 见 README |
+| 综合实验 | [D触发器采样竞争：驱动时刻隔离实验](./dv-dff-sampling-race-isolation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-dff-sampling-race-isolation.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [分频时钟改时钟使能的事务等价实验](./dv-divided-clock-to-enable-refactor/) | [教程](https://geek-doc.cn/chip-design/verification/dv-divided-clock-to-enable-refactor.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [enum 状态非法转换与恢复检查](./dv-enum-state-illegal-cast/) | [教程](https://geek-doc.cn/chip-design/verification/dv-enum-state-illegal-cast.html) | 日志/数据 |
+| 综合实验 | [FSM 场景覆盖空洞：双失败后恢复](./dv-fsm-coverage-scenario-hole/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-coverage-scenario-hole.html) | 日志/数据 |
+| 综合实验 | [FSM 状态编码恢复实验](./dv-fsm-encoding-reset-recovery/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-encoding-reset-recovery.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [FSM 状态编码的加权翻转统计](./dv-fsm-encoding-toggle-workload/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-encoding-toggle-workload.html) | 日志/数据 |
+| 综合实验 | [FSM 非法状态测试矩阵](./dv-fsm-illegal-state-matrix/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-illegal-state-matrix.html) | 日志/数据 |
+| 综合实验 | [FSM寄存输出的延迟契约实验](./dv-fsm-registered-output-latency-contract/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-registered-output-latency-contract.html) | 日志/数据 |
+| 综合实验 | [FSM 规格到回归的可机检追踪](./dv-fsm-spec-to-regression-trace/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-spec-to-regression-trace.html) | 日志/数据 |
+| 综合实验 | [FSM 三种过程写法输出等价对照](./dv-fsm-style-output-equivalence/) | [教程](https://geek-doc.cn/chip-design/verification/dv-fsm-style-output-equivalence.html) | 日志/数据 |
+| 综合实验 | [full_case / parallel_case 仿真与综合差异实验](./dv-full-parallel-case-simulation-mismatch/) | [教程](https://geek-doc.cn/chip-design/verification/dv-full-parallel-case-simulation-mismatch.html) | 日志/数据 |
+| 综合实验 | [function 与 task 的可综合边界实验](./dv-function-task-synthesis-subset/) | [教程](https://geek-doc.cn/chip-design/verification/dv-function-task-synthesis-subset.html) | 日志/数据 |
+| 综合实验 | [generate for 索引连接与错位故障实验](./dv-generate-for-index-connection/) | [教程](https://geek-doc.cn/chip-design/verification/dv-generate-for-index-connection.html) | 日志/数据 |
+| 综合实验 | [generate if 与 ifdef 的 2×2 配置实验](./dv-generate-if-ifdef-config-matrix/) | [教程](https://geek-doc.cn/chip-design/verification/dv-generate-if-ifdef-config-matrix.html) | 日志/数据 |
+| 综合实验 | [无毛刺门控时钟的 enable 相位与脉冲宽度实验](./dv-glitch-free-clock-gate-enable-test/) | [教程](https://geek-doc.cn/chip-design/verification/dv-glitch-free-clock-gate-enable-test.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [层次状态机进出动作的一次性检查](./dv-hierarchical-fsm-enter-exit-actions/) | [教程](https://geek-doc.cn/chip-design/verification/dv-hierarchical-fsm-enter-exit-actions.html) | 日志/数据 |
+| 综合实验 | [保持时间沿后定向扫参](./dv-hold-window-directed-vectors/) | [教程](https://geek-doc.cn/chip-design/verification/dv-hold-window-directed-vectors.html) | 日志/数据 |
+| 综合实验 | [if/case 优先级与功能等价实验](./dv-if-case-priority-equivalence/) | [教程](https://geek-doc.cn/chip-design/verification/dv-if-case-priority-equivalence.html) | 日志/数据 |
+| 综合实验 | [SystemVerilog initial 初值与同步复位对照实验](./dv-initial-value-simulation-synthesis-gap/) | [教程](https://geek-doc.cn/chip-design/verification/dv-initial-value-simulation-synthesis-gap.html) | 日志/数据 |
+| 综合实验 | [interface modport 方向契约](./dv-interface-modport-direction-contract/) | [教程](https://geek-doc.cn/chip-design/verification/dv-interface-modport-direction-contract.html) | 见 README |
+| 综合实验 | [JK 到 D 的激励转换等价实验](./dv-jk-to-d-excitation-equivalence/) | [教程](https://geek-doc.cn/chip-design/verification/dv-jk-to-d-excitation-equivalence.html) | 日志/数据 |
+| 综合实验 | [锁存器使能毛刺与窄脉冲过滤实验](./dv-latch-enable-glitch-audit/) | [教程](https://geek-doc.cn/chip-design/verification/dv-latch-enable-glitch-audit.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [锁存器与触发器综合识别变异实验](./dv-latch-ff-synthesis-mutation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-latch-ff-synthesis-mutation.html) | 日志/数据 |
+| 综合实验 | [4 位 LFSR 多项式变异与全初态吸引环验证](./dv-lfsr-polynomial-mutation-test/) | [教程](https://geek-doc.cn/chip-design/verification/dv-lfsr-polynomial-mutation-test.html) | 日志/数据 |
+| 综合实验 | [4 位 LFSR 的周期、状态集合与首次重复自检](./dv-lfsr-stimulus-period-oracle/) | [教程](https://geek-doc.cn/chip-design/verification/dv-lfsr-stimulus-period-oracle.html) | 日志/数据 |
+| 综合实验 | [SystemVerilog logic 单驱动规则实验](./dv-logic-single-driver-rule/) | [教程](https://geek-doc.cn/chip-design/verification/dv-logic-single-driver-rule.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [dv-macro-parameter-scope-collision](./dv-macro-parameter-scope-collision/) | 待补链接 | 见 README |
+| 综合实验 | [主从触发器边沿隔离实验](./dv-master-slave-edge-isolation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-master-slave-edge-isolation.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [module 端口位宽连接审计](./dv-module-port-width-connection-audit/) | [教程](https://geek-doc.cn/chip-design/verification/dv-module-port-width-connection-audit.html) | 日志/数据 |
+| 综合实验 | [Moore 与 Mealy 输出事件对照实验](./dv-moore-mealy-output-glitch-test/) | [教程](https://geek-doc.cn/chip-design/verification/dv-moore-mealy-output-glitch-test.html) | 日志/数据 |
+| 综合实验 | [多比特总线逐位同步定向实验](./dv-multibus-independent-sync-mutation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-multibus-independent-sync-mutation.html) | 日志/数据 |
+| 综合实验 | [多驱动 X 定位实验](./dv-multidriver-x-resolution-debug/) | [教程](https://geek-doc.cn/chip-design/verification/dv-multidriver-x-resolution-debug.html) | 日志/数据 |
+| 综合实验 | [命名端口连接回归](./dv-named-port-reorder-regression/) | [教程](https://geek-doc.cn/chip-design/verification/dv-named-port-reorder-regression.html) | 日志/数据 |
+| 综合实验 | [非阻塞赋值 RHS 快照与 scoreboard 采样点](./dv-nba-rhs-snapshot-scoreboard/) | [教程](https://geek-doc.cn/chip-design/verification/dv-nba-rhs-snapshot-scoreboard.html) | 日志/数据 |
+| 综合实验 | [嵌套三目优先级实验](./dv-nested-ternary-priority-mux/) | [教程](https://geek-doc.cn/chip-design/verification/dv-nested-ternary-priority-mux.html) | 日志/数据 |
+| 综合实验 | [模10计数器同拍优先级自检](./dv-non-power-counter-reload-race/) | [教程](https://geek-doc.cn/chip-design/verification/dv-non-power-counter-reload-race.html) | 日志/数据 |
+| 综合实验 | [独热 FSM 综合不变量实验](./dv-onehot-fsm-synthesis-invariants/) | [教程](https://geek-doc.cn/chip-design/verification/dv-onehot-fsm-synthesis-invariants.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [1101101 重叠序列检测回退实验](./dv-overlap-detector-backtrack-cases/) | [教程](https://geek-doc.cn/chip-design/verification/dv-overlap-detector-backtrack-cases.html) | 日志/数据 |
+| 综合实验 | [packed struct 位布局检查](./dv-packed-struct-bit-layout-check/) | [教程](https://geek-doc.cn/chip-design/verification/dv-packed-struct-bit-layout-check.html) | 日志/数据 |
+| 综合实验 | [parameter 位宽、深度与地址宽合法域实验](./dv-parameter-width-illegal-config/) | [教程](https://geek-doc.cn/chip-design/verification/dv-parameter-width-illegal-config.html) | 日志/数据 |
+| 综合实验 | [PISO 装载与移位冲突验证](./dv-piso-load-shift-collision/) | [教程](https://geek-doc.cn/chip-design/verification/dv-piso-load-shift-collision.html) | 日志/数据 |
+| 综合实验 | [PWM 占空比周期中更新与影子寄存器实验](./dv-pwm-duty-update-boundary/) | [教程](https://geek-doc.cn/chip-design/verification/dv-pwm-duty-update-boundary.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [寄存器堆同址读写契约定向实验](./dv-regfile-write-read-collision/) | [教程](https://geek-doc.cn/chip-design/verification/dv-regfile-write-read-collision.html) | 日志/数据 |
+| 综合实验 | [部分寄存器复位审查实验](./dv-reset-partial-register-state-audit/) | [教程](https://geek-doc.cn/chip-design/verification/dv-reset-partial-register-state-audit.html) | 日志/数据 |
+| 综合实验 | [复位同步器结构检查定向实验](./dv-reset-synchronizer-reset-tree-check/) | [教程](https://geek-doc.cn/chip-design/verification/dv-reset-synchronizer-reset-tree-check.html) | 日志/数据 |
+| 综合实验 | [环形指针回绕不变量实验](./dv-ring-pointer-wrap-invariants/) | [教程](https://geek-doc.cn/chip-design/verification/dv-ring-pointer-wrap-invariants.html) | 日志/数据 |
+| 综合实验 | [安全 FSM 看门狗活性定向验证](./dv-safe-fsm-watchdog-liveness/) | [教程](https://geek-doc.cn/chip-design/verification/dv-safe-fsm-watchdog-liveness.html) | 日志/数据 |
+| 综合实验 | [1101序列检测器：独立字符串后缀参考模型](./dv-sequence-detector-prefix-oracle/) | [教程](https://geek-doc.cn/chip-design/verification/dv-sequence-detector-prefix-oracle.html) | 日志/数据 |
+| 综合实验 | [时序块阻塞赋值顺序与同沿采样实验](./dv-sequential-blocking-race-mutation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-sequential-blocking-race-mutation.html) | 见 README |
+| 综合实验 | [建立时间定向测试：沿前扫参实验](./dv-setup-window-directed-vectors/) | [教程](https://geek-doc.cn/chip-design/verification/dv-setup-window-directed-vectors.html) | 日志/数据 |
+| 综合实验 | [移位延时线拍数：使能、旁路与复位下的事务年龄](./dv-shift-delay-enable-latency/) | [教程](https://geek-doc.cn/chip-design/verification/dv-shift-delay-enable-latency.html) | 日志/数据 |
+| 综合实验 | [移位寄存器边界自检实验](./dv-shift-register-boundary-self-check/) | [教程](https://geek-doc.cn/chip-design/verification/dv-shift-register-boundary-self-check.html) | 日志/数据 |
+| 综合实验 | [SystemVerilog 符号位宽表达式矩阵](./dv-signed-width-expression-matrix/) | [教程](https://geek-doc.cn/chip-design/verification/dv-signed-width-expression-matrix.html) | 日志/数据 |
+| 综合实验 | [SIPO 帧对齐恢复验证](./dv-sipo-frame-alignment-recovery/) | [教程](https://geek-doc.cn/chip-design/verification/dv-sipo-frame-alignment-recovery.html) | 日志/数据 |
+| 综合实验 | [双寄存器实验：分离固定时钟偏差与确定性周期抖动](./dv-skew-jitter-testbench-separation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-skew-jitter-testbench-separation.html) | 日志/数据 |
+| 综合实验 | [SR 锁存器非法输入恢复实验](./dv-sr-latch-illegal-recovery/) | [教程](https://geek-doc.cn/chip-design/verification/dv-sr-latch-illegal-recovery.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [SR 锁存器状态保持自检与故障注入](./dv-sr-latch-state-hold-check/) | [教程](https://geek-doc.cn/chip-design/verification/dv-sr-latch-state-hold-check.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [同步与异步复位的断言和释放对照实验](./dv-sync-async-reset-assertion-semantics/) | [教程](https://geek-doc.cn/chip-design/verification/dv-sync-async-reset-assertion-semantics.html) | 日志/数据 |
+| 综合实验 | [同步器级间组合逻辑变异实验](./dv-synchronizer-comb-logic-mutation/) | [教程](https://geek-doc.cn/chip-design/verification/dv-synchronizer-comb-logic-mutation.html) | 日志/数据 |
+| 综合实验 | [可综合语句正向测试实验](./dv-synthesizable-subset-positive-tests/) | [教程](https://geek-doc.cn/chip-design/verification/dv-synthesizable-subset-positive-tests.html) | 日志/数据 |
+| 综合实验 | [T 触发器分频占空比与使能毛刺实验](./dv-tff-divider-enable-duty/) | [教程](https://geek-doc.cn/chip-design/verification/dv-tff-divider-enable-duty.html) | 日志/数据 |
+| 综合实验 | [时序违例下的三种解析模型与 X 乐观](./dv-timing-violation-x-optimism/) | [教程](https://geek-doc.cn/chip-design/verification/dv-timing-violation-x-optimism.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [两级同步器解析时间教学实验](./dv-two-flop-synchronizer-resolution-time/) | [教程](https://geek-doc.cn/chip-design/verification/dv-two-flop-synchronizer-resolution-time.html) | 日志/数据 |
+| 综合实验 | [加减计数器换向契约实验](./dv-updown-counter-direction-switch/) | [教程](https://geek-doc.cn/chip-design/verification/dv-updown-counter-direction-switch.html) | 日志/数据 |
+| 综合实验 | [自动售货机找零与出货原子事务验证](./dv-vending-change-atomic-output/) | [教程](https://geek-doc.cn/chip-design/verification/dv-vending-change-atomic-output.html) | 日志/数据 |
+| 综合实验 | [Verilog wire/reg 赋值变异矩阵](./dv-wire-reg-procedural-assignment-mutations/) | [教程](https://geek-doc.cn/chip-design/verification/dv-wire-reg-procedural-assignment-mutations.html) | 日志/数据 |
 | 综合实验 | [开源 EDA 工具报错复现实验](./eda-errlog-batch1/) | [教程](https://geek-doc.cn/eda/ts-yosys-error-no-top-module.html) | 日志/数据 + 图/波形 |
 | 综合实验 | [门级网表仿真（GLS）：RTL 与网表逐行比对（gls-netlist-simulation-iverilog）](./gls-netlist-simulation-iverilog/) | [教程](https://geek-doc.cn/chip-design/intermediate/gls-netlist-simulation-iverilog.html) | output/ |
 | 综合实验 | [iverilog 参数绑定失败报错复现：defparam 指向不存在的参数/层级](./iverilog-cannot-bind-param/) | [教程](https://geek-doc.cn/eda/ts-iverilog-cannot-bind-param.html) | 见 README |
@@ -306,6 +390,7 @@
 | 综合实验 | [klayout-drc-script-macro-error](./klayout-drc-script-macro-error/) | [教程](https://geek-doc.cn/eda/ts-klayout-drc-script-macro-error.html) | 见 README |
 | 综合实验 | [klayout-gds-read-fail](./klayout-gds-read-fail/) | [教程](https://geek-doc.cn/eda/ts-klayout-gds-read-fail.html) | 见 README |
 | 综合实验 | [kvm-not-available-errors：KVM 不可用的三类报错与 TCG 兜底](./kvm-not-available-errors/) | [教程](https://geek-doc.cn/soc-qemu/kvm-not-available-errors.html) | 日志/数据 |
+| 综合实验 | [LDO 关断反向电流与主动放电教学仿真](./ldo-reverse-current-shutdown-discharge/) | [教程](https://geek-doc.cn/chip-design/intermediate/ldo-reverse-current-shutdown-discharge.html) | 日志/数据 |
 | 综合实验 | [Yosys 逻辑等价检查（LEC）：RTL vs 综合网表（lec-yosys-equiv-opt）](./lec-yosys-equiv-opt/) | [教程](https://geek-doc.cn/chip-design/intermediate/lec-yosys-equiv-opt.html) | output/ |
 | 综合实验 | [fio 扫档：块设备队列深度 iodepth 怎样换吞吐与延迟](./linux-blk-mq-iodepth-scaling/) | [教程](https://geek-doc.cn/concepts/storage/linux-blk-mq-iodepth-scaling.html) | 日志/数据 |
 | 综合实验 | [bpftrace 剖析 malloc 调用点：定位内存增长源头](./linux-bpftrace-malloc-stack-profiling/) | [教程](https://geek-doc.cn/concepts/perf/linux-bpftrace-malloc-stack-profiling.html) | 日志/数据 |
@@ -324,6 +409,7 @@
 | 综合实验 | [短连接建连成本：TIME_WAIT 与临时端口压力实测](./linux-tcp-connect-cost-timewait/) | [教程](https://geek-doc.cn/concepts/network/linux-tcp-connect-cost-timewait.html) | 日志/数据 |
 | 综合实验 | [THP 三策略（never / madvise / always）收益与代价对照基准](./linux-thp-madvise-always-benefit/) | [教程](https://geek-doc.cn/concepts/memory/linux-thp-madvise-always-benefit.html) | 日志/数据 |
 | 综合实验 | [zswap 开/关 × 可压缩/不可压缩负载的四格对照实验](./linux-zswap-vs-swap-pressure/) | [教程](https://geek-doc.cn/concepts/memory/linux-zswap-vs-swap-pressure.html) | 日志/数据 |
+| 综合实验 | [Netgen LVS setup 配置错误复现](./netgen-lvs-setup-config-error/) | [教程](https://geek-doc.cn/eda/netgen-lvs-setup-config-error.html) | 日志/数据 |
 | 综合实验 | [OpenCode 接入国产模型并完成一次真实改码任务](./opencode-getting-started/) | [教程](https://geek-doc.cn/ai-tools/agent-compare/opencode-getting-started-cn.html) | 日志/数据 |
 | 综合实验 | [openlane-antenna-violation：OpenLANE 天线违例复现与修复策略对照](./openlane-antenna-violation/) | [教程](https://geek-doc.cn/eda/ts-openlane-antenna-violation.html) | 日志/数据 |
 | 综合实验 | [openlane-config-key-unknown](./openlane-config-key-unknown/) | [教程](https://geek-doc.cn/eda/ts-openlane-config-key-unknown.html) | 日志/数据 |
@@ -352,6 +438,7 @@
 | 综合实验 | [qemu-riscv-linux-distro：QEMU 启动完整 RISC-V Linux 发行版](./qemu-riscv-linux-distro/) | [教程](https://geek-doc.cn/soc-qemu/qemu-riscv-linux-distro.html) | 日志/数据 |
 | 综合实验 | [qemu-riscv-virt-first-boot：零工具链跑通第一个 RISC-V 虚拟平台](./qemu-riscv-virt-first-boot/) | [教程](https://geek-doc.cn/soc-qemu/qemu-install-first-riscv-virt.html) | 见 README |
 | 综合实验 | [qemu-serial-console-wiring：三种串口控制台接线对照实验](./qemu-serial-console-wiring/) | [教程](https://geek-doc.cn/soc-qemu/qemu-serial-console-wiring.html) | 见 README |
+| 综合实验 | [qemu-slirp-network-checklist：SLIRP 用户网络连不上网的五检查点复现](./qemu-slirp-network-checklist/) | [教程](https://geek-doc.cn/soc-qemu/qemu-slirp-network-checklist.html) | 见 README |
 | 综合实验 | [qemu-slirp-user-network：SLIRP 用户态网络默认行为实验](./qemu-slirp-user-network/) | [教程](https://geek-doc.cn/soc-qemu/qemu-slirp-user-network.html) | 见 README |
 | 综合实验 | [qemu-system-vs-user-mode：整机模拟与单进程转译的实测对照](./qemu-system-vs-user-mode/) | [教程](https://geek-doc.cn/soc-qemu/qemu-system-vs-user-mode.html) | 日志/数据 |
 | 综合实验 | [qemu-tap-bridge-network：tap 设备 + Linux bridge 二层联网](./qemu-tap-bridge-network/) | [教程](https://geek-doc.cn/soc-qemu/qemu-tap-bridge-network.html) | 日志/数据 |
@@ -360,9 +447,14 @@
 | 综合实验 | [quartus-multicycle-path](./quartus-multicycle-path/) | [教程](https://geek-doc.cn/fpga/intermediate/quartus-multicycle-path.html) | 日志/数据 |
 | 综合实验 | [quartus-timequest-first-timing](./quartus-timequest-first-timing/) | [教程](https://geek-doc.cn/fpga/beginner/quartus-timequest-first-timing.html) | 日志/数据 |
 | 综合实验 | [CMOS 反相器 VTC 与 Wp/Wn 扫描](./seed-inverter-vtc-sizing/) | [教程](https://geek-doc.cn/chip-design/beginner/seed-inverter-vtc-sizing.html) | 日志/数据 |
+| 综合实验 | [4 位 ALU 的 iverilog 穷举自检查](./seed-iverilog-alu-self-check/) | [教程](https://geek-doc.cn/chip-design/beginner/seed-iverilog-alu-self-check.html) | 日志/数据 + 图/波形 |
 | 综合实验 | [Python 真值表表达式验证](./seed-python-truth-table-check/) | [教程](https://geek-doc.cn/chip-design/beginner/seed-python-truth-table-check.html) | 见 README |
 | 综合实验 | [sv-constraint-random-vs-cocotb](./sv-constraint-random-vs-cocotb/) | [教程](https://geek-doc.cn/chip-design/verification/sv-constraint-random-vs-cocotb.html) | output/ |
+| 综合实验 | [Verilator CMake 增量编译的重编范围实验](./verilator-cmake-header-rebuild-scope/) | [教程](https://geek-doc.cn/concepts/cpp-perf/verilator-cmake-header-rebuild-scope.html) | 日志/数据 |
+| 综合实验 | [Verilator 生成文件陈旧依赖实验（--MMD depfile 与 CMake/Ninja）](./verilator-generated-deps-stale-header/) | [教程](https://geek-doc.cn/eda/flow-verilator-generated-deps-stale-header.html) | 日志/数据 |
 | 综合实验 | [verilator-lintoff-pragma：lint_off pragma 最小豁免实验](./verilator-lintoff-pragma/) | [教程](https://geek-doc.cn/eda/ts-verilator-lintoff-pragma.html) | 日志/数据 |
+| 综合实验 | [Verilator 模型 C++ 优化等级（-O0/-O2/-O3）取舍实验](./verilator-opt-level-runtime-tradeoff/) | [教程](https://geek-doc.cn/eda/flow-verilator-opt-level-runtime-tradeoff.html) | 日志/数据 |
+| 综合实验 | [Verilator output-split 分档与编译并行平衡实验](./verilator-output-split-compile-balance/) | [教程](https://geek-doc.cn/concepts/cpp-perf/verilator-output-split-compile-balance.html) | 日志/数据 |
 | 综合实验 | [verilator-warn-assigndly](./verilator-warn-assigndly/) | [教程](https://geek-doc.cn/eda/ts-verilator-warn-assigndly.html) | 见 README |
 | 综合实验 | [Verilator BLKANDNBLK 复现实验](./verilator-warn-blkandnblk/) | [教程](https://geek-doc.cn/eda/ts-verilator-warn-blkandnblk.html) | 见 README |
 | 综合实验 | [Verilator CASEOVERLAP 分支重叠复现实验](./verilator-warn-caseoverlap/) | [教程](https://geek-doc.cn/eda/ts-verilator-warn-caseoverlap.html) | 见 README |
@@ -387,6 +479,8 @@
 | 综合实验 | [yosys-hierarchy-check-fail](./yosys-hierarchy-check-fail/) | [教程](https://geek-doc.cn/eda/ts-yosys-hierarchy-check-fail.html) | 见 README |
 | 综合实验 | [yosys-memory-not-inferred](./yosys-memory-not-inferred/) | [教程](https://geek-doc.cn/eda/ts-yosys-memory-not-inferred.html) | 见 README |
 | 综合实验 | [yosys-proc-dlatch-inferred](./yosys-proc-dlatch-inferred/) | [教程](https://geek-doc.cn/eda/ts-yosys-proc-dlatch-inferred.html) | 见 README |
+| 综合实验 | [yosys-proc-dlatch-select-audit](./yosys-proc-dlatch-select-audit/) | [教程](https://geek-doc.cn/chip-design/intermediate/yosys-proc-dlatch-select-audit.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [Yosys read_verilog 与 hierarchy 顶层检查最小实验](./yosys-read-hierarchy-top-check/) | [教程](https://geek-doc.cn/chip-design/intermediate/yosys-read-hierarchy-top-check.html) | 日志/数据 |
 | 综合实验 | [yosys-read-verilog-include：Yosys include 文件找不到（Can't open include file）复现与修复](./yosys-read-verilog-include/) | [教程](https://geek-doc.cn/eda/ts-yosys-read-verilog-include.html) | 见 README |
 | 综合实验 | [Yosys sat 形式证明实验](./yosys-sat-proof/) | [教程](https://geek-doc.cn/eda/flow-yosys-sat-proof.html) | 见 README |
 | 综合实验 | [yosys-stat-area-zero](./yosys-stat-area-zero/) | [教程](https://geek-doc.cn/eda/ts-yosys-stat-area-zero.html) | 见 README |
@@ -403,22 +497,30 @@
 | EDA 流程实操 | [flow-gtkwave-scripting](./flow-gtkwave-scripting/) | [教程](https://geek-doc.cn/eda/flow-gtkwave-scripting.html) | 见 README |
 | EDA 流程实操 | [flow-gtkwave-vcd-analysis](./flow-gtkwave-vcd-analysis/) | [教程](https://geek-doc.cn/eda/flow-gtkwave-vcd-analysis.html) | 日志/数据 |
 | EDA 流程实操 | [iCE40 Makefile 可复现流程实验](./flow-ice40-makefile-reproducible-chain/) | [教程](https://geek-doc.cn/chip-design/beginner/flow-ice40-makefile-reproducible-chain.html) | 日志/数据 |
+| EDA 流程实操 | [Icarus Verilog command file 相对路径复现实验](./flow-iverilog-command-file-relative-paths/) | [教程](https://geek-doc.cn/eda/flow-iverilog-command-file-relative-paths.html) | 日志/数据 |
 | EDA 流程实操 | [iverilog 编译选项实战实验](./flow-iverilog-compile-flags/) | [教程](https://geek-doc.cn/eda/flow-iverilog-compile-flags.html) | 见 README |
 | EDA 流程实操 | [flow-iverilog-first-simulation：iverilog 第一次仿真最小完整流程](./flow-iverilog-first-simulation/) | [教程](https://geek-doc.cn/chip-design/beginner/flow-iverilog-first-simulation.html) | 见 README |
 | EDA 流程实操 | [iverilog -g2012 SystemVerilog 子集支持矩阵探针](./flow-iverilog-g2012-sv/) | [教程](https://geek-doc.cn/eda/flow-iverilog-g2012-sv.html) | 见 README |
+| EDA 流程实操 | [Icarus Verilog include 搜索顺序最小实验](./flow-iverilog-include-path-search-order/) | [教程](https://geek-doc.cn/eda/flow-iverilog-include-path-search-order.html) | 日志/数据 |
 | EDA 流程实操 | [iverilog 多文件工程组织：最小三模块实验](./flow-iverilog-multi-file-project/) | [教程](https://geek-doc.cn/eda/flow-iverilog-multi-file-project.html) | 见 README |
 | EDA 流程实操 | [flow-iverilog-regression-script](./flow-iverilog-regression-script/) | [教程](https://geek-doc.cn/eda/flow-iverilog-regression-script.html) | 见 README |
 | EDA 流程实操 | [flow-iverilog-sdf-post-sim](./flow-iverilog-sdf-post-sim/) | [教程](https://geek-doc.cn/eda/flow-iverilog-sdf-post-sim.html) | 见 README |
+| EDA 流程实操 | [Icarus Verilog VCD 记录窗口实验](./flow-iverilog-vcd-dumpoff-dumpon-window/) | [教程](https://geek-doc.cn/eda/flow-iverilog-vcd-dumpoff-dumpon-window.html) | 日志/数据 + 图/波形 |
 | EDA 流程实操 | [flow-iverilog-vcd-to-gtkwave](./flow-iverilog-vcd-to-gtkwave/) | [教程](https://geek-doc.cn/eda/flow-iverilog-vcd-to-gtkwave.html) | 见 README |
 | EDA 流程实操 | [Magic 版图参数提取到 SPICE：nMOS 最小单元](./flow-magic-parasitic-extraction/) | [教程](https://geek-doc.cn/eda/flow-magic-parasitic-extraction.html) | 见 README |
 | EDA 流程实操 | [flow-make-hardware-project](./flow-make-hardware-project/) | [教程](https://geek-doc.cn/eda/flow-make-hardware-project.html) | 见 README |
+| EDA 流程实操 | [Netgen LVS 正常报告与属性对照实验](./flow-netgen-lvs-report-reading/) | [教程](https://geek-doc.cn/eda/flow-netgen-lvs-report-reading.html) | 日志/数据 |
 | EDA 流程实操 | [nextpnr-ice40 命令行参数与双器件族实验](./flow-nextpnr-ice40-cli-options/) | [教程](https://geek-doc.cn/eda/flow-nextpnr-ice40-cli-options.html) | 日志/数据 |
 | EDA 流程实操 | [nextpnr-iCE40 布局种子扫描实验](./flow-nextpnr-ice40-seed-sweep/) | [教程](https://geek-doc.cn/eda/flow-nextpnr-ice40-seed-sweep.html) | 日志/数据 |
 | EDA 流程实操 | [ngspice AC 小信号与三档电阻扫描](./flow-ngspice-ac-step-sweep/) | [教程](https://geek-doc.cn/eda/flow-ngspice-ac-step-sweep.html) | 日志/数据 |
 | EDA 流程实操 | [ngspice 第一次 DC 与瞬态仿真](./flow-ngspice-first-dc-tran/) | [教程](https://geek-doc.cn/eda/flow-ngspice-first-dc-tran.html) | 日志/数据 |
 | EDA 流程实操 | [flow-ngspice-monte-carlo-corner](./flow-ngspice-monte-carlo-corner/) | [教程](https://geek-doc.cn/eda/flow-ngspice-monte-carlo-corner.html) | 日志/数据 |
+| EDA 流程实操 | [flow-openroad-congestion-tuning](./flow-openroad-congestion-tuning/) | [教程](https://geek-doc.cn/eda/flow-openroad-congestion-tuning.html) | 日志/数据 |
+| EDA 流程实操 | [OpenROAD 布局 RC、全局布线 SPEF 与回读对照](./flow-openroad-extract-rc-delay/) | [教程](https://geek-doc.cn/eda/flow-openroad-extract-rc-delay.html) | 日志/数据 |
 | EDA 流程实操 | [flow-openroad-macro-placement](./flow-openroad-macro-placement/) | [教程](https://geek-doc.cn/eda/flow-openroad-macro-placement.html) | 见 README |
 | EDA 流程实操 | [OpenROAD ODB 数据库脚本化实验](./flow-openroad-odb-scripting/) | [教程](https://geek-doc.cn/eda/flow-openroad-odb-scripting.html) | 见 README |
+| EDA 流程实操 | [OpenROAD SAIF 功耗分析实验](./flow-openroad-power-report/) | [教程](https://geek-doc.cn/eda/flow-openroad-power-report.html) | 图/波形 + 日志/数据 |
+| EDA 流程实操 | [flow-openroad-repair-timing-loop](./flow-openroad-repair-timing-loop/) | [教程](https://geek-doc.cn/eda/flow-openroad-repair-timing-loop.html) | 见 README |
 | EDA 流程实操 | [flow-opensta-clock-gating-check](./flow-opensta-clock-gating-check/) | [教程](https://geek-doc.cn/eda/flow-opensta-clock-gating-check.html) | 见 README |
 | EDA 流程实操 | [flow-opensta-false-multicycle-path](./flow-opensta-false-multicycle-path/) | [教程](https://geek-doc.cn/eda/flow-opensta-false-multicycle-path.html) | 日志/数据 |
 | EDA 流程实操 | [flow-opensta-first-sta](./flow-opensta-first-sta/) | [教程](https://geek-doc.cn/eda/flow-opensta-first-sta.html) | 见 README |
@@ -437,13 +539,16 @@
 | EDA 流程实操 | [Verilator --cc 编译仿真最小实验](./flow-verilator-cc-simulation/) | [教程](https://geek-doc.cn/eda/flow-verilator-cc-simulation.html) | 见 README |
 | EDA 流程实操 | [Verilator 覆盖率收集流程实验（行/分支/翻转覆盖）](./flow-verilator-coverage/) | [教程](https://geek-doc.cn/eda/flow-verilator-coverage.html) | 见 README |
 | EDA 流程实操 | [Verilator 多轮覆盖率合并与 CI 阈值门禁实验](./flow-verilator-coverage-merge-gate/) | [教程](https://geek-doc.cn/eda/flow-verilator-coverage-merge-gate.html) | 日志/数据 |
+| EDA 流程实操 | [Verilator DPI-C 双端队列记分板实验](./flow-verilator-dpi-c-queue-scoreboard/) | [教程](https://geek-doc.cn/eda/flow-verilator-dpi-c-queue-scoreboard.html) | 见 README |
 | EDA 流程实操 | [Verilator 层次化编译（--hierarchical）对比实验](./flow-verilator-hierarchical/) | [教程](https://geek-doc.cn/eda/flow-verilator-hierarchical.html) | 见 README |
 | EDA 流程实操 | [flow-verilator-into-ci](./flow-verilator-into-ci/) | [教程](https://geek-doc.cn/eda/flow-verilator-into-ci.html) | 见 README |
 | EDA 流程实操 | [flow-verilator-lint-first](./flow-verilator-lint-first/) | [教程](https://geek-doc.cn/eda/flow-verilator-lint-first.html) | 见 README |
 | EDA 流程实操 | [flow-verilator-lint-waiver-management](./flow-verilator-lint-waiver-management/) | [教程](https://geek-doc.cn/eda/flow-verilator-lint-waiver-management.html) | 日志/数据 |
 | EDA 流程实操 | [Verilator 多线程仿真（--threads 1/2/4）对照实验](./flow-verilator-multithread/) | [教程](https://geek-doc.cn/eda/flow-verilator-multithread.html) | 见 README |
+| EDA 流程实操 | [Verilator 有符号性 lint 矩阵实验](./flow-verilator-signedness-lint-matrix/) | [教程](https://geek-doc.cn/eda/flow-verilator-signedness-lint-matrix.html) | 日志/数据 |
 | EDA 流程实操 | [flow-verilator-timing-model](./flow-verilator-timing-model/) | [教程](https://geek-doc.cn/eda/flow-verilator-timing-model.html) | 见 README |
 | EDA 流程实操 | [Verilator 波形导出 FST/VCD 最小实验](./flow-verilator-wave-fst/) | [教程](https://geek-doc.cn/eda/flow-verilator-wave-fst.html) | 见 README |
+| EDA 流程实操 | [Verilator --x-initial 三档与唯一初值实验](./flow-verilator-x-initial-unique-compare/) | [教程](https://geek-doc.cn/eda/flow-verilator-x-initial-unique-compare.html) | 日志/数据 |
 | EDA 流程实操 | [flow-yosys-abc-mapping](./flow-yosys-abc-mapping/) | [教程](https://geek-doc.cn/eda/flow-yosys-abc-mapping.html) | 日志/数据 |
 | EDA 流程实操 | [flow-yosys-check-command](./flow-yosys-check-command/) | [教程](https://geek-doc.cn/eda/flow-yosys-check-command.html) | 见 README |
 | EDA 流程实操 | [flow-yosys-equiv-check](./flow-yosys-equiv-check/) | [教程](https://geek-doc.cn/eda/flow-yosys-equiv-check.html) | 见 README |
