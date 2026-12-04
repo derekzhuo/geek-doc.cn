@@ -1,0 +1,18 @@
+$ make sim-full
+mkdir -p obj/full
+verilator --top-module fault_alu -GINJECT_FAULT=1 --cc --exe --build --build-jobs 4 --trace -CFLAGS -DTRACE_VCD -Mdir obj/full --o sim-full /experiments/verilator-trace-scope-filter-cost/rtl/fault_alu.sv /experiments/verilator-trace-scope-filter-cost/tb/tb_main.cpp
+make[1]: Entering directory '/experiments/verilator-trace-scope-filter-cost/obj/full'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -Os -c -o tb_main.o /experiments/verilator-trace-scope-filter-cost/tb/tb_main.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o verilated_vcd_c.o /usr/share/verilator/include/verilated_vcd_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vfault_alu.cpp Vfault_alu___024root__DepSet_h3cf1334b__0.cpp Vfault_alu___024root__DepSet_h268fb3bc__0.cpp Vfault_alu__Trace__0.cpp Vfault_alu___024root__Slow.cpp Vfault_alu___024root__DepSet_h268fb3bc__0__Slow.cpp Vfault_alu__Syms.cpp Vfault_alu__Trace__0__Slow.cpp Vfault_alu__TraceDecls__0__Slow.cpp > Vfault_alu__ALL.cpp
+echo "" > Vfault_alu__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o Vfault_alu__ALL.o Vfault_alu__ALL.cpp
+Archive ar -rcs Vfault_alu__ALL.a Vfault_alu__ALL.o
+g++     tb_main.o verilated.o verilated_vcd_c.o verilated_threads.o Vfault_alu__ALL.a    -pthread -lpthread -latomic   -o sim-full
+rm Vfault_alu__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/experiments/verilator-trace-scope-filter-cost/obj/full'
+cp obj/full/sim-full sim-full
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.80
+	Maximum resident set size (kbytes): 259352
