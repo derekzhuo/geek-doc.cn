@@ -1,6 +1,6 @@
 # Verilator 多线程小设计实测：加速比倒挂、屏障成本与输出确定性
 
-**对应教程**：<https://geek-doc.cn/eda/flow/verilator-threads-scaling-determinism.html>
+**对应教程**：<https://geek-doc.cn/eda/flow-verilator-threads-scaling-determinism.html>
 
 用一个 16 通道并行流水设计（`multi_pipe`：每通道一个 Galois LFSR + 三级流水，通道间零共享状态）和同一份 C++ 测试平台，固定 100 万周期，只改变 Verilator verilate 阶段的 `--threads N`（1/2/4/8/12），量化三件事：
 
