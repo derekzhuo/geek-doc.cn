@@ -1,0 +1,48 @@
+$ make all
+mkdir -p obj
+verilator --cc --exe --build -j 4 -Mdir obj/notrace \
+  --top-module stream_core /work/rtl/stream_core.sv /work/tb/tb_main.cpp -o sim-notrace
+make[1]: Entering directory '/work/obj/notrace'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -Os -c -o tb_main.o /work/tb/tb_main.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vstream_core.cpp Vstream_core___024root__DepSet_h92d6fe0a__0.cpp Vstream_core___024root__DepSet_he27ee87d__0.cpp Vstream_core___024root__Slow.cpp Vstream_core___024root__DepSet_h92d6fe0a__0__Slow.cpp Vstream_core___024root__DepSet_he27ee87d__0__Slow.cpp Vstream_core__Syms.cpp > Vstream_core__ALL.cpp
+echo "" > Vstream_core__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o Vstream_core__ALL.o Vstream_core__ALL.cpp
+Archive ar -rcs Vstream_core__ALL.a Vstream_core__ALL.o
+g++     tb_main.o verilated.o verilated_threads.o Vstream_core__ALL.a    -pthread -lpthread -latomic   -o sim-notrace
+rm Vstream_core__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/work/obj/notrace'
+cp obj/notrace/sim-notrace .
+verilator --cc --exe --build -j 4 -Mdir obj/vcd --trace \
+  --top-module stream_core -CFLAGS -DTRACE_VCD /work/rtl/stream_core.sv /work/tb/tb_main.cpp -o sim-vcd
+make[1]: Entering directory '/work/obj/vcd'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -Os -c -o tb_main.o /work/tb/tb_main.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o verilated_vcd_c.o /usr/share/verilator/include/verilated_vcd_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vstream_core.cpp Vstream_core___024root__DepSet_h92d6fe0a__0.cpp Vstream_core___024root__DepSet_he27ee87d__0.cpp Vstream_core__Trace__0.cpp Vstream_core___024root__Slow.cpp Vstream_core___024root__DepSet_h92d6fe0a__0__Slow.cpp Vstream_core___024root__DepSet_he27ee87d__0__Slow.cpp Vstream_core__Syms.cpp Vstream_core__Trace__0__Slow.cpp Vstream_core__TraceDecls__0__Slow.cpp > Vstream_core__ALL.cpp
+echo "" > Vstream_core__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_VCD   -c -o Vstream_core__ALL.o Vstream_core__ALL.cpp
+Archive ar -rcs Vstream_core__ALL.a Vstream_core__ALL.o
+g++     tb_main.o verilated.o verilated_vcd_c.o verilated_threads.o Vstream_core__ALL.a    -pthread -lpthread -latomic   -o sim-vcd
+rm Vstream_core__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/work/obj/vcd'
+cp obj/vcd/sim-vcd .
+verilator --cc --exe --build -j 4 -Mdir obj/fst --trace-fst \
+  --top-module stream_core -CFLAGS -DTRACE_FST /work/rtl/stream_core.sv /work/tb/tb_main.cpp -o sim-fst
+make[1]: Entering directory '/work/obj/fst'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=1 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_FST   -Os -c -o tb_main.o /work/tb/tb_main.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=1 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_FST   -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=1 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_FST   -c -o verilated_fst_c.o /usr/share/verilator/include/verilated_fst_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=1 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_FST   -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vstream_core.cpp Vstream_core___024root__DepSet_h92d6fe0a__0.cpp Vstream_core___024root__DepSet_he27ee87d__0.cpp Vstream_core__Trace__0.cpp Vstream_core___024root__Slow.cpp Vstream_core___024root__DepSet_h92d6fe0a__0__Slow.cpp Vstream_core___024root__DepSet_he27ee87d__0__Slow.cpp Vstream_core__Syms.cpp Vstream_core__Trace__0__Slow.cpp Vstream_core__TraceDecls__0__Slow.cpp > Vstream_core__ALL.cpp
+echo "" > Vstream_core__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=1 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DTRACE_FST   -c -o Vstream_core__ALL.o Vstream_core__ALL.cpp
+Archive ar -rcs Vstream_core__ALL.a Vstream_core__ALL.o
+g++     tb_main.o verilated.o verilated_fst_c.o verilated_threads.o Vstream_core__ALL.a   -lz  -pthread -lpthread -latomic   -o sim-fst
+rm Vstream_core__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/work/obj/fst'
+cp obj/fst/sim-fst .
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.57
+	Maximum resident set size (kbytes): 259428

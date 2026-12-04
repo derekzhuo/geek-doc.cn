@@ -1,6 +1,6 @@
 # 实验索引
 
-> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **568 个实验目录**。
+> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **569 个实验目录**。
 
 每个实验都有独立目录和 README。教程链接指向中文讲解；“实验材料”列出目录内可见的日志、数据、图或波形，具体复现方式以各实验 README 为准。
 
@@ -15,7 +15,7 @@
 | 芯片参考与器件实验 | 31 |
 | 性能剖析 | 3 |
 | 验证方法学 | 4 |
-| 综合实验 | 220 |
+| 综合实验 | 221 |
 | EDA 流程实操 | 74 |
 | OpenSTA / 时序分析 | 5 |
 | Vivado / XSim / XDC | 25 |
@@ -375,6 +375,7 @@
 | 综合实验 | [自动售货机找零与出货原子事务验证](./dv-vending-change-atomic-output/) | [教程](https://geek-doc.cn/chip-design/verification/dv-vending-change-atomic-output.html) | 日志/数据 |
 | 综合实验 | [Verilog wire/reg 赋值变异矩阵](./dv-wire-reg-procedural-assignment-mutations/) | [教程](https://geek-doc.cn/chip-design/verification/dv-wire-reg-procedural-assignment-mutations.html) | 日志/数据 |
 | 综合实验 | [开源 EDA 工具报错复现实验](./eda-errlog-batch1/) | [教程](https://geek-doc.cn/eda/ts-yosys-error-no-top-module.html) | 日志/数据 + 图/波形 |
+| 综合实验 | [FST 与 VCD 波形实测：同一份 RTL 的运行耗时、内存与落盘体积对照](./fst-vcd-trace-runtime-storage/) | [教程](https://geek-doc.cn/tools/disk/fst-vcd-trace-runtime-storage.html) | 日志/数据 |
 | 综合实验 | [门级网表仿真（GLS）：RTL 与网表逐行比对（gls-netlist-simulation-iverilog）](./gls-netlist-simulation-iverilog/) | [教程](https://geek-doc.cn/chip-design/intermediate/gls-netlist-simulation-iverilog.html) | output/ |
 | 综合实验 | [iverilog 参数绑定失败报错复现：defparam 指向不存在的参数/层级](./iverilog-cannot-bind-param/) | [教程](https://geek-doc.cn/eda/ts-iverilog-cannot-bind-param.html) | 见 README |
 | 综合实验 | [iverilog 模块重复定义报错复现实验](./iverilog-duplicate-module/) | [教程](https://geek-doc.cn/eda/ts-iverilog-duplicate-module.html) | 见 README |
