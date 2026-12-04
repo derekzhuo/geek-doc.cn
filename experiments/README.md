@@ -1,6 +1,6 @@
 # 实验索引
 
-> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **570 个实验目录**。
+> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **571 个实验目录**。
 
 每个实验都有独立目录和 README。教程链接指向中文讲解；“实验材料”列出目录内可见的日志、数据、图或波形，具体复现方式以各实验 README 为准。
 
@@ -15,7 +15,7 @@
 | 芯片参考与器件实验 | 31 |
 | 性能剖析 | 3 |
 | 验证方法学 | 4 |
-| 综合实验 | 222 |
+| 综合实验 | 223 |
 | EDA 流程实操 | 74 |
 | OpenSTA / 时序分析 | 5 |
 | Vivado / XSim / XDC | 25 |
@@ -456,7 +456,8 @@
 | 综合实验 | [verilator-lintoff-pragma：lint_off pragma 最小豁免实验](./verilator-lintoff-pragma/) | [教程](https://geek-doc.cn/eda/ts-verilator-lintoff-pragma.html) | 日志/数据 |
 | 综合实验 | [Verilator 模型 C++ 优化等级（-O0/-O2/-O3）取舍实验](./verilator-opt-level-runtime-tradeoff/) | [教程](https://geek-doc.cn/eda/flow-verilator-opt-level-runtime-tradeoff.html) | 日志/数据 |
 | 综合实验 | [Verilator output-split 分档与编译并行平衡实验](./verilator-output-split-compile-balance/) | [教程](https://geek-doc.cn/concepts/cpp-perf/verilator-output-split-compile-balance.html) | 日志/数据 |
-| 综合实验 | [Verilator 多线程小设计实测：加速比倒挂、屏障成本与输出确定性](./verilator-threads-scaling-determinism/) | [教程](https://geek-doc.cn/eda/flow/verilator-threads-scaling-determinism.html) | 日志/数据 |
+| 综合实验 | [Verilator 多线程小设计实测：加速比倒挂、屏障成本与输出确定性](./verilator-threads-scaling-determinism/) | [教程](https://geek-doc.cn/eda/flow-verilator-threads-scaling-determinism.html) | 日志/数据 |
+| 综合实验 | [Verilator 波形范围裁剪实测：全层次、接口层与关键状态的取舍](./verilator-trace-scope-filter-cost/) | [教程](https://geek-doc.cn/eda/flow-verilator-trace-scope-filter-cost.html) | 日志/数据 |
 | 综合实验 | [verilator-warn-assigndly](./verilator-warn-assigndly/) | [教程](https://geek-doc.cn/eda/ts-verilator-warn-assigndly.html) | 见 README |
 | 综合实验 | [Verilator BLKANDNBLK 复现实验](./verilator-warn-blkandnblk/) | [教程](https://geek-doc.cn/eda/ts-verilator-warn-blkandnblk.html) | 见 README |
 | 综合实验 | [Verilator CASEOVERLAP 分支重叠复现实验](./verilator-warn-caseoverlap/) | [教程](https://geek-doc.cn/eda/ts-verilator-warn-caseoverlap.html) | 见 README |
