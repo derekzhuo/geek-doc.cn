@@ -69,6 +69,11 @@ print(f'vcd={v} fst={f} ratio={v/f:.1f}x')
 PY
 } > "$R/size.log"
 
+{
+  echo '$ stat -c "%n %s bytes" waves/tb.vcd waves/tb.fst'
+  stat -c '%n %s bytes' waves/tb.vcd waves/tb.fst
+} >> "$R/size.log"
+
 echo '== signature equivalence =='
 {
   cat "$R/final-notrace.log" | grep signature
