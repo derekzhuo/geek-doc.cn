@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LC015 证据采集：同一 RTL/TB 的无波形、VCD、FST 三形态
+# 证据采集：同一 RTL/TB 的无波形、VCD、FST 三形态
 # 运行耗时（5 轮）、峰值 RSS、波形体积、签名一致性、波形互转与关键沿校验。
 set -euo pipefail
 cd "$(dirname "$0")"

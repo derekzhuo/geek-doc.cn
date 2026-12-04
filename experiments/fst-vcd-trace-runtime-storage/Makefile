@@ -1,4 +1,4 @@
-# LC015：同一 RTL/TB 的无波形、VCD、FST 三种构建
+# 同一 RTL/TB 的无波形、VCD、FST 三种构建
 RTL      := $(abspath rtl/stream_core.sv)
 TB       := $(abspath tb/tb_main.cpp)
 OBJDIR   := obj
