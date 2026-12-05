@@ -1,0 +1,22 @@
+./summarize.sh
+input: results/latest/measurements.tsv
+RUNTIME    compile median wall 3.73 s (n=3)
+RECOMPILE  compile median wall 3.69 s (n=8, range 3.68-3.73)
+RUNTIME    run median 0.130 s (n=24)
+RECOMPILE  run median 0.130 s (n=24, range 0.130-0.140)
+run max RSS median: RUNTIME 11264 KB / RECOMPILE 11264 KB
+seed 1  runtime=0xd63e0dfd95ec68b2 recompile=0xd63e0dfd95ec68b2 MATCH
+seed 2  runtime=0xeb14bb5ff633231b recompile=0xeb14bb5ff633231b MATCH
+seed 3  runtime=0x7ecff344f82dedc1 recompile=0x7ecff344f82dedc1 MATCH
+seed 5  runtime=0xccbaa90d91b5547e recompile=0xccbaa90d91b5547e MATCH
+seed 8  runtime=0x5f42dd6f1f2183e5 recompile=0x5f42dd6f1f2183e5 MATCH
+seed 13 runtime=0xed10b640d8f5643d recompile=0xed10b640d8f5643d MATCH
+seed 21 runtime=0xaf6d64186cf2ee84 recompile=0xaf6d64186cf2ee84 MATCH
+seed 34 runtime=0x838d43efa85e119f recompile=0x838d43efa85e119f MATCH
+cross-mode all match: True; distinct checksums across 8 seeds: 8
+N= 1 runtime 3.86 s | recompile 3.81 s | ratio 0.99x
+N= 2 runtime 3.99 s | recompile 7.63 s | ratio 1.91x
+N= 4 runtime 4.25 s | recompile 15.26 s | ratio 3.59x
+N= 8 runtime 4.77 s | recompile 30.52 s | ratio 6.40x
+N=16 runtime 5.81 s | recompile 61.04 s | ratio 10.51x
+N=32 runtime 7.89 s | recompile 122.08 s | ratio 15.47x

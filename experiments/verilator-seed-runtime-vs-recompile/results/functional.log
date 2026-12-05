@@ -1,0 +1,57 @@
+== environment ==
+2026-12-05 17:58:54 +0000
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Linux 6c8146f9ba2a 6.5.11-linuxkit #1 SMP PREEMPT_DYNAMIC Mon Dec  4 10:03:25 UTC 2023 x86_64 x86_64 x86_64 GNU/Linux
+
+== build two binaries with macro seeds 1 and 7 ==
+make build SEED=1
+make: Nothing to be done for 'build'.
+make build SEED=7
+mkdir -p obj/seed-7
+verilator --cc --exe --build --build-jobs 4 --no-timing \
+  --top-module tb_top -GSEED=7 \
+  -Mdir obj/seed-7 --o seed_demo /work/experiments/verilator-seed-runtime-vs-recompile/rtl/poly_acc.sv /work/experiments/verilator-seed-runtime-vs-recompile/tb/tb_top.sv /work/experiments/verilator-seed-runtime-vs-recompile/cpp/tb_main.cpp
+make[1]: Entering directory '/work/experiments/verilator-seed-runtime-vs-recompile/obj/seed-7'
+g++  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -Os -c -o tb_main.o /work/experiments/verilator-seed-runtime-vs-recompile/cpp/tb_main.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o verilated_dpi.o /usr/share/verilator/include/verilated_dpi.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_top.cpp Vtb_top___024root__DepSet_h7f86b803__0.cpp Vtb_top___024root__DepSet_h9ad02603__0.cpp Vtb_top_tb_top__DepSet_hbfdbe147__0.cpp Vtb_top__Dpi.cpp Vtb_top___024root__Slow.cpp Vtb_top___024root__DepSet_h7f86b803__0__Slow.cpp Vtb_top___024root__DepSet_h9ad02603__0__Slow.cpp Vtb_top_tb_top__Slow.cpp Vtb_top_tb_top__DepSet_h54936347__0__Slow.cpp Vtb_top_tb_top__DepSet_hbfdbe147__0__Slow.cpp Vtb_top__Syms.cpp > Vtb_top__ALL.cpp
+echo "" > Vtb_top__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable       -c -o Vtb_top__ALL.o Vtb_top__ALL.cpp
+Archive ar -rcs Vtb_top__ALL.a Vtb_top__ALL.o
+g++     tb_main.o verilated.o verilated_dpi.o verilated_threads.o Vtb_top__ALL.a    -pthread -lpthread -latomic   -o seed_demo
+rm Vtb_top__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/work/experiments/verilator-seed-runtime-vs-recompile/obj/seed-7'
+
+== cross-mode equivalence: plusarg seed vs baked macro seed, TXNS=100003 ==
+./obj/seed-1/seed_demo +SEED=1 +TXNS=100003
+SUMMARY seed=1 source=plusarg txns=100003 seen=100003 checksum=0xda77ccbfb1a39c45
+./obj/seed-1/seed_demo +TXNS=100003
+SUMMARY seed=1 source=  macro txns=100003 seen=100003 checksum=0xda77ccbfb1a39c45
+./obj/seed-1/seed_demo +SEED=7 +TXNS=100003
+SUMMARY seed=7 source=plusarg txns=100003 seen=100003 checksum=0x2041c2cb59d92d40
+./obj/seed-7/seed_demo +TXNS=100003
+SUMMARY seed=7 source=  macro txns=100003 seen=100003 checksum=0x2041c2cb59d92d40
+
+== seed sensitivity: different seeds must fold different checksums ==
+./obj/seed-1/seed_demo +SEED=2 +TXNS=100003
+SUMMARY seed=2 source=plusarg txns=100003 seen=100003 checksum=0x7cefb643bece6394
+./obj/seed-1/seed_demo +SEED=3 +TXNS=100003
+SUMMARY seed=3 source=plusarg txns=100003 seen=100003 checksum=0x0b00c42c6646a0d7
+./obj/seed-1/seed_demo +SEED=34 +TXNS=100003
+SUMMARY seed=34 source=plusarg txns=100003 seen=100003 checksum=0xfc8bce0a6d103f74
+
+== determinism: same plusarg seed repeated must be identical ==
+./obj/seed-1/seed_demo +SEED=13 +TXNS=100003
+SUMMARY seed=13 source=plusarg txns=100003 seen=100003 checksum=0x8a44718326ca261c
+./obj/seed-1/seed_demo +SEED=13 +TXNS=100003
+SUMMARY seed=13 source=plusarg txns=100003 seen=100003 checksum=0x8a44718326ca261c
+
+== negative control: zero seed must be rejected ==
+./obj/seed-1/seed_demo +SEED=0 +TXNS=1000
+[0] %Fatal: tb_top.sv:60: Assertion failed in TOP.tb_top: SEED must be non-zero for xorshift32
+%Error: /work/experiments/verilator-seed-runtime-vs-recompile/tb/tb_top.sv:60: Verilog $stop
+Aborting...
+zero seed rejected as expected (exit 134)
