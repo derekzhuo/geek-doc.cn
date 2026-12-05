@@ -1,0 +1,22 @@
+== environment ==
+2026-12-05 17:32:04 +0000
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Linux faae0a426d34 6.5.11-linuxkit #1 SMP PREEMPT_DYNAMIC Mon Dec  4 10:03:25 UTC 2023 x86_64 x86_64 x86_64 GNU/Linux
+
+== functional equivalence, TXNS=100003 ==
+SUMMARY txns=100003 mode=PER block=256 calls=100003 items=100003 checksum=0xacc74b22ed1eab7e mismatches=0 first_bad=-1 inject=-1
+SUMMARY txns=100003 mode=BATCH block=256 calls=391 items=100003 checksum=0xacc74b22ed1eab7e mismatches=0 first_bad=-1 inject=-1
+SUMMARY txns=100003 mode=BATCH block=7 calls=14287 items=100003 checksum=0xacc74b22ed1eab7e mismatches=0 first_bad=-1 inject=-1
+
+== boundary: block larger than txns ==
+SUMMARY txns=100 mode=BATCH block=4096 calls=1 items=100 checksum=0x3e77cb37753cd281 mismatches=0 first_bad=-1 inject=-1
+== boundary: block=1 equals per-call count ==
+SUMMARY txns=1000 mode=BATCH block=1 calls=1000 items=1000 checksum=0x20127f0ef64adbc5 mismatches=0 first_bad=-1 inject=-1
+== boundary: max block 65536 with tail packet ==
+SUMMARY txns=2000003 mode=BATCH block=65536 calls=31 items=2000003 checksum=0xf2e78898cdbee76e mismatches=0 first_bad=-1 inject=-1
+
+== negative control: injected bit flip at item 12345 ==
+SUMMARY txns=100003 mode=PER block=256 calls=100003 items=100003 checksum=0x972caec9c739d41d mismatches=1 first_bad=12345 inject=12345
+SUMMARY txns=100003 mode=BATCH block=256 calls=391 items=100003 checksum=0x972caec9c739d41d mismatches=1 first_bad=12345 inject=12345
+SUMMARY txns=100003 mode=BATCH block=7 calls=14287 items=100003 checksum=0x972caec9c739d41d mismatches=1 first_bad=12345 inject=12345
