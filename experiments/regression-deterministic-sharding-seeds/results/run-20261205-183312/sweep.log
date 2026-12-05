@@ -1,0 +1,45 @@
+== env ==
+Linux 19390fd92a9d 6.5.11-linuxkit #1 SMP PREEMPT_DYNAMIC Mon Dec  4 10:03:25 UTC 2023 x86_64 x86_64 x86_64 GNU/Linux
+Python 3.12.3
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+== env ==
+== make run ==
+== stable-hash sharding, 3 repeats ==
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+RUNNER hash-run-1 mode=stable-hash workers=4 makespan=1.785s failed=[7, 23]
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+RUNNER hash-run-2 mode=stable-hash workers=4 makespan=1.746s failed=[7, 23]
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+RUNNER hash-run-3 mode=stable-hash workers=4 makespan=1.758s failed=[7, 23]
+== dynamic claim, 3 repeats ==
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+RUNNER claim-run-1 mode=dynamic-claim workers=4 makespan=1.628s failed=[7, 23] claims=[12, 14, 11, 11]
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+RUNNER claim-run-2 mode=dynamic-claim workers=4 makespan=1.621s failed=[7, 23] claims=[11, 13, 12, 12]
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+RUNNER claim-run-3 mode=dynamic-claim workers=4 makespan=1.642s failed=[7, 23] claims=[12, 14, 11, 11]
+== standalone reproduction of failing tests ==
+SIM FAIL test=7 first_bad=1000 signature=128e706bb49b1b74
+SIM FAIL test=23 first_bad=1000 signature=574afad8812dc081
+== invariant verification ==
+[coverage] hash-run-1: OK n=48 missing=[] dupes=[]
+[coverage] hash-run-2: OK n=48 missing=[] dupes=[]
+[coverage] hash-run-3: OK n=48 missing=[] dupes=[]
+[coverage] claim-run-1: OK n=48 missing=[] dupes=[]
+[coverage] claim-run-2: OK n=48 missing=[] dupes=[]
+[coverage] claim-run-3: OK n=48 missing=[] dupes=[]
+[manifest] hash-run-1 baseline saved, sizes=[11, 12, 13, 12]
+[manifest] hash-run-1,hash-run-2,hash-run-3: OK identical across runs
+[claim] worker assignment changed test counts vs first run: [13, 10] -> OK varies
+[cross-mode] hash-run-1 vs claim-run-1: OK all 48 tests identical
+[reproduce] test 7: OK signature=128e706bb49b1b74 first_bad=1000
+[reproduce] test 23: OK signature=574afad8812dc081 first_bad=1000
+VERIFY ALL-OK
+snapshot written: results/run-20261205-183312/run-summary.tsv, checksums.json
+DONE results/run-20261205-183312
