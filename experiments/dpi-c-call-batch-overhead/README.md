@@ -18,6 +18,7 @@ tb/tb_top.sv          周期级 testbench（单时钟 always FSM，plusarg 切�
 cpp/refmodel.cpp      DPI-C 参考模型：标量接口与批量接口共享检查逻辑
 cpp/tb_main.cpp       Verilator C++ 入口，手动翻转时钟
 Makefile              Verilator 5.020，--no-timing 周期级构建
+functional.sh         功能等价、尾包/越界边界与注错阴性对照（命令回显）
 run.sh                固定 20000003 笔交易、五轮重复的块大小扫档
 summarize.sh          从 results/latest/summary.tsv 取五轮中位数
 results/              功能对照日志与扫档原始数据
@@ -33,7 +34,13 @@ make                                  # 构建周期级仿真器
 ./summarize.sh                        # 输出中位数与相对 PER 的加速比
 ```
 
-快速功能验证（秒级）：
+快速功能验证（秒级），一条脚本跑完等价性、尾包边界与注错对照：
+
+```bash
+./functional.sh
+```
+
+也可以逐条手动复现：
 
 ```bash
 ./obj/sim/dpi_batch +MODE=PER +TXNS=100003
