@@ -1,0 +1,43 @@
+* LDO startup inrush vs current-limit interaction — teaching behavioral model
+* Placeholders replaced by run.sh: __COUT__ __RLOAD__ __TSS__ __LOADTYPE__ __LIMMODE__ __TAG__
+* Not a foundry PDK model: level-1 PMOS pass device + behavioral error amp and
+* current-limit loops, parameter values chosen for mechanism demonstration only.
+.param VINVAL=5 VREF=1.2
+
+* Input supply: 0 -> 5V linear ramp in 2us at t=0
+Vsrc vraw 0 PWL(0 0 2u 5)
+Vins vraw vin 0
+
+* Feedback divider: ratio 1.2/3.3 = 0.3636
+R1 vout fb 22.6k
+R2 fb 0 12.9k
+
+* Soft-start reference: ramps 0 -> 1.2V in __TSS__
+Bref vrefss 0 V={VREF*min(1,time/(__TSS__))}
+
+* Error amplifier: high-gain proportional stage with soft 0..Vin clamp,
+* RC compensation pole at the gate node
+Berr ng2 0 V={max(0,min(v(vin),v(vin)-100*(v(vrefss)-v(fb))))}
+Rdrv ng2 ng 10k
+Ccomp ng 0 100p ic=5
+
+* PMOS pass device (level 1, teaching parameters)
+.model mpp pmos (vto=-0.6 kp=40u)
+M1 vd ng vin vin mpp W=20000u L=1u
+Vsense vd vout 0
+
+* Output network
+Cout vout 0 __COUT__ ic=0
+__LOAD__
+
+* Current-limit loop: negative I-source injects current into ng,
+* pulling the gate up toward Vin (turns PMOS off).
+* Foldback: Isc=100mA at Vout=0, knee 800mA at Vout>=2V
+* Fixed: constant 800mA
+__LIMIT__
+
+.control
+  tran 0.5u 4m uic
+  wrdata __TAG__.csv v(vin) v(vout) v(vrefss) v(fb) v(ng) i(Vins) i(Vsense)
+.endc
+.end
