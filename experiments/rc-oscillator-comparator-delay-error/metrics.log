@@ -1,0 +1,25 @@
+RC relaxation oscillator metrics (ngspice-47, C=1nF, I=100uA, tanh comparators)
+tag    Tq(us)   jitter(ns)  f(kHz)  Tclk(us) duty(%) clk-q(ns)  Vp(V)  Vt(V)  Tideal(us)
+d0      26.3996      3.987   37.879   26.3996   50.00      0.00  2.3098  0.9903     26.4000
+d50     26.6023      2.948   37.591   26.6023   50.00      0.00  2.3149  0.9853     26.4000
+d100    26.7975      4.187   37.317   26.7975   50.00      0.00  2.3196  0.9803     26.4000
+d200    27.2018      3.823   36.762   27.2018   50.00      0.00  2.3298  0.9702     26.4000
+d500    28.4025      3.197   35.208   28.4025   50.00      0.00  2.3598  0.9402     26.4000
+b30     26.6036      0.000   37.589   26.6036   50.00     31.78  2.3150  0.9853     26.4000
+basym   26.6036      0.000   37.589   26.6036   49.92     41.78  2.3150  0.9853     26.4000
+v25     20.2031      1.957   49.497   20.2031   50.00      0.00  1.7548  0.7452     20.0000
+v50     40.2002      3.087   24.875   40.2002   50.00      0.00  3.5047  1.4952     40.0000
+tm40    24.9436      0.000   40.090   24.9436   50.00      0.00  2.3153  0.9851     24.7423
+t85     28.2236      0.000   35.431   28.2236   50.00      0.00  2.3145  0.9856     28.0255
+
+Linear fit Tq vs comparator delay (delay sweep d0..d500):
+  slope b = 4.0053 ns/ns (analytic expectation 4.0000)
+  intercept a = 26399.82 ns (zero-delay T0 analytic = 26400.00 ns)
+  tpc=   0.0ns  Tq= 26399.59ns  fit= 26399.82ns  residual= -0.24ns
+  tpc=  50.0ns  Tq= 26602.26ns  fit= 26600.09ns  residual=  2.17ns
+  tpc= 100.0ns  Tq= 26797.50ns  fit= 26800.35ns  residual= -2.86ns
+  tpc= 200.0ns  Tq= 27201.84ns  fit= 27200.89ns  residual=  0.95ns
+  tpc= 500.0ns  Tq= 28402.45ns  fit= 28402.48ns  residual= -0.03ns
+  max |residual| = 2.86 ns, RMS = 1.66 ns
+
+Overshoot at tpc=500ns: measured +49.84mV / -49.79mV, I*tpc/C prediction 50.00mV

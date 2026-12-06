@@ -1,0 +1,120 @@
+$ ngspice -b sanity_subthr.cir
+
+Note: No compatibility mode selected!
+
+
+Circuit: * sanity 2: level-1 nmos in subthreshold region (vgs 0.2v < vto 0.7v), check whether current is reported
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+	Node                                  Voltage
+	----                                  -------
+	----	-------
+	s                                0.000000e+00
+	d                                3.300000e+00
+	g                                2.000000e-01
+
+	Source	Current
+	------	-------
+
+	vg#branch                        0.000000e+00
+	vd#branch                        -3.31000e-12
+	vs#branch                        3.310000e-12
+
+ Mos1 models (Level 1 MOSfet model with Meyer capacitance model)
+      model                    n1
+
+       type                  nmos
+        vto                   0.7
+         kp                0.0001
+      gamma                     0
+        phi                   0.6
+     lambda                     0
+         rd                     0
+         rs                     0
+        cbd                     0
+        cbs                     0
+         is                 1e-14
+         pb                   0.8
+       cgso                     0
+       cgdo                     0
+       cgbo                     0
+        rsh                     0
+         cj                     0
+         mj                   0.5
+       cjsw                     0
+       mjsw                   0.5
+         js                     0
+        tox                     0
+         ld                     0
+         u0                     0
+         fc                   0.5
+       nsub                     0
+        tpg                     0
+        nss                     0
+       tnom                    27
+         kf                     0
+         af                     1
+       nlev                     2
+     gdsnoi                     1
+
+ Mos1: Level 1 MOSfet model with Meyer capacitance model
+     device                    m1
+      model                    n1
+         id              3.31e-12
+         is                     0
+         ig                     0
+         ib             -3.31e-12
+        vgs                   0.2
+        vds                   3.3
+        vbs                     0
+        von                   0.7
+      vdsat                     0
+         rs                     0
+         rd                     0
+         gm                     0
+        gds                     0
+        gmb                     0
+        cbd                     0
+        cbs                     0
+        cgs                     0
+        cgd                     0
+        cgb                     0
+       cbd0                     0
+     cbdsw0                     0
+       cbs0                     0
+     cbssw0                     0
+
+ Vsource: Independent voltage source
+     device                    vs                    vd                    vg
+         dc                     0                   3.3                   0.2
+      acmag                     0                     0                     0
+      pulse                     -                     -                     -
+        sin                     -                     -                     -
+        exp                     -                     -                     -
+        pwl                     -                     -                     -
+       sffm                     -                     -                     -
+         am                     -                     -                     -
+    trnoise                     -                     -                     -
+   trrandom                     -                     -                     -
+    portnum                     0                     0                     0
+         z0                     0                     0                     0
+        pwr                     0                     0                     0
+       freq                     0                     0                     0
+      phase                     0                     0                     0
+          i              3.31e-12             -3.31e-12                     0
+          p                     0           -1.0923e-11                     0
+
+
+Total analysis time (seconds) = 0.000464
+
+Total elapsed time (seconds) = 0.010 
+
+Total DRAM available = 16384.000 MB.
+DRAM currently available = 5522.707 MB.
+Maximum ngspice program size =    4.680 MB.
+Current ngspice program size =    4.680 MB.
+

@@ -1,0 +1,44 @@
+* RC relaxation oscillator, tag=@@TAG@@
+* constant-current charge/discharge of C, two ratiometric threshold comparators,
+* NOR SR latch, RC delay cells for comparator propagation delay and output buffer
+.param VDD=@@VDD@@ CVAL=1n ICH=100u GAIN=20000 TC1=-0.001 TAMB=@@TEMP@@
+.param RPC=@@RPC@@ CPC=@@CPC@@
+.param RPB=@@RPB@@ CPB=@@CPB@@
+.temp @@TEMP@@
+Vdd vdd 0 DC {VDD}
+Bvhi vhi 0 V={0.7*V(vdd)}
+Bvlo vlo 0 V={0.3*V(vdd)}
+C1 cap 0 {CVAL} ic={0.5*VDD}
+* bidirectional current source, q=1 charge / q=0 discharge, emulated bias tempco
+* ngspice convention: positive B-source current flows n+ -> n-, hence (1-2q)
+Bi cap 0 I={(1-2*V(q))*ICH*(1+TC1*(TAMB-27))}
+* threshold comparators, smooth tanh outputs 0..1
+Bs s 0 V=0.5*(1+tanh({GAIN}*(V(vlo)-V(cap))))
+Br r 0 V=0.5*(1+tanh({GAIN}*(V(cap)-V(vhi))))
+* comparator propagation delay cells (one per threshold channel)
+Xds s sd DLY RDEL={RPC} CDEL={CPC}
+Xdr r rd DLY RDEL={RPC} CDEL={CPC}
+* NOR SR latch with explicit 100ps RC memory cells (ic sets power-up state q=1)
+Bq0 q0 0 V=1-max(V(rd),V(qb))
+Bqb0 qb0 0 V=1-max(V(sd),V(q))
+Rq q0 nq 1.4427k
+Cq nq 0 0.1p ic=1
+Bq q 0 V=0.5*(1+tanh(2000*(V(nq)-0.5)))
+Rqb qb0 nqb 1.4427k
+Cqb nqb 0 0.1p ic=0
+Bqb qb 0 V=0.5*(1+tanh(2000*(V(nqb)-0.5)))
+* output buffer: @@BUFMODE@@
+@@BUFNETS@@
+.tran 5n 400u 0 5n uic
+.control
+run
+wrdata @@TAG@@.csv v(cap) v(q) v(clk) v(sd) v(rd)
+quit
+.endc
+.subckt DLY in out RDEL=1k CDEL=1p
+Rd in nx {RDEL}
+Cd nx 0 {CDEL}
+Bx out 0 V=0.5*(1+tanh(2000*(V(nx)-0.5)))
+.ends
+.end
+

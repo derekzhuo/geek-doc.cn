@@ -1,0 +1,13 @@
+* calibrate RC delay cell: step through RC, threshold buffer at 0.5 -> delay = RC*ln2
+.param RC=72.17n
+Vstep in 0 PULSE(0 1 1u 1n 1n 10u 20u)
+Rd in n1 {RC/10p}
+Cd n1 0 10p
+Bout out 0 V=0.5*(1+tanh(2000*(V(n1)-0.5)))
+.tran 1n 5u 0.9u 0.2n uic
+.control
+run
+wrdata test_dlycell.csv v(in) v(n1) v(out)
+quit
+.endc
+.end
