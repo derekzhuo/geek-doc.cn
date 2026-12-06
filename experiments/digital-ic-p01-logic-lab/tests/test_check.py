@@ -11,6 +11,7 @@ import bcd_decimal
 import binary_add
 import gray_reflection
 import gray_sampling
+import hamming_code
 import overflow_carry
 import parity_check
 import quantize
@@ -199,6 +200,59 @@ def test_parity_check():
         raise AssertionError("越界位置应被拒绝")
     except ValueError:
         pass
+
+
+def test_hamming_code():
+    # 1011 编码：p1=0, p2=1, p4=0，码字 0110011，合法码字校验子为 0
+    codeword = hamming_code.encode([1, 0, 1, 1])
+    assert codeword == [0, 1, 1, 0, 0, 1, 1]
+    assert hamming_code.syndrome(codeword) == 0
+    assert hamming_code.decode_data(codeword) == [1, 0, 1, 1]
+
+    # 文章算例：位置 6（d3）翻转，校验子 110=6，修复后还原
+    received = hamming_code.flip(codeword, [6])
+    assert received == [0, 1, 1, 0, 0, 0, 1]
+    assert hamming_code.syndrome(received) == 6
+    repaired, syn = hamming_code.repair_single(received)
+    assert syn == 6 and repaired == codeword
+
+    # 校验位自身翻转（位置 2，p2）同样能被定位修复
+    repaired, syn = hamming_code.repair_single(hamming_code.flip(codeword, [2]))
+    assert syn == 2 and repaired == codeword
+
+    # 双比特错（位置 3、5）的校验子指向位置 6，盲目修复后与原码字差 3 位
+    double = hamming_code.flip(codeword, [3, 5])
+    assert hamming_code.syndrome(double) == 6
+    miscorrected, _ = hamming_code.repair_single(double)
+    assert sum(a != b for a, b in zip(miscorrected, codeword)) == 3
+
+    # 三比特错（位置 1、2、3）校验子回到 000，但物理上与原码字差 3 位
+    triple = hamming_code.flip(codeword, [1, 2, 3])
+    assert hamming_code.syndrome(triple) == 0
+    assert triple != codeword
+
+    # 穷举 16 种数据 × 7 个单错位置，单纠错必须全部还原并取回原数据
+    for value in range(16):
+        original = hamming_code.encode([(value >> 3) & 1, (value >> 2) & 1,
+                                        (value >> 1) & 1, value & 1])
+        for pos in range(1, 8):
+            fixed, syn = hamming_code.repair_single(hamming_code.flip(original, [pos]))
+            assert syn == pos and fixed == original
+            assert hamming_code.decode_data(fixed) == hamming_code.decode_data(original)
+
+    # 21 种双翻转组合经单纠错后无一等于原码字
+    for i in range(1, 8):
+        for j in range(i + 1, 8):
+            fixed, _ = hamming_code.repair_single(hamming_code.flip(codeword, [i, j]))
+            assert fixed != codeword
+
+    # 输入保护与字符串解析
+    try:
+        hamming_code.encode([1, 0, 1])
+        raise AssertionError("非 4 位数据应被拒绝")
+    except ValueError:
+        pass
+    assert hamming_code.parse_bits("0110011") == [0, 1, 1, 0, 0, 1, 1]
 
 
 def main():
