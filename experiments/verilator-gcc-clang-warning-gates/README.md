@@ -1,6 +1,6 @@
 # Verilator 模型在 GCC 与 Clang 下的警告门禁对照
 
-**对应教程**：https://geek-doc.cn/eda/flow/verilator-gcc-clang-warning-gates.html（上线后生效）
+**对应教程**：https://geek-doc.cn/eda/flow-verilator-gcc-clang-warning-gates.html（上线后生效）
 
 ## 背景
 
