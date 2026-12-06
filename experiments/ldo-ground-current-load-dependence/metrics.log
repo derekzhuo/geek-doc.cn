@@ -1,0 +1,31 @@
+LDO ground-current branch ledger (ngspice settled operating points, Vin=5V, Vout target 3.3V)
+Iref=reference branch, Iea=error-amp branch, Idiv=feedback divider, Idrv=pass-device drive branch
+Ignd = four branches added; Iin-Iload KCL check valid above 1mA (level-1 subthreshold reporting floor, see README)
+
+[cmos]
+Iload=    10.00uA  Vout=3.2901V  Iref=  5.000  Iea=   8.003  Idiv=  9.268  Idrv=    3.006  Ignd=   25.277uA  KCL=     n/a  eff=n/a
+Iload=    30.00uA  Vout=3.2855V  Iref=  5.000  Iea=   8.009  Idiv=  9.255  Idrv=    3.018  Ignd=   25.282uA  KCL=     n/a  eff=n/a
+Iload=   100.00uA  Vout=3.2854V  Iref=  5.000  Iea=   8.030  Idiv=  9.255  Idrv=    3.060  Ignd=   25.345uA  KCL=     n/a  eff=n/a
+Iload=   300.00uA  Vout=3.2851V  Iref=  5.000  Iea=   8.090  Idiv=  9.254  Idrv=    3.180  Ignd=   25.524uA  KCL=     n/a  eff=n/a
+Iload=  1000.00uA  Vout=3.2844V  Iref=  5.000  Iea=   8.300  Idiv=  9.252  Idrv=    3.600  Ignd=   26.152uA  KCL=     0.0  eff=64.01
+Iload=  3000.00uA  Vout=3.2834V  Iref=  5.000  Iea=   8.900  Idiv=  9.249  Idrv=    4.800  Ignd=   27.949uA  KCL=     0.0  eff=65.06
+Iload= 10000.00uA  Vout=3.2815V  Iref=  5.000  Iea=  11.000  Idiv=  9.244  Idrv=    9.000  Ignd=   34.244uA  KCL=  0.0001  eff=65.41
+Iload= 30000.00uA  Vout=3.2783V  Iref=  5.000  Iea=  17.000  Idiv=  9.235  Idrv=   21.000  Ignd=   52.235uA  KCL=     0.0  eff=65.45
+Iload=100000.00uA  Vout=3.2721V  Iref=  5.000  Iea=  38.000  Idiv=  9.217  Idrv=   63.000  Ignd=  115.217uA  KCL=     0.0  eff=65.37
+Iload=300000.00uA  Vout=3.2620V  Iref=  5.000  Iea=  68.000  Idiv=  9.189  Idrv=  123.000  Ignd=  205.189uA  KCL=  0.0002  eff=65.2
+divider hand-check at Vout=3.2901V: Vout/(R1+R2)=9.268uA vs simulated 9.268uA
+heavy-load KCL at 300mA: Iin-Iload=205.2uA vs branch sum=205.2uA
+
+[bjt]
+Iload=    10.00uA  Vout=3.2901V  Iref=  5.000  Iea=   8.003  Idiv=  9.268  Idrv=    3.125  Ignd=   25.396uA  KCL=     n/a  eff=n/a
+Iload=    30.00uA  Vout=3.2855V  Iref=  5.000  Iea=   8.009  Idiv=  9.255  Idrv=    3.375  Ignd=   25.639uA  KCL=     n/a  eff=n/a
+Iload=   100.00uA  Vout=3.2854V  Iref=  5.000  Iea=   8.030  Idiv=  9.255  Idrv=    4.250  Ignd=   26.535uA  KCL=     n/a  eff=n/a
+Iload=   300.00uA  Vout=3.2851V  Iref=  5.000  Iea=   8.090  Idiv=  9.254  Idrv=    6.750  Ignd=   29.094uA  KCL=     n/a  eff=n/a
+Iload=  1000.00uA  Vout=3.2844V  Iref=  5.000  Iea=   8.300  Idiv=  9.252  Idrv=   15.500  Ignd=   38.052uA  KCL=     0.0  eff=63.28
+Iload=  3000.00uA  Vout=3.2834V  Iref=  5.000  Iea=   8.900  Idiv=  9.249  Idrv=   40.500  Ignd=   63.649uA  KCL=     0.0  eff=64.3
+Iload= 10000.00uA  Vout=3.2815V  Iref=  5.000  Iea=  11.000  Idiv=  9.244  Idrv=  128.000  Ignd=  153.244uA  KCL=     0.0  eff=64.64
+Iload= 30000.00uA  Vout=3.2783V  Iref=  5.000  Iea=  17.000  Idiv=  9.235  Idrv=  378.000  Ignd=  409.235uA  KCL=     0.0  eff=64.68
+Iload=100000.00uA  Vout=3.2721V  Iref=  5.000  Iea=  38.000  Idiv=  9.217  Idrv= 1253.000  Ignd= 1305.217uA  KCL=     0.0  eff=64.6
+Iload=300000.00uA  Vout=3.2620V  Iref=  5.000  Iea=  68.000  Idiv=  9.189  Idrv= 3753.000  Ignd= 3835.189uA  KCL=     0.0  eff=64.42
+divider hand-check at Vout=3.2901V: Vout/(R1+R2)=9.268uA vs simulated 9.268uA
+heavy-load KCL at 300mA: Iin-Iload=3835.2uA vs branch sum=3835.2uA

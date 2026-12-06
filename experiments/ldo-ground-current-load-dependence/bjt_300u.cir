@@ -1,0 +1,57 @@
+* LDO ground current vs load current — teaching behavioral model (ngspice-47)
+* run.sh fills in the load current, the drive-branch expression and the tag.
+* Not a foundry PDK model: level-1 PMOS pass device plus behavioral bias
+* branches. Every ground-current path runs through its own 0V ammeter so the
+* four contributions can be metered independently. The ngspice-47 build on
+* this machine evaluates independent DC voltage sources incorrectly, so the
+* input rail is a two-point PWL source in series with a 0V ammeter, the same
+* construction used for transient experiments in this repository.
+
+* Input supply: 0 -> 5V linear ramp in 2us, then constant
+Vpwl vraw 0 PWL(0 0 2u 5)
+Vins vraw vin 0
+
+* --- Regulation loop, identical for both architecture variants ---
+* Feedback divider off Vout: ratio 1.2/3.3 = 0.3636, total 355kohm
+R1 vout fb 226k
+R2 fb divm 129k
+Vm_div divm 0 0
+
+* 1.2V reference with a 50us soft-start ramp (keeps the loop in regulation
+* at microamp loads, where an abrupt start would rail the gate) and a
+* high-gain error amplifier with soft 0..Vin clamp plus RC compensation
+Bref vrefss 0 V={1.2*min(1,time/(50u))}
+Berr ng2 0 V={max(0,min(v(vin),v(vin)-100*(v(vrefss)-v(fb))))}
+Rdrv ng2 ng 10k
+Ccomp ng 0 100p ic=5
+
+* PMOS pass device (level 1, teaching parameters)
+.model mpp pmos (vto=-0.6 kp=40u)
+M1 vd ng vin vin mpp W=20000u L=1u
+Vsense vd vout 0
+
+* Output network and swept external load (literal current per operating point)
+Cout vout 0 10u ic=0
+Bload vout 0 I=300u
+
+* --- Ground-current branches, each with an independent ammeter ---
+* Reference branch: bandgap-like constant 5uA drawn from Vin
+Vm_ref vin nref 0
+Bref_cur nref 0 I=5u
+
+* Error-amplifier branch: 8uA standing tail plus adaptive bias
+* (0.03% of load, capped at 60uA), mimicking adaptive-bias boost
+Vm_ea vin nea 0
+Bea_cur nea 0 I={8u + min(0.0003*300u,60u)}
+
+* Pass-device drive branch: architecture-specific expression
+* cmos: 3uA driver standing current plus capped adaptive term
+* bjt : 3uA standing plus base drive Iload/beta, beta = 80
+Vm_drv vin ndrv 0
+Bdrv_cur ndrv 0 I={3u + 300u/80}
+
+.control
+  tran 0.5u 4m uic
+  wrdata bjt_300u.csv v(vout) i(Vins) i(Vsense) i(Vm_ref) i(Vm_ea) i(Vm_div) i(Vm_drv)
+.endc
+.end
