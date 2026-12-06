@@ -1,3 +1,7 @@
+# image: geek-eda:ccache
+# date_utc: 2026-12-06T18:44:34Z
+$ clang++ --version | head -1
+Ubuntu clang version 18.1.3 (1ubuntu1)
 $ clang++ -std=gnu++17 -Wall -Wextra -Wsign-conversion -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -c dpi/dpi_broken.cpp -o build/dpi-broken-clang.o
 dpi/dpi_broken.cpp:6:23: warning: implicit conversion changes signedness: 'signed char' to 'unsigned char' [-Wsign-conversion]
     6 |     unsigned char u = signed_val;  // 问题③：signed -> unsigned 隐式转换，命中 -Wsign-conversion

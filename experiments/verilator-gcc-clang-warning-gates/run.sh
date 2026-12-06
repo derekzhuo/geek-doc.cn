@@ -71,6 +71,10 @@ for v in "${VARIANTS[@]}"; do
 
         # 严格警告诊断编译（不带 -Werror：保留警告但继续，诊断文本完整落盘）
         {
+            echo "# image: ${IMAGE_NAME}"
+            echo "# date_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "\$ ${cxx} --version | head -1"
+            "$cxx" --version | head -1
             echo "\$ ${cxx} ${WARN_FLAGS} ${VERILATOR_INC} -c ${src} -o build/dpi-${v}-${tag}.o"
             "$cxx" $WARN_FLAGS $VERILATOR_INC -c "$src" -o "$obj"
             rc=$?
