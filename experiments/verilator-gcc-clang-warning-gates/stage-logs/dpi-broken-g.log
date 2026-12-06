@@ -1,0 +1,6 @@
+$ g++ -std=gnu++17 -Wall -Wextra -Wsign-conversion -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -c dpi/dpi_broken.cpp -o build/dpi-broken-g.o
+dpi/dpi_broken.cpp: In function 'int dpi_scale_byte(signed char)':
+dpi/dpi_broken.cpp:6:23: warning: conversion to 'unsigned char' from 'signed char' may change the sign of the result [-Wsign-conversion]
+    6 |     unsigned char u = signed_val;  // 问题③：signed -> unsigned 隐式转换，命中 -Wsign-conversion
+      |                       ^~~~~~~~~~
+# exit_code: 0

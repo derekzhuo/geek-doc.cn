@@ -1,0 +1,6 @@
+$ clang++ -std=gnu++17 -Wall -Wextra -Wsign-conversion -Werror -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -c dpi/dpi_broken.cpp -o build/dpi-werror-clang.o
+dpi/dpi_broken.cpp:6:23: error: implicit conversion changes signedness: 'signed char' to 'unsigned char' [-Werror,-Wsign-conversion]
+    6 |     unsigned char u = signed_val;  // 问题③：signed -> unsigned 隐式转换，命中 -Wsign-conversion
+      |                   ~   ^~~~~~~~~~
+1 error generated.
+# exit_code: 1

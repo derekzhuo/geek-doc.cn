@@ -1,0 +1,13 @@
+$ verilator --lint-only -Wall rtl/broken/warn_demo.sv
+%Warning-WIDTHTRUNC: rtl/broken/warn_demo.sv:21:25: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's VARREF 'wide_data' generates 16 bits.
+                                                  : ... note: In instance 'warn_demo'
+   21 |             narrow_data <= wide_data;   
+      |                         ^~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.020
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-UNUSEDSIGNAL: rtl/broken/warn_demo.sv:6:25: Signal is not used: 'strobe_in'
+                                                   : ... note: In instance 'warn_demo'
+    6 |     input  logic        strobe_in,       
+      |                         ^~~~~~~~~
+%Error: Exiting due to 2 warning(s)
+# exit_code: 1
