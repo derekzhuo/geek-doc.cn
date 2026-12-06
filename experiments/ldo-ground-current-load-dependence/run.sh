@@ -24,7 +24,12 @@ run_one () {
   sed -e "s#__DRV__#${drv}#g" \
       -e "s/__ILOAD__/${iload}/g" \
       -e "s/__TAG__/${tag}/g" "$TPL" > "${tag}.cir"
-  "$NGSPICE" -b "${tag}.cir" > "run-${tag}.log" 2>&1
+  (
+    echo "\$ $NGSPICE -b ${tag}.cir"
+    if "$NGSPICE" -b "${tag}.cir"; then rc=0; else rc=$?; fi
+    echo "\$ echo rc=${rc}"
+    exit "$rc"
+  ) > "run-${tag}.log" 2>&1
   echo "done ${tag}"
 }
 
