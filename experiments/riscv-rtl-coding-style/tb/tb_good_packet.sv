@@ -62,6 +62,8 @@ module tb_good_packet;
         in_data   = '0;
         out_ready = 1'b1;
         repeat (3) @(posedge clk);
+        // 在时钟下降沿释放复位，模拟 reset_sync 同步后的释放时刻，避开有效沿竞争
+        @(negedge clk);
         rst_n = 1'b1;
         @(posedge clk);
 
