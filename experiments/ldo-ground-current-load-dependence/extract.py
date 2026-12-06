@@ -10,7 +10,7 @@ The input rail is constant after 2us and the loop is settled long before the
 Load current is encoded in the file name (cmos_10u ... bjt_300m).
 
 Ignd is defined as the sum of the four metered ground-return branches. The
-input-current cross check (Iin - Iload) closes to within 0.001% at operating
+input-current cross check (Iin - Iload) closes to within 0.0002% at operating
 points above 1mA, where the level-1 PMOS conducts above threshold. At
 microamp loads the level-1 model reports no subthreshold drain current, so
 the input ammeter under-reports there; the four branch ammeters are
@@ -54,6 +54,7 @@ def main():
               "eff_pct"]
     out = []
     log_lines = [
+        "$ python3 extract.py",
         "LDO ground-current branch ledger (ngspice settled operating points, "
         "Vin=5V, Vout target 3.3V)",
         "Iref=reference branch, Iea=error-amp branch, Idiv=feedback divider, "

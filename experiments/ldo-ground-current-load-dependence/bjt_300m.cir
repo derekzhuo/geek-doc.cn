@@ -2,10 +2,10 @@
 * run.sh fills in the load current, the drive-branch expression and the tag.
 * Not a foundry PDK model: level-1 PMOS pass device plus behavioral bias
 * branches. Every ground-current path runs through its own 0V ammeter so the
-* four contributions can be metered independently. The ngspice-47 build on
-* this machine evaluates independent DC voltage sources incorrectly, so the
-* input rail is a two-point PWL source in series with a 0V ammeter, the same
-* construction used for transient experiments in this repository.
+* four contributions can be metered independently. The input rail is a
+* two-point PWL source (0 to 5V ramp in 2us) in series with a 0V ammeter so
+* the loop gets a defined startup; independent DC sources work fine in this
+* ngspice-47 build, PWL is a stimulus choice rather than a workaround.
 
 * Input supply: 0 -> 5V linear ramp in 2us, then constant
 Vpwl vraw 0 PWL(0 0 2u 5)
