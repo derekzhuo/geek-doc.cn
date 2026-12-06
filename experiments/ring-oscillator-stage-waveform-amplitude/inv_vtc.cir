@@ -1,0 +1,26 @@
+* ring oscillator stage-count comparison, tag=inv_vtc
+* level-1 teaching models, identical inverter cell and per-node load CL.
+.param VDD=3.3 CL=20f
+.model nmod nmos (level=1 vto=0.7  kp=100u gamma=0.4 phi=0.7 lambda=0.02)
+.model pmod pmos (level=1 vto=-0.7 kp=50u  gamma=0.4 phi=0.7 lambda=0.02)
+.global vdd
+Vdd vdd 0 DC {VDD}
+.subckt inv in out
+Mp out in vdd vdd pmod W=4u L=1u
+Mn out in 0   0   nmod W=2u L=1u
+.ends
+
+* DC transfer curve of one inverter, same load capacitor (open at DC)
+Vin in 0 DC 0
+X1 in out inv
+Cl out 0 {CL}
+.dc Vin 0 3.3 1m
+.control
+run
+wrdata inv_vtc.csv v(in) v(out)
+echo "vtc sweep: Vin 0 to 3.3V, 1mV grid, 3301 rows"
+echo "vectors written: v(in) v(out) -> inv_vtc.csv"
+echo "extraction target: max dc gain and 50 percent switching threshold"
+quit
+.endc
+.end

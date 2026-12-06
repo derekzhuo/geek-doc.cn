@@ -1,0 +1,24 @@
+* ring oscillator stage-count comparison, tag=inv_slew
+* level-1 teaching models, identical inverter cell and per-node load CL.
+.param VDD=3.3 CL=20f
+.model nmod nmos (level=1 vto=0.7  kp=100u gamma=0.4 phi=0.7 lambda=0.02)
+.model pmod pmos (level=1 vto=-0.7 kp=50u  gamma=0.4 phi=0.7 lambda=0.02)
+.global vdd
+Vdd vdd 0 DC {VDD}
+.subckt inv in out
+Mp out in vdd vdd pmod W=4u L=1u
+Mn out in 0   0   nmod W=2u L=1u
+.ends
+
+* single inverter driven by a 140ps edge, matching the in-ring measured slew;
+* same load as every ring node, used for slew-aware tpd characterization
+Vin in 0 PULSE(0 {VDD} 5n 140p 140p 18n 40n)
+X1 in out inv
+Cl out 0 {CL}
+.tran 10p 40n 0 10p
+.control
+run
+wrdata inv_slew.csv v(in) v(out) i(Vdd)
+quit
+.endc
+.end

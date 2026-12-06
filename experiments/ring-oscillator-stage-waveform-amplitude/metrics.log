@@ -1,0 +1,18 @@
+$ python3 extract.py
+Ring oscillator stage-count comparison (ngspice-47, level-1 teaching models,
+VDD=3.3V, identical Wp=4u/Wn=2u L=1u inverters, identical CL=20fF per node)
+sharp-step fixture (10ps input edge): tpd=0.0502ns (fall 0.0502ns, rise 0.0502ns), output rise(10-90)=0.1116ns, fall=0.1116ns
+in-ring-slew fixture (140ps input edge): tpd=0.0817ns (fall 0.0817ns, rise 0.0817ns), output rise(10-90)=0.1240ns, fall=0.1240ns
+single-inverter VTC: max DC gain |dVout/dVin|=108.74 at Vin=1.650V, switching threshold Vm=1.650V
+
+N   f(MHz)  T(ns)  tpd(ns)  T-2Ntpd(%)  swing(V) swing(%)  Vmax(V) Vmin(V)  tr(ns) tf(ns)  Iavg(uA) Ecyc(fJ) Edyn(fJ) Esc(fJ) Esc(%) startup(ns)
+3  1877.104  0.533  0.0888      0.000   3.1644   95.89  3.2325  0.0681   0.140  0.140  369.172  649.015  626.553  22.462   3.46       0.117
+5  1111.695  0.900  0.0900      0.000   3.2987   99.96  3.2994  0.0006   0.138  0.138  373.163 1107.711 1088.585  19.126   1.73       0.161
+7  793.976  1.259  0.0900      0.001   3.3000  100.00  3.3000  0.0000   0.138  0.138  372.915 1549.945 1524.595  25.350   1.64       0.200
+
+Formula check f_pred = 1/(2N*tpd), two characterization fixtures:
+  N=3: measured 1877.104MHz | step fixture 3321.445MHz (+76.95%) | slew fixture 2039.063MHz (+8.63%)
+  N=5: measured 1111.695MHz | step fixture 1992.867MHz (+79.26%) | slew fixture 1223.438MHz (+10.05%)
+  N=7: measured 793.976MHz | step fixture 1423.477MHz (+79.28%) | slew fixture 873.884MHz (+10.06%)
+
+Settling estimate 1-exp(-0.69N): N=3: 87.4%, N=5: 96.8%, N=7: 99.2%
