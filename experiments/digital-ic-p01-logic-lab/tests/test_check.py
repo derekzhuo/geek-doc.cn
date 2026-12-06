@@ -12,6 +12,7 @@ import binary_add
 import gray_reflection
 import gray_sampling
 import overflow_carry
+import parity_check
 import quantize
 import sign_extend
 import signed_codes
@@ -167,6 +168,37 @@ def test_gray_sampling():
 
     assert gray_sampling.changed_bits(
         gray_sampling.gray_encode(9), gray_sampling.gray_encode(0)) == [0, 2, 3]
+
+
+def test_parity_check():
+    # 1011001 有四个 1，偶校验位 p=0，码字 10110010
+    data = [1, 0, 1, 1, 0, 0, 1]
+    codeword = parity_check.encode_even(data)
+    assert codeword == [1, 0, 1, 1, 0, 0, 1, 0]
+    assert parity_check.xor_reduce(codeword) == 0
+
+    # 文章四算例：无翻转/单错/双错/三错的校验子依次为 0、1、0、1
+    assert parity_check.syndrome(parity_check.flip(codeword, [])) == 0
+    assert parity_check.syndrome(parity_check.flip(codeword, [2])) == 1
+    assert parity_check.syndrome(parity_check.flip(codeword, [2, 8])) == 0
+    assert parity_check.syndrome(parity_check.flip(codeword, [2, 5, 8])) == 1
+
+    # 穷举全部非零错误图样：奇数翻转必检出，偶数非零翻转必漏检
+    for pattern in range(1, 1 << len(codeword)):
+        mask = [i + 1 for i in range(len(codeword)) if pattern & (1 << i)]
+        s = parity_check.syndrome(parity_check.flip(codeword, mask))
+        if len(mask) % 2:
+            assert s == 1
+        else:
+            assert s == 0
+
+    # 自定义入口：字符串解析与位置越界保护
+    assert parity_check.parse_bits("1010") == [1, 0, 1, 0]
+    try:
+        parity_check.flip(codeword, [9])
+        raise AssertionError("越界位置应被拒绝")
+    except ValueError:
+        pass
 
 
 def main():

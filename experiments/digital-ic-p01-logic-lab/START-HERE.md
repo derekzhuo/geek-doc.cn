@@ -21,6 +21,7 @@ python3 sign_extend.py      # D006：符号位复制扩展，以及负数补 0 �
 python3 overflow_carry.py   # D007：进位 C 和溢出 V 的四种组合，一次看清
 python3 bcd_decimal.py      # D008：BCD 编码、非法码组拒绝与加法 +6 校正
 python3 gray_reflection.py  # D009：格雷码反射构造，相邻汉明距离恒为 1 的断言与翻转对照
+python3 parity_check.py     # D012：偶校验四算例与 256 种错误图样穷举
 ```
 
 每个脚本无参运行就会打印内置算例的完整推导，输出里的结论可以直接和文章正文对照。
