@@ -1,0 +1,38 @@
+$ for f in /tmp/vg-strict-obj/*.cpp; do clang++ -std=gnu++17 -Wall -Wextra -Wsign-conversion <verilator includes> -c "$f"; done
+In file included from /tmp/vg-strict-obj/Vwarn_demo.cpp:4:
+In file included from /tmp/vg-strict-obj/Vwarn_demo__pch.h:21:
+In file included from /usr/share/verilator/include/verilated.h:942:
+/usr/share/verilator/include/verilated_types.h:163:53: warning: unused parameter 'p' [-Wunused-parameter]
+  163 | inline std::string VL_TO_STRING(const VlProcessRef& p) { return std::string("process"); }
+      |                                                     ^
+/usr/share/verilator/include/verilated_types.h:310:34: warning: operand of ? changes signedness: 'int' to 'uint64_t' (aka 'unsigned long') [-Wsign-conversion]
+  310 |     size_t operator()() { return VL_MASK_I(31) & vl_rand64(); }
+      |                                  ^~~~~~~~~~~~~ ~
+/usr/share/verilator/include/verilatedos.h:470:97: note: expanded from macro 'VL_MASK_I'
+  470 | #define VL_MASK_I(nbits) (((nbits) & VL_SIZEBITS_I) ? ((1U << ((nbits) & VL_SIZEBITS_I)) - 1) : ~0)
+      |                                                                                                 ^~
+In file included from /tmp/vg-strict-obj/Vwarn_demo.cpp:4:
+In file included from /tmp/vg-strict-obj/Vwarn_demo__pch.h:21:
+In file included from /usr/share/verilator/include/verilated.h:942:
+/usr/share/verilator/include/verilated_types.h:1452:73: warning: implicit conversion changes signedness: 'int' to 'const unsigned int' [-Wsign-conversion]
+ 1452 |             if (with_func(i, m_storage[i])) return VlQueue<IData>::cons(i);
+      |                                                    ~~~~~~~              ^
+/usr/share/verilator/include/verilated_types.h:1587:28: warning: unused parameter 'copied' [-Wunused-parameter]
+ 1587 |     VlClass(const VlClass& copied) {}
+      |                            ^
+/usr/share/verilator/include/verilated_types.h:1741:43: warning: unused parameter 'in' [-Wunused-parameter]
+ 1741 | static inline bool VL_CAST_DYNAMIC(VlNull in, VlClassRef<T>& outr) {
+      |                                           ^
+In file included from /tmp/vg-strict-obj/Vwarn_demo.cpp:4:
+In file included from /tmp/vg-strict-obj/Vwarn_demo__pch.h:21:
+In file included from /usr/share/verilator/include/verilated.h:947:
+/usr/share/verilator/include/verilated_funcs.h:234:62: warning: implicit conversion changes signedness: 'int32_t' (aka 'int') to 'IData' (aka 'unsigned int') [-Wsign-conversion]
+  234 | static inline IData VL_RTOI_I_D(double lhs) VL_PURE { return static_cast<int32_t>(VL_TRUNC(lhs)); }
+      |                                                       ~~~~~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/share/verilator/include/verilated_funcs.h:330:55: warning: implicit conversion changes signedness: 'int' to 'unsigned long' [-Wsign-conversion]
+  330 |     return static_cast<WDataOutP>(std::memset(owp, 0, words * sizeof(EData)));
+      |                                                       ^~~~~ ~
+/usr/share/verilator/include/verilated_funcs.h:334:58: warning: implicit conversion changes signedness: 'int' to 'unsigned long' [-Wsign-conversion]
+  334 |     return static_cast<WDataOutP>(std::memset(owp, 0xff, words * sizeof(EData)));
+...（完整诊断由 strict-global-demo.sh 重新生成，此处仅保留头部样本与计数尾行）...
+# clang_warning_count: 1427

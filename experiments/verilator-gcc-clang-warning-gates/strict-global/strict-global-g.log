@@ -1,0 +1,38 @@
+$ for f in /tmp/vg-strict-obj/*.cpp; do g++ -std=gnu++17 -Wall -Wextra -Wsign-conversion <verilator includes> -c "$f"; done
+In file included from /usr/share/verilator/include/verilated.h:942,
+                 from /tmp/vg-strict-obj/Vwarn_demo__pch.h:21,
+                 from /tmp/vg-strict-obj/Vwarn_demo.cpp:4:
+/usr/share/verilator/include/verilated_types.h: In function 'std::string VL_TO_STRING(const VlProcessRef&)':
+/usr/share/verilator/include/verilated_types.h:163:53: warning: unused parameter 'p' [-Wunused-parameter]
+  163 | inline std::string VL_TO_STRING(const VlProcessRef& p) { return std::string("process"); }
+      |                                 ~~~~~~~~~~~~~~~~~~~~^
+In file included from /usr/share/verilator/include/verilated.h:42:
+/usr/share/verilator/include/verilated_types.h: In member function 'size_t VlURNG::operator()()':
+/usr/share/verilator/include/verilatedos.h:470:97: warning: unsigned conversion from 'int' to 'unsigned int' changes value from '-1' to '4294967295' [-Wsign-conversion]
+  470 | #define VL_MASK_I(nbits) (((nbits) & VL_SIZEBITS_I) ? ((1U << ((nbits) & VL_SIZEBITS_I)) - 1) : ~0)
+      |                                                                                                 ^~
+/usr/share/verilator/include/verilated_types.h:310:34: note: in expansion of macro 'VL_MASK_I'
+  310 |     size_t operator()() { return VL_MASK_I(31) & vl_rand64(); }
+      |                                  ^~~~~~~~~
+/usr/share/verilator/include/verilated_types.h: In copy constructor 'VlClass::VlClass(const VlClass&)':
+/usr/share/verilator/include/verilated_types.h:1587:28: warning: unused parameter 'copied' [-Wunused-parameter]
+ 1587 |     VlClass(const VlClass& copied) {}
+      |             ~~~~~~~~~~~~~~~^~~~~~
+In file included from /usr/share/verilator/include/verilated.h:947:
+/usr/share/verilator/include/verilated_funcs.h: In function 'IData VL_RTOI_I_D(double)':
+/usr/share/verilator/include/verilated_funcs.h:234:62: warning: conversion to 'IData' {aka 'unsigned int'} from 'int32_t' {aka 'int'} may change the sign of the result [-Wsign-conversion]
+  234 | static inline IData VL_RTOI_I_D(double lhs) VL_PURE { return static_cast<int32_t>(VL_TRUNC(lhs)); }
+      |                                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/share/verilator/include/verilated_funcs.h: In function 'WData* VL_MEMSET_ZERO_W(WDataOutP, int)':
+/usr/share/verilator/include/verilated_funcs.h:330:55: warning: conversion to 'long unsigned int' from 'int' may change the sign of the result [-Wsign-conversion]
+  330 |     return static_cast<WDataOutP>(std::memset(owp, 0, words * sizeof(EData)));
+      |                                                       ^~~~~
+/usr/share/verilator/include/verilated_funcs.h: In function 'WData* VL_MEMSET_ONES_W(WDataOutP, int)':
+/usr/share/verilator/include/verilated_funcs.h:334:58: warning: conversion to 'long unsigned int' from 'int' may change the sign of the result [-Wsign-conversion]
+  334 |     return static_cast<WDataOutP>(std::memset(owp, 0xff, words * sizeof(EData)));
+      |                                                          ^~~~~
+/usr/share/verilator/include/verilated_funcs.h: In function 'WData* VL_MEMCPY_W(WDataOutP, WDataInP, int)':
+/usr/share/verilator/include/verilated_funcs.h:338:57: warning: conversion to 'long unsigned int' from 'int' may change the sign of the result [-Wsign-conversion]
+  338 |     return static_cast<WDataOutP>(std::memcpy(owp, iwp, words * sizeof(EData)));
+...（完整诊断由 strict-global-demo.sh 重新生成，此处仅保留头部样本与计数尾行）...
+# g_warning_count: 1523

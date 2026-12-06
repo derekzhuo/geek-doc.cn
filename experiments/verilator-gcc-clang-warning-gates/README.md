@@ -26,11 +26,13 @@
 - `stage-logs/`：分层原始日志（环境块、lint、DPI 严格编译、-Werror 门禁、模型构建与仿真）。
 - `matrix.tsv`：issue 类别 × 两层诊断 × 两个编译器的诊断矩阵。
 - `run1.log`：整条流水线的完整回放记录。
+- `strict-global-demo.sh`：对照实验，把严格警告集全局灌给 Verilator 生成模型，统计框架头噪声规模。
+- `strict-global/`：对照实验两个编译器的诊断节选（命令头、框架头警告样本与计数尾行）；完整输出由 `strict-global-demo.sh` 重新生成。
 
 ## 两层诊断与一个工程取舍
 
 - 层 1 用 `verilator --lint-only -Wall` 单独记录 elaboration 诊断，这一层与 GCC/Clang 无关。
-- 层 2 把手写 DPI 单元单独用 `-std=gnu++17 -Wall -Wextra -Wsign-conversion` 编成 `.o`，再作为预编译对象交给 Verilator 链接。实测把严格选项全局灌给 Verilator 生成模型时，框架头文件（`verilated.h`、`verilated_funcs.h` 等）在两个编译器下都会产生 600 条以上噪声警告，淹没手写代码的真实问题；因此严格门禁只对手写 TU 生效，生成模型沿用 Verilator 自带的精选警告集。代码生成步骤加 `-Wno-fatal`，保证层 1 已记录的 RTL 警告不会阻断层 2 的 C++ 诊断采集。
+- 层 2 把手写 DPI 单元单独用 `-std=gnu++17 -Wall -Wextra -Wsign-conversion` 编成 `.o`，再作为预编译对象交给 Verilator 链接。把严格选项全局灌给 Verilator 生成模型的对照实验由 `strict-global-demo.sh` 复现：对 clean 变体生成的全部 C++ 翻译单元统一加严格选项，框架头文件（`verilated.h`、`verilated_funcs.h` 等）在 g++ 下产生 1523 条、clang++ 下产生 1427 条警告（诊断节选与计数见 `strict-global/`），手写代码里那一条真正的符号转换被淹没；因此严格门禁只对手写 TU 生效，生成模型沿用 Verilator 自带的精选警告集。代码生成步骤加 `-Wno-fatal`，保证层 1 已记录的 RTL 警告不会阻断层 2 的 C++ 诊断采集。
 - 对问题③额外跑一次 `-Werror` 门禁编译，验证同一警告在 CI 中可以升级为非零退出。
 
 ## 一条命令复现
@@ -43,6 +45,14 @@ docker run --rm -v "$PWD":/work -w /work \
 ```
 
 跑完查看 `matrix.tsv` 与 `stage-logs/`，断言全过时末行为 `VERIFY ALL-OK`。单独重放断言用 `docker run --rm -v "$PWD":/work -w /work geek-eda:ccache bash verify.sh`。
+
+框架头噪声对照实验单独跑：
+
+```bash
+docker run --rm -v "$PWD":/work -w /work geek-eda:ccache bash strict-global-demo.sh
+```
+
+脚本对 clean 变体的全部生成翻译单元统一施加 `-Wall -Wextra -Wsign-conversion`，逐编译器把完整诊断写入 `strict-global/`，末行计数即正文引用的 g++ 1523 条、clang++ 1427 条。
 
 ## 实测结果摘要
 
