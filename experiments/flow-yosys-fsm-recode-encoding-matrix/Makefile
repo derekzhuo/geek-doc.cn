@@ -1,9 +1,12 @@
-.PHONY: all flow metrics gate sim plot clean
+.PHONY: all flow noproc metrics gate sim plot clean
 
 all: flow metrics sim
 
 flow:
 	bash run-flow.sh
+
+noproc:
+	bash run-noproc.sh
 
 metrics:
 	bash run-metrics.sh

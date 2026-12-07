@@ -20,6 +20,7 @@
 ### 识别与重编码（run-flow.sh）
 
 - 标准两段式写法被 `fsm_detect` 命中（`Found FSM state register`），`fsm_extract` 提取出 6 个状态码，生成一个 `$fsm` 单元格。
+- 漏掉 `proc` 时 `fsm_detect/fsm_extract` 不报错、只静默空转（无 `Found/Extracting FSM`）；`Ignoring module ... contains processes` 告警其实由 `opt` 发出，见 `run-noproc.sh` 对照。
 - `fsm_recode -encoding binary`：原状态码本就是紧凑二进制，日志打印 `existing encoding is already a packed binary encoding`，encfile 为空（恒等重编码），`$fsm.STATE_BITS=3`。
 - `fsm_recode -encoding one-hot`：令牌必须写连字符 `one-hot`（写成 `onehot` 直接报 `FSM encoding 'onehot' is not supported`）；encfile 给出 6 位独热映射（`000→-----1` 等），`STATE_BITS=6`。
 - 显式 `fsm_encoding="one-hot"` 属性优先于命令行：即使命令请求 `-encoding binary`，recode 仍按 one-hot 出映射，`STATE_BITS=6`。
@@ -45,6 +46,8 @@ binary 省下 3 个触发器，却要付出次态编码与状态译码组合逻�
 ```bash
 # 识别/重编码/encfile/识别边界（证据日志 run1）
 docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-flow.sh
+# 漏 proc 的静默空转与 opt 告警对照（证据日志 run4）
+docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-noproc.sh
 # 四写法 synth -flatten 资源对照（证据日志 run2）
 docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-metrics.sh
 # 门级网表生成 + 256 拍等价回归（证据日志 run3）
