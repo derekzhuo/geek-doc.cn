@@ -24,7 +24,7 @@ python3 parse_vcd.py build/full.vcd build/dut.vcd build/single.vcd results \
     2>&1 | tee results/parse.log
 
 {
-    echo "# 三档 dump 范围实测汇总（$(date +%F)）"
+    echo "# 三档 dump 范围实测汇总"
     for c in full dut single; do
         grep -E 'VAR_COUNT|BYTE_SIZE' "results/metrics_${c}.log" | tr '\n' ' '
         echo

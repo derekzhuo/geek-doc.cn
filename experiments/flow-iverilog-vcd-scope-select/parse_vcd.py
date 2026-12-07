@@ -183,7 +183,8 @@ def main(vcd_paths, results_dir):
             else:
                 print(f"PASS {reg} final={got} matches simulation reference")
 
-        print(f"SCOPES case={case} paths={sorted(parsed['paths'])}")
+        for p in sorted(parsed["paths"]):
+            print(f"SCOPE case={case} path={p}")
 
     print(f"SUMMARY failures={failures}")
     if failures:
