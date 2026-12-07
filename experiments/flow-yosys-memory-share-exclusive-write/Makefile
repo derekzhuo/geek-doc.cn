@@ -1,4 +1,4 @@
-.PHONY: run flow sim arb clean
+.PHONY: run flow sim arb winner clean
 
 run: sim
 
@@ -10,6 +10,9 @@ sim:
 
 arb:
 	bash run-arbitration.sh
+
+winner:
+	bash run-winner.sh
 
 clean:
 	rm -f netlist_*.v *.vvp merged_debug.v

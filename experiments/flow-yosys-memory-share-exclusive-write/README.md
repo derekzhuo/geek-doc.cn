@@ -24,9 +24,10 @@
 `run-sim.sh` 先导出三份可仿真网表（互斥设计跳过/经过 share 的两份、冲突设计经过 share 的一份，经 `memory_collect` 降级后用 yosys 自带 simlib 配合 iverilog 12.0 仿真）：
 
 - 互斥设计三向对照（RTL vs 无 share 网表 vs share 网表）：8192 个覆盖 sel/we/addr/数据全组合的周期加 8 个写后读回点，三路逐拍一致，`EXCL EXHAUSTIVE PASS`。
-- 冲突设计双向对照：4096 周期中 512 个两口同时写的周期全部失配——iverilog 按 Verilog 非阻塞赋值的源序让后写的 B 口生效，而 share 合并出的硬件写口用 `_07_ = we_a ? d_a : d_b` 给 A 口优先级；使能则是 `we_a | we_b`。定向双写用例 4/4 复现同一分歧。
+- 冲突设计双向对照：4096 周期含 1024 个两口同时写的双写周期，其中 512 个失配（占总周期八分之一）。share 合并出的硬件写口用 `_07_ = we_a ? d_a : d_b` 恒定给 A 口优先级、使能取 `we_a | we_b`；而 iverilog 对同一内存的双非阻塞写没有稳定赢家。
+- 纯 RTL 胜负探针（`run-winner.sh`，`tb_winner.v`）：1024 个双写周期里 iverilog 让 A、B 各生效 512 次，固定同地址连续双写时生效方按 A、B、A、B 逐拍交替。硬件恒定选 A，故仅当仿真轮到 B 赢的 512 拍失配；定向用例 4/4 落 B 只是进入相位的巧合，并非 B 口有确定性特权。
 
-结论：`memory_share` 合并只看地址与结构，不检查写条件是否真互斥；同周期双写在 Verilog 里本就属于进程顺序未定义的竞态，综合器按端口 0 优先静默仲裁。要保证仿真与硬件一致，写使能必须在 RTL 层面做成互斥。
+结论：`memory_share` 合并只看地址与结构，不检查写条件是否真互斥；同周期双写在 Verilog 里本就属于进程顺序未定义的竞态，仿真器结果随调度历史漂移、综合器按端口 0 恒定优先，二者分歧无法靠调工具消除。要保证仿真与硬件一致，写使能必须在 RTL 层面做成互斥。
 
 ## 复现
 
@@ -39,4 +40,6 @@ docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-flow.sh
 docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-sim.sh
 # 只看合并后的仲裁 mux
 docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-arbitration.sh
+# 纯 RTL 探针：双写胜负分布与连续双写相位
+docker run --rm -v "$PWD":/work -w /work geek-eda:0.4-flow bash run-winner.sh
 ```
