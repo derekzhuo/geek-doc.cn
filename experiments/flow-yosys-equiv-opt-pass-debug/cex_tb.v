@@ -1,4 +1,4 @@
-// 反例演示：同一激励下，加法累加器与被改成减法的版本从第 2 拍发散
+// 反例演示：同一激励下，加法累加器与被改成减法的版本从第 1 个使能周期即发散
 module acc_good (
     input wire clk, input wire rst_n, input wire en,
     input wire [7:0] din, output reg [7:0] sum
