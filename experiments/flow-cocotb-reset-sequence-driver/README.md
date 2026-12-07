@@ -7,7 +7,7 @@ cocotb 2.1 复位时序与驱动-采样事件顺序最小实验：DUT 是一个�
 | 用例 | 写法 | 结果 |
 |---|---|---|
 | `test_golden_three_phase` | 复位保持两个周期 -> 下降沿撤销复位 -> 下降沿驱动 `en` -> 下个上升沿后 1ns 采样 | PASS，count 逐拍 1/2/3/4 |
-| `test_early_reset_release_sees_x` | 复位脉冲夹在两个上升沿之间（11ns 拉低、13ns 释放），不覆盖任何 `posedge` | 断言失败：全新仿真会话中 count 保持 `XXXX`，同步复位等于没复位 |
+| `test_early_reset_release_sees_x` | 复位脉冲夹在两个上升沿之间（沿后 1ns 拉低、保持 2ns 释放；全新会话里即 1ns→3ns），不覆盖任何 `posedge` | 断言失败：全新仿真会话中 count 保持 `XXXX`，同步复位等于没复位 |
 | `test_same_edge_drive_race` | `RisingEdge` 返回的同一拍立刻驱动 `en`，沿后 1ns 探测 | 断言失败：本拍 RTL 采样到的仍是旧值，count=0（期望 1），激励晚一拍生效 |
 
 两个阴性对照用 `@cocotb.test(expect_fail=True)` 标记，默认回归保持全绿，失败堆栈仍完整打印。设置环境变量 `RAW_FAIL=1` 可关闭该标记，让两个反例以真实 `FAIL` 收口（make 退出码 2）。

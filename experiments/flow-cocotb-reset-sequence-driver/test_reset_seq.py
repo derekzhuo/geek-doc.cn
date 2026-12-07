@@ -63,8 +63,8 @@ async def test_early_reset_release_sees_x(dut):
     await start_clock(dut)
     dut.en.value = 0
     await RisingEdge(dut.clk)
-    # 在两个上升沿之间插一个 2ns 的复位脉冲（11ns 拉低、13ns 释放），
-    # 脉冲不覆盖任何 posedge：对同步复位来说等于没复位
+    # 在两个上升沿之间插一个 2ns 的复位脉冲（沿后 1ns 拉低、保持 2ns 释放；
+    # 全新会话里落在 1ns->3ns），脉冲不覆盖任何 posedge：同步复位等于没复位
     await Timer(1, unit="ns")
     dut.rst_n.value = 0
     await Timer(2, unit="ns")
