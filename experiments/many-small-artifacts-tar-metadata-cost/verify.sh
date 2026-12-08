@@ -45,10 +45,21 @@ ge "many overhead dwarfs few overhead (>=100x)" "$(( $(field few overhead_bytes)
 check "grouped archive size equals few-file archive" "$(field few tar_bytes)" "$(field many-grouped-tar tar_bytes)"
 check "grouped overhead equals few overhead" "$(field few overhead_bytes)" "$(field many-grouped-tar overhead_bytes)"
 
-# Functional safety: round trip preserves every file, copy preserves count
-check "tar round-trip integrity" "ok" "$(field many-plain-tar integrity)"
+# Functional safety: plain tar round trip preserves every file, copy preserves count
+check "plain tar round-trip integrity" "ok" "$(field many-plain-tar integrity)"
 copied=$(grep -o 'copied_files=[0-9]*' run-stdout.log | head -1 | cut -d= -f2)
 check "recursive copy preserved all files" "4096" "$copied"
+
+# Grouped path must be genuinely reversible: extract bundles, split per the
+# manifest sidecar, and independently checksum every reconstructed file.
+check "grouped reconstruction integrity" "ok" "$(field many-grouped-tar integrity)"
+reconstructed=$(grep -o 'reconstructed=[0-9]*' run-stdout.log | head -1 | cut -d= -f2)
+check "grouped reconstruction file count" "4096" "$reconstructed"
+if grep -q 'grp_integrity=ok' run-stdout.log; then
+    echo "PASS: grouped integrity marker present (grp_integrity=ok)"; pass=$((pass + 1))
+else
+    echo "FAIL: grouped grp_integrity marker missing"; fail=$((fail + 1))
+fi
 
 # Timing fields are populated positive integers (illustration only, not ordered)
 for c in copy_ms tar_create_ms tar_extract_ms; do
