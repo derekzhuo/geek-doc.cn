@@ -1,6 +1,6 @@
 # Verilator 可复现构建：构建目录绝对路径是怎样泄漏进产物的，又在哪一层修掉（reproducible-verilator-build-path-prefix）
 
-**对应教程**：<https://geek-doc.cn/eda/flow/reproducible-verilator-build-path-prefix.html>
+**对应教程**：<https://geek-doc.cn/eda/flow-reproducible-verilator-build-path-prefix.html>
 
 同一份 RTL 与 C++ 仿真程序，在两个不同的绝对目录里各构建一次，比较生成文件与最终 ELF 的哈希，回答两个问题：构建目录的绝对路径会从哪里泄漏进产物？为什么单靠编译器的路径映射参数修不干净？
 
