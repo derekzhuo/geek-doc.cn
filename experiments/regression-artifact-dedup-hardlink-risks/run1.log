@@ -1,0 +1,30 @@
+== environment ==
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+Linux 6.5.11-linuxkit x86_64
+copies=8 unit_bytes=1048576
+
+source sha256=4e29ad18ab9f42d7c233500771a39d7c852b200baf328fd00fbbe3fecea1eb56
+
+== scheme 1: independent copies ==
+MARK copy unique_inodes=8 write_ms=39
+MARK copy real_bytes=8425472 apparent_bytes=8388608
+
+== scheme 2: content-addressed hardlinks ==
+MARK hardlink unique_inodes=1 link_count=9 write_ms=34
+MARK hardlink real_bytes=1089536 apparent_bytes=1048576
+
+== scheme 3: read-only content store ==
+MARK readonly unique_inodes=1 real_bytes=1089536 perm=444
+
+== hazard A: in-place overwrite through one alias ==
+MARK inplace overwrite_rc=0 polluted_aliases=8 untouched_aliases=0
+
+== hazard B: read-only store rejects in-place write ==
+MARK readonly overwrite_rc=1 polluted_aliases=0
+bash: line 1: $WORK/tree-readonly/worker3/artifact.bin: Permission denied
+
+== safe path: temp file + atomic rename ==
+MARK rename old_inode=692615 new_inode=692630 inode_switched=yes
+MARK rename changed_aliases=1 untouched_aliases=7 store_link_count=8
+
+wrote matrix.tsv

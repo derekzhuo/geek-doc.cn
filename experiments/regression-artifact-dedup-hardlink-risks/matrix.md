@@ -1,0 +1,23 @@
+| 指标 | 数值 |
+|---|---|
+| copies_n | 8 |
+| unit_bytes | 1048576 |
+| copy_unique_inodes | 8 |
+| hardlink_unique_inodes | 1 |
+| readonly_unique_inodes | 1 |
+| copy_real_bytes | 8425472 |
+| hardlink_real_bytes | 1089536 |
+| readonly_real_bytes | 1089536 |
+| copy_apparent_bytes | 8388608 |
+| hardlink_apparent_bytes | 1048576 |
+| hardlink_link_count | 9 |
+| readonly_perm | 444 |
+| inplace_overwrite_rc | 0 |
+| inplace_polluted_aliases | 8 |
+| inplace_untouched_aliases | 0 |
+| readonly_overwrite_rc | 1 |
+| readonly_polluted_aliases | 0 |
+| rename_inode_switched | yes |
+| rename_changed_aliases | 1 |
+| rename_untouched_aliases | 7 |
+| rename_store_link_count | 8 |
