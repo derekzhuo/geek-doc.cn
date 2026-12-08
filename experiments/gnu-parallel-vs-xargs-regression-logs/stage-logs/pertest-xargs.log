@@ -1,0 +1,24 @@
+$ printf '%s\n' t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout | xargs -P4 -I{} bash -c 'bash tests/$1.sh >work/pertest-xargs/$1.log 2>&1' _ {}
+# outer_exit_code: 123
+$ find work/pertest-xargs -type f | sort
+work/pertest-xargs/t01_alpha.log
+work/pertest-xargs/t02_bravo.log
+work/pertest-xargs/t03_charlie.log
+work/pertest-xargs/t04_delta.log
+work/pertest-xargs/t05_echo.log
+work/pertest-xargs/t06_foxtrot.log
+work/pertest-xargs/t07_golf.log
+work/pertest-xargs/t08_hotel.log
+work/pertest-xargs/t09_fail.log
+work/pertest-xargs/t10_timeout.log
+$ for f in work/pertest-xargs/*.log; do b=$(basename "$f" .log); echo "$f own=$(grep -c MARK $f) foreign=$(awk -v name="$b" "\$2 != name { n++ } END { print n+0 }" "$f")"; done
+work/pertest-xargs/t01_alpha.log own=3 foreign=0
+work/pertest-xargs/t02_bravo.log own=3 foreign=0
+work/pertest-xargs/t03_charlie.log own=3 foreign=0
+work/pertest-xargs/t04_delta.log own=3 foreign=0
+work/pertest-xargs/t05_echo.log own=3 foreign=0
+work/pertest-xargs/t06_foxtrot.log own=3 foreign=0
+work/pertest-xargs/t07_golf.log own=3 foreign=0
+work/pertest-xargs/t08_hotel.log own=3 foreign=0
+work/pertest-xargs/t09_fail.log own=3 foreign=0
+work/pertest-xargs/t10_timeout.log own=2 foreign=0

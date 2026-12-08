@@ -1,0 +1,38 @@
+PASS xargs 混合批外层退出码为 123
+PASS xargs 逐测试重定向批外层退出码仍为 123
+PASS xargs 全成功批外层退出码为 0
+PASS parallel 混合批外层退出码等于失败作业数 2
+PASS parallel --resume-failed 外层退出码为 2（两个失败作业仍失败）
+PASS parallel 全成功批外层退出码为 0
+PASS xargs 共享终端输出存在交错（marker 切换次数 >= 5，实测 27）
+PASS parallel 默认 --group 输出为 10 个连续作业块、无交错（实测 10）
+PASS joblog 首次运行记录 10 个作业行（实测 10）
+PASS joblog 中 t09_fail 的 Exitval 为 3
+PASS joblog 中 t10_timeout 的 Exitval 为 124
+PASS joblog 中 8 个成功用例 Exitval 全为 0（实测 8）
+PASS t10_timeout JobRuntime <= 4s（timeout 2s 生效，未等满 10s）
+PASS 所有作业 Signal 列为 0（正常退出/超时杀死均无信号终止记录）
+PASS resume 后 joblog 共 12 个作业行（10 首跑 + 2 重跑，实测 12）
+PASS resume 追加块只含 t09_fail 与 t10_timeout（实测 t09_fail,t10_timeout）
+PASS RUN_TRACE 中成功用例 t01_alpha 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t02_bravo 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t03_charlie 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t04_delta 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t05_echo 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t06_foxtrot 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t07_golf 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t08_hotel 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中失败用例 t09_fail 执行 2 次（首跑+resume，实测 2）
+PASS RUN_TRACE 中失败用例 t10_timeout 执行 2 次（首跑+resume，实测 2）
+PASS parallel --results 落 8 个 stdout 文件（实测 8）
+PASS parallel --results 落 8 个 stderr 文件（实测 8）
+PASS xargs shell 重定向 10 个逐测试日志且零串扰（foreign=0 行数 10）
+PASS xargs 混合批输出保留 t10 的 124 证据行
+PASS xargs --help 无 joblog/resume/results 内建能力（命中 0）
+PASS parallel 运行证据含 --joblog 产物
+PASS parallel 运行证据含 --resume-failed 追加块
+PASS 全成功批 xargs 输出含 8 个用例标记（去重后 8 个）
+PASS 全成功批 parallel 输出含 8 个用例标记（去重后 8 个）
+PASS matrix.tsv 含表头 + 8 个对照维度共 9 行（实测 9）
+PASS matrix.tsv 无空单元格
+VERIFY ALL-OK

@@ -1,0 +1,32 @@
+$ printf '%s\n' t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout | xargs -P4 -I{} bash tests/{}.sh
+# outer_exit_code: 123
+# --- combined stdout+stderr; MARK lines of different cases interleave ---
+MARK t01_alpha stdout line1 start
+MARK t02_bravo stdout line1 start
+MARK t03_charlie stdout line1 start
+MARK t04_delta stdout line1 start
+MARK t03_charlie stderr line2
+MARK t01_alpha stderr line2
+MARK t02_bravo stderr line2
+MARK t01_alpha stdout line3 done
+MARK t05_echo stdout line1 start
+MARK t03_charlie stdout line3 done
+MARK t06_foxtrot stdout line1 start
+MARK t04_delta stderr line2
+MARK t02_bravo stdout line3 done
+MARK t07_golf stdout line1 start
+MARK t04_delta stdout line3 done
+MARK t08_hotel stdout line1 start
+MARK t05_echo stderr line2
+MARK t07_golf stderr line2
+MARK t06_foxtrot stderr line2
+MARK t05_echo stdout line3 done
+MARK t09_fail stdout line1 before assertion
+MARK t06_foxtrot stdout line3 done
+MARK t10_timeout stdout line1 entering long sleep
+MARK t08_hotel stderr line2
+MARK t07_golf stdout line3 done
+MARK t09_fail stderr line2 assertion failed
+MARK t09_fail stdout line3 exiting 3
+MARK t08_hotel stdout line3 done
+MARK t10_timeout timeout returned rc=124

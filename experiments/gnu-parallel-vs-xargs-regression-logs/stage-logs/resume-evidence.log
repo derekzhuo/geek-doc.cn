@@ -1,0 +1,33 @@
+$ parallel -j4 --resume-failed --joblog work/joblog-run1.tsv bash tests/{}.sh ::: t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout
+# outer_exit_code: 2
+# --- second run stdout: only rerun jobs print anything ---
+MARK t09_fail stdout line1 before assertion
+MARK t09_fail stdout line3 exiting 3
+MARK t09_fail stderr line2 assertion failed
+MARK t10_timeout stdout line1 entering long sleep
+MARK t10_timeout timeout returned rc=124
+# --- joblog after resume (new block appended for rerun jobs only) ---
+Seq	Host	Starttime	JobRuntime	Send	Receive	Exitval	Signal	Command
+1	:	1796751325.622	     0.513	0	67	0	0	bash tests/t01_alpha.sh
+3	:	1796751325.628	     0.612	0	71	0	0	bash tests/t03_charlie.sh
+2	:	1796751325.625	     0.813	0	67	0	0	bash tests/t02_bravo.sh
+4	:	1796751325.631	     0.914	0	67	0	0	bash tests/t04_delta.sh
+5	:	1796751326.142	     0.914	0	65	0	0	bash tests/t05_echo.sh
+6	:	1796751326.247	     0.917	0	71	0	0	bash tests/t06_foxtrot.sh
+7	:	1796751326.444	     0.914	0	65	0	0	bash tests/t07_golf.sh
+9	:	1796751327.063	     0.312	0	81	3	0	bash tests/t09_fail.sh
+8	:	1796751326.550	     1.016	0	67	0	0	bash tests/t08_hotel.sh
+10	:	1796751327.170	     2.014	0	91	124	0	bash tests/t10_timeout.sh
+9	:	1796751329.336	     0.311	0	81	3	0	bash tests/t09_fail.sh
+10	:	1796751329.339	     2.013	0	91	124	0	bash tests/t10_timeout.sh
+$ cut -f1 work/trace-parallel.tsv | sort | uniq -c   # per-case execution count across both runs
+      1 t01_alpha
+      1 t02_bravo
+      1 t03_charlie
+      1 t04_delta
+      1 t05_echo
+      1 t06_foxtrot
+      1 t07_golf
+      1 t08_hotel
+      2 t09_fail
+      2 t10_timeout

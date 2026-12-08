@@ -1,0 +1,142 @@
+$ bash run.sh   # inside container, fixed parallelism -P4 / -j4
+$ command -v parallel || (apt-get -qq update && apt-get install -y -qq parallel)
+debconf: delaying package configuration, since apt-utils is not installed
+Selecting previously unselected package ucf.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 38509 files and directories currently installed.)
+Preparing to unpack .../ucf_3.0043+nmu1_all.deb ...
+Moving old data out of the way
+Unpacking ucf (3.0043+nmu1) ...
+Selecting previously unselected package xz-utils.
+Preparing to unpack .../xz-utils_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb ...
+Unpacking xz-utils (5.6.1+really5.4.5-1ubuntu0.4) ...
+Selecting previously unselected package sysstat.
+Preparing to unpack .../sysstat_12.6.1-2_amd64.deb ...
+Unpacking sysstat (12.6.1-2) ...
+Selecting previously unselected package parallel.
+Preparing to unpack .../parallel_20231122+ds-1_all.deb ...
+Adding 'diversion of /usr/bin/parallel to /usr/bin/parallel.moreutils by parallel'
+Adding 'diversion of /usr/share/man/man1/parallel.1.gz to /usr/share/man/man1/parallel.moreutils.1.gz by parallel'
+Unpacking parallel (20231122+ds-1) ...
+Setting up xz-utils (5.6.1+really5.4.5-1ubuntu0.4) ...
+update-alternatives: using /usr/bin/xz to provide /usr/bin/lzma (lzma) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzma.1.gz because associated file /usr/share/man/man1/xz.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/unlzma.1.gz because associated file /usr/share/man/man1/unxz.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzcat.1.gz because associated file /usr/share/man/man1/xzcat.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzmore.1.gz because associated file /usr/share/man/man1/xzmore.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzless.1.gz because associated file /usr/share/man/man1/xzless.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzdiff.1.gz because associated file /usr/share/man/man1/xzdiff.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzcmp.1.gz because associated file /usr/share/man/man1/xzcmp.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzgrep.1.gz because associated file /usr/share/man/man1/xzgrep.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzegrep.1.gz because associated file /usr/share/man/man1/xzegrep.1.gz (of link group lzma) doesn't exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzfgrep.1.gz because associated file /usr/share/man/man1/xzfgrep.1.gz (of link group lzma) doesn't exist
+Setting up ucf (3.0043+nmu1) ...
+Setting up sysstat (12.6.1-2) ...
+
+Creating config file /etc/default/sysstat with new version
+update-alternatives: using /usr/bin/sar.sysstat to provide /usr/bin/sar (sar) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/sar.1.gz because associated file /usr/share/man/man1/sar.sysstat.1.gz (of link group sar) doesn't exist
+Created symlink /etc/systemd/system/sysstat.service.wants/sysstat-collect.timer → /usr/lib/systemd/system/sysstat-collect.timer.
+Created symlink /etc/systemd/system/sysstat.service.wants/sysstat-summary.timer → /usr/lib/systemd/system/sysstat-summary.timer.
+Created symlink /etc/systemd/system/multi-user.target.wants/sysstat.service → /usr/lib/systemd/system/sysstat.service.
+Setting up parallel (20231122+ds-1) ...
+$ rm -rf work stage-logs matrix.tsv && mkdir -p stage-logs work/pertest-xargs work/parallel-results
+$ # environment block
+# image: geek-eda:ccache
+# date_utc: 2026-12-08T17:35:17Z
+# parallel_bootstrap: apt-get install parallel (one-shot, ephemeral --rm container)
+# --- parallel --version ---
+GNU parallel 20231122
+Copyright (C) 2007-2023 Ole Tange, http://ole.tange.dk and Free Software
+Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+GNU parallel comes with no warranty.
+
+Web site: https://www.gnu.org/software/parallel
+
+When using programs that use GNU Parallel to process data for publication
+please cite as described in the manpage.
+# --- xargs --version ---
+xargs (GNU findutils) 4.9.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Written by Eric B. Decker, James Youngman, and Kevin Dalley.
+# --- bash --version ---
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+# --- timeout --version ---
+timeout (GNU coreutils) 9.4
+Copyright (C) 2023 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Written by Padraig Brady.
+# --- nproc ---
+12
+# --- uname -a ---
+Linux e35e3d28390a 6.5.11-linuxkit #1 SMP PREEMPT_DYNAMIC Mon Dec  4 10:03:25 UTC 2023 x86_64 x86_64 x86_64 GNU/Linux
+$ printf '%s\n' t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout | xargs -P4 -I{} bash tests/{}.sh
+$ printf '%s\n' t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout | xargs -P4 -I{} bash -c 'bash tests/$1.sh >work/pertest-xargs/$1.log 2>&1' _ {}
+$ RUN_TRACE=work/trace-parallel.tsv parallel -j4 --group --joblog work/joblog-run1.tsv --env RUN_TRACE bash tests/{}.sh ::: t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout
+$ RUN_TRACE=work/trace-parallel.tsv parallel -j4 --resume-failed --joblog work/joblog-run1.tsv --env RUN_TRACE bash tests/{}.sh ::: t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel t09_fail t10_timeout
+$ # outer exit codes measured in this pipeline run
+xargs_mixed=123
+xargs_redirect=123
+xargs_all_success=0
+parallel_mixed=2
+parallel_resume_failed=2
+parallel_all_success=0
+# reference: GNU xargs 123 = one or more invocations exited non-zero
+# reference: GNU parallel exit status = number of failed jobs (here 2: t09 exit 3 + t10 exit 124)
+$ bash gen-matrix.sh
+dimension	xargs (findutils 4.9.0, -P4)	GNU parallel (20231122, -j4)
+outer-rc-mixed-batch	123 (aggregate code; 123 = at least one invocation exited non-zero)	2 (exit status equals number of failed jobs; t09 exit 3 + t10 exit 124)
+outer-rc-all-success	0	0
+output-interleaving	interleaved on shared terminal: 27 adjacent marker switches between cases (no grouping option)	no interleaving with default --group: 10 contiguous per-job blocks, each block printed at job completion
+per-job-exit-detail	not available; only aggregate outer code, per-job codes need external bookkeeping	built in: t01_alpha=0 t03_charlie=0 t02_bravo=0 t04_delta=0 t05_echo=0 t06_foxtrot=0 t07_golf=0 t09_fail=3 t08_hotel=0 t10_timeout=124 
+joblog	no built-in option (0 joblog/resume/results hits in xargs --help)	built-in --joblog, 10 job rows; columns: Seq,Host,Starttime,JobRuntime,Send,Receive,Exitval,Signal,Command
+resume-failed	no built-in resume; rerun scope must be implemented by the caller	--resume-failed reran only: t09_fail t10_timeout ; RUN_TRACE per-case counts: t01_alpha=1 t02_bravo=1 t03_charlie=1 t04_delta=1 t05_echo=1 t06_foxtrot=1 t07_golf=1 t08_hotel=1 t09_fail=2 t10_timeout=2 
+per-test-log-builtin	no built-in; shell redirection works, 10 files under work/pertest-xargs, foreign markers = 0	built-in --results tree work/parallel-results/1/<job>/{stdout,stderr,seq}, 8 stdout files in the all-success subset
+timeout-semantics	outer batch code 123 hides individual 124; redirection log keeps evidence: MARK t10_timeout timeout returned rc=124	joblog records t10 Exitval=124 JobRuntime=     2.014s (timeout 2s fired, sleep 10 killed)
+$ bash verify.sh
+PASS xargs 混合批外层退出码为 123
+PASS xargs 逐测试重定向批外层退出码仍为 123
+PASS xargs 全成功批外层退出码为 0
+PASS parallel 混合批外层退出码等于失败作业数 2
+PASS parallel --resume-failed 外层退出码为 2（两个失败作业仍失败）
+PASS parallel 全成功批外层退出码为 0
+PASS xargs 共享终端输出存在交错（marker 切换次数 >= 5，实测 27）
+PASS parallel 默认 --group 输出为 10 个连续作业块、无交错（实测 10）
+PASS joblog 首次运行记录 10 个作业行（实测 10）
+PASS joblog 中 t09_fail 的 Exitval 为 3
+PASS joblog 中 t10_timeout 的 Exitval 为 124
+PASS joblog 中 8 个成功用例 Exitval 全为 0（实测 8）
+PASS t10_timeout JobRuntime <= 4s（timeout 2s 生效，未等满 10s）
+PASS 所有作业 Signal 列为 0（正常退出/超时杀死均无信号终止记录）
+PASS resume 后 joblog 共 12 个作业行（10 首跑 + 2 重跑，实测 12）
+PASS resume 追加块只含 t09_fail 与 t10_timeout（实测 t09_fail,t10_timeout）
+PASS RUN_TRACE 中成功用例 t01_alpha 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t02_bravo 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t03_charlie 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t04_delta 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t05_echo 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t06_foxtrot 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t07_golf 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中成功用例 t08_hotel 仅执行 1 次（实测 1）
+PASS RUN_TRACE 中失败用例 t09_fail 执行 2 次（首跑+resume，实测 2）
+PASS RUN_TRACE 中失败用例 t10_timeout 执行 2 次（首跑+resume，实测 2）
+PASS parallel --results 落 8 个 stdout 文件（实测 8）
+PASS parallel --results 落 8 个 stderr 文件（实测 8）
+PASS xargs shell 重定向 10 个逐测试日志且零串扰（foreign=0 行数 10）
+PASS xargs 混合批输出保留 t10 的 124 证据行
+PASS xargs --help 无 joblog/resume/results 内建能力（命中 0）
+PASS parallel 运行证据含 --joblog 产物
+PASS parallel 运行证据含 --resume-failed 追加块
+PASS 全成功批 xargs 输出含 8 个用例标记（去重后 8 个）
+PASS 全成功批 parallel 输出含 8 个用例标记（去重后 8 个）
+PASS matrix.tsv 含表头 + 8 个对照维度共 9 行（实测 9）
+PASS matrix.tsv 无空单元格
+VERIFY ALL-OK

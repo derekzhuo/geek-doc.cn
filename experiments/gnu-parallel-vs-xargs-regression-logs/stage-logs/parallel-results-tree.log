@@ -1,0 +1,31 @@
+$ parallel -j4 --joblog work/joblog-results.tsv --results work/parallel-results bash tests/{}.sh ::: t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel
+# outer_exit_code: 0
+$ find work/parallel-results -type f | sort
+work/parallel-results/1/t01_alpha/seq
+work/parallel-results/1/t01_alpha/stderr
+work/parallel-results/1/t01_alpha/stdout
+work/parallel-results/1/t02_bravo/seq
+work/parallel-results/1/t02_bravo/stderr
+work/parallel-results/1/t02_bravo/stdout
+work/parallel-results/1/t03_charlie/seq
+work/parallel-results/1/t03_charlie/stderr
+work/parallel-results/1/t03_charlie/stdout
+work/parallel-results/1/t04_delta/seq
+work/parallel-results/1/t04_delta/stderr
+work/parallel-results/1/t04_delta/stdout
+work/parallel-results/1/t05_echo/seq
+work/parallel-results/1/t05_echo/stderr
+work/parallel-results/1/t05_echo/stdout
+work/parallel-results/1/t06_foxtrot/seq
+work/parallel-results/1/t06_foxtrot/stderr
+work/parallel-results/1/t06_foxtrot/stdout
+work/parallel-results/1/t07_golf/seq
+work/parallel-results/1/t07_golf/stderr
+work/parallel-results/1/t07_golf/stdout
+work/parallel-results/1/t08_hotel/seq
+work/parallel-results/1/t08_hotel/stderr
+work/parallel-results/1/t08_hotel/stdout
+$ find work/parallel-results -type f -name stdout | wc -l
+8
+$ find work/parallel-results -type f -name stderr | wc -l
+8

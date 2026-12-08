@@ -1,0 +1,9 @@
+dimension	xargs (findutils 4.9.0, -P4)	GNU parallel (20231122, -j4)
+outer-rc-mixed-batch	123 (aggregate code; 123 = at least one invocation exited non-zero)	2 (exit status equals number of failed jobs; t09 exit 3 + t10 exit 124)
+outer-rc-all-success	0	0
+output-interleaving	interleaved on shared terminal: 27 adjacent marker switches between cases (no grouping option)	no interleaving with default --group: 10 contiguous per-job blocks, each block printed at job completion
+per-job-exit-detail	not available; only aggregate outer code, per-job codes need external bookkeeping	built in: t01_alpha=0 t03_charlie=0 t02_bravo=0 t04_delta=0 t05_echo=0 t06_foxtrot=0 t07_golf=0 t09_fail=3 t08_hotel=0 t10_timeout=124 
+joblog	no built-in option (0 joblog/resume/results hits in xargs --help)	built-in --joblog, 10 job rows; columns: Seq,Host,Starttime,JobRuntime,Send,Receive,Exitval,Signal,Command
+resume-failed	no built-in resume; rerun scope must be implemented by the caller	--resume-failed reran only: t09_fail t10_timeout ; RUN_TRACE per-case counts: t01_alpha=1 t02_bravo=1 t03_charlie=1 t04_delta=1 t05_echo=1 t06_foxtrot=1 t07_golf=1 t08_hotel=1 t09_fail=2 t10_timeout=2 
+per-test-log-builtin	no built-in; shell redirection works, 10 files under work/pertest-xargs, foreign markers = 0	built-in --results tree work/parallel-results/1/<job>/{stdout,stderr,seq}, 8 stdout files in the all-success subset
+timeout-semantics	outer batch code 123 hides individual 124; redirection log keeps evidence: MARK t10_timeout timeout returned rc=124	joblog records t10 Exitval=124 JobRuntime=     2.014s (timeout 2s fired, sleep 10 killed)

@@ -1,0 +1,25 @@
+$ grep MARK work/parallel-mixed.out | head -12
+MARK t01_alpha stdout line1 start
+MARK t01_alpha stdout line3 done
+MARK t01_alpha stderr line2
+MARK t03_charlie stdout line1 start
+MARK t03_charlie stdout line3 done
+MARK t03_charlie stderr line2
+MARK t02_bravo stdout line1 start
+MARK t02_bravo stdout line3 done
+MARK t02_bravo stderr line2
+MARK t04_delta stdout line1 start
+MARK t04_delta stdout line3 done
+MARK t04_delta stderr line2
+$ awk contiguous-block count over work/parallel-mixed.out (expect 10 blocks = 10 jobs)
+block1=t01_alpha
+block2=t03_charlie
+block3=t02_bravo
+block4=t04_delta
+block5=t05_echo
+block6=t06_foxtrot
+block7=t07_golf
+block8=t09_fail
+block9=t08_hotel
+block10=t10_timeout
+contiguous_blocks=10

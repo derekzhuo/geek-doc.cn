@@ -1,0 +1,11 @@
+$ printf '%s\n' t01_alpha t02_bravo t03_charlie t04_delta t05_echo t06_foxtrot t07_golf t08_hotel | xargs -P4 -I{} bash tests/{}.sh
+# outer_exit_code: 0
+$ grep -o "MARK t[0-9][0-9]*" work/xargs-ok.out | sort -u
+MARK t01
+MARK t02
+MARK t03
+MARK t04
+MARK t05
+MARK t06
+MARK t07
+MARK t08

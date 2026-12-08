@@ -1,0 +1,15 @@
+$ grep MARK work/xargs-mixed.out | head -12   # adjacent lines belong to different cases
+MARK t01_alpha stdout line1 start
+MARK t02_bravo stdout line1 start
+MARK t03_charlie stdout line1 start
+MARK t04_delta stdout line1 start
+MARK t03_charlie stderr line2
+MARK t01_alpha stderr line2
+MARK t02_bravo stderr line2
+MARK t01_alpha stdout line3 done
+MARK t05_echo stdout line1 start
+MARK t03_charlie stdout line3 done
+MARK t06_foxtrot stdout line1 start
+MARK t04_delta stderr line2
+$ awk -f marker-switch count over work/xargs-mixed.out
+marker_switches=27
