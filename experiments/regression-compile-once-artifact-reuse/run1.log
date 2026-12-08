@@ -1,0 +1,36 @@
+== environment ==
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Linux 6.5.11-linuxkit x86_64
+workers=4 seeds=1001 2002 3003 4004
+
+== scheme A: per-worker private build ==
+MARK private-w0 compile_ms=133
+MARK private-w1 compile_ms=129
+MARK private-w2 compile_ms=133
+MARK private-w3 compile_ms=128
+MARK schemeA compile_count=4 total_compile_ms=523
+SEED=1001 CHECK=54fb9d0be2b62be1
+SEED=2002 CHECK=1fa3b5a621832d89
+SEED=3003 CHECK=1b745ac094f5fd17
+SEED=4004 CHECK=94c2eb175f9af3e0
+
+== scheme B: single prebuilt shared read-only ELF ==
+MARK schemeB compile_count=1 total_compile_ms=124
+-r-xr-xr-x 1 root root 16112 Dec  8 18:00 /work/work/shared/app
+SEED=1001 CHECK=54fb9d0be2b62be1
+SEED=2002 CHECK=1fa3b5a621832d89
+SEED=3003 CHECK=1b745ac094f5fd17
+SEED=4004 CHECK=94c2eb175f9af3e0
+MARK sha256 before=3d388550861e991d85fc1ec46c3dcc0cb3c5f4a5081e224389ff9db92f80408e
+MARK sha256 during=3d388550861e991d85fc1ec46c3dcc0cb3c5f4a5081e224389ff9db92f80408e
+MARK sha256 after=3d388550861e991d85fc1ec46c3dcc0cb3c5f4a5081e224389ff9db92f80408e
+
+MARK seed_literal_lines_in_elf=0
+
+MARK w0 private=[SEED=1001 CHECK=54fb9d0be2b62be1] shared=[SEED=1001 CHECK=54fb9d0be2b62be1]
+MARK w1 private=[SEED=2002 CHECK=1fa3b5a621832d89] shared=[SEED=2002 CHECK=1fa3b5a621832d89]
+MARK w2 private=[SEED=3003 CHECK=1b745ac094f5fd17] shared=[SEED=3003 CHECK=1b745ac094f5fd17]
+MARK w3 private=[SEED=4004 CHECK=94c2eb175f9af3e0] shared=[SEED=4004 CHECK=94c2eb175f9af3e0]
+MARK distinct_run_outputs=4 mismatch=0
+
+wrote matrix.tsv
