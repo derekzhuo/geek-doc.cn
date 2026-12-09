@@ -1,0 +1,27 @@
+### nm -D (raw mangled) libbad_a1.so
+0000000000001200 T _Z19dpi_named_set_labelPvRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE
+### nm -D -C libbad_a1.so (cxx11 ABI)
+0000000000001200 T dpi_named_set_label(void*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+### nm -D (raw mangled) libbad_a0.so
+00000000000012b0 T _Z19dpi_named_set_labelPvRKSs
+### nm -D -C libbad_a0.so (old ABI)
+00000000000012b0 T dpi_named_set_label(void*, std::string const&)
+### extern C exports (unmangled) in both libs
+0000000000001160 T dpi_bad_create
+0000000000001190 T dpi_bad_destroy
+00000000000011f0 T dpi_bad_label_cstr
+00000000000011e0 T dpi_bad_label_len
+00000000000011d0 T dpi_bad_set_label
+00000000000011a0 T dpi_bad_create
+00000000000011d0 T dpi_bad_destroy
+00000000000012a0 T dpi_bad_label_cstr
+0000000000001290 T dpi_bad_label_len
+0000000000001280 T dpi_bad_set_label
+### ldd of mismatched executable bad_b1
+	linux-vdso.so.1 (0x00007ffc05b9a000)
+	libbad_a0.so => build/libbad_a0.so (0x00007fbb66389000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fbb66102000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fbb660d4000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fbb65ec1000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fbb65dd8000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fbb66395000)

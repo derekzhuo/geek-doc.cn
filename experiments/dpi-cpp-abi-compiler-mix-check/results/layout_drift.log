@@ -1,0 +1,24 @@
+--- clean v1 run ---
+CONSUMER sizeof(Packet)=8 probe=8
+P0 id=101 len=4096
+P1 id=202 len=8192
+exit=0
+--- drift run (stale v1 producer + v2 consumer) ---
+CONSUMER sizeof(Packet)=12 probe=8
+P0 id=101 flags=4096 len=2311437040
+P1 id=202 flags=8192 len=32767
+exit=0
+--- clean v2 run ---
+CONSUMER sizeof(Packet)=12 probe=12
+P0 id=101 flags=7 len=4096
+P1 id=202 flags=9 len=8192
+exit=0
+--- sizeof probes ---
+SIZEOF=8
+SIZEOF=12
+--- manifest ---
+tu	header_sha256	layout_version	sizeof
+prod_v1	aad57bfbf156b649bc10c2d4b3a0765107b4dc526dbd33b1608f7a273f5274a2	1	8
+cons_v1	aad57bfbf156b649bc10c2d4b3a0765107b4dc526dbd33b1608f7a273f5274a2	1	8
+cons_v2	aad57bfbf156b649bc10c2d4b3a0765107b4dc526dbd33b1608f7a273f5274a2	2	12
+prod_v2	aad57bfbf156b649bc10c2d4b3a0765107b4dc526dbd33b1608f7a273f5274a2	2	12

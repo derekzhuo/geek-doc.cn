@@ -1,0 +1,13 @@
+== preflight: bad boundary (extern C with std::string) ==
+[CHECK] scan extern C boundary header: /work/experiments/dpi-cpp-abi-compiler-mix-check/src/bad/dpi_bad.h
+  std token:  * 坏例头文件：extern "C" 边界里夹带 std::string。
+  std token: void  dpi_bad_set_label(void *handle, const std::string &label);
+[BLOCK] extern C header carries std:: types; ABI tags differ per TU and linker cannot see them
+[CHECK] libbad_a0.so exports STL-mangled symbols: 1
+[BLOCK] libbad_a0.so crosses dynamic boundary with libstdc++ types
+[CHECK] libbad_a1.so exports STL-mangled symbols: 1
+[BLOCK] libbad_a1.so crosses dynamic boundary with libstdc++ types
+[CHECK] ABI probe: lib side=0 main side=1
+[BLOCK] mixed _GLIBCXX_USE_CXX11_ABI across an STL-carrying boundary
+PREFLIGHT RESULT=BLOCK
+preflight(bad mismatch) exit=3
