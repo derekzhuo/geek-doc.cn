@@ -5,7 +5,7 @@
 
 int main() {
     void *handle = dpi_bad_create();
-    // 27 个字符，超过两种 std::string 的 SSO/本地缓冲容量，必然走堆分配
+    // 31 个字符，超过两种 std::string 的 SSO/本地缓冲容量，必然走堆分配
     std::string label = "dpi-abi-mix-label-0123456789-AB";
     std::printf("MAIN input size=%zu data=%s\n", label.size(), label.c_str());
 
