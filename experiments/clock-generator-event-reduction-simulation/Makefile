@@ -46,4 +46,4 @@ validate:
 	node tools/validate.mjs
 
 clean:
-	rm -rf obj_dir results/*.tsv results/*.log results/*.txt
+	rm -rf obj_dir

@@ -20,16 +20,23 @@
 容器内一把跑完（无 node 时自动跳过校验/汇总，提示回宿主执行）：
 
 ```bash
-docker run --rm -v "$HOME/Project/geek-doc.cn:/work" \
+docker run --rm -v "$PWD/../..:/work" \
   -w /work/experiments/clock-generator-event-reduction-simulation \
   geek-eda:ccache bash run.sh
 ```
 
-宿主侧两步入口（推荐，日志带完整命令回显）：
+宿主侧两步入口（推荐，日志带完整命令回显；脚本会先在容器内执行 `make all`，并自动按仓库实际位置挂载）：
 
 ```bash
-bash tools/docker-functional.sh   # 功能等价 + 阴性对照 + 恢复复跑 + node 对账
+bash tools/docker-functional.sh   # 功能等价 + 阴性对照 + 复位后独立重跑 + node 对账
 bash tools/docker-bench.sh        # 每模式 5 轮独立进程基准 + 中位数/区间汇总
+```
+
+原生 Linux 环境已安装 Verilator 5.x、g++ 与 Node.js 时，也可以不依赖 Docker：
+
+```bash
+make all
+bash run.sh
 ```
 
 可调变量：`HALF`（半周期数，默认 2,000,000）、`ROUNDS`（基准轮数，默认 5），均通过环境变量覆盖。
@@ -40,7 +47,7 @@ bash tools/docker-bench.sh        # 每模式 5 轮独立进程基准 + 中位�
 
 1. 两种结构的逐模块 checksum 与采样次数完全一致；
 2. 前 64 个采样事件（时刻、模块、数据、checksum、序号）逐条一致；
-3. 恢复复跑与首次结果逐字节一致（确定性）；
+3. 复位后独立重跑与首次结果逐字节一致（确定性）；
 4. 相位错位阴性对照被 checksum 与边沿时刻抓到；
 5. 使能相位阴性对照被 checksum 抓到（采样次数不变、采样数据改变）；
 6. 故障只污染 0 号模块，其余 7 个模块结果不变。
@@ -60,4 +67,4 @@ bash tools/docker-bench.sh        # 每模式 5 轮独立进程基准 + 中位�
 
 ## 目录约定
 
-`obj_dir/` 为构建产物，已在 `.gitignore` 忽略；仓库只保留源码、脚本、README 与 results。
+`obj_dir/` 为构建产物，已在 `.gitignore` 忽略；`make clean` 只删除构建目录，不清理已归档 results。仓库只保留源码、脚本、README 与 results。

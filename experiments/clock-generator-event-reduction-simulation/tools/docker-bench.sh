@@ -6,9 +6,10 @@ cd "$(dirname "$0")/.."
 IMAGE="${IMAGE:-geek-eda:ccache}"
 ROUNDS="${ROUNDS:-5}"
 HALF="${HALF:-2000000}"
-MOUNT="$HOME/Project/geek-doc.cn:/work"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+MOUNT="$REPO_ROOT:/work"
 WD="/work/experiments/clock-generator-event-reduction-simulation"
 
 docker run --rm -v "$MOUNT" -w "$WD" "$IMAGE" \
-  bash tools/bench.sh "$ROUNDS" "$HALF"
+  bash -c "make all && bash tools/bench.sh $ROUNDS $HALF"
 node tools/summarize.mjs
