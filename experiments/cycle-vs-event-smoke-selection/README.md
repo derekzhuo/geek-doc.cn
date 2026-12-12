@@ -85,8 +85,8 @@ RESULT engine=verilator cycles=4096 errors=0 checksum=732c valid_count=2071
 
 | 仿真器 | 轮数 | 周期数 | 中位墙钟 | 最小–最大 | checksum | valid 计数 |
 |---|---:|---:|---:|---|---|---:|
-| Icarus Verilog | 7 | 500,000 | 2731.449 ms | 2695.521–2780.886 ms | `a0f2` | 249,877 |
-| Verilator (`--timing`) | 7 | 500,000 | 345.973 ms | 343.435–358.714 ms | `a0f2` | 249,877 |
+| Icarus Verilog | 7 | 500,000 | 2741.981 ms | 2698.305–2794.686 ms | `a0f2` | 249,877 |
+| Verilator (`--timing`) | 7 | 500,000 | 344.174 ms | 342.007–345.743 ms | `a0f2` | 249,877 |
 
 ## 探针怎么读
 
