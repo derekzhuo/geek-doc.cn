@@ -29,7 +29,7 @@ results/           本次实测的原始日志、summary.tsv 与 medians.tsv
 
 ## 复现方式
 
-需要装有 Docker 与镜像 `geek-eda:ccache`（Verilator 5.020 / g++ 13.3 / Ubuntu 24.04）。
+推荐使用装有 Docker 与镜像 `geek-eda:ccache`（Verilator 5.020 / g++ 13.3 / Ubuntu 24.04）的环境复现本次记录；本机已安装 Verilator 5.x、g++ 与 GNU Make 时，也可以不依赖 Docker 直接运行。
 
 ```bash
 # 宿主机：自动 docker cp 进容器原生文件系统，跑完回收 results/
@@ -39,6 +39,11 @@ CONTAINER=<运行中的容器名> bash run-in-docker.sh
 bash run.sh          # 构建 + 功能验证 + 三模式各 5 轮
 bash functional.sh   # 只跑功能等价验证
 bash summarize.sh    # 从已有 summary.tsv 重算中位数
+
+# 本机 Verilator 入口（不依赖 Docker）
+make
+bash functional.sh
+bash run.sh
 ```
 
 可用环境变量调整主测量：`TXNS`（默认 2000000）、`ROUNDS`（默认 5）、`POOLK`（默认 16）。
