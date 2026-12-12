@@ -1,0 +1,38 @@
+### cache A: identical production flags (no -H), miss then direct hit
+Statistics zeroed
+--- call 1, cold: real g++ runs ---
+stderr bytes: 0
+Cacheable calls:      1 /   1 (100.0%)
+    Direct:           0
+    Preprocessed:     0
+  Misses:             1 /   1 (100.0%)
+  Misses:             1 /   1 (100.0%)
+--- call 2, identical arguments: direct hit, expect zero stderr ---
+(silent: g++ never started, object served from cache)
+Cacheable calls:      2 /   2 (100.0%)
+    Direct:           1 /   1 (100.0%)
+    Preprocessed:     0 /   1 ( 0.00%)
+  Misses:             1 /   2 (50.00%)
+  Misses:             1 /   2 (50.00%)
+
+### cache B: diagnostic -H flag present on both calls
+Statistics zeroed
+--- call 3, cold with -H: cache miss, real g++, .gch marker present ---
+! dpi/sim_pch.hh.gch
+Cacheable calls:      1 /   1 (100.0%)
+    Direct:           0
+    Preprocessed:     0
+  Misses:             1 /   1 (100.0%)
+  Misses:             1 /   1 (100.0%)
+--- call 4, identical -H arguments: note which hit path is taken ---
+! dpi/sim_pch.hh.gch
+Cacheable calls:      2 /   2 (100.0%)
+    Direct:           1 /   1 (100.0%)
+    Preprocessed:     0 /   1 ( 0.00%)
+  Misses:             1 /   2 (50.00%)
+  Misses:             1 /   2 (50.00%)
+
+--- effective PCH-related config ---
+(default) direct_mode = true
+(default) pch_external_checksum = false
+(default) sloppiness = 

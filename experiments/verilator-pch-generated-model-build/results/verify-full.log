@@ -1,0 +1,44 @@
+==================== verify: toolchain ====================
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+ccache version 4.9.1
+==================== verify: PCH mechanics ====================
+ASSERT PASS: PCH=on produces dpi/sim_pch.hh.gch
+ASSERT PASS: PCH=on -H shows the '!' precompiled header hit marker
+ASSERT PASS: PCH=off leaves no .gch on disk
+ASSERT PASS: PCH=off -H contains no .gch reference
+==================== verify: rebuild sets, both PCH configs ====================
+ASSERT PASS: PCH=off clean build rebuilds all 23 objects (= 23)
+ASSERT PASS: PCH=off RTL touch leaves every DPI object untouched (= 0)
+ASSERT PASS: PCH=off RTL touch leaves every runtime object untouched (= 0)
+ASSERT PASS: PCH=off RTL touch rebuilds all 12 generated objects (= 12)
+ASSERT PASS: PCH=off RTL touch rebuilds tb_main.o (includes Vtop.h)
+ASSERT PASS: PCH=off checker.o untouched after RTL touch
+ASSERT PASS: PCH=off make debug log shows verilator re-invoked
+ASSERT PASS: PCH=off DPI edit rebuilds exactly one object (= 1)
+ASSERT PASS: PCH=off the single rebuilt object is dpi/dpi_bank3.o
+ASSERT PASS: PCH=on clean build rebuilds all 23 objects (= 23)
+ASSERT PASS: PCH=on RTL touch leaves every DPI object untouched (= 0)
+ASSERT PASS: PCH=on RTL touch leaves every runtime object untouched (= 0)
+ASSERT PASS: PCH=on RTL touch rebuilds all 12 generated objects (= 12)
+ASSERT PASS: PCH=on RTL touch rebuilds tb_main.o (includes Vtop.h)
+ASSERT PASS: PCH=on checker.o untouched after RTL touch
+ASSERT PASS: PCH=on make debug log shows verilator re-invoked
+ASSERT PASS: PCH=on DPI edit rebuilds exactly one object (= 1)
+ASSERT PASS: PCH=on the single rebuilt object is dpi/dpi_bank3.o
+==================== verify: functional signature invariant ====================
+ASSERT PASS: all six builds converge on one checksum (0x9227d2dcc3540c95) (= 1)
+ASSERT PASS: simulator reports cycles=2000
+==================== verify: ccache interaction ====================
+ASSERT FAIL: ccache warm rebuild with PCH=off: zero misses (got '0
+0' want '0')
+ASSERT FAIL: ccache warm rebuild with PCH=on: zero misses (got '0
+0' want '0')
+ASSERT FAIL: ccache PCH=off recorded no hits
+ASSERT FAIL: ccache PCH=on recorded no hits
+ASSERT PASS: cold ccache call still reaches g++ and consumes the .gch
+ASSERT PASS: warm ccache call is a silent direct hit (g++ never started)
+ASSERT FAIL: no Direct hit recorded for PCH compilation
+
+VERIFY SUMMARY: pass=26 fail=5
+VERIFY FAILED
