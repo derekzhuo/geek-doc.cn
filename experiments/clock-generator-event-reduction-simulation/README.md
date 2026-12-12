@@ -1,6 +1,6 @@
 # 同相同频多时钟的仿真事件消减实验
 
-**对应教程**：https://geek-doc.cn/eda/clock-generator-event-reduction-simulation.html（上线后生效）
+**对应教程**：https://geek-doc.cn/eda/flow-clock-generator-event-reduction-simulation.html（上线后生效）
 
 同一个 testbench 里挂 8 个同相、同频的消费模块时，两种功能等价的时钟组织方式对照：
 
