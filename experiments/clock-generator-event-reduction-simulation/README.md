@@ -20,7 +20,7 @@
 容器内一把跑完（无 node 时自动跳过校验/汇总，提示回宿主执行）：
 
 ```bash
-docker run --rm -v "$PWD/../..:/work" \
+docker run --rm -v "$PWD/../../..:/work" \
   -w /work/experiments/clock-generator-event-reduction-simulation \
   geek-eda:ccache bash run.sh
 ```

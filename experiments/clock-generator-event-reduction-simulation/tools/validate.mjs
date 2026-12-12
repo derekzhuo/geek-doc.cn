@@ -21,9 +21,9 @@ const edgeShared = R('func_shared.edge.tsv');
 check('边沿序列对账：采样事件逐条一致', edgeDupe === edgeShared,
       `${edgeDupe.trim().split('\n').length - 1} 条事件`);
 
-// 3. 恢复复跑必须与首次结果逐字节一致（确定性）
-const csRecover = R('recover_dupe.checksum.tsv');
-check('恢复复跑：结果逐字节一致', csRecover === csDupe);
+// 3. 复位后独立重跑必须与首次结果逐字节一致（确定性）
+const csReset = R('reset_dupe.checksum.tsv');
+check('复位后独立重跑：结果逐字节一致', csReset === csDupe);
 
 // 4. 阴性对照 A：0 号时钟相位错开半拍，对账必须抓到差异
 const csPhase = R('func_dupe_phase.checksum.tsv').trim().split('\n');
