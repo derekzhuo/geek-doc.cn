@@ -1,0 +1,36 @@
+$ ./obj/sim/tb_churn +MODE=NEW +TXNS=100003 +POOL=16
+RESULT mode=NEW txns=100003 pool_k=16 inject=-1 ctor=100035 reinit=100003 issues=100003 gets=0 puts=0 wraps=0 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=NEW elapsed_ns=109619572 rss_hwm_kb=3840 ticks=200014
+$ ./obj/sim/tb_churn +MODE=POOL +TXNS=100003 +POOL=16
+RESULT mode=POOL txns=100003 pool_k=16 inject=-1 ctor=32 reinit=100003 issues=0 gets=100003 puts=100003 wraps=0 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=POOL elapsed_ns=86503523 rss_hwm_kb=3840 ticks=200014
+$ ./obj/sim/tb_churn +MODE=RING +TXNS=100003 +POOL=16
+RESULT mode=RING txns=100003 pool_k=16 inject=-1 ctor=32 reinit=100003 issues=100003 gets=0 puts=0 wraps=6250 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=RING elapsed_ns=86916947 rss_hwm_kb=3968 ticks=200014
+$ ./obj/sim/tb_churn +MODE=RING +TXNS=100003 +POOL=7
+RESULT mode=RING txns=100003 pool_k=7 inject=-1 ctor=14 reinit=100003 issues=100003 gets=0 puts=0 wraps=14286 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=RING elapsed_ns=86610254 rss_hwm_kb=4096 ticks=200014
+---- checksum matrix ----
+RESULT mode=NEW txns=100003 pool_k=16 inject=-1 ctor=100035 reinit=100003 issues=100003 gets=0 puts=0 wraps=0 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+RESULT mode=POOL txns=100003 pool_k=16 inject=-1 ctor=32 reinit=100003 issues=0 gets=100003 puts=100003 wraps=0 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+RESULT mode=RING txns=100003 pool_k=16 inject=-1 ctor=32 reinit=100003 issues=100003 gets=0 puts=0 wraps=6250 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+RESULT mode=RING txns=100003 pool_k=7 inject=-1 ctor=14 reinit=100003 issues=100003 gets=0 puts=0 wraps=14286 monitored=100003 sb_checksum=0x482b4c6dbe4f255a pin_checksum=0x46ee98cb80f86ceb
+$ ./obj/sim/tb_churn +MODE=NEW +TXNS=100003 +POOL=16 +INJECT=12345
+RESULT mode=NEW txns=100003 pool_k=16 inject=12345 ctor=100035 reinit=100003 issues=100003 gets=0 puts=0 wraps=0 monitored=100003 sb_checksum=0x8199f7d6676d6c5b pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=NEW elapsed_ns=109963918 rss_hwm_kb=3968 ticks=200014
+$ ./obj/sim/tb_churn +MODE=POOL +TXNS=100003 +POOL=16 +INJECT=12345
+RESULT mode=POOL txns=100003 pool_k=16 inject=12345 ctor=32 reinit=100003 issues=0 gets=100003 puts=100003 wraps=0 monitored=100003 sb_checksum=0x8199f7d6676d6c5b pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=POOL elapsed_ns=87016624 rss_hwm_kb=3968 ticks=200014
+$ ./obj/sim/tb_churn +MODE=RING +TXNS=100003 +POOL=16 +INJECT=12345
+RESULT mode=RING txns=100003 pool_k=16 inject=12345 ctor=32 reinit=100003 issues=100003 gets=0 puts=0 wraps=6250 monitored=100003 sb_checksum=0x8199f7d6676d6c5b pin_checksum=0x46ee98cb80f86ceb
+- /root/tb-churn-native/tb/tb_top.sv:161: Verilog $finish
+METRIC mode=RING elapsed_ns=85975414 rss_hwm_kb=3968 ticks=200014
+inject checksum baseline=0x482b4c6dbe4f255a injected=0x8199f7d6676d6c5b
+ctor counts NEW=100035 POOL=32 RING=32 (background=32)
+FUNCTIONAL ALL-OK
