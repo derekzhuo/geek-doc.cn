@@ -15,3 +15,9 @@ if [ "$code" -ne 134 ]; then
 fi
 grep -q 'did not converge' "$log"
 echo "OSC_NONCONVERGE_PASS fatal message captured in $log"
+echo
+echo "== 振荡环运行实录（$log） =="
+cat "$log"
+echo
+echo "== 生成代码中的 100 趟收敛守卫（0x64U = 100） =="
+grep -rn -A2 '0x64U < __VicoIterCount' obj_dir/osc --include='*.cpp' | head -6
