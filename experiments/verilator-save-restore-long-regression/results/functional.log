@@ -1,0 +1,19 @@
+== functional check N=2000000 M=1500000 ==
+STATE cold_final cycle=2000000 lfsr=d18d9938 checksum=9964eaa9 dpi_offset=250000 dpi_records=31250 dpi_side=9964eaa9
+RESULT group=cold N=2000000 M=1500000 init_ms=168.553 tail_ms=48.903 total_ms=217.456 rss_kb=3968
+STATE at_save cycle=1500000 lfsr=66e02c65 checksum=7f88ff6a dpi_offset=187504 dpi_records=23438 dpi_side=7f88ff6a
+RESULT group=save M=1500000 run_ms=135.675 save_ms=1.065 snapshot_bytes=112 rss_kb=3968
+STATE restored_instant cycle=1500000 lfsr=66e02c65 checksum=7f88ff6a dpi_offset=-1 dpi_records=0 dpi_side=811c9dc5
+STATE restore_final cycle=2000000 lfsr=d18d9938 checksum=9964eaa9 dpi_offset=250000 dpi_records=31250 dpi_side=9964eaa9
+RESULT group=restore M=1500000 N=2000000 restore_ms=1.237 tail_ms=46.687 total_ms=47.924 rss_kb=4352 recovery=replay
+STATE restored_instant cycle=1500000 lfsr=66e02c65 checksum=7f88ff6a dpi_offset=-1 dpi_records=0 dpi_side=811c9dc5
+STATE restore_final cycle=2000000 lfsr=d18d9938 checksum=9964eaa9 dpi_offset=250000 dpi_records=7812 dpi_side=8982d82a
+RESULT group=restore M=1500000 N=2000000 restore_ms=1.034 tail_ms=46.212 total_ms=47.246 rss_kb=4352 recovery=reopen
+== assertions ==
+PASS RTL state at restore point identical (cycle=1500000 lfsr=66e02c65 checksum=7f88ff6a)
+PASS RTL final state matches cold run
+PASS replay external file byte-identical to cold
+PASS DPI side checksum rebuilt via replay (dpi_side=9964eaa9)
+PASS reopen external file byte-identical (append-only)
+PASS reopen loses in-memory side state (dpi_side=8982d82a vs dpi_side=9964eaa9)
+functional fail=0
