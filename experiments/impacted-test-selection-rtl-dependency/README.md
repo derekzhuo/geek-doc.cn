@@ -13,7 +13,7 @@ tb/             4 个 testbench：tb_alu / tb_fifo / tb_crc / tb_top
 sim/
   deps.tsv          模块→testbench 依赖清单（正确版）
   deps-broken.tsv   故意漏掉 tb_top→types_pkg 一条边的清单（阴性对照）
-  audit-manifest.sh 用 iverilog -M 真实依赖做 ground truth 审计清单
+  audit-manifest.sh 用静态符号引用分析（module/package 符号索引 + 传递闭包）做 ground truth 审计清单
   select-tests.sh   影响面选择器；审计失败/构建脚本改动/未覆盖路径三种情况回退全量
   run-test.sh       按清单取源文件编译并仿真单个 testbench
   run-suite.sh      串行跑一组 testbench，统计数量、通过数、耗时

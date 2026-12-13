@@ -61,6 +61,9 @@ mapfile -t safe < <(sim/select-tests.sh "$BROKEN" -- rtl/types_pkg.sv 2>results/
 cat results/select-negative-fallback.log
 echo "[negative-fallback] selected: ${safe[*]} (${#safe[@]}/4, 期望全量 4 个)"
 echo "NEGATIVE FALLBACK: ${safe[*]}" | tee -a results/summary.tsv
+# 回退后按正常构建清单实际执行选中的全量集合，直接验证回退路径可跑通
+sim/run-suite.sh "$GOOD" "${safe[@]}" 2>&1 | tee results/suite-negative-fallback.log \
+  | grep 'SUITE SUMMARY' | tee -a results/summary.tsv
 restore
 
 echo
