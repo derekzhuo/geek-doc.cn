@@ -7,13 +7,13 @@ echo "== [1/5] build savable models (verilator $(verilator --version | awk '{pri
 make all
 
 echo "== [2/5] functional equivalence (cold vs save/restore) =="
-bash tools/functional.sh 2>&1 | tee results/functional.log
+{ printf 'bash tools/functional.sh\n'; bash tools/functional.sh; } 2>&1 | tee results/functional.log
 
 echo "== [3/5] external-state failure boundaries =="
-bash tools/failure.sh 2>&1 | tee results/failure.log
+{ printf 'bash tools/failure.sh\n'; bash tools/failure.sh; } 2>&1 | tee results/failure.log
 
 echo "== [4/5] ${ROUNDS:-5}-round benchmark =="
-bash tools/bench.sh "${ROUNDS:-5}" "${N:-2000000}" "${M:-1500000}" 2>&1 | tee results/bench.log
+{ printf 'bash tools/bench.sh %s %s %s\n' "${ROUNDS:-5}" "${N:-2000000}" "${M:-1500000}"; bash tools/bench.sh "${ROUNDS:-5}" "${N:-2000000}" "${M:-1500000}"; } 2>&1 | tee results/bench.log
 
 echo "== [5/5] K-task break-even sweep =="
 bash tools/sweep-k.sh 2>&1 | tee results/sweep.log

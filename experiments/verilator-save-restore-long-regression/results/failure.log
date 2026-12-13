@@ -1,8 +1,9 @@
+bash tools/failure.sh
 rm: cannot remove 'results/failure/moved': Is a directory
 rm: cannot remove 'results/failure/naive': Is a directory
 rm: cannot remove 'results/failure/trunc': Is a directory
 == [1/3] naive: 假设句柄随快照恢复，实测崩溃 ==
-tools/failure.sh: line 17:   117 Segmentation fault      DPI_LOG_PATH=$D/naive/dpi.bin obj_dir/restore/Vacc_model "$D/naive/snap.vmss" "$M" "$N" > "$D/naive-crash.log" 2>&1
+tools/failure.sh: line 17:   119 Segmentation fault      DPI_LOG_PATH=$D/naive/dpi.bin obj_dir/restore/Vacc_model "$D/naive/snap.vmss" "$M" "$N" > "$D/naive-crash.log" 2>&1
 naive exit code=139 (139=SIGSEGV)
 == [2/3] truncate: 恢复前外部文件被截断一半 ==
 original size=187504 truncated to=93752
