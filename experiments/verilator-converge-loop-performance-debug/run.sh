@@ -4,11 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 mkdir -p results
-echo "== [1/7] lint / stats / 生成代码静态证据 =="
-bash tools/lint-static.sh 2>&1 | tee results/static-evidence.log
-
-echo "== [2/7] build all models (verilator $(verilator --version | awk '{print $2}')) =="
+echo "== [1/7] build all models (verilator $(verilator --version | awk '{print $2}')) =="
 make all
+
+echo "== [2/7] lint / stats / 生成代码静态证据（依赖上一步 obj_dir） =="
+bash tools/lint-static.sh 2>&1 | tee results/static-evidence.log
 
 echo "== [3/7] functional equivalence + negative controls =="
 bash tools/functional.sh 2>&1 | tee results/functional.log

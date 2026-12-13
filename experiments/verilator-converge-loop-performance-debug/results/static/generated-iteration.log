@@ -8,8 +8,9 @@ obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp-268-#ifdef VL_DEBUG
 obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp-269-            Vring_loop___024root___dump_triggers__ico(vlSelf);
 obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp:271:            VL_FATAL_MT("/work/experiments/verilator-converge-loop-performance-debug/rtl/ring_loop.sv", 4, "", "Input combinational region did not converge.");
 
-### 对照：不收敛致命字符串（仅环模型生成 100 趟上限与 fatal）
+### 对照：通用 ico 迭代外壳与 fatal 字符串两个模型都会生成，不能作为有环判据
 loop fatal sites: 2
 flat fatal sites: 2
 loop ico 迭代 while: 1
 flat ico 迭代 while: 1
+真正判据 = --stats 的 hybrid 类（loop 225 / flat 0）+ gprof 运行时趟数（loop >0 / flat 恒 0）

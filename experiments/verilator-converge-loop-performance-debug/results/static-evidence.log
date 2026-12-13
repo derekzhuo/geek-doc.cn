@@ -30,23 +30,23 @@ DepSet .cpp count: 4
   Scheduling, size of class: initial                                                                  0
   Scheduling, size of class: static                                                                   0
 DepSet .cpp count: 4
-== [3] 生成代码里的收敛迭代硬上限（来自 make all 的 loop 构建） ==
+== [3] 生成代码里的收敛迭代硬上限（来自 make all 的构建产物） ==
 ### loop 模型 __VicoContinue 迭代循环出现位置：
-grep: obj_dir/loop: No such file or directory
+obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp:266:    while (__VicoContinue) {
 
 ### 迭代计数与 100 趟硬上限、致命错误文案：
-grep: obj_dir/loop: No such file or directory
-grep: obj_dir/loop: No such file or directory
+obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp-266-    while (__VicoContinue) {
+obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp:267:        if (VL_UNLIKELY((0x64U < __VicoIterCount))) {
+obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp-268-#ifdef VL_DEBUG
+obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp-269-            Vring_loop___024root___dump_triggers__ico(vlSelf);
+obj_dir/loop/Vring_loop___024root__DepSet_hdeffa030__0.cpp:271:            VL_FATAL_MT("/work/experiments/verilator-converge-loop-performance-debug/rtl/ring_loop.sv", 4, "", "Input combinational region did not converge.");
 
-### 对照：不收敛致命字符串（仅环模型生成 100 趟上限与 fatal）
-grep: obj_dir/loop: No such file or directory
-loop fatal sites: 0
-grep: obj_dir/flat: No such file or directory
-flat fatal sites: 0
-grep: obj_dir/loop: No such file or directory
-loop ico 迭代 while: 
-grep: obj_dir/flat: No such file or directory
-flat ico 迭代 while: 
+### 对照：通用 ico 迭代外壳与 fatal 字符串两个模型都会生成，不能作为有环判据
+loop fatal sites: 2
+flat fatal sites: 2
+loop ico 迭代 while: 1
+flat ico 迭代 while: 1
+真正判据 = --stats 的 hybrid 类（loop 225 / flat 0）+ gprof 运行时趟数（loop >0 / flat 恒 0）
 == [4] 告警豁免对照：-Wno-UNOPTFLAT 只压告警，stats 签名不变 ==
 waived lint exit=0（0 = 告警被压住）
   Scheduling, size of class: clocked                                                                  0
