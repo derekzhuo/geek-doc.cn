@@ -36,4 +36,6 @@ collect() {
     uniq=$(awk '$1 ~ /^[0-9]+$/ {print $3}' "$out"/round-*.tsv | sort -u | wc -l | tr -d ' ')
     printf 'checksum_consistency=%s unique=%s\n' \
         "$([ "$uniq" = 1 ] && echo OK || echo FAIL)" "$uniq" | tee -a "$out/summary.txt"
+    echo "per-round wall time (ms):"
+    cat "$out/wall.tsv"
 }
