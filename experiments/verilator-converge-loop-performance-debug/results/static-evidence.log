@@ -1,0 +1,57 @@
+== [1] verilator --lint-only -Wall（loop 预期 UNOPTFLAT 且非零退出） ==
+lint ring_loop exit=1 -> results/static/lint_ring_loop.log
+lint ring_flat exit=0 -> results/static/lint_ring_flat.log
+lint ring_cut exit=0 -> results/static/lint_ring_cut.log
+== [2] --stats：组合类规模与 DepSet 差异 ==
+### ring_loop (results/static/stats_ring_loop/Vring_loop__stats.txt)
+  Optimizations, Combined CFuncs                                                                      2
+  Scheduling, size of class: clocked                                                                  0
+  Scheduling, size of class: combinational                                                            0
+  Scheduling, size of class: final                                                                    0
+  Scheduling, size of class: hybrid                                                                 225
+  Scheduling, size of class: initial                                                                  0
+  Scheduling, size of class: static                                                                   0
+DepSet .cpp count: 4
+### ring_flat (results/static/stats_ring_flat/Vring_flat__stats.txt)
+  Optimizations, Combined CFuncs                                                                      0
+  Scheduling, size of class: clocked                                                                  0
+  Scheduling, size of class: combinational                                                          719
+  Scheduling, size of class: final                                                                    0
+  Scheduling, size of class: hybrid                                                                   0
+  Scheduling, size of class: initial                                                                  0
+  Scheduling, size of class: static                                                                   0
+DepSet .cpp count: 4
+### ring_cut (results/static/stats_ring_cut/Vring_cut__stats.txt)
+  Optimizations, Combined CFuncs                                                                      1
+  Scheduling, size of class: clocked                                                                 10
+  Scheduling, size of class: combinational                                                          225
+  Scheduling, size of class: final                                                                    0
+  Scheduling, size of class: hybrid                                                                   0
+  Scheduling, size of class: initial                                                                  0
+  Scheduling, size of class: static                                                                   0
+DepSet .cpp count: 4
+== [3] 生成代码里的收敛迭代硬上限（来自 make all 的 loop 构建） ==
+### loop 模型 __VicoContinue 迭代循环出现位置：
+grep: obj_dir/loop: No such file or directory
+
+### 迭代计数与 100 趟硬上限、致命错误文案：
+grep: obj_dir/loop: No such file or directory
+grep: obj_dir/loop: No such file or directory
+
+### 对照：不收敛致命字符串（仅环模型生成 100 趟上限与 fatal）
+grep: obj_dir/loop: No such file or directory
+loop fatal sites: 0
+grep: obj_dir/flat: No such file or directory
+flat fatal sites: 0
+grep: obj_dir/loop: No such file or directory
+loop ico 迭代 while: 
+grep: obj_dir/flat: No such file or directory
+flat ico 迭代 while: 
+== [4] 告警豁免对照：-Wno-UNOPTFLAT 只压告警，stats 签名不变 ==
+waived lint exit=0（0 = 告警被压住）
+  Scheduling, size of class: clocked                                                                  0
+  Scheduling, size of class: combinational                                                            0
+  Scheduling, size of class: final                                                                    0
+  Scheduling, size of class: hybrid                                                                 225
+  Scheduling, size of class: initial                                                                  0
+  Scheduling, size of class: static                                                                   0
