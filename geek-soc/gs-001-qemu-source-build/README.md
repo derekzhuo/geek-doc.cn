@@ -18,7 +18,7 @@ bash build.sh          # 默认在脚本目录下建 work/ 工作区
 bash build.sh ~/Project/geek-soc/work
 ```
 
-脚本依次完成：环境快照 → 下载（可选）并校验 SHA-256 → 删除旧树后干净解包 → 源码外 `configure`（`--target-list=riscv64-softmmu --disable-docs --disable-werror`）→ `ninja` 并行构建 → `qemu-system-riscv64 --version` 与固定版本号对拍。构建成功最后打印 `===== GS-001 BUILD OK =====`。
+脚本依次完成：环境快照 → 下载（可选）并校验 SHA-256 → 删除旧树后干净解包 → 源码外 `configure`（`--target-list=riscv64-softmmu --disable-docs --disable-werror`）→ `ninja` 并行构建 → `qemu-system-riscv64 --version` 与固定版本号比对。构建成功最后打印 `===== GS-001 BUILD OK =====`。
 
 ## 宿主依赖
 
