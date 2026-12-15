@@ -70,7 +70,7 @@ round/mode/lines/workers 组合占一行，墙钟和 CPU 时间取组内 worker 
 
 - 每 worker 记录墙钟、`getrusage` 用户态加内核态 CPU 时间、写调用数、写字节、计算校验值和实际日志条数。
 - 每组运行前后读取 `/proc/diskstats` 指定设备，记录写完成数、写扇区和写毫秒增量。
-- `vmstat 1` 后台采样，跳过表头和开机以来均值，只使用第 4 行起的间隔样本；没有有效采样时 `wa_avg=NA`，不能解释成 0。`recompute-wa.sh` 仅适用于仍保留 `vmstat-*.log` 的结果目录；重新运行矩阵会生成这些原始采样。
+- `vmstat 1` 后台采样，跳过表头和开机以来均值，只使用第 4 行起的间隔样本；没有有效采样时 `wa_avg=NA`，不能解释成 0。`results-v2/` 保留本次 117 份原始采样，可直接运行 `bash tools/recompute-wa.sh results-v2` 复核；该脚本也适用于其他仍保留 `vmstat-*.log` 的结果目录，重新运行矩阵会生成这些采样。
 - 完整性检查包括每个日志文件的行数、`seq=0..N-1` 连续性和固定行长，以及同轮同 worker 在各模式下的计算校验值一致性。
 - `diskstats` 是整块设备视角，`wa` 是系统视角；同一宿主机或虚拟机中的其他进程也可能贡献计数，不能全部归因于某个 worker。
 - Docker Desktop 的 `vda`、容器 overlayfs 与裸机文件系统、企业级 SSD 的行为不同；结论用于区分写入粒度和同步方式，不应直接外推成其他机器的固定耗时或 IOPS 上限。
