@@ -1,0 +1,14 @@
+$ PATH=/nonexistent /usr/bin/make kernel/kernel
+***
+*** Error: Couldn't find a riscv64 version of GCC/binutils.
+*** To turn off this error, run 'gmake TOOLPREFIX= ...'.
+***
+/bin/sh: 1: grep: not found
+/bin/sh: 1: grep: not found
+/bin/sh: 1: qemu-system-riscv64: not found
+/bin/sh: 1: head: not found
+/bin/sh: 1: sed: not found
+gcc -march=rv64gc -g -ffile-prefix-map=/work/xv6=. -c -o kernel/entry.o kernel/entry.S
+make: gcc: No such file or directory
+make: *** [Makefile:100: kernel/entry.o] Error 127
+docker exit status: 2
