@@ -1,0 +1,17 @@
+date=2026-12-16
+host=Mac mini, Intel Core i7-9750H, 12 logical CPUs
+container_os=Ubuntu 24.04.5 LTS
+kernel=6.5.11-linuxkit
+arch=x86_64
+compiler=g++ 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)
+docker_server=24.0.7
+image=geek-eda:ccache
+rounds=3 per scenario
+normal_load=24 MiB touched, hold 2500 ms
+leak_load=4 MiB touched every 25 ms until killed
+memory_swap=0 (--memory equals --memory-swap)
+binary_sha256=ac6e0f2b372bead2768717d9d6c5eae33f1f13bcc6cdf0ab3a97231813e63b55
+
+commands:
+python3 scripts/run_scenarios.py --results results/raw --image geek-eda:ccache --rounds 3
+python3 scripts/verify.py --results results/raw
