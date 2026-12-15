@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the retained LC040 summary, syscall, and crash records."""
+"""Validate the retained stdio log buffering experiment records."""
 
 import argparse
 import csv

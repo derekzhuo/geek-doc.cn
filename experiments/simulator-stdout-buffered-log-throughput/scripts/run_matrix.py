@@ -362,7 +362,9 @@ def build_summary(normal_rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", type=Path, required=True)
-    parser.add_argument("--work", type=Path, default=Path("/tmp/lc040-scoreboard"))
+    parser.add_argument(
+        "--work", type=Path, default=Path("/tmp/stdio-log-buffering")
+    )
     parser.add_argument("--rounds", type=int, default=5)
     parser.add_argument("--events", type=int, default=200000)
     parser.add_argument("--syscall-events", type=int, default=10000)
