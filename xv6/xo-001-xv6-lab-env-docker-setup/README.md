@@ -7,6 +7,7 @@
 ## 前提
 
 - Docker 可用；本次验证环境为 Docker 24.0.7，宿主机为 macOS x86_64。
+- 宿主机有 Python 3，且运行脚本的系统支持 Unix PTY 与 `termios`；脚本不依赖第三方 Python 包。
 - 本地已有 `geek-eda:xv6`，其中 `/opt/xv6` 对应上游 commit `fa2ddcb7ca87a77af579380a6eafd5aff163b44f`，并包含 `/opt/eda-golden-xv6.lock`。
 - 也可以使用等价镜像，通过 `IMAGE` 指定；镜像需要提供 RISC-V 交叉编译器、QEMU、make，以及上述固定版本源码和 lock 文件。
 
