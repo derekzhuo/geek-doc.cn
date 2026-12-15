@@ -1,6 +1,6 @@
 # DS-001：大 O 复杂度测量框架
 
-对应教程：https://geek-doc.cn/data-structures/beginner/ds-big-o-measurement-framework.html
+**对应教程**：https://geek-doc.cn/data-structures/beginner/ds-big-o-measurement-framework.html
 
 用同一套 C17 计时与统计流程观察四种工作负载：数组随机访问、有序数组二分查找、线性扫描和嵌套无序对工作。程序保留每个 `n` 的逐轮耗时、重复次数、工作量与校验和，不只输出一个平均值。
 
