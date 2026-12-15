@@ -1,0 +1,187 @@
+{
+  "path": "extended-numbering.elf",
+  "file_size": 7848072,
+  "sha256": "974e93e330161b3045a39aa13252232bd8513d895a839d1849dd77d34f8c9de0",
+  "class": "ELF64",
+  "endian": "little",
+  "expected_ehsize": 64,
+  "header": {
+    "e_type": 1,
+    "e_machine": 62,
+    "e_version": 1,
+    "e_entry": 0,
+    "e_phoff": 128,
+    "e_shoff": 3670088,
+    "e_flags": 0,
+    "e_ehsize": 64,
+    "e_phentsize": 56,
+    "e_phnum": 65535,
+    "e_shentsize": 64,
+    "e_shnum": 0,
+    "e_shstrndx": 65535
+  },
+  "checks": [
+    {
+      "ok": true,
+      "message": "e_ehsize=64, expected 64"
+    },
+    {
+      "ok": true,
+      "message": "table range [128, 3670088) is inside file size 7848072"
+    },
+    {
+      "ok": true,
+      "message": "table range [3670088, 7848072) is inside file size 7848072"
+    },
+    {
+      "ok": true,
+      "message": "e_phentsize=56, expected 56"
+    },
+    {
+      "ok": true,
+      "message": "e_shentsize=64, expected 64"
+    },
+    {
+      "ok": true,
+      "message": "program header count at extension boundary uses PN_XNUM"
+    },
+    {
+      "ok": true,
+      "message": "section count at reserved-index boundary uses e_shnum=0"
+    },
+    {
+      "ok": true,
+      "message": "section-name string index at reserved boundary uses SHN_XINDEX"
+    },
+    {
+      "ok": true,
+      "message": ".shstrtab range [64, 75) is inside file"
+    }
+  ],
+  "resolved": {
+    "e_phnum": 65535,
+    "phnum_source": "sh_info of section 0",
+    "e_shnum": 65281,
+    "shnum_source": "sh_size of section 0",
+    "e_shstrndx": 65280,
+    "shstrndx_source": "sh_link of section 0"
+  },
+  "program_table": {
+    "offset": 128,
+    "entry_size": 56,
+    "count": 65535,
+    "bytes": 3669960,
+    "end": 3670088
+  },
+  "section_table": {
+    "offset": 3670088,
+    "entry_size": 64,
+    "count": 65281,
+    "bytes": 4177984,
+    "end": 7848072
+  },
+  "shstrtab": {
+    "sh_name": 1,
+    "sh_type": 3,
+    "sh_flags": 0,
+    "sh_addr": 0,
+    "sh_offset": 64,
+    "sh_size": 11,
+    "sh_link": 0,
+    "sh_info": 0,
+    "sh_addralign": 1,
+    "sh_entsize": 0,
+    "index": 65280,
+    "name": ".shstrtab"
+  },
+  "selected_program_headers": [
+    {
+      "p_type": 0,
+      "p_flags": 0,
+      "p_offset": 0,
+      "p_vaddr": 0,
+      "p_paddr": 0,
+      "p_filesz": 0,
+      "p_memsz": 0,
+      "p_align": 0,
+      "index": 0
+    },
+    {
+      "p_type": 0,
+      "p_flags": 0,
+      "p_offset": 0,
+      "p_vaddr": 0,
+      "p_paddr": 0,
+      "p_filesz": 0,
+      "p_memsz": 0,
+      "p_align": 0,
+      "index": 1
+    },
+    {
+      "p_type": 0,
+      "p_flags": 0,
+      "p_offset": 0,
+      "p_vaddr": 0,
+      "p_paddr": 0,
+      "p_filesz": 0,
+      "p_memsz": 0,
+      "p_align": 0,
+      "index": 2
+    },
+    {
+      "p_type": 0,
+      "p_flags": 0,
+      "p_offset": 0,
+      "p_vaddr": 0,
+      "p_paddr": 0,
+      "p_filesz": 0,
+      "p_memsz": 0,
+      "p_align": 0,
+      "index": 65534
+    }
+  ],
+  "selected_sections": [
+    {
+      "sh_name": 0,
+      "sh_type": 0,
+      "sh_flags": 0,
+      "sh_addr": 0,
+      "sh_offset": 0,
+      "sh_size": 65281,
+      "sh_link": 65280,
+      "sh_info": 65535,
+      "sh_addralign": 0,
+      "sh_entsize": 0,
+      "index": 0,
+      "name": ""
+    },
+    {
+      "sh_name": 0,
+      "sh_type": 0,
+      "sh_flags": 0,
+      "sh_addr": 0,
+      "sh_offset": 0,
+      "sh_size": 0,
+      "sh_link": 0,
+      "sh_info": 0,
+      "sh_addralign": 0,
+      "sh_entsize": 0,
+      "index": 1,
+      "name": ""
+    },
+    {
+      "sh_name": 1,
+      "sh_type": 3,
+      "sh_flags": 0,
+      "sh_addr": 0,
+      "sh_offset": 64,
+      "sh_size": 11,
+      "sh_link": 0,
+      "sh_info": 0,
+      "sh_addralign": 1,
+      "sh_entsize": 0,
+      "index": 65280,
+      "name": ".shstrtab"
+    }
+  ]
+}
