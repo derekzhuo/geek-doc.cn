@@ -56,8 +56,8 @@ python3 scripts/verify.py --results results/raw
 
 | 场景 | normal 退出/完成 | leak 退出 | leak 最后记录分配量 | leak 耗时 | normal 所属 cgroup 的 `oom_kill` 增量 |
 |---|---|---:|---:|---:|---:|
-| `shared96` | 0 / 3 轮完成 | 137 | 68MiB | 581.8ms | 1（与 leak 同组） |
-| `shared192` | 0 / 3 轮完成 | 137 | 164MiB | 1237.5ms | 1（与 leak 同组） |
-| `isolated48` | 0 / 3 轮完成 | 137 | 44MiB | 460.4ms | 0（独立 cgroup） |
+| `shared96` | 0 / 3 轮完成 | 137 | 68MiB | 579.2ms | 1（与 leak 同组） |
+| `shared192` | 0 / 3 轮完成 | 137 | 164MiB | 1222.1ms | 1（与 leak 同组） |
+| `isolated48` | 0 / 3 轮完成 | 137 | 44MiB | 453.4ms | 0（独立 cgroup） |
 
 三轮中 OOM killer 都选择了泄漏进程，但样本只有 9 轮，不能据此推断其他负载、内核或 oom_score 配置下也会作同样选择。
