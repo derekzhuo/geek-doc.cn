@@ -1,7 +1,10 @@
-$ make clean
+$ make --version | head -n 2
+GNU Make 3.81
+Copyright (C) 2006  Free Software Foundation, Inc.
+$ make -C mini-rv clean
 rm -rf build
-$ make test
+$ make -C mini-rv test
 iverilog -g2012 -o build/smoke.vvp src/smoke.v tests/smoke_tb.v
 == run build/smoke.vvp
 smoke_tb: ALL TESTS PASSED
-[exit] make test=0
+[exit] make -C mini-rv test=0
