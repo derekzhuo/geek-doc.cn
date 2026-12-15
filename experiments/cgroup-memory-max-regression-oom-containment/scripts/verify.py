@@ -10,7 +10,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", required=True, type=Path)
     args = parser.parse_args()
-    print("python3 scripts/verify.py --results results/raw")
+    print(f"python3 scripts/verify.py --results {args.results}")
 
     with (args.results / "runs.csv").open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
@@ -51,6 +51,13 @@ def main():
                 assert int(item["normal_oom_delta"]) == 0, item
                 assert int(item["normal_peak"]) < limit_mib * 1024 * 1024 * 0.9, item
                 assert int(item["normal_docker_oom_killed"]) == 0, item
+
+        for item in group:
+            print(f"ROUND {item['scenario']} #{item['round']}: normal_rc={item['normal_rc']} "
+                  f"done={item['normal_completed']} leak_rc={item['leak_rc']} "
+                  f"last={item['leak_last_mib']}MiB "
+                  f"normal_oom_kill={item['normal_oom_kill_delta']} "
+                  f"leak_oom_kill={item['leak_oom_kill_delta']}")
 
         for key in ("normal_rc", "leak_rc", "normal_completed", "leak_last_mib",
                     "leak_elapsed_ms", "normal_oom_kill_delta", "leak_oom_kill_delta",
