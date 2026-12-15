@@ -176,7 +176,7 @@ def plot(summary, output):
     axes[0].set_title("归一化遍历成本")
     axes[1].set_yscale("log")
     axes[1].set_ylabel("ms/整趟（对数纵轴）")
-    axes[1].set_title("同一轮完整遍历的总耗时")
+    axes[1].set_title("单次完整遍历的中位耗时")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False,
                bbox_to_anchor=(0.5, 0.98), fontsize=9)
