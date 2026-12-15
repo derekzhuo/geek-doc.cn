@@ -5,6 +5,7 @@
 # /proc/diskstats，且语义与真实服务器不同）；结果最后复制回挂载目录。
 set -euo pipefail
 cd "$(dirname "$0")"
+ROOT="$(pwd -P)"
 
 ROUNDS="${ROUNDS:-3}"
 OUTDIR="${OUTDIR:-results}"
@@ -15,10 +16,18 @@ DISK="${DISK:-vda}"
 IFS=',' read -r -a MODE_SET <<< "$MODES"
 IFS=' ' read -r -a WORKERS_SET <<< "$WORKERS"
 IFS=' ' read -r -a LINES_SET <<< "$LINES"
-[[ "$OUTDIR" != "/" && "$OUTDIR" != "." && -n "$OUTDIR" ]] || {
-    echo "invalid OUTDIR=$OUTDIR" >&2
+[[ -n "$OUTDIR" ]] || {
+    echo "invalid empty OUTDIR" >&2
     exit 2
 }
+OUTDIR_ABS="$(realpath -m -- "$OUTDIR")"
+case "$OUTDIR_ABS" in
+    "$ROOT"/*) ;;
+    *)
+        echo "OUTDIR must stay inside $ROOT: $OUTDIR" >&2
+        exit 2
+        ;;
+esac
 
 WORKDIR="/tmp/lc038-io-$$"
 mkdir -p "$WORKDIR/logs" "$WORKDIR/results"
@@ -131,13 +140,13 @@ else
     echo "FAIL inconsistent checksums count=$badchecksums" >> "$VERIFY"
     fail=1
 fi
-rm -rf "$OUTDIR"
-mkdir -p "$OUTDIR"
-cp -R "$WORKDIR/results/." "$OUTDIR/"
+rm -rf "$OUTDIR_ABS"
+mkdir -p "$OUTDIR_ABS"
+cp -R "$WORKDIR/results/." "$OUTDIR_ABS/"
 if [[ "$fail" == 0 ]]; then
     echo "VERIFY ALL-OK $(grep -c '^OK .*seq_continuous' "$VERIFY") files + checksum consistency"
 else
     echo "VERIFY FAIL"; cat "$VERIFY"; exit 1
 fi
-bash tools/aggregate.sh "$OUTDIR"
-echo "ALL DONE rows=$(($(wc -l < "$RUNS") - 1)) outdir=$OUTDIR"
+bash tools/aggregate.sh "$OUTDIR_ABS"
+echo "ALL DONE rows=$(($(wc -l < "$RUNS") - 1)) outdir=$OUTDIR_ABS"
