@@ -1,0 +1,15 @@
+$ /usr/bin/verilator_bin --cc --exe --O2 --Wno-fatal -GN_LANES=64 --top-module rss_top -CFLAGS -DMODEL_LANES=64 --Mdir obj_dir rtl/rss_top.sv tb/sim_main.cpp
+%Warning-WIDTHEXPAND: rtl/rss_top.sv:31:60: Operator ADD expects 64 bits on the RHS, but RHS's VARREF 'LANE_ID' generates 32 bits.
+                                          : ... note: In instance 'rss_top.g_lane[63].u_lane'
+   31 |             acc <= acc + {32'd0, state0} + {32'd0, state1} + LANE_ID;
+      |                                                            ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.020
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-SELRANGE: rtl/rss_top.sv:63:49: Extracting 64 bits from only 32 bit number
+                                       : ... note: In instance 'rss_top'
+   63 |             hash ^= acc[i] + {32'd0, tag[i]} + i[63:0];
+      |                                                 ^
+%Warning-SELRANGE: rtl/rss_top.sv:63:49: Selection index out of range: 63:0 outside 31:0
+                                       : ... note: In instance 'rss_top'
+   63 |             hash ^= acc[i] + {32'd0, tag[i]} + i[63:0];
+      |                                                 ^
