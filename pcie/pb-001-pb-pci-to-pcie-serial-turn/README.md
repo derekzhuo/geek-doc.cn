@@ -10,7 +10,7 @@
 - `qemu-system-x86_64`、`qemu-img`、`cloud-localds`、`timeout`、`sha256sum`。
 - 一份 Ubuntu 24.04 noble amd64 cloud image（qcow2）。本实验使用的镜像 SHA-256 为 `04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94`；镜像文件不随代码提交。
 
-在 Ubuntu 上，依赖可由 `qemu-system-x86`、`qemu-utils`、`cloud-image-utils`、`pciutils` 和 `coreutils` 提供。客户机镜像内已经包含 `lspci`；如果使用其他 cloud image，请确认其中安装了 pciutils。
+在 Ubuntu 主机上，脚本依赖可由 `qemu-system-x86`、`qemu-utils`、`cloud-image-utils` 和 `coreutils` 提供。`lspci` 在客户机内执行，因此客户机镜像需要安装 `pciutils`；本次使用的镜像已经包含它，使用其他 cloud image 时请确认。
 
 ## 运行
 
