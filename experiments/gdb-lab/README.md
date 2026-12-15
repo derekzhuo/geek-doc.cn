@@ -3,7 +3,7 @@
 **对应教程**：
 
 - [GDB 的四种目标：可执行文件、运行进程、core 与远程 target](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-001-session-target-model.html)（文章上线后生效）。
-- [GDB 启动参数：`--args`、`-q`、`-batch`、`-ex`、`-x` 与 `--pid`](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-002-invocation-options.html)（文章上线后生效）。
+- [GDB 启动参数全解：`--args`、`-q`、`-batch`、`-ex`、`-x` 与 `--pid`](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-002-invocation-options.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -63,7 +63,7 @@ gdb -q ./build/session_target /tmp/session-target.core -ex 'bt 5'
 
 ## 启动参数实验
 
-GDB002 只需要原生 `invocation_options`，不需要 RISC-V 编译器或 QEMU。已验证环境同样是 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39，编译选项为 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`。在本目录执行：
+启动参数实验只需要原生 `invocation_options`，不需要 RISC-V 编译器或 QEMU。已验证环境同样是 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39，编译选项为 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`。在本目录执行：
 
 ```bash
 docker run --rm --platform linux/amd64 \
