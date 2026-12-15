@@ -1,0 +1,25 @@
+$ python3 /Users/derekzhuo/Project/geek-doc.cn/geek-soc/gs-002-machine-skeleton-registration/qtest_smoke.py --qemu /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64
+GS-002 machine registration smoke test
+[env] python=3.15.2 machine=geek_soc64
+$ /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 --version
+QEMU emulator version 11.1.2
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+$ /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 -M help
+[PASS] help: geek_soc64           geek-soc64 minimal empty machine
+$ /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 -no-user-config -nodefaults -machine geek_soc64 -accel qtest -display none -serial none -parallel none -monitor none -qtest unix:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs002-qtest-qpgowfpy/qtest.sock,server=on,wait=off -qmp unix:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs002-qtest-qpgowfpy/qmp.sock,server=on,wait=off
+[qtest] > endianness
+[qtest] OK little
+[qmp] {"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+[qmp] {"return": {}}
+[qmp] {"acpi": false, "cpu-max": 1, "default-ram-id": "geek-soc64.ram", "deprecated": false, "hotpluggable-cpus": false, "name": "geek_soc64", "numa-mem-supported": false}
+[PASS] QMP query-machines contains geek_soc64
+[qmp] {"timestamp": {"seconds": 1797356818, "microseconds": 273877}, "event": "SHUTDOWN", "data": {"guest": false, "reason": "host-qmp-quit"}}
+[qmp] {"return": {}}
+[exit] qemu rc=0
+[qemu stderr]
+[I 0.000000] OPENED
+[R +0.000069] endianness
+[S +0.000108] OK little
+[I +0.011638] CLOSED
+GS002_QTEST_PASS machine=geek_soc64 version=11.1.2
+green_exit_code=0

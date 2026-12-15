@@ -1,0 +1,88 @@
+--- a/hw/riscv/Kconfig
++++ b/hw/riscv/Kconfig
+@@ -9,6 +9,11 @@
+ 
+ # RISC-V machines in alphabetical order
+ 
++config GEEK_SOC
++    bool
++    default y
++    depends on RISCV64
++
+ config MICROCHIP_PFSOC
+     bool
+     default y
+--- a/hw/riscv/meson.build
++++ b/hw/riscv/meson.build
+@@ -5,6 +5,7 @@
+ riscv_ss.add(when: 'CONFIG_RISCV_NUMA', if_true: files('numa.c'))
+ riscv_ss.add(files('riscv_hart.c'))
+ riscv_ss.add(when: 'CONFIG_OPENTITAN', if_true: files('opentitan.c'))
++riscv_ss.add(when: 'CONFIG_GEEK_SOC', if_true: files('geek_soc.c'))
+ riscv_ss.add(when: 'CONFIG_RISCV_VIRT', if_true: files('virt.c'))
+ riscv_ss.add(when: 'CONFIG_SHAKTI_C', if_true: files('shakti_c.c'))
+ riscv_ss.add(when: 'CONFIG_SIFIVE_E', if_true: files('sifive_e.c'))
+--- /dev/null
++++ b/hw/riscv/geek_soc.c
+@@ -0,0 +1,61 @@
++/*
++ * geek-soc64 minimal machine skeleton
++ *
++ * This file registers only the QOM machine type. CPU, RAM, ROM and devices
++ * are added by later milestones.
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later, as published by the Free Software Foundation.
++ */
++
++#include "qemu/osdep.h"
++#include "hw/core/boards.h"
++#include "hw/riscv/machines-qom.h"
++
++typedef struct GeekSocMachineState {
++    MachineState parent_obj;
++} GeekSocMachineState;
++
++static void geek_soc_machine_init(MachineState *machine)
++{
++    (void)machine;
++
++    /*
++     * Intentionally empty: the machine is only a registered QOM type at
++     * this stage. CPU, RAM, ROM and device creation belong to later changes.
++     */
++}
++
++static void geek_soc_machine_class_init(ObjectClass *oc, const void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++
++    mc->desc = "geek-soc64 minimal empty machine";
++    mc->init = geek_soc_machine_init;
++    mc->max_cpus = 1;
++    mc->default_ram_size = 0;
++    mc->default_ram_id = "geek-soc64.ram";
++    mc->no_serial = 1;
++    mc->no_parallel = 1;
++    mc->no_floppy = 1;
++    mc->no_cdrom = 1;
++}
++
++static const TypeInfo geek_soc_machine_typeinfo = {
++    .name = MACHINE_TYPE_NAME("geek_soc64"),
++    .parent = TYPE_MACHINE,
++    .class_init = geek_soc_machine_class_init,
++    .instance_size = sizeof(GeekSocMachineState),
++    .interfaces = (const InterfaceInfo[]) {
++        { TYPE_TARGET_RISCV64_MACHINE },
++        { }
++    },
++};
++
++static void geek_soc_machine_register_types(void)
++{
++    type_register_static(&geek_soc_machine_typeinfo);
++}
++
++type_init(geek_soc_machine_register_types)

@@ -1,0 +1,15 @@
+$ python3 /Users/derekzhuo/Project/geek-doc.cn/geek-soc/gs-002-machine-skeleton-registration/qtest_smoke.py --qemu /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64
+GS-002 machine registration smoke test
+[env] python=3.15.2 machine=geek_soc64
+$ /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 --version
+QEMU emulator version 11.1.2
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+$ /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 -M help
+[FAIL] geek_soc64 is absent from -machine help
+$ /Users/derekzhuo/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 -no-user-config -nodefaults -machine geek_soc64 -accel qtest -display none -serial none -parallel none -monitor none -qtest unix:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs002-qtest-f0zwnxyk/qtest.sock,server=on,wait=off -qmp unix:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs002-qtest-f0zwnxyk/qmp.sock,server=on,wait=off
+[qemu stderr]
+qemu-system-riscv64: unsupported machine type: "geek_soc64"
+Use -machine help to list supported machines
+[launch] expected failure while unregistered: QEMU exited before socket qtest.sock was ready (rc=1)
+GS002_QTEST_FAIL machine registration check failed
+red_exit_code=1 (1 expected before registration)
