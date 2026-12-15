@@ -46,7 +46,17 @@ def main():
         readelf_value = int(match.group(1))
         if readelf_value != header[field]:
             raise AssertionError(f"{field}: parser={header[field]} readelf={readelf_value}")
-        print(f"MATCH Ehdr {field}={readelf_value}")
+        resolved_match = re.search(re.escape(match.group(0)) + r"\s*\((\d+)\)", header_text)
+        if resolved_match:
+            readelf_resolved = int(resolved_match.group(1))
+            if readelf_resolved != info["resolved"][field]:
+                raise AssertionError(
+                    f"{field}: parser resolved={info['resolved'][field]} "
+                    f"readelf resolved={readelf_resolved}"
+                )
+            print(f"MATCH Ehdr {field}={readelf_value} resolved={readelf_resolved}")
+        else:
+            print(f"MATCH Ehdr {field}={readelf_value}")
 
     phnum = info["resolved"]["e_phnum"]
     if phnum > 1024:

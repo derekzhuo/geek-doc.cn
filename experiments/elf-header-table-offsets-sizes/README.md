@@ -20,7 +20,7 @@
 
 ## 复现
 
-需要 Linux、GCC、GNU Binutils、Python 3；`hello32.o` 使用 `gcc -m32 -c`，只需生成 32 位目标，不链接 32 位程序。Ubuntu 上若编译器不支持该选项，可安装 `gcc-multilib`。
+需要 Linux、GCC、GNU Binutils（含 `readelf`）、`xxd`、Python 3；`hello32.o` 使用 `gcc -m32 -c`，只需生成 32 位目标，不链接 32 位程序。Ubuntu 上若编译器不支持该选项，可安装 `gcc-multilib`；`xxd` 通常由 `xxd` 软件包提供。
 
 ```bash
 cd experiments/elf-header-table-offsets-sizes

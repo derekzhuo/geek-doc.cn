@@ -1,0 +1,347 @@
+===== environment =====
+Linux x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+coreutils 9.4-3ubuntu6.3
+UTC 2026-12-15 18:00:33
+===== build small C samples =====
+wrote extended-numbering.elf
+e_phoff=128 e_phnum=PN_XNUM actual=65535
+e_shoff=3670088 e_shnum=0 actual=65281
+e_shstrndx=SHN_XINDEX actual=65280
+file_size=7848072
+synthetic static-analysis sample only; do not execute
+===== hello-pie sha256 =====
+4161c80ded133477bfa9324a09c7dc9af68bba7aae057c21f6174518f2bc6df3  hello-pie
+----- readelf -hW hello-pie -----
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x1050
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          13992 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         29
+  Section header string table index: 28
+----- independent offset calculation hello-pie -----
+file_size=15848 bytes
+sha256=4161c80ded133477bfa9324a09c7dc9af68bba7aae057c21f6174518f2bc6df3
+class=ELF64 data=little expected_ehsize=64
+raw_ehdr={"e_ehsize": 64, "e_entry": 4176, "e_flags": 0, "e_machine": 62, "e_phentsize": 56, "e_phnum": 13, "e_phoff": 64, "e_shentsize": 64, "e_shnum": 29, "e_shoff": 13992, "e_shstrndx": 28, "e_type": 3, "e_version": 1}
+resolved_counts={"e_phnum": 13, "e_shnum": 29, "e_shstrndx": 28, "phnum_source": "e_phnum", "shnum_source": "e_shnum", "shstrndx_source": "e_shstrndx"}
+program_table: offset=64 (0x40) entry_size=56 count=13 bytes=728 end=792 (0x318)
+section_table: offset=13992 (0x36a8) entry_size=64 count=29 bytes=1856 end=15848 (0x3de8)
+shstrtab: index=28 offset=13717 size=268 type=SHT_STRTAB
+selected_program_headers:
+  [0] PT_PHDR offset=64 filesz=728 vaddr=0x40
+  [1] PT_INTERP offset=792 filesz=28 vaddr=0x318
+  [2] PT_LOAD offset=0 filesz=1520 vaddr=0x0
+  [3] PT_LOAD offset=4096 filesz=341 vaddr=0x1000
+  [4] PT_LOAD offset=8192 filesz=212 vaddr=0x2000
+  [5] PT_LOAD offset=11760 filesz=548 vaddr=0x3df0
+  [6] PT_DYNAMIC offset=11776 filesz=448 vaddr=0x3e00
+  [7] PT_NOTE offset=824 filesz=48 vaddr=0x338
+  [8] PT_NOTE offset=872 filesz=68 vaddr=0x368
+  [9] PT_GNU_PROPERTY offset=824 filesz=48 vaddr=0x338
+  [10] PT_GNU_EH_FRAME offset=8196 filesz=52 vaddr=0x2004
+  [11] PT_GNU_STACK offset=0 filesz=0 vaddr=0x0
+  [12] PT_GNU_RELRO offset=11760 filesz=528 vaddr=0x3df0
+selected_sections:
+  [0] SHT_NULL name_offset=0 offset=0 size=0 link=0 info=0
+  [1] SHT_PROGBITS name_offset=27 offset=792 size=28 link=0 info=0
+  [6] SHT_DYNSYM name_offset=97 offset=984 size=144 link=7 info=1
+  [7] SHT_STRTAB name_offset=105 offset=1128 size=136 link=0 info=0
+  [14] SHT_PROGBITS name_offset=171 offset=4160 size=264 link=0 info=0
+  [16] SHT_PROGBITS name_offset=183 offset=8192 size=4 link=0 info=0
+  [21] SHT_DYNAMIC name_offset=239 offset=11776 size=448 link=7 info=0
+  [23] SHT_PROGBITS name_offset=248 offset=12288 size=20 link=0 info=0
+  [24] SHT_NOBITS name_offset=254 offset=12308 size=4 link=0 info=0
+  [26] SHT_SYMTAB name_offset=1 offset=12360 size=888 link=27 info=18
+  [27] SHT_STRTAB name_offset=9 offset=13248 size=469 link=0 info=0
+  [28] SHT_STRTAB name_offset=17 offset=13717 size=268 link=0 info=0
+PASS: e_ehsize=64, expected 64
+PASS: table range [64, 792) is inside file size 15848
+PASS: table range [13992, 15848) is inside file size 15848
+PASS: e_phentsize=56, expected 56
+PASS: e_shentsize=64, expected 64
+PASS: .shstrtab range [13717, 13985) is inside file
+----- GNU readelf cross-check hello-pie -----
+MATCH Ehdr e_phoff=64
+MATCH Ehdr e_shoff=13992
+MATCH Ehdr e_phentsize=56
+MATCH Ehdr e_phnum=13
+MATCH Ehdr e_shentsize=64
+MATCH Ehdr e_shnum=29
+MATCH Ehdr e_shstrndx=28
+MATCH readelf -lW program header rows=13
+MATCH readelf -SW section header rows=29
+READELF_CROSS_CHECK_PASS hello-pie
+===== hello32.o sha256 =====
+9ef741e77d915630e70744050d57fb0c60cb413543e746b6224548ee6b3bba44  hello32.o
+----- readelf -hW hello32.o -----
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Intel 80386
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          696 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               52 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           40 (bytes)
+  Number of section headers:         14
+  Section header string table index: 13
+----- independent offset calculation hello32.o -----
+file_size=1256 bytes
+sha256=9ef741e77d915630e70744050d57fb0c60cb413543e746b6224548ee6b3bba44
+class=ELF32 data=little expected_ehsize=52
+raw_ehdr={"e_ehsize": 52, "e_entry": 0, "e_flags": 0, "e_machine": 3, "e_phentsize": 0, "e_phnum": 0, "e_phoff": 0, "e_shentsize": 40, "e_shnum": 14, "e_shoff": 696, "e_shstrndx": 13, "e_type": 1, "e_version": 1}
+resolved_counts={"e_phnum": 0, "e_shnum": 14, "e_shstrndx": 13, "phnum_source": "e_phnum", "shnum_source": "e_shnum", "shstrndx_source": "e_shstrndx"}
+program_table: offset=0 (0x0) entry_size=0 count=0 bytes=0 end=0 (0x0)
+section_table: offset=696 (0x2b8) entry_size=40 count=14 bytes=560 end=1256 (0x4e8)
+shstrtab: index=13 offset=572 size=122 type=SHT_STRTAB
+selected_program_headers:
+selected_sections:
+  [0] SHT_NULL name_offset=0 offset=0 size=0 link=0 info=0
+  [1] SHT_GROUP name_offset=115 offset=52 size=8 link=11 info=6
+  [2] SHT_PROGBITS name_offset=31 offset=60 size=58 link=0 info=0
+  [4] SHT_PROGBITS name_offset=37 offset=120 size=4 link=0 info=0
+  [5] SHT_NOBITS name_offset=43 offset=124 size=0 link=0 info=0
+  [11] SHT_SYMTAB name_offset=1 offset=284 size=144 link=12 info=4
+  [12] SHT_STRTAB name_offset=9 offset=428 size=69 link=0 info=0
+  [13] SHT_STRTAB name_offset=17 offset=572 size=122 link=0 info=0
+PASS: e_ehsize=52, expected 52
+PASS: table range [696, 1256) is inside file size 1256
+PASS: e_shentsize=40, expected 40
+PASS: .shstrtab range [572, 694) is inside file
+----- GNU readelf cross-check hello32.o -----
+MATCH Ehdr e_phoff=0
+MATCH Ehdr e_shoff=696
+MATCH Ehdr e_phentsize=0
+MATCH Ehdr e_phnum=0
+MATCH Ehdr e_shentsize=40
+MATCH Ehdr e_shnum=14
+MATCH Ehdr e_shstrndx=13
+MATCH readelf -SW section header rows=14
+READELF_CROSS_CHECK_PASS hello32.o
+===== true.system sha256 =====
+8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28  true.system
+----- readelf -hW true.system -----
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x19f0
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          25016 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         30
+  Section header string table index: 29
+----- independent offset calculation true.system -----
+file_size=26936 bytes
+sha256=8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28
+class=ELF64 data=little expected_ehsize=64
+raw_ehdr={"e_ehsize": 64, "e_entry": 6640, "e_flags": 0, "e_machine": 62, "e_phentsize": 56, "e_phnum": 13, "e_phoff": 64, "e_shentsize": 64, "e_shnum": 30, "e_shoff": 25016, "e_shstrndx": 29, "e_type": 3, "e_version": 1}
+resolved_counts={"e_phnum": 13, "e_shnum": 30, "e_shstrndx": 29, "phnum_source": "e_phnum", "shnum_source": "e_shnum", "shstrndx_source": "e_shstrndx"}
+program_table: offset=64 (0x40) entry_size=56 count=13 bytes=728 end=792 (0x318)
+section_table: offset=25016 (0x61b8) entry_size=64 count=30 bytes=1920 end=26936 (0x6938)
+shstrtab: index=29 offset=24724 size=290 type=SHT_STRTAB
+selected_program_headers:
+  [0] PT_PHDR offset=64 filesz=728 vaddr=0x40
+  [1] PT_INTERP offset=792 filesz=28 vaddr=0x318
+  [2] PT_LOAD offset=0 filesz=4008 vaddr=0x0
+  [3] PT_LOAD offset=4096 filesz=11953 vaddr=0x1000
+  [4] PT_LOAD offset=16384 filesz=3240 vaddr=0x4000
+  [5] PT_LOAD offset=23696 filesz=900 vaddr=0x5c90
+  [6] PT_DYNAMIC offset=23712 filesz=496 vaddr=0x5ca0
+  [7] PT_NOTE offset=824 filesz=48 vaddr=0x338
+  [8] PT_NOTE offset=872 filesz=68 vaddr=0x368
+  [9] PT_GNU_PROPERTY offset=824 filesz=48 vaddr=0x338
+  [10] PT_GNU_EH_FRAME offset=18892 filesz=140 vaddr=0x49cc
+  [11] PT_GNU_STACK offset=0 filesz=0 vaddr=0x0
+  [12] PT_GNU_RELRO offset=23696 filesz=880 vaddr=0x5c90
+selected_sections:
+  [0] SHT_NULL name_offset=0 offset=0 size=0 link=0 info=0
+  [1] SHT_PROGBITS name_offset=11 offset=792 size=28 link=0 info=0
+  [6] SHT_DYNSYM name_offset=81 offset=984 size=1104 link=7 info=1
+  [7] SHT_STRTAB name_offset=89 offset=2088 size=606 link=0 info=0
+  [11] SHT_RELA name_offset=135 offset=3192 size=816 link=6 info=24
+  [16] SHT_PROGBITS name_offset=169 offset=5248 size=10786 link=0 info=0
+  [18] SHT_PROGBITS name_offset=181 offset=16384 size=2507 link=0 info=0
+  [23] SHT_DYNAMIC name_offset=237 offset=23712 size=496 link=7 info=0
+  [25] SHT_PROGBITS name_offset=246 offset=24576 size=20 link=0 info=0
+  [26] SHT_NOBITS name_offset=252 offset=24596 size=16 link=0 info=0
+  [29] SHT_STRTAB name_offset=1 offset=24724 size=290 link=0 info=0
+PASS: e_ehsize=64, expected 64
+PASS: table range [64, 792) is inside file size 26936
+PASS: table range [25016, 26936) is inside file size 26936
+PASS: e_phentsize=56, expected 56
+PASS: e_shentsize=64, expected 64
+PASS: .shstrtab range [24724, 25014) is inside file
+----- GNU readelf cross-check true.system -----
+MATCH Ehdr e_phoff=64
+MATCH Ehdr e_shoff=25016
+MATCH Ehdr e_phentsize=56
+MATCH Ehdr e_phnum=13
+MATCH Ehdr e_shentsize=64
+MATCH Ehdr e_shnum=30
+MATCH Ehdr e_shstrndx=29
+MATCH readelf -lW program header rows=13
+MATCH readelf -SW section header rows=30
+READELF_CROSS_CHECK_PASS true.system
+===== extended-numbering.elf sha256 =====
+974e93e330161b3045a39aa13252232bd8513d895a839d1849dd77d34f8c9de0  extended-numbering.elf
+----- readelf -hW extended-numbering.elf -----
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          128 (bytes into file)
+  Start of section headers:          3670088 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         65535 (65535)
+  Size of section headers:           64 (bytes)
+  Number of section headers:         0 (65281)
+  Section header string table index: 65535 (65280)
+----- independent offset calculation extended-numbering.elf -----
+file_size=7848072 bytes
+sha256=974e93e330161b3045a39aa13252232bd8513d895a839d1849dd77d34f8c9de0
+class=ELF64 data=little expected_ehsize=64
+raw_ehdr={"e_ehsize": 64, "e_entry": 0, "e_flags": 0, "e_machine": 62, "e_phentsize": 56, "e_phnum": 65535, "e_phoff": 128, "e_shentsize": 64, "e_shnum": 0, "e_shoff": 3670088, "e_shstrndx": 65535, "e_type": 1, "e_version": 1}
+resolved_counts={"e_phnum": 65535, "e_shnum": 65281, "e_shstrndx": 65280, "phnum_source": "sh_info of section 0", "shnum_source": "sh_size of section 0", "shstrndx_source": "sh_link of section 0"}
+program_table: offset=128 (0x80) entry_size=56 count=65535 bytes=3669960 end=3670088 (0x380048)
+section_table: offset=3670088 (0x380048) entry_size=64 count=65281 bytes=4177984 end=7848072 (0x77c088)
+shstrtab: index=65280 offset=64 size=11 type=SHT_STRTAB
+selected_program_headers:
+  [0] PT_NULL offset=0 filesz=0 vaddr=0x0
+  [1] PT_NULL offset=0 filesz=0 vaddr=0x0
+  [2] PT_NULL offset=0 filesz=0 vaddr=0x0
+  [65534] PT_NULL offset=0 filesz=0 vaddr=0x0
+selected_sections:
+  [0] SHT_NULL name_offset=0 offset=0 size=65281 link=65280 info=65535
+  [1] SHT_NULL name_offset=0 offset=0 size=0 link=0 info=0
+  [65280] SHT_STRTAB name_offset=1 offset=64 size=11 link=0 info=0
+PASS: e_ehsize=64, expected 64
+PASS: table range [128, 3670088) is inside file size 7848072
+PASS: table range [3670088, 7848072) is inside file size 7848072
+PASS: e_phentsize=56, expected 56
+PASS: e_shentsize=64, expected 64
+PASS: program header count at extension boundary uses PN_XNUM
+PASS: section count at reserved-index boundary uses e_shnum=0
+PASS: section-name string index at reserved boundary uses SHN_XINDEX
+PASS: .shstrtab range [64, 75) is inside file
+----- GNU readelf cross-check extended-numbering.elf -----
+MATCH Ehdr e_phoff=128
+MATCH Ehdr e_shoff=3670088
+MATCH Ehdr e_phentsize=56
+MATCH Ehdr e_phnum=65535 resolved=65535
+MATCH Ehdr e_shentsize=64
+MATCH Ehdr e_shnum=0 resolved=65281
+MATCH Ehdr e_shstrndx=65535 resolved=65280
+SKIP full readelf -lW row enumeration for 65535 synthetic headers; Ehdr extension fields already matched
+SKIP full readelf -SW row enumeration for 65281 synthetic sections; Ehdr extension fields already matched
+READELF_CROSS_CHECK_PASS extended-numbering.elf
+===== readelf -lW hello-pie (first 24 lines) =====
+
+Elf file type is DYN (Position-Independent Executable file)
+Entry point 0x1050
+There are 13 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0002d8 0x0002d8 R   0x8
+  INTERP         0x000318 0x0000000000000318 0x0000000000000318 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0005f0 0x0005f0 R   0x1000
+  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x000155 0x000155 R E 0x1000
+  LOAD           0x002000 0x0000000000002000 0x0000000000002000 0x0000d4 0x0000d4 R   0x1000
+  LOAD           0x002df0 0x0000000000003df0 0x0000000000003df0 0x000224 0x000228 RW  0x1000
+  DYNAMIC        0x002e00 0x0000000000003e00 0x0000000000003e00 0x0001c0 0x0001c0 RW  0x8
+  NOTE           0x000338 0x0000000000000338 0x0000000000000338 0x000030 0x000030 R   0x8
+  NOTE           0x000368 0x0000000000000368 0x0000000000000368 0x000044 0x000044 R   0x4
+  GNU_PROPERTY   0x000338 0x0000000000000338 0x0000000000000338 0x000030 0x000030 R   0x8
+  GNU_EH_FRAME   0x002004 0x0000000000002004 0x0000000000002004 0x000034 0x000034 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002df0 0x0000000000003df0 0x0000000000003df0 0x000210 0x000210 R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+===== readelf -SW hello-pie =====
+There are 29 section headers, starting at offset 0x36a8:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000000318 000318 00001c 00   A  0   0  1
+  [ 2] .note.gnu.property NOTE            0000000000000338 000338 000030 00   A  0   0  8
+  [ 3] .note.gnu.build-id NOTE            0000000000000368 000368 000024 00   A  0   0  4
+  [ 4] .note.ABI-tag     NOTE            000000000000038c 00038c 000020 00   A  0   0  4
+  [ 5] .gnu.hash         GNU_HASH        00000000000003b0 0003b0 000024 00   A  6   0  8
+  [ 6] .dynsym           DYNSYM          00000000000003d8 0003d8 000090 18   A  7   1  8
+  [ 7] .dynstr           STRTAB          0000000000000468 000468 000088 00   A  0   0  1
+  [ 8] .gnu.version      VERSYM          00000000000004f0 0004f0 00000c 02   A  6   0  2
+  [ 9] .gnu.version_r    VERNEED         0000000000000500 000500 000030 00   A  7   1  8
+  [10] .rela.dyn         RELA            0000000000000530 000530 0000c0 18   A  6   0  8
+  [11] .init             PROGBITS        0000000000001000 001000 00001b 00  AX  0   0  4
+  [12] .plt              PROGBITS        0000000000001020 001020 000010 10  AX  0   0 16
+  [13] .plt.got          PROGBITS        0000000000001030 001030 000010 10  AX  0   0 16
+  [14] .text             PROGBITS        0000000000001040 001040 000108 00  AX  0   0 16
+  [15] .fini             PROGBITS        0000000000001148 001148 00000d 00  AX  0   0  4
+  [16] .rodata           PROGBITS        0000000000002000 002000 000004 04  AM  0   0  4
+  [17] .eh_frame_hdr     PROGBITS        0000000000002004 002004 000034 00   A  0   0  4
+  [18] .eh_frame         PROGBITS        0000000000002038 002038 00009c 00   A  0   0  8
+  [19] .init_array       INIT_ARRAY      0000000000003df0 002df0 000008 08  WA  0   0  8
+  [20] .fini_array       FINI_ARRAY      0000000000003df8 002df8 000008 08  WA  0   0  8
+  [21] .dynamic          DYNAMIC         0000000000003e00 002e00 0001c0 10  WA  7   0  8
+  [22] .got              PROGBITS        0000000000003fc0 002fc0 000040 08  WA  0   0  8
+  [23] .data             PROGBITS        0000000000004000 003000 000014 00  WA  0   0  8
+  [24] .bss              NOBITS          0000000000004014 003014 000004 00  WA  0   0  1
+  [25] .comment          PROGBITS        0000000000000000 003014 00002d 01  MS  0   0  1
+  [26] .symtab           SYMTAB          0000000000000000 003048 000378 18     27  18  8
+  [27] .strtab           STRTAB          0000000000000000 0033c0 0001d5 00      0   0  1
+  [28] .shstrtab         STRTAB          0000000000000000 003595 00010c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+===== all requested checks finished =====
