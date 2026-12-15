@@ -1,0 +1,18 @@
+$ python3 scripts/verify.py --results results/raw
+CHECK manifest: 5 rounds x 32 files x 1MiB; capacity=72 files; disk=overlay
+CHECK disk-buffered: 5 runs, write median 13.347ms, FNV c95233dfa7328e83
+CHECK disk-synced: 5 runs, write median 68.429ms, FNV c95233dfa7328e83
+CHECK tmpfs-buffered: 5 runs, write median 6.780ms, FNV c95233dfa7328e83
+CHECK tmpfs-synced: 5 runs, write median 6.624ms, FNV c95233dfa7328e83
+CHECK tmpfs residency: after-write shmem within 2MiB of 33554432 bytes; cleanup released it across 10 runs
+CHECK summary: medians, ranges, rates and peak-memory columns recomputed
+CHECK disk capacity control: 72 files, 75497472 bytes, rc=0 and all files observed
+CHECK tmpfs ENOSPC: 64 complete files, 0 partial bytes, errno=28, observed=67108864 bytes; cleanup restored free space
+CHECK memory pressure: 3 rounds per target at 96m; disk hog rc=0 and no OOM, tmpfs hog rc=137 and oom_kill>=1; 32 artifacts remained observable
+VERIFY ALL-OK: 20 normal runs, 4 modes, capacity 72 files per target
+$ wc -l results/raw/*.csv results/raw/pressure/*.csv
+       3 results/raw/capacity.csv
+      21 results/raw/runs.csv
+       5 results/raw/summary.csv
+       7 results/raw/pressure/pressure.csv
+      36 total
