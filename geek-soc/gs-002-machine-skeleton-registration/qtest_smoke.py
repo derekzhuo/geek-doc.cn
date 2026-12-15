@@ -31,10 +31,14 @@ def wait_until_socket(path, proc, stderr_holder, timeout=10.0):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if proc.poll() is not None:
-            stderr_holder.append(proc.stderr.read() if proc.stderr else "")
-            raise SmokeFailure(
+            error_output = proc.stderr.read() if proc.stderr else ""
+            stderr_holder.append(error_output)
+            failure = SmokeFailure(
                 f"QEMU exited before socket {os.path.basename(path)} was ready "
                 f"(rc={proc.returncode})")
+            failure.rc = proc.returncode
+            failure.stderr = error_output
+            raise failure
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
             sock.connect(path)
@@ -181,7 +185,14 @@ def main():
         try:
             smoke_qtest(args.qemu, args.machine)
         except SmokeFailure as exc:
-            print(f"[launch] expected failure while unregistered: {exc}")
+            diagnostic = getattr(exc, "stderr", "")
+            if (getattr(exc, "rc", None) != 1
+                    or "unsupported machine type" not in diagnostic
+                    or f'"{args.machine}"' not in diagnostic):
+                raise SmokeFailure(
+                    "unexpected launch failure while checking an absent "
+                    f"machine: {exc}") from exc
+            print(f"[PASS] red launch: rc=1, unsupported {args.machine}")
         raise SmokeFailure("machine registration check failed")
     for line in matches:
         print(f"[PASS] help: {line}")

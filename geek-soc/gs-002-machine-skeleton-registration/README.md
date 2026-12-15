@@ -11,6 +11,7 @@
 - `run.sh`：对 `qtest_smoke.py` 的薄封装；可用 `QEMU` 环境变量指定模拟器。
 - `results/red-unregistered.log`：未打补丁时的真实失败记录，退出码 1。
 - `results/build-kconfig-error.log`：首次给 Kconfig `bool` 写提示串导致的真实配置错误。
+- `results/kconfig-parser-detail.log`：Meson 详细日志中的解析器异常位置。
 - `results/build-success.log`：按 QEMU 现有 Kconfig 写法修正后的增量构建记录，退出码 0。
 - `results/green-qtest.log`：补丁构建后的完整通过记录，退出码 0。
 
@@ -84,4 +85,4 @@ qemu-system-riscv64: unsupported machine type: "geek_soc64"
 - 修正 Kconfig 后增量构建：`build_exit_code=0`
 - 注册后 qtest/QMP：`green_exit_code=0`
 
-日志中的临时 socket 路径由操作系统随机生成，不参与断言；复现时路径不同是正常现象。
+日志中的临时 socket 路径由操作系统随机生成，不参与断言；复现时路径不同是正常现象。公开日志把本机主目录统一写作 `$HOME`、把临时根目录统一写作 `/tmp`，命令、诊断和退出码保持不变。
