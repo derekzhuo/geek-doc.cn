@@ -29,7 +29,7 @@ QEMU_TIMEOUT=900 ./run.sh
 
 ## 输出文件
 
-- `results/environment.txt`：QEMU、qemu-img、客户机镜像摘要、加速方式和时限。
+- `results/environment.txt`：QEMU、qemu-img、客户机镜像摘要、加速方式和时限。镜像只记录文件名与 SHA-256，不保留宿主机上的完整存放路径。
 - `results/exit-status.txt`：两台 QEMU 的真实退出码。
 - `results/legacy-pci.guest.log`：i440FX/PIIX 与传统 PCI 桥配置的完整客户机输出，包括 `lspci -D -nn`、`lspci -tv`、`lspci -D -nnvv` 和 PCI sysfs 摘要。
 - `results/pcie-root.guest.log`：Q35/ICH9 与两个 PCIe 根端口配置的同类输出。
