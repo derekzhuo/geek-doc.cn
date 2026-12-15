@@ -1,0 +1,18 @@
+$ # 受控负例：仅在 .failure-injection-tmp/tests/smoke_tb.v 将 3+5 的预期值 8 改为 9
+$ make -C .failure-injection-tmp clean
+rm -rf build
+$ make -C .failure-injection-tmp test
+iverilog -g2012 -o build/smoke.vvp src/smoke.v tests/smoke_tb.v
+== run build/smoke.vvp
+FAIL: 3 + 5 expected 9 got 8
+smoke_tb: 1 FAILURE(S)
+FATAL: tests/smoke_tb.v:38: smoke test failed
+       Time: 20000  Scope: smoke_tb
+make: *** [test] Error 1
+[exit] make test=2
+$ vvp .failure-injection-tmp/build/smoke.vvp
+FAIL: 3 + 5 expected 9 got 8
+smoke_tb: 1 FAILURE(S)
+FATAL: tests/smoke_tb.v:38: smoke test failed
+       Time: 20000  Scope: smoke_tb
+[exit] vvp=1

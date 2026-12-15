@@ -10,25 +10,32 @@ module smoke_tb;
 
     integer errors = 0;
 
-    initial begin
-        a = 4'd3;  b = 4'd5;  #10;
-        if (sum !== 5'd8) begin
-            $display("FAIL: 3+5 expected 8 got %0d", sum);
-            errors = errors + 1;
+    task check_sum;
+        input [3:0] av;
+        input [3:0] bv;
+        input [4:0] expected;
+        begin
+            a = av;
+            b = bv;
+            #10;
+            if (sum !== expected) begin
+                $display("FAIL: %0d + %0d expected %0d got %0d",
+                         av, bv, expected, sum);
+                errors = errors + 1;
+            end
         end
+    endtask
 
-        a = 4'd15; b = 4'd15; #10;
-        if (sum !== 5'd30) begin
-            $display("FAIL: 15+15 expected 30 got %0d", sum);
-            errors = errors + 1;
-        end
+    initial begin
+        check_sum(4'd3, 4'd5, 5'd8);
+        check_sum(4'd15, 4'd15, 5'd30);
 
         if (errors == 0) begin
             $display("smoke_tb: ALL TESTS PASSED");
             $finish(0);
         end else begin
             $display("smoke_tb: %0d FAILURE(S)", errors);
-            $finish(1);
+            $fatal(1, "smoke test failed");
         end
     end
 endmodule
