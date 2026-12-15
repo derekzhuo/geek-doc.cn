@@ -1,0 +1,141 @@
+COMMAND bash scripts/run-all.sh
+EXPERIMENT ds-cache-locality-array-vs-linked
+START_UTC 2026-12-15T20:04:46Z
+SYSTEM Ubuntu 24.04
+KERNEL 6.5.11-linuxkit
+ARCH x86_64
+COMPILER gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+MAKE GNU Make 4.3
+CPU_VISIBLE 12
+LOAD_BEFORE 1.02 1.08 1.07 2/608 19
+CGROUP_CPU_MAX max 100000
+CGROUP_MEMORY_MAX max
+PERF_STATUS unavailable reason=perf_not_installed
+rm -rf build
+mkdir -p build
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic src/main.c src/cache_locality.c -o build/cache_bench
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic src/test_cache_locality.c src/cache_locality.c -o build/test_cache_locality
+./build/test_cache_locality
+PASS: 4 modes x 4 sizes, values, links, pool adjacency and checksums
+PASS: shuffled allocation order is reproducible for a fixed seed
+SCALE_BEGIN n=10000 order=array heap pool shuffled
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=array n=10000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=80000 usable_bytes=80008 rss_kib=1792
+LAYOUT mode=array n=10000 forward_edges=9999 backward_edges=0 first_distance_bytes=8 same_first_distance_edges=9999 mean_distance_bytes=8.000
+CALIBRATION mode=array n=10000 repetitions=4180 warmup_elapsed_ns=15497006
+SUMMARY mode=array n=10000 rounds=5 repetitions=4180 min_ns_per_element=0.333776 median_ns_per_element=0.336459 max_ns_per_element=0.373001 median_ms_per_pass=0.003365
+CHECKSUM mode=array n=10000 repetitions=4180 value=209020900000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=heap n=10000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=160000 usable_bytes=240000 rss_kib=1920
+LAYOUT mode=heap n=10000 forward_edges=9999 backward_edges=0 first_distance_bytes=32 same_first_distance_edges=9999 mean_distance_bytes=32.000
+CALIBRATION mode=heap n=10000 repetitions=1193 warmup_elapsed_ns=19431476
+SUMMARY mode=heap n=10000 rounds=5 repetitions=1193 min_ns_per_element=1.615381 median_ns_per_element=1.641813 max_ns_per_element=1.813136 median_ms_per_pass=0.016418
+CHECKSUM mode=heap n=10000 repetitions=1193 value=59655965000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=pool n=10000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=160000 usable_bytes=163824 rss_kib=1664
+LAYOUT mode=pool n=10000 forward_edges=9999 backward_edges=0 first_distance_bytes=16 same_first_distance_edges=9999 mean_distance_bytes=16.000
+CALIBRATION mode=pool n=10000 repetitions=1554 warmup_elapsed_ns=18289189
+SUMMARY mode=pool n=10000 rounds=5 repetitions=1554 min_ns_per_element=1.088543 median_ns_per_element=1.217642 max_ns_per_element=1.519566 median_ms_per_pass=0.012176
+CHECKSUM mode=pool n=10000 repetitions=1554 value=77707770000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=shuffled n=10000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=160000 usable_bytes=240000 rss_kib=2048
+LAYOUT mode=shuffled n=10000 forward_edges=4976 backward_edges=5023 first_distance_bytes=108000 same_first_distance_edges=2 mean_distance_bytes=106317.912
+CALIBRATION mode=shuffled n=10000 repetitions=291 warmup_elapsed_ns=19645318
+SUMMARY mode=shuffled n=10000 rounds=5 repetitions=291 min_ns_per_element=6.729463 median_ns_per_element=6.904908 max_ns_per_element=7.159757 median_ms_per_pass=0.069049
+CHECKSUM mode=shuffled n=10000 repetitions=291 value=14551455000 status=consistent
+SCALE_END n=10000
+SCALE_BEGIN n=100000 order=pool shuffled array heap
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=pool n=100000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=1600000 usable_bytes=1601520 rss_kib=3072
+LAYOUT mode=pool n=100000 forward_edges=99999 backward_edges=0 first_distance_bytes=16 same_first_distance_edges=99999 mean_distance_bytes=16.000
+CALIBRATION mode=pool n=100000 repetitions=172 warmup_elapsed_ns=19585591
+SUMMARY mode=pool n=100000 rounds=5 repetitions=172 min_ns_per_element=1.133100 median_ns_per_element=1.142937 max_ns_per_element=1.146736 median_ms_per_pass=0.114294
+CHECKSUM mode=pool n=100000 repetitions=172 value=860008600000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=shuffled n=100000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=1600000 usable_bytes=2400000 rss_kib=4756
+LAYOUT mode=shuffled n=100000 forward_edges=49934 backward_edges=50065 first_distance_bytes=1233408 same_first_distance_edges=2 mean_distance_bytes=1068746.298
+CALIBRATION mode=shuffled n=100000 repetitions=14 warmup_elapsed_ns=17813769
+SUMMARY mode=shuffled n=100000 rounds=5 repetitions=14 min_ns_per_element=12.413648 median_ns_per_element=12.957106 max_ns_per_element=14.893159 median_ms_per_pass=1.295711
+CHECKSUM mode=shuffled n=100000 repetitions=14 value=70000700000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=array n=100000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=800000 usable_bytes=802800 rss_kib=2432
+LAYOUT mode=array n=100000 forward_edges=99999 backward_edges=0 first_distance_bytes=8 same_first_distance_edges=99999 mean_distance_bytes=8.000
+CALIBRATION mode=array n=100000 repetitions=579 warmup_elapsed_ns=20237132
+SUMMARY mode=array n=100000 rounds=5 repetitions=579 min_ns_per_element=0.343097 median_ns_per_element=0.347688 max_ns_per_element=0.349361 median_ms_per_pass=0.034769
+CHECKSUM mode=array n=100000 repetitions=579 value=2895028950000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=heap n=100000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=1600000 usable_bytes=2400000 rss_kib=4736
+LAYOUT mode=heap n=100000 forward_edges=99999 backward_edges=0 first_distance_bytes=32 same_first_distance_edges=99999 mean_distance_bytes=32.000
+CALIBRATION mode=heap n=100000 repetitions=99 warmup_elapsed_ns=17391806
+SUMMARY mode=heap n=100000 rounds=5 repetitions=99 min_ns_per_element=1.718906 median_ns_per_element=1.729185 max_ns_per_element=1.919290 median_ms_per_pass=0.172919
+CHECKSUM mode=heap n=100000 repetitions=99 value=495004950000 status=consistent
+SCALE_END n=100000
+SCALE_BEGIN n=1000000 order=heap pool shuffled array
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=heap n=1000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=16000000 usable_bytes=24000000 rss_kib=32768
+LAYOUT mode=heap n=1000000 forward_edges=999999 backward_edges=0 first_distance_bytes=32 same_first_distance_edges=999999 mean_distance_bytes=32.000
+CALIBRATION mode=heap n=1000000 repetitions=7 warmup_elapsed_ns=19406503
+SUMMARY mode=heap n=1000000 rounds=5 repetitions=7 min_ns_per_element=2.722802 median_ns_per_element=3.522598 max_ns_per_element=3.824425 median_ms_per_pass=3.522598
+CHECKSUM mode=heap n=1000000 repetitions=7 value=3500003500000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=pool n=1000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=16000000 usable_bytes=16003056 rss_kib=17176
+LAYOUT mode=pool n=1000000 forward_edges=999999 backward_edges=0 first_distance_bytes=16 same_first_distance_edges=999999 mean_distance_bytes=16.000
+CALIBRATION mode=pool n=1000000 repetitions=10 warmup_elapsed_ns=17647092
+SUMMARY mode=pool n=1000000 rounds=5 repetitions=10 min_ns_per_element=1.532271 median_ns_per_element=1.566307 max_ns_per_element=2.010929 median_ms_per_pass=1.566307
+CHECKSUM mode=pool n=1000000 repetitions=10 value=5000005000000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=shuffled n=1000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=16000000 usable_bytes=24000000 rss_kib=32876
+LAYOUT mode=shuffled n=1000000 forward_edges=500173 backward_edges=499826 first_distance_bytes=5218176 same_first_distance_edges=1 mean_distance_bytes=10673077.965
+CALIBRATION mode=shuffled n=1000000 repetitions=1 warmup_elapsed_ns=76804881
+SUMMARY mode=shuffled n=1000000 rounds=5 repetitions=1 min_ns_per_element=77.516995 median_ns_per_element=78.291312 max_ns_per_element=84.975507 median_ms_per_pass=78.291312
+CHECKSUM mode=shuffled n=1000000 repetitions=1 value=500000500000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=array n=1000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=8000000 usable_bytes=8003568 rss_kib=9392
+LAYOUT mode=array n=1000000 forward_edges=999999 backward_edges=0 first_distance_bytes=8 same_first_distance_edges=999999 mean_distance_bytes=8.000
+CALIBRATION mode=array n=1000000 repetitions=42 warmup_elapsed_ns=17180038
+SUMMARY mode=array n=1000000 rounds=5 repetitions=42 min_ns_per_element=0.419180 median_ns_per_element=0.445462 max_ns_per_element=0.466451 median_ms_per_pass=0.445462
+CHECKSUM mode=array n=1000000 repetitions=42 value=21000021000000 status=consistent
+SCALE_END n=1000000
+SCALE_BEGIN n=10000000 order=shuffled array heap pool
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=shuffled n=10000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=160000000 usable_bytes=240000000 rss_kib=314136
+LAYOUT mode=shuffled n=10000000 forward_edges=4999417 backward_edges=5000582 first_distance_bytes=104401568 same_first_distance_edges=1 mean_distance_bytes=106671638.048
+CALIBRATION mode=shuffled n=10000000 repetitions=1 warmup_elapsed_ns=1039900619
+SUMMARY mode=shuffled n=10000000 rounds=5 repetitions=1 min_ns_per_element=105.496541 median_ns_per_element=108.897489 max_ns_per_element=115.285554 median_ms_per_pass=1088.974890
+CHECKSUM mode=shuffled n=10000000 repetitions=1 value=50000005000000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=array n=10000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=80000000 usable_bytes=80003056 rss_kib=79640
+LAYOUT mode=array n=10000000 forward_edges=9999999 backward_edges=0 first_distance_bytes=8 same_first_distance_edges=9999999 mean_distance_bytes=8.000
+CALIBRATION mode=array n=10000000 repetitions=2 warmup_elapsed_ns=11688506
+SUMMARY mode=array n=10000000 rounds=5 repetitions=2 min_ns_per_element=0.547077 median_ns_per_element=0.581506 max_ns_per_element=0.641305 median_ms_per_pass=5.815057
+CHECKSUM mode=array n=10000000 repetitions=2 value=100000010000000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=heap n=10000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=160000000 usable_bytes=240000000 rss_kib=314112
+LAYOUT mode=heap n=10000000 forward_edges=9999999 backward_edges=0 first_distance_bytes=32 same_first_distance_edges=9999999 mean_distance_bytes=32.000
+CALIBRATION mode=heap n=10000000 repetitions=1 warmup_elapsed_ns=33503390
+SUMMARY mode=heap n=10000000 rounds=5 repetitions=1 min_ns_per_element=2.892495 median_ns_per_element=2.964028 max_ns_per_element=3.164702 median_ms_per_pass=29.640283
+CHECKSUM mode=heap n=10000000 repetitions=1 value=50000005000000 status=consistent
+CLOCK_RESOLUTION_NS=1
+MEMORY mode=pool n=10000000 value_bytes=8 node_size=16 pointer_size=8 requested_bytes=160000000 usable_bytes=160002032 rss_kib=157872
+LAYOUT mode=pool n=10000000 forward_edges=9999999 backward_edges=0 first_distance_bytes=16 same_first_distance_edges=9999999 mean_distance_bytes=16.000
+CALIBRATION mode=pool n=10000000 repetitions=1 warmup_elapsed_ns=15911346
+SUMMARY mode=pool n=10000000 rounds=5 repetitions=1 min_ns_per_element=1.604942 median_ns_per_element=1.753750 max_ns_per_element=1.848482 median_ms_per_pass=17.537504
+CHECKSUM mode=pool n=10000000 repetitions=1 value=50000005000000 status=consistent
+SCALE_END n=10000000
+92a7f99a4a41233f91d29ce37b94a416a9792bcc04fbcbcbcc7309013b324014  results/raw/array-10000.csv
+8ccf8102a12e8153af481d1f7b548642c3289e55817284c4d7fad12e3f64bf8f  results/raw/array-100000.csv
+fe5305325971586296c7440535e8623de0f7414ccf38eef6ceda3f206cc5b538  results/raw/array-1000000.csv
+a8bc252ca761ec0374d5d49bfe608b4254b42795ffcad20527f823f26b903cba  results/raw/array-10000000.csv
+8417544afeefc4e1182fed1da636f16b5cd7d53173d0048438ede80a5f8f8ba7  results/raw/heap-10000.csv
+d9f8af4751f6c5c664c959641a0c9e5c1e52305728e26f2006fb01158a5d2b32  results/raw/heap-100000.csv
+3934ae816925698f95467d402eee22eee240dd06fcecf15237d506b7055abe37  results/raw/heap-1000000.csv
+ff670cad3527cd59e22be1bd4a7af77a040937cea2e63a91cba4dfb3e6f4edc6  results/raw/heap-10000000.csv
+9baf58428f5e85db7145644e1a713013fdf802889305aa44b3eb96b0e09844b5  results/raw/pool-10000.csv
+4206d84ccd630d2d6d20c3d23e5da1ba0db50614eafdb65d23db08dcc6f7815b  results/raw/pool-100000.csv
+488bb00c34fdaeb6a79de96fb53244bcf7cc542af8056e1b84ccfe3337102893  results/raw/pool-1000000.csv
+250da6f1072e4a863d0014b96498832cc3f93e56684fd0d6b2b4311f04948ad7  results/raw/pool-10000000.csv
+8d0d04886721c883bedef557fd4f685e39dbc06ff1a6ccba9dec957565e83098  results/raw/shuffled-10000.csv
+62923c7396550af61e2eab5bbc23dd1e5c89112dbe969fb468b1bc05b28e0d05  results/raw/shuffled-100000.csv
+f570d511ed77e2a0e9e2293348a4e0fb7c65654bd14237f00f120af4de59bcaf  results/raw/shuffled-1000000.csv
+6c1f218c493f17a8bb1bcd1c5975e4e1301d329216fb9867a0bf57d829bc09b8  results/raw/shuffled-10000000.csv
+END_UTC 2026-12-15T20:05:03Z
