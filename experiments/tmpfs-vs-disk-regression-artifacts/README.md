@@ -18,7 +18,7 @@
 ```text
 src/artifact_writer.cpp       确定性负载、写入/同步/读取计时与 cgroup 快照
 src/memory_hog.cpp            触碰匿名内存的压力进程
-scripts/run_matrix.py         四轮换序的 5 轮性能矩阵与容量对照
+scripts/run_matrix.py         四种模式换序的 5 轮性能矩阵与容量对照
 scripts/run_pressure_docker.py  独立容器中的内存压力对照
 scripts/verify.py             校验行数、哈希、计时关系、ENOSPC 和 OOM 事件
 results/raw/                  本次原始 CSV、环境信息、日志和压力记录
