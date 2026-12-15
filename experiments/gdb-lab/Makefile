@@ -1,0 +1,39 @@
+CC ?= gcc
+RISCV_CC ?= riscv64-unknown-elf-gcc
+CFLAGS ?= -g -O0 -Wall -Wextra -fno-omit-frame-pointer
+BUILD_DIR := build
+NATIVE_BIN := $(BUILD_DIR)/session_target
+REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
+REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
+REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
+
+.PHONY: all native remote clean run
+
+all: native remote
+
+native: $(NATIVE_BIN)
+
+remote: $(REMOTE_ELF)
+
+$(BUILD_DIR):
+	mkdir -p $@
+
+$(NATIVE_BIN): src/session_target.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(REMOTE_OBJ): src/remote_target.c | $(BUILD_DIR)
+	$(RISCV_CC) -march=rv64gc -mabi=lp64d -mcmodel=medany -g -O0 -Wall -Wextra \
+		-ffreestanding -fno-builtin -c -o $@ $<
+
+$(REMOTE_START_OBJ): src/remote_start.S | $(BUILD_DIR)
+	$(RISCV_CC) -march=rv64gc -mabi=lp64d -mcmodel=medany -g -c -o $@ $<
+
+$(REMOTE_ELF): $(REMOTE_OBJ) $(REMOTE_START_OBJ) linker/riscv64-virt.ld
+	$(RISCV_CC) -march=rv64gc -mabi=lp64d -mcmodel=medany -nostdlib \
+		-T linker/riscv64-virt.ld -o $@ $(REMOTE_OBJ) $(REMOTE_START_OBJ)
+
+run: all
+	bash scripts/run-session-targets.sh
+
+clean:
+	rm -rf $(BUILD_DIR)
