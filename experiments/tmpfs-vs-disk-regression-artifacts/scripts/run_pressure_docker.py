@@ -149,7 +149,7 @@ def main():
                                    stderr=subprocess.DEVNULL)
 
     with (args.results / "pressure.csv").open("w", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=fields)
+        writer = csv.DictWriter(output, lineterminator="\n", fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
     (args.results / "pressure-raw.json").write_text(

@@ -170,7 +170,7 @@ def write_environment(path, disk_root, tmpfs_root, disk_type, tmpfs_type, cg):
         "[memory.stat]",
         (cg / "memory.stat").read_text(),
     ]
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines).rstrip("\n") + "\n")
 
 
 def main():
@@ -211,7 +211,7 @@ def main():
 
     run_rows = []
     with (args.results / "runs.csv").open("w", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=RUN_FIELDS)
+        writer = csv.DictWriter(output, lineterminator="\n", fieldnames=RUN_FIELDS)
         writer.writeheader()
         for round_number in range(1, args.rounds + 1):
             offset = (round_number - 1) % len(MODES)
@@ -277,7 +277,7 @@ def main():
 
     capacity_rows = []
     with (args.results / "capacity.csv").open("w", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=CAPACITY_FIELDS)
+        writer = csv.DictWriter(output, lineterminator="\n", fieldnames=CAPACITY_FIELDS)
         writer.writeheader()
         for target in ("disk", "tmpfs"):
             root = args.disk_root if target == "disk" else args.tmpfs_root
@@ -345,7 +345,7 @@ def main():
         "after_write_file_mib_median", "rss_hwm_mib_median", "aggregate_fnv",
     ]
     with (args.results / "summary.csv").open("w", newline="") as output:
-        writer = csv.DictWriter(output, fieldnames=summary_fields)
+        writer = csv.DictWriter(output, lineterminator="\n", fieldnames=summary_fields)
         writer.writeheader()
         for mode, _, _ in MODES:
             rows = [row for row in run_rows if row["mode"] == mode]
