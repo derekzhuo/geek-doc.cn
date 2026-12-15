@@ -3,15 +3,18 @@ RISCV_CC ?= riscv64-unknown-elf-gcc
 CFLAGS ?= -g -O0 -Wall -Wextra -fno-omit-frame-pointer
 BUILD_DIR := build
 NATIVE_BIN := $(BUILD_DIR)/session_target
+INVOCATION_BIN := $(BUILD_DIR)/invocation_options
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native remote clean run
+.PHONY: all native invocation remote clean run
 
 all: native remote
 
 native: $(NATIVE_BIN)
+
+invocation: $(INVOCATION_BIN)
 
 remote: $(REMOTE_ELF)
 
@@ -19,6 +22,9 @@ $(BUILD_DIR):
 	mkdir -p $@
 
 $(NATIVE_BIN): src/session_target.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(INVOCATION_BIN): src/invocation_options.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(REMOTE_OBJ): src/remote_target.c | $(BUILD_DIR)

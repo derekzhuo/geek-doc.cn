@@ -1,12 +1,17 @@
 # gdb-lab
 
-**对应教程**：[GDB 的四种目标：可执行文件、运行进程、core 与远程 target](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-001-session-target-model.html)（文章上线后生效）。
+**对应教程**：
+
+- [GDB 的四种目标：可执行文件、运行进程、core 与远程 target](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-001-session-target-model.html)（文章上线后生效）。
+- [GDB 启动参数：`--args`、`-q`、`-batch`、`-ex`、`-x` 与 `--pid`](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-002-invocation-options.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
 - `--demo N`：进入 `examine_value`，观察函数参数、局部变量与调用栈。
 - `--idle SECONDS`：打印 PID 后休眠，供另一个 GDB 会话附加、查看、分离。
 - `--crash`：写入空指针，在 `crash_at_null` 停下并生成 core。
+
+`invocation_options` 是启动参数实验使用的独立 C 程序。它逐项打印 `argv`，可用 `--exit-code N` 返回指定状态，用 `--abort` 触发 `SIGABRT`，也可用 `--idle SECONDS` 定时打印心跳，供 attach 与 detach 实验观察进程是否暂停。
 
 `remote_target.elf` 是运行在 QEMU `virt` 机器上的最小 RISC-V 裸机程序，用来验证 QEMU gdbstub 远程调试。它不依赖 libc，也不需要启动完整操作系统。
 
@@ -55,3 +60,26 @@ gdb -q ./build/session_target /tmp/session-target.core -ex 'bt 5'
 远程目标需要先启动 QEMU，再让 GDB 连接。端口 `2345` 没有监听者时，`target remote` 会失败；这与本地可执行文件的 `run` 不是同一种启动方式。
 
 完整实测文本见 `results/2026-12-16-session-targets.log`。不同 GDB、内核、容器权限和模拟器版本的停止位置、警告与退出码可能不同；结论以本次记录的版本和 `-O0` 构建为准。
+
+## 启动参数实验
+
+GDB002 只需要原生 `invocation_options`，不需要 RISC-V 编译器或 QEMU。已验证环境同样是 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39，编译选项为 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`。在本目录执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-invocation-options.sh
+```
+
+脚本会重新编译 `build/invocation_options`，用 `-nx` 排除用户 `.gdbinit` 的干扰，依次记录：
+
+1. 普通交互启动与 `-q` 的 banner 差异；
+2. 多条 `-ex` 的顺序，以及 `-x` 命令文件与 `-ex` 在两种命令行排列下的实际顺序；
+3. `--args` 对含空格、`$HOME`、通配符、空参数和后续 `-ex` 的完整传递；
+4. `-batch` 自动退出、未知命令后的继续执行、程序退出码与 `SIGABRT`；
+5. `-p` 附加期间心跳停止、`detach` 后恢复；
+6. 对已经退出的 PID 使用 `--pid`，并比较后续成功 `-ex` 对 GDB 最终退出码的影响。
+
+预期失败不会被脚本当成整次复现失败；每条命令的真实退出码都跟在 `[exit=N]` 后。完整记录见 `results/2026-12-16-invocation-options.log`。手工构建可执行 `make invocation`，命令文件位于 `scripts/invocation-options.gdb`。

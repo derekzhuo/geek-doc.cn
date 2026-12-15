@@ -1,0 +1,231 @@
+$ bash scripts/run-invocation-options.sh
+UTC_TIME=2026-12-15T17:34:03Z
+x86_64
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+[exit=0]
+
+$ gdb --version
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+[exit=0]
+
+$ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+[exit=0]
+
+$ ldd --version
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Written by Roland McGrath and Ulrich Drepper.
+[exit=0]
+
+$ make invocation
+cc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/invocation_options src/invocation_options.c
+[exit=0]
+
+===== 1. ordinary interactive startup versus -q =====
+
+$ printf 'quit\n' | gdb -nx
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word".
+(gdb) [exit=0]
+
+$ printf 'quit\n' | gdb -q -nx
+(gdb) [exit=0]
+
+===== 2. -ex ordering =====
+
+$ gdb -q -nx -batch -ex printf\ \"EX_ONE\\n\" -ex printf\ \"EX_TWO\\n\" -ex printf\ \"EX_THREE\\n\"
+EX_ONE
+EX_TWO
+EX_THREE
+[exit=0]
+
+===== 3. -x and -ex ordering in both command-line orders =====
+
+$ gdb -q -nx -batch -x scripts/invocation-options.gdb -ex printf\ \"EX_AFTER_X\\n\"
+X_FILE_FIRST
+X_FILE_SECOND
+EX_AFTER_X
+[exit=0]
+
+$ gdb -q -nx -batch -ex printf\ \"EX_BEFORE_X\\n\" -x scripts/invocation-options.gdb
+EX_BEFORE_X
+X_FILE_FIRST
+X_FILE_SECOND
+[exit=0]
+
+===== 4. --args preserves the complete inferior argument vector =====
+
+$ gdb -q -nx -batch -ex set\ pagination\ off -ex show\ args -ex run --args /work/gdb-lab/build/invocation_options alpha two\ words \$HOME \*.c '' -ex printf\ \"GDB_EX_MUST_NOT_RUN\\n\"
+Argument list to give program being debugged when it is started is "alpha two\ words \$HOME \*.c '' -ex printf\ \"GDB_EX_MUST_NOT_RUN\\n\"".
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ARGC=8
+ARG[0]=</work/gdb-lab/build/invocation_options>
+ARG[1]=<alpha>
+ARG[2]=<two words>
+ARG[3]=<$HOME>
+ARG[4]=<*.c>
+ARG[5]=<>
+ARG[6]=<-ex>
+ARG[7]=<printf "GDB_EX_MUST_NOT_RUN\n">
+INVOCATION_NORMAL pid=93
+[Inferior 1 (process 93) exited normally]
+[exit=0]
+
+===== negative A: -ex after --args is an inferior argument, and no run was requested =====
+
+$ gdb -q -nx -batch --args /work/gdb-lab/build/invocation_options alpha -ex printf\ \"GDB_EX_MUST_NOT_RUN\\n\"
+[exit=0]
+[no inferior ARGC output and no GDB printf output, as expected for this invocation]
+
+===== 5. -batch exits automatically; distinguish command errors and inferior results =====
+
+$ gdb -q -nx -batch -ex printf\ \"BATCH_DONE\\n\"
+BATCH_DONE
+[exit=0]
+
+$ gdb -q -nx -batch -ex printf\ \"BEFORE_COMMAND_ERROR\\n\" -ex definitely_not_a_gdb_command -ex printf\ \"AFTER_COMMAND_ERROR\\n\"
+BEFORE_COMMAND_ERROR
+AFTER_COMMAND_ERROR
+Undefined command: "definitely_not_a_gdb_command".  Try "help".
+[exit=0]
+
+$ gdb -q -nx -batch -ex printf\ \"BEFORE_LAST_ERROR\\n\" -ex definitely_not_a_gdb_command
+Undefined command: "definitely_not_a_gdb_command".  Try "help".
+BEFORE_LAST_ERROR
+[exit=1]
+
+$ gdb -q -nx -batch -ex run --args /work/gdb-lab/build/invocation_options --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ARGC=3
+ARG[0]=</work/gdb-lab/build/invocation_options>
+ARG[1]=<--exit-code>
+ARG[2]=<7>
+[Inferior 1 (process 156) exited with code 07]
+[exit=0]
+
+$ gdb -q -nx -batch -return-child-result -ex run --args /work/gdb-lab/build/invocation_options --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ARGC=3
+ARG[0]=</work/gdb-lab/build/invocation_options>
+ARG[1]=<--exit-code>
+ARG[2]=<7>
+[Inferior 1 (process 169) exited with code 07]
+[exit=7]
+
+$ gdb -q -nx -batch -ex run -ex bt\ 3 --args /work/gdb-lab/build/invocation_options --abort
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ARGC=2
+ARG[0]=</work/gdb-lab/build/invocation_options>
+ARG[1]=<--abort>
+
+Program received signal SIGABRT, Aborted.
+0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7de627e in raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x0000555555555485 in main (argc=2, argv=0x7fffffffecd8) at src/invocation_options.c:54
+[exit=0]
+
+===== 6. --pid attach stops heartbeats; detach lets the process continue =====
+READY pid=186 marker=0x2468
+
+$ gdb -q -nx -batch /work/gdb-lab/build/invocation_options -p 186 -ex set\ pagination\ off -ex bt\ 4 -ex shell\ b=\$\(grep\ -c\ \'\^TICK\'\ \'/work/gdb-lab/build/invocation-process.out\'\ \|\|\ true\)\;\ printf\ \'%s\\n\'\ \"\$b\"\ \>\ \'/work/gdb-lab/build/stop-begin.count\'\;\ sleep\ 1\;\ a=\$\(grep\ -c\ \'\^TICK\'\ \'/work/gdb-lab/build/invocation-process.out\'\ \|\|\ true\)\;\ printf\ \'%s\\n\'\ \"\$a\"\ \>\ \'/work/gdb-lab/build/stop-end.count\'\;\ printf\ \'STOP_HEARTBEATS\ begin=%s\ end=%s\\n\'\ \"\$b\"\ \"\$a\" -ex detach
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007f5d85f8db7a in clock_nanosleep () from /lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007f5d85f8db7a in clock_nanosleep () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007f5d85f9ab27 in nanosleep () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00005571639af31c in idle_with_heartbeat (seconds=6) at src/invocation_options.c:31
+#3  0x00005571639af402 in main (argc=3, argv=0x7ffec0944738) at src/invocation_options.c:44
+STOP_HEARTBEATS begin=0 end=0
+[Inferior 1 (process 186) detached]
+[exit=0]
+READY pid=186 marker=0x2468
+TICK=01 pid=186 marker=0x2468
+TICK=02 pid=186 marker=0x2468
+TICK=03 pid=186 marker=0x2468
+TICK=04 pid=186 marker=0x2468
+TICK=05 pid=186 marker=0x2468
+TICK=06 pid=186 marker=0x2468
+TICK=07 pid=186 marker=0x2468
+TICK=08 pid=186 marker=0x2468
+TICK=09 pid=186 marker=0x2468
+TICK=10 pid=186 marker=0x2468
+TICK=11 pid=186 marker=0x2468
+TICK=12 pid=186 marker=0x2468
+TICK=13 pid=186 marker=0x2468
+TICK=14 pid=186 marker=0x2468
+TICK=15 pid=186 marker=0x2468
+TICK=16 pid=186 marker=0x2468
+TICK=17 pid=186 marker=0x2468
+TICK=18 pid=186 marker=0x2468
+TICK=19 pid=186 marker=0x2468
+TICK=20 pid=186 marker=0x2468
+TICK=21 pid=186 marker=0x2468
+TICK=22 pid=186 marker=0x2468
+TICK=23 pid=186 marker=0x2468
+TICK=24 pid=186 marker=0x2468
+TICK=25 pid=186 marker=0x2468
+TICK=26 pid=186 marker=0x2468
+TICK=27 pid=186 marker=0x2468
+TICK=28 pid=186 marker=0x2468
+TICK=29 pid=186 marker=0x2468
+TICK=30 pid=186 marker=0x2468
+IDLE_DONE pid=186
+ATTACH_CHECK process_exit=0 stop_begin=0 stop_end=0 final_ticks=30
+
+===== negative B: --pid on a PID that has already exited =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/invocation_options --pid=211
+ptrace: No such process.
+[exit=1]
+DEAD_PID_GDB_EXIT=1
+
+$ gdb -q -nx -batch /work/gdb-lab/build/invocation_options -ex set\ pagination\ off --pid=211
+ptrace: No such process.
+[exit=0]
+[the same dead PID is retried with a following successful -ex command]
+[expected attach error text recorded; do not infer success from GDB exit code alone]
+
+INVOCATION_OPTIONS_RESULTS banner=ok ex=ok x_ex_order=recorded args=ok batch=recorded pid=ok negative_controls=recorded
