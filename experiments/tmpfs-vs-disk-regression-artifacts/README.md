@@ -64,7 +64,7 @@ docker run --rm \
   --cgroupns=private \
   -v "$PWD:/work" -w /work ubuntu:24.04 bash -lc '
     apt-get update &&
-    DEBIAN_FRONTEND=noninteractive apt-get install -y g++ python3 &&
+    DEBIAN_FRONTEND=noninteractive apt-get install -y g++ python3 make &&
     make &&
     python3 scripts/run_matrix.py --results results/reproduced &&
     python3 scripts/verify.py --results results/reproduced
@@ -88,7 +88,8 @@ python3 scripts/verify.py --results results/reproduced
 
 脚本先在仓库 `build/` 中编译两个 Linux 可执行文件，再为每一轮启动独立的 96MiB 容器，
 避免在内存限制内编译干扰结果。每轮写入并保留 32 个 1MiB 文件，然后运行 72MiB 内存压力
-进程。该结果依赖内核回收策略、swap 配置和容器运行时；若目标环境允许 swap、内存上限不同
+进程。`--memory-swap` 记录的是内存与 swap 的总量；它与 `--memory` 都为 96m 时表示不提供
+swap。该结果依赖内核回收策略、swap 配置和容器运行时；若目标环境允许 swap、内存上限不同
 或镜像后台进程占用不同，OOM 分类可能变化，应同时保留 `memory.events` 和实际配置，不能把
 本次结果当成所有 Linux 主机的固定比例。
 
