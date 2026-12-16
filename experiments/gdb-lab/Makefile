@@ -8,7 +8,7 @@ REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation gdbinit remote clean run
+.PHONY: all native invocation gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -17,6 +17,9 @@ native: $(NATIVE_BIN)
 invocation: $(INVOCATION_BIN)
 
 gdbinit: invocation
+
+debug-info-levels:
+	CC="$(CC)" bash scripts/run-debug-info-levels.sh
 
 remote: $(REMOTE_ELF)
 

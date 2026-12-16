@@ -5,6 +5,7 @@
 - [GDB 的四种目标：可执行文件、运行进程、core 与远程 target](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-001-session-target-model.html)（文章上线后生效）。
 - [GDB 启动参数全解：`--args`、`-q`、`-batch`、`-ex`、`-x` 与 `--pid`](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-002-invocation-options.html)（文章上线后生效）。
 - [GDB gdbinit 加载顺序与 auto-load 安全边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-003-gdbinit-startup-security.html)（文章上线后生效）。
+- [GDB 调试信息级别：`-g`、`-g3`、`-ggdb` 与宏可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-004-debug-info-g-levels.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -107,3 +108,26 @@ docker run --rm --platform linux/amd64 \
 6. objfile 的 `-gdb.gdb` 脚本在“不在搜索目录”“找到但未授信”“搜索且授信”“关闭 gdb-scripts”四种条件下的结果。
 
 每个场景都检查关键标记、警告文本和 GDB 退出码；预期拒绝不会被当成脚本失败，断言不满足时脚本以非零状态结束。完整实测见 `results/2026-12-17-gdbinit-startup.log`。在普通 Linux 环境直接运行 `make gdbinit` 后执行脚本时，如果 `/etc/gdb/gdbinit` 没有实验标记，脚本会跳过系统级标记断言，其余隔离场景仍会执行；不要为了补这项断言而修改宿主机的系统 GDB 配置。
+
+## 调试信息级别实验
+
+`debug_info_levels.c` 用同一个小型 C 样本比较无 `-g`、`-g0`、`-g1`、`-g2`、裸 `-g`、`-g3`、`-ggdb`、`-ggdb3`，另建一个 `-O2 -g2` 产物观察优化对变量位置的影响。除调试级别和单独标明的优化组外，所有产物都使用 `-O0 -Wall -Wextra -fno-omit-frame-pointer`，直接从同一个源文件编译并链接，不做 strip。
+
+在已安装 GDB、gcc、readelf、make 的 Ubuntu 24.04 环境执行：
+
+```bash
+make debug-info-levels
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可在本目录执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  make debug-info-levels
+```
+
+脚本会重新创建 `build/debug-info-levels/`，记录每个未剥离可执行文件的字节数、`.debug_*` 与 `.symtab` 节区、`text/data/bss` 和运行输出，再用 GDB 核对源码行、参数、局部变量、结构体类型及宏。无调试信息、缺少局部变量和缺少宏定义都是预期阴性对照；脚本检查实际诊断文本，而不是只看 GDB 退出码。全部断言通过时末尾输出 `ALL_DEBUG_INFO_ASSERTIONS_PASSED`，否则以非零状态结束。
+
+完整实测见 `results/2026-12-17-debug-info-levels.log`。文件体积是该样本在 GCC 13.3.0、binutils 2.42 下的链接结果，包含 ELF 头、对齐和 `.symtab`，不能当作其他工程的固定开销比例。`-ggdb` 选择面向 GDB 的调试格式与扩展，不等同于 `-g3`；需要宏信息时应显式使用 `-g3` 或 `-ggdb3`。
