@@ -4,6 +4,7 @@
 
 - [GDB 的四种目标：可执行文件、运行进程、core 与远程 target](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-001-session-target-model.html)（文章上线后生效）。
 - [GDB 启动参数全解：`--args`、`-q`、`-batch`、`-ex`、`-x` 与 `--pid`](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-002-invocation-options.html)（文章上线后生效）。
+- [GDB gdbinit 加载顺序与 auto-load 安全边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-003-gdbinit-startup-security.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -83,3 +84,26 @@ docker run --rm --platform linux/amd64 \
 6. 对已经退出的 PID 使用 `--pid`，并比较后续成功 `-ex` 对 GDB 最终退出码的影响。
 
 预期失败不会被脚本当成整次复现失败；每条命令的真实退出码都跟在 `[exit=N]` 后。完整记录见 `results/2026-12-16-invocation-options.log`。手工构建可执行 `make invocation`，命令文件位于 `scripts/invocation-options.gdb`。
+
+## gdbinit 与 auto-load 实验
+
+初始化文件实验复用 `invocation_options`，但不会启动被调试进程。脚本把隔离的 `HOME`、`XDG_CONFIG_HOME`、两个项目目录和 objfile 伴随脚本放在 `build/gdbinit-startup/`，不会读写宿主机用户的 `~/.gdbinit`。为了验证系统级初始化文件的真实顺序，下面的容器命令把 `scripts/gdbinit/system.gdb` 只读挂载为一次性容器的 `/etc/gdb/gdbinit`，不会修改镜像或宿主机：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  -v "$PWD/scripts/gdbinit/system.gdb:/etc/gdb/gdbinit:ro" \
+  geek-eda:xv6 \
+  bash scripts/run-gdbinit-startup.sh
+```
+
+脚本依次核对：
+
+1. 系统、用户、`-ix`/`-iex`、当前目录项目 `.gdbinit`、普通 `-x`/`-ex` 的实际顺序；
+2. `-nx` 与 `-n` 对系统、用户和项目初始化文件的排除，`-nh` 对用户文件的单独排除，以及显式 `-ix`/`-iex`/`-x`/`-ex` 仍然执行；
+3. 未授权项目 `.gdbinit` 的警告和跳过，普通 `-ex` 授权为时过晚，`-iex` 提前授权后加载成功；
+4. 精确文件信任与目录信任的范围差异、显式 `source` 与自动加载的区别、`set auto-load local-gdbinit off`；
+5. 默认 `auto-load safe-path` 和 `scripts-directory`，以及 `set auto-load safe-path` 的替换语义；
+6. objfile 的 `-gdb.gdb` 脚本在“不在搜索目录”“找到但未授信”“搜索且授信”“关闭 gdb-scripts”四种条件下的结果。
+
+每个场景都检查关键标记、警告文本和 GDB 退出码；预期拒绝不会被当成脚本失败，断言不满足时脚本以非零状态结束。完整实测见 `results/2026-12-17-gdbinit-startup.log`。在普通 Linux 环境直接运行 `make gdbinit` 后执行脚本时，如果 `/etc/gdb/gdbinit` 没有实验标记，脚本会跳过系统级标记断言，其余隔离场景仍会执行；不要为了补这项断言而修改宿主机的系统 GDB 配置。

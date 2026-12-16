@@ -1,0 +1,1 @@
+printf "AUTO_OBJFILE_LOADED\n"

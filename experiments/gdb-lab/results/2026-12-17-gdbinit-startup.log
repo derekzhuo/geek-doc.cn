@@ -1,0 +1,334 @@
+$ bash scripts/run-gdbinit-startup.sh
+UTC_TIME=2026-12-16T17:12:33Z
+x86_64
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+[exit=0]
+
+$ gdb --version
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+Copyright (C) 2024 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+[exit=0]
+
+$ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+[exit=0]
+
+$ ldd --version
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Written by Roland McGrath and Ulrich Drepper.
+[exit=0]
+
+$ make gdbinit
+cc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/invocation_options src/invocation_options.c
+[exit=0]
+SYSTEM_INIT_FIXTURE=active
+
+===== 1. system, user, early options, project, normal options =====
+
+===== CASE init-order =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -ix /work/gdb-lab/scripts/gdbinit/early.gdb -iex printf\ \"INIT_IEX\\n\" -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a -ex printf\ \"INIT_EX\\n\" -x /work/gdb-lab/scripts/gdbinit/late.gdb
+INIT_SYSTEM
+INIT_USER
+INIT_IX
+INIT_IEX
+INIT_PROJECT_A
+INIT_EX
+INIT_X
+[exit=0]
+ASSERT_OK[init-order] rc=0
+ASSERT_OK[init-order] markers: INIT_SYSTEM INIT_USER INIT_IX INIT_IEX INIT_PROJECT_A INIT_EX INIT_X
+
+===== 2. -nx and -n exclude init files but not explicit -ix/-iex/-x/-ex =====
+
+===== CASE nx-explicit-options =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -ix /work/gdb-lab/scripts/gdbinit/early.gdb -iex printf\ \"INIT_IEX\\n\" -ex printf\ \"INIT_EX\\n\" -x /work/gdb-lab/scripts/gdbinit/late.gdb
+INIT_IX
+INIT_IEX
+INIT_EX
+INIT_X
+[exit=0]
+ASSERT_OK[nx-explicit-options] rc=0
+ASSERT_OK[nx-explicit-options] markers: INIT_IX INIT_IEX INIT_EX INIT_X
+ASSERT_OK[nx-explicit-options] absent: INIT_USER
+ASSERT_OK[nx-explicit-options] absent: INIT_PROJECT_A
+
+===== CASE n-alias =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -n -batch -ex printf\ \"INIT_N_ALIAS\\n\"
+INIT_N_ALIAS
+[exit=0]
+ASSERT_OK[n-alias] rc=0
+ASSERT_OK[n-alias] markers: INIT_N_ALIAS
+ASSERT_OK[n-alias] absent: INIT_USER
+ASSERT_OK[n-alias] absent: INIT_PROJECT_A
+
+===== 3. -nh skips user init only =====
+
+===== CASE nh-user-only =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nh -batch -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a -ex printf\ \"INIT_EX\\n\"
+INIT_SYSTEM
+INIT_PROJECT_A
+INIT_EX
+[exit=0]
+ASSERT_OK[nh-user-only] rc=0
+ASSERT_OK[nh-user-only] markers: INIT_SYSTEM INIT_PROJECT_A INIT_EX
+ASSERT_OK[nh-user-only] absent: INIT_USER
+
+===== 4. an existing project .gdbinit is declined without trust =====
+
+===== CASE project-default-denied =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -ex printf\ \"AFTER_EX\\n\"
+INIT_SYSTEM
+INIT_USER
+warning: File "/work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+AFTER_EX
+[exit=0]
+ASSERT_OK[project-default-denied] rc=0
+ASSERT_OK[project-default-denied] markers: INIT_SYSTEM INIT_USER AFTER_EX
+ASSERT_OK[project-default-denied] contains: auto-loading has been declined
+ASSERT_OK[project-default-denied] contains: auto-load safe-path
+ASSERT_OK[project-default-denied] absent: INIT_PROJECT_A
+
+===== CASE ex-add-safe-path-too-late =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -ex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a -ex printf\ \"AFTER_EX\\n\"
+INIT_SYSTEM
+INIT_USER
+warning: File "/work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+AFTER_EX
+[exit=0]
+ASSERT_OK[ex-add-safe-path-too-late] rc=0
+ASSERT_OK[ex-add-safe-path-too-late] markers: INIT_SYSTEM INIT_USER AFTER_EX
+ASSERT_OK[ex-add-safe-path-too-late] contains: auto-loading has been declined
+ASSERT_OK[ex-add-safe-path-too-late] absent: INIT_PROJECT_A
+
+===== CASE iex-add-directory-before-project =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a -ex printf\ \"AFTER_EX\\n\"
+INIT_SYSTEM
+INIT_USER
+INIT_PROJECT_A
+AFTER_EX
+[exit=0]
+ASSERT_OK[iex-add-directory-before-project] rc=0
+ASSERT_OK[iex-add-directory-before-project] markers: INIT_SYSTEM INIT_USER INIT_PROJECT_A AFTER_EX
+ASSERT_OK[iex-add-directory-before-project] absent: auto-loading has been declined
+
+===== 5. a file entry is narrower than a directory entry =====
+
+===== CASE iex-add-exact-file =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit -ex printf\ \"AFTER_EX\\n\"
+INIT_SYSTEM
+INIT_USER
+INIT_PROJECT_A
+AFTER_EX
+[exit=0]
+ASSERT_OK[iex-add-exact-file] rc=0
+ASSERT_OK[iex-add-exact-file] markers: INIT_SYSTEM INIT_USER INIT_PROJECT_A AFTER_EX
+
+===== CASE exact-file-does-not-cover-sibling =====
+CWD=build/gdbinit-startup/project-b
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit -ex printf\ \"AFTER_EX\\n\"
+INIT_SYSTEM
+INIT_USER
+warning: File "/work/gdb-lab/build/gdbinit-startup/project-b/.gdbinit" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load:/work/gdb-lab/build/gdbinit-startup/project-a/.gdbinit".
+To enable execution of this file add
+	add-auto-load-safe-path /work/gdb-lab/build/gdbinit-startup/project-b/.gdbinit
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+AFTER_EX
+[exit=0]
+ASSERT_OK[exact-file-does-not-cover-sibling] rc=0
+ASSERT_OK[exact-file-does-not-cover-sibling] markers: INIT_SYSTEM INIT_USER AFTER_EX
+ASSERT_OK[exact-file-does-not-cover-sibling] contains: auto-loading has been declined
+ASSERT_OK[exact-file-does-not-cover-sibling] absent: INIT_PROJECT_B
+
+===== 6. explicit source is not the same as automatic approval =====
+
+===== CASE explicit-source-after-denial =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -ex printf\ \"BEFORE_SOURCE\\n\" -ex source\ ./.gdbinit -ex printf\ \"AFTER_SOURCE\\n\"
+BEFORE_SOURCE
+INIT_PROJECT_A
+AFTER_SOURCE
+[exit=0]
+ASSERT_OK[explicit-source-after-denial] rc=0
+ASSERT_OK[explicit-source-after-denial] markers: BEFORE_SOURCE INIT_PROJECT_A AFTER_SOURCE
+
+===== CASE local-gdbinit-off =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -batch -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup/project-a -iex set\ auto-load\ local-gdbinit\ off -ex show\ auto-load\ local-gdbinit -ex printf\ \"AFTER_EX\\n\"
+INIT_SYSTEM
+INIT_USER
+Auto-loading of .gdbinit script from current directory is off.
+AFTER_EX
+[exit=0]
+ASSERT_OK[local-gdbinit-off] rc=0
+ASSERT_OK[local-gdbinit-off] markers: INIT_SYSTEM INIT_USER AFTER_EX
+ASSERT_OK[local-gdbinit-off] contains: off
+ASSERT_OK[local-gdbinit-off] absent: INIT_PROJECT_A
+
+===== 7. safe-path defaults and replacement semantics =====
+
+===== CASE show-default-paths =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -ex show\ auto-load\ safe-path -ex show\ auto-load\ scripts-directory
+List of directories from which it is safe to auto-load files is $debugdir:$datadir/auto-load.
+List of directories from which to load auto-loaded scripts is $debugdir:$datadir/auto-load.
+[exit=0]
+ASSERT_OK[show-default-paths] rc=0
+ASSERT_OK[show-default-paths] contains: $debugdir:$datadir/auto-load
+
+===== CASE set-safe-path-replaces-default =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -iex set\ auto-load\ safe-path\ /work/gdb-lab/build/gdbinit-startup/safe-empty -ex show\ auto-load\ safe-path
+List of directories from which it is safe to auto-load files is /work/gdb-lab/build/gdbinit-startup/safe-empty.
+[exit=0]
+ASSERT_OK[set-safe-path-replaces-default] rc=0
+ASSERT_OK[set-safe-path-replaces-default] contains: /work/gdb-lab/build/gdbinit-startup/safe-empty
+ASSERT_OK[set-safe-path-replaces-default] absent: $debugdir:$datadir/auto-load
+
+===== 8. objfile gdb script needs both script directory and safe path =====
+
+===== CASE objfile-not-in-scripts-directory =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -iex set\ debuginfod\ enabled\ off -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup -iex set\ debug\ auto-load\ on /work/gdb-lab/build/invocation_options -ex printf\ \"OBJFILE_DONE\\n\"
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/invocation_options-gdb.gdb" does not exist.
+[auto-load] auto_load_expand_dir_vars: Expanded $-variables to "/usr/lib/debug:/usr/share/gdb/auto-load".
+[auto-load] auto_load_objfile_script_1: Searching 'set auto-load scripts-directory' path "$debugdir:$datadir/auto-load".
+[auto-load] auto_load_objfile_script_1: Attempted file "/usr/lib/debug/work/gdb-lab/build/invocation_options-gdb.gdb" does not exist.
+[auto-load] auto_load_objfile_script_1: Attempted file "/usr/share/gdb/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" does not exist.
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+[auto-load] auto_load_expand_dir_vars: Expanded $-variables to "/usr/lib/debug:/usr/share/gdb/auto-load".
+[auto-load] auto_load_objfile_script_1: Searching 'set auto-load scripts-directory' path "$debugdir:$datadir/auto-load".
+[auto-load] auto_load_objfile_script_1: Attempted file "/usr/lib/debug/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+[auto-load] auto_load_objfile_script_1: Attempted file "/usr/share/gdb/auto-load/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+OBJFILE_DONE
+[exit=0]
+ASSERT_OK[objfile-not-in-scripts-directory] rc=0
+ASSERT_OK[objfile-not-in-scripts-directory] markers: OBJFILE_DONE
+ASSERT_OK[objfile-not-in-scripts-directory] contains: set auto-load scripts-directory
+ASSERT_OK[objfile-not-in-scripts-directory] absent: AUTO_OBJFILE_LOADED
+
+===== CASE objfile-found-but-unsafe =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -iex set\ debuginfod\ enabled\ off -iex set\ auto-load\ scripts-directory\ /work/gdb-lab/build/gdbinit-startup/auto-load -iex set\ debug\ auto-load\ on /work/gdb-lab/build/invocation_options -ex printf\ \"OBJFILE_DONE\\n\"
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/invocation_options-gdb.gdb" does not exist.
+[auto-load] auto_load_objfile_script_1: Searching 'set auto-load scripts-directory' path "/work/gdb-lab/build/gdbinit-startup/auto-load".
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" exists.
+[auto-load] auto_load_objfile_script_1: Loading gdb script "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" by extension for objfile "/work/gdb-lab/build/invocation_options".
+[auto-load] filename_is_in_pattern_1: Matching file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" to pattern "/usr/lib/debug"
+[auto-load] filename_is_in_pattern_1: Not matched - pattern "/usr/lib/debug".
+[auto-load] filename_is_in_pattern_1: Matching file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" to pattern "/usr/share/gdb/auto-load"
+[auto-load] filename_is_in_pattern_1: Not matched - pattern "/usr/share/gdb/auto-load".
+[auto-load] auto_load_safe_path_vec_update: Updating directories of "$debugdir:$datadir/auto-load".
+[auto-load] auto_load_expand_dir_vars: Expanded $-variables to "/usr/lib/debug:/usr/share/gdb/auto-load".
+[auto-load] auto_load_safe_path_vec_update: Using directory "/usr/lib/debug".
+[auto-load] auto_load_safe_path_vec_update: Using directory "/usr/share/gdb/auto-load".
+warning: File "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/work/gdb-lab/build/gdbinit-startup/home/.gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+[auto-load] auto_load_objfile_script_1: Searching 'set auto-load scripts-directory' path "/work/gdb-lab/build/gdbinit-startup/auto-load".
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+OBJFILE_DONE
+[exit=0]
+ASSERT_OK[objfile-found-but-unsafe] rc=0
+ASSERT_OK[objfile-found-but-unsafe] markers: OBJFILE_DONE
+ASSERT_OK[objfile-found-but-unsafe] contains: exists.
+ASSERT_OK[objfile-found-but-unsafe] contains: auto-loading has been declined
+ASSERT_OK[objfile-found-but-unsafe] absent: AUTO_OBJFILE_LOADED
+
+===== CASE objfile-safe-and-searched =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -iex set\ debuginfod\ enabled\ off -iex set\ auto-load\ scripts-directory\ /work/gdb-lab/build/gdbinit-startup/auto-load -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup -iex set\ debug\ auto-load\ on /work/gdb-lab/build/invocation_options -ex printf\ \"OBJFILE_DONE\\n\"
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/invocation_options-gdb.gdb" does not exist.
+[auto-load] auto_load_objfile_script_1: Searching 'set auto-load scripts-directory' path "/work/gdb-lab/build/gdbinit-startup/auto-load".
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" exists.
+[auto-load] auto_load_objfile_script_1: Loading gdb script "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" by extension for objfile "/work/gdb-lab/build/invocation_options".
+[auto-load] filename_is_in_pattern_1: Matching file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" to pattern "/usr/lib/debug"
+[auto-load] filename_is_in_pattern_1: Not matched - pattern "/usr/lib/debug".
+[auto-load] filename_is_in_pattern_1: Matching file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" to pattern "/usr/share/gdb/auto-load"
+[auto-load] filename_is_in_pattern_1: Not matched - pattern "/usr/share/gdb/auto-load".
+[auto-load] filename_is_in_pattern_1: Matching file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" to pattern "/work/gdb-lab/build/gdbinit-startup"
+[auto-load] filename_is_in_pattern_1: Matched - file "/work/gdb-lab/build/gdbinit-startup" to pattern "/work/gdb-lab/build/gdbinit-startup".
+[auto-load] filename_is_in_auto_load_safe_path_vec: File "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.gdb" matches directory "/work/gdb-lab/build/gdbinit-startup".
+AUTO_OBJFILE_LOADED
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+[auto-load] auto_load_objfile_script_1: Searching 'set auto-load scripts-directory' path "/work/gdb-lab/build/gdbinit-startup/auto-load".
+[auto-load] auto_load_objfile_script_1: Attempted file "/work/gdb-lab/build/gdbinit-startup/auto-load/work/gdb-lab/build/invocation_options-gdb.py" does not exist.
+OBJFILE_DONE
+[exit=0]
+ASSERT_OK[objfile-safe-and-searched] rc=0
+ASSERT_OK[objfile-safe-and-searched] markers: AUTO_OBJFILE_LOADED OBJFILE_DONE
+ASSERT_OK[objfile-safe-and-searched] contains: matches directory
+
+===== CASE objfile-gdb-scripts-off =====
+CWD=build/gdbinit-startup/project-a
+$ HOME=/work/gdb-lab/build/gdbinit-startup/home XDG_CONFIG_HOME=/work/gdb-lab/build/gdbinit-startup/xdg gdb -q -nx -batch -iex set\ debuginfod\ enabled\ off -iex set\ auto-load\ scripts-directory\ /work/gdb-lab/build/gdbinit-startup/auto-load -iex add-auto-load-safe-path\ /work/gdb-lab/build/gdbinit-startup -iex set\ auto-load\ gdb-scripts\ off /work/gdb-lab/build/invocation_options -ex printf\ \"OBJFILE_DONE\\n\"
+OBJFILE_DONE
+[exit=0]
+ASSERT_OK[objfile-gdb-scripts-off] rc=0
+ASSERT_OK[objfile-gdb-scripts-off] markers: OBJFILE_DONE
+ASSERT_OK[objfile-gdb-scripts-off] absent: AUTO_OBJFILE_LOADED
+UTC_TIME_END=2026-12-16T17:12:34Z
+ALL_GDBINIT_ASSERTIONS_PASSED
