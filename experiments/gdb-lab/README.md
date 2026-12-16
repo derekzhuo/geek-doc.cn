@@ -18,7 +18,7 @@
 
 ## 容器内复现
 
-已验证环境为 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、QEMU 8.2.2。仓库提供的 `geek-eda:xv6` 镜像包含全部工具。在本目录执行：
+已验证环境为 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、QEMU 8.2.2。本次验证使用本地预构的 `geek-eda:xv6` 镜像；下列容器命令适用于已经构建或导入该镜像的环境。在本目录执行：
 
 ```bash
 docker run --rm --platform linux/amd64 \
