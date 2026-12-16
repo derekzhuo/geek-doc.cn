@@ -1,0 +1,64 @@
+$ ./run.sh
+make: Nothing to be done for 'all'.
+PREGEN r1 wall=0.261843s rss=10300KB bytes=134217728
+PREGEN r2 wall=0.293174s rss=10184KB bytes=134217728
+PREGEN r3 wall=0.292916s rss=10184KB bytes=134217728
+RUN file r1 wall=1.189882s user=1.153952s sys=0.033084s rss=10184KB
+RUN stream r1 wall=0.990977s user=0.983090s sys=0.005000s rss=10184KB
+RUN stream r2 wall=0.997114s user=0.991081s sys=0.004004s rss=10184KB
+RUN file r2 wall=1.195124s user=1.167688s sys=0.025057s rss=10188KB
+RUN file r3 wall=1.184423s user=1.168300s sys=0.014003s rss=10188KB
+RUN stream r3 wall=0.988906s user=0.981174s sys=0.005988s rss=10188KB
+RUN stream r4 wall=0.985724s user=0.982425s sys=0.001001s rss=10188KB
+RUN file r4 wall=1.189508s user=1.165573s sys=0.021046s rss=10192KB
+RUN file r5 wall=1.376376s user=1.341675s sys=0.032040s rss=14360KB
+RUN stream r5 wall=0.986504s user=0.980490s sys=0.003997s rss=10196KB
+SUMMARY mode=file rounds=5 wall_median_s=1.189882 wall_range_s=1.184423-1.376376 user_median_s=1.167688 sys_median_s=0.025057 rss_median_kb=10188 rss_max_kb=14360 pregen_median_s=0.292916 file_bytes=134217728 input_hash=0dcaedb633a276cf output_hash=28eecdd95bde6f01
+SUMMARY mode=stream rounds=5 wall_median_s=0.988906 wall_range_s=0.985724-0.997114 user_median_s=0.982425 sys_median_s=0.004004 rss_median_kb=10188 rss_max_kb=10196 pregen_median_s=0.000000 file_bytes=0 input_hash=0dcaedb633a276cf output_hash=28eecdd95bde6f01
+CHECK small_file_generation PASS
+CHECK file_exit PASS
+CHECK file_independent_hash PASS
+CHECK file_counts PASS
+CHECK stream_exit PASS
+CHECK stream_matches_file PASS
+CHECK changed_seed_exit PASS
+CHECK changed_seed_hash_differs PASS
+CHECK negative_missing_rejected PASS
+CHECK negative_truncated_rejected PASS
+CHECK negative_oversized_rejected PASS
+CHECK negative_wrong_count_rejected PASS
+CHECK five_rounds_each PASS
+RESULT rounds file=5 stream=5
+CHECK file_all_exit_zero PASS
+CHECK file_all_pass PASS
+CHECK file_hash_stable PASS
+CHECK raw/file-r1.log_matches_csv PASS
+CHECK raw/file-r2.log_matches_csv PASS
+CHECK raw/file-r3.log_matches_csv PASS
+CHECK raw/file-r4.log_matches_csv PASS
+CHECK raw/file-r5.log_matches_csv PASS
+CHECK stream_all_exit_zero PASS
+CHECK stream_all_pass PASS
+CHECK stream_hash_stable PASS
+CHECK raw/stream-r1.log_matches_csv PASS
+CHECK raw/stream-r2.log_matches_csv PASS
+CHECK raw/stream-r3.log_matches_csv PASS
+CHECK raw/stream-r4.log_matches_csv PASS
+CHECK raw/stream-r5.log_matches_csv PASS
+CHECK full_run_cross_mode_hash PASS
+CHECK generation_rounds PASS
+CHECK file_bytes_exact PASS
+CHECK summary_file_wall_median PASS
+CHECK summary_file_cpu_medians PASS
+CHECK summary_file_rss PASS
+CHECK summary_file_counts PASS
+CHECK summary_file_disk PASS
+CHECK summary_stream_wall_median PASS
+CHECK summary_stream_cpu_medians PASS
+CHECK summary_stream_rss PASS
+CHECK summary_stream_counts PASS
+CHECK summary_stream_disk PASS
+CHECK pregen_median PASS
+CHECK seed_saved PASS
+RESULT disk file_bytes=134217728 seed_bytes=9
+VERIFY ALL-OK checks=44 failures=0
