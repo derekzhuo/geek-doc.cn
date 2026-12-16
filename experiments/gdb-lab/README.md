@@ -130,4 +130,4 @@ docker run --rm --platform linux/amd64 \
 
 脚本会重新创建 `build/debug-info-levels/`，记录每个未剥离可执行文件的字节数、`.debug_*` 与 `.symtab` 节区、`text/data/bss` 和运行输出，再用 GDB 核对源码行、参数、局部变量、结构体类型及宏。无调试信息、缺少局部变量和缺少宏定义都是预期阴性对照；脚本检查实际诊断文本，而不是只看 GDB 退出码。全部断言通过时末尾输出 `ALL_DEBUG_INFO_ASSERTIONS_PASSED`，否则以非零状态结束。
 
-完整实测见 `results/2026-12-17-debug-info-levels.log`。文件体积是该样本在 GCC 13.3.0、binutils 2.42 下的链接结果，包含 ELF 头、对齐和 `.symtab`，不能当作其他工程的固定开销比例。`-ggdb` 选择面向 GDB 的调试格式与扩展，不等同于 `-g3`；需要宏信息时应显式使用 `-g3` 或 `-ggdb3`。
+首次完整实测见 `results/2026-12-17-debug-info-levels.log`；加强调用帧区域和两个宏的缺失断言后的复跑见 `results/2026-12-17-debug-info-levels-strengthened.log`。两次记录除断言明细和 UTC 开始时间外，构建、体积与 GDB 输出一致。文件体积是该样本在 GCC 13.3.0、binutils 2.42 下的链接结果，包含 ELF 头、对齐和 `.symtab`，不能当作其他工程的固定开销比例。`-ggdb` 选择面向 GDB 的调试格式与扩展，不等同于 `-g3`；需要宏信息时应显式使用 `-g3` 或 `-ggdb3`。

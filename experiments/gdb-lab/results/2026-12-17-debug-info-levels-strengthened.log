@@ -1,0 +1,781 @@
+CC="cc" bash scripts/run-debug-info-levels.sh
+$ bash scripts/run-debug-info-levels.sh
+UTC_TIME=2026-12-16T18:02:01Z
+HOST_ARCH=x86_64
+
+--- OS ---
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+
+--- TOOL VERSIONS ---
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU Make 4.3
+
+===== BUILD AND FILE MEASUREMENTS =====
+COMMON_WARNINGS=-Wall -Wextra -fno-omit-frame-pointer; all binaries linked directly from one C file and not stripped
+
+--- BUILD none opt=-O0 debug=<none> ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer  -o build/debug-info-levels/none.elf src/debug_info_levels.c
+SIZE_SUMMARY name=none file=16160 debug_sections=0 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=none
+  [28] .symtab           SYMTAB          0000000000000000 003040 0003c0 18     29  18  8
+  [29] .strtab           STRTAB          0000000000000000 003400 000240 00      0   0  1
+ASSERT_OK[none] executable size: 16160 -gt 0
+ASSERT_OK[none] debug section bytes: 0 -eq 0
+ASSERT_OK[none] .debug_info absent
+RUN_CHECK name=none
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[none] unchanged sample output and exit 0
+
+--- BUILD g0 opt=-O0 debug=-g0 ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -g0 -o build/debug-info-levels/g0.elf src/debug_info_levels.c
+SIZE_SUMMARY name=g0 file=16160 debug_sections=0 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=g0
+  [28] .symtab           SYMTAB          0000000000000000 003040 0003c0 18     29  18  8
+  [29] .strtab           STRTAB          0000000000000000 003400 000240 00      0   0  1
+ASSERT_OK[g0] executable size: 16160 -gt 0
+ASSERT_OK[g0] debug section bytes: 0 -eq 0
+ASSERT_OK[g0] .debug_info absent
+RUN_CHECK name=g0
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[g0] unchanged sample output and exit 0
+
+--- BUILD g1 opt=-O0 debug=-g1 ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -g1 -o build/debug-info-levels/g1.elf src/debug_info_levels.c
+SIZE_SUMMARY name=g1 file=17440 debug_sections=812 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=g1
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 00009a 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 003107 000056 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 00315d 0000be 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 00321b 0000f3 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 00330e 00005b 01  MS  0   0  1
+  [34] .symtab           SYMTAB          0000000000000000 003370 0003c0 18     35  18  8
+  [35] .strtab           STRTAB          0000000000000000 003730 000240 00      0   0  1
+ASSERT_OK[g1] executable size: 17440 -gt 0
+ASSERT_OK[g1] debug section bytes: 812 -gt 0
+ASSERT_OK[g1] .debug_info present
+RUN_CHECK name=g1
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[g1] unchanged sample output and exit 0
+
+--- BUILD g2 opt=-O0 debug=-g2 ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -g2 -o build/debug-info-levels/g2.elf src/debug_info_levels.c
+SIZE_SUMMARY name=g2 file=18048 debug_sections=1427 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=g2
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 0001ec 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 003259 0000e3 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 00333c 0000be 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 0033fa 00017b 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 003575 00005b 01  MS  0   0  1
+  [34] .symtab           SYMTAB          0000000000000000 0035d0 0003c0 18     35  18  8
+  [35] .strtab           STRTAB          0000000000000000 003990 000240 00      0   0  1
+ASSERT_OK[g2] executable size: 18048 -gt 0
+ASSERT_OK[g2] debug section bytes: 1427 -gt 0
+ASSERT_OK[g2] .debug_info present
+RUN_CHECK name=g2
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[g2] unchanged sample output and exit 0
+
+--- BUILD default opt=-O0 debug=-g ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -g -o build/debug-info-levels/default.elf src/debug_info_levels.c
+SIZE_SUMMARY name=default file=18048 debug_sections=1426 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=default
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 0001ec 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 003259 0000e3 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 00333c 0000be 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 0033fa 00017a 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 003574 00005b 01  MS  0   0  1
+  [34] .symtab           SYMTAB          0000000000000000 0035d0 0003c0 18     35  18  8
+  [35] .strtab           STRTAB          0000000000000000 003990 000240 00      0   0  1
+ASSERT_OK[default] executable size: 18048 -gt 0
+ASSERT_OK[default] debug section bytes: 1426 -gt 0
+ASSERT_OK[default] .debug_info present
+RUN_CHECK name=default
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[default] unchanged sample output and exit 0
+
+--- BUILD g3 opt=-O0 debug=-g3 ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -g3 -o build/debug-info-levels/g3.elf src/debug_info_levels.c
+SIZE_SUMMARY name=g3 file=45336 debug_sections=28643 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=g3
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 0001f0 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 00325d 0000e5 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 003342 00014f 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 003491 0055e5 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 008a76 000232 01  MS  0   0  1
+  [34] .debug_macro      PROGBITS        0000000000000000 008ca8 001378 00      0   0  1
+  [35] .symtab           SYMTAB          0000000000000000 00a020 0003c0 18     36  18  8
+  [36] .strtab           STRTAB          0000000000000000 00a3e0 000240 00      0   0  1
+ASSERT_OK[g3] executable size: 45336 -gt 0
+ASSERT_OK[g3] debug section bytes: 28643 -gt 0
+ASSERT_OK[g3] .debug_info present
+RUN_CHECK name=g3
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[g3] unchanged sample output and exit 0
+
+--- BUILD ggdb opt=-O0 debug=-ggdb ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -ggdb -o build/debug-info-levels/ggdb.elf src/debug_info_levels.c
+SIZE_SUMMARY name=ggdb file=18056 debug_sections=1429 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=ggdb
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 0001ec 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 003259 0000e3 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 00333c 0000be 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 0033fa 00017d 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 003577 00005b 01  MS  0   0  1
+  [34] .symtab           SYMTAB          0000000000000000 0035d8 0003c0 18     35  18  8
+  [35] .strtab           STRTAB          0000000000000000 003998 000240 00      0   0  1
+ASSERT_OK[ggdb] executable size: 18056 -gt 0
+ASSERT_OK[ggdb] debug section bytes: 1429 -gt 0
+ASSERT_OK[ggdb] .debug_info present
+RUN_CHECK name=ggdb
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[ggdb] unchanged sample output and exit 0
+
+--- BUILD ggdb3 opt=-O0 debug=-ggdb3 ---
+$ cc -O0 -Wall -Wextra -fno-omit-frame-pointer -ggdb3 -o build/debug-info-levels/ggdb3.elf src/debug_info_levels.c
+SIZE_SUMMARY name=ggdb3 file=45344 debug_sections=28646 symtab=960 text=1967 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=ggdb3
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 0001f0 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 00325d 0000e5 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 003342 00014f 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 003491 0055e8 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 008a79 000232 01  MS  0   0  1
+  [34] .debug_macro      PROGBITS        0000000000000000 008cab 001378 00      0   0  1
+  [35] .symtab           SYMTAB          0000000000000000 00a028 0003c0 18     36  18  8
+  [36] .strtab           STRTAB          0000000000000000 00a3e8 000240 00      0   0  1
+ASSERT_OK[ggdb3] executable size: 45344 -gt 0
+ASSERT_OK[ggdb3] debug section bytes: 28646 -gt 0
+ASSERT_OK[ggdb3] .debug_info present
+RUN_CHECK name=ggdb3
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[ggdb3] unchanged sample output and exit 0
+
+--- BUILD o2g2 opt=-O2 debug=-g2 ---
+$ cc -O2 -Wall -Wextra -fno-omit-frame-pointer -g2 -o build/debug-info-levels/o2g2.elf src/debug_info_levels.c
+SIZE_SUMMARY name=o2g2 file=19136 debug_sections=2355 symtab=960 text=1855 data=608 bss=8 stripped=no
+DEBUG_SECTIONS name=o2g2
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000040 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00307d 0002ec 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 003369 000172 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 0034db 000138 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 003613 00019f 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 0037b2 000080 01  MS  0   0  1
+  [34] .debug_loclists   PROGBITS        0000000000000000 003832 000109 00      0   0  1
+  [35] .debug_rnglists   PROGBITS        0000000000000000 00393b 000035 00      0   0  1
+  [36] .symtab           SYMTAB          0000000000000000 003970 0003c0 18     37  18  8
+  [37] .strtab           STRTAB          0000000000000000 003d30 000246 00      0   0  1
+ASSERT_OK[o2g2] executable size: 19136 -gt 0
+ASSERT_OK[o2g2] debug section bytes: 2355 -gt 0
+ASSERT_OK[o2g2] .debug_info present
+RUN_CHECK name=o2g2
+DEBUG_INFO_RUN label=debug-info-levels result=98
+[run_exit=0]
+ASSERT_OK[o2g2] unchanged sample output and exit 0
+
+===== GDB LEVEL COMPARISON =====
+
+===== GDB CASE none =====
+$ gdb -q -nx -batch build/debug-info-levels/none.elf ...
+Breakpoint 1 at 0x1171
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, 0x0000555555555171 in observe_debug_info ()
+
+--- SOURCE ---
+No current source file.
+No line number information available.
+
+--- BACKTRACE ---
+#0  0x0000555555555171 in observe_debug_info ()
+#1  0x000055555555521b in inspect_debug_info ()
+
+--- OBSERVE FRAME ARGS ---
+No symbol table info available.
+#1  0x000055555555521b in inspect_debug_info ()
+
+--- CALLER LOCALS ---
+No symbol table info available.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No struct type named debug_record.
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[none] stopped at observe_debug_info
+ASSERT_OK[none] absent: exited normally
+
+===== GDB CASE g0 =====
+$ gdb -q -nx -batch build/debug-info-levels/g0.elf ...
+Breakpoint 1 at 0x1171
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, 0x0000555555555171 in observe_debug_info ()
+
+--- SOURCE ---
+No current source file.
+No line number information available.
+
+--- BACKTRACE ---
+#0  0x0000555555555171 in observe_debug_info ()
+#1  0x000055555555521b in inspect_debug_info ()
+
+--- OBSERVE FRAME ARGS ---
+No symbol table info available.
+#1  0x000055555555521b in inspect_debug_info ()
+
+--- CALLER LOCALS ---
+No symbol table info available.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No symbol table is loaded.  Use the "file" command.
+No struct type named debug_record.
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[g0] stopped at observe_debug_info
+ASSERT_OK[g0] absent: exited normally
+
+===== GDB CASE g1 =====
+$ gdb -q -nx -batch build/debug-info-levels/g1.elf ...
+Breakpoint 1 at 0x117e: file /work/gdb-lab/src/debug_info_levels.c, line 16.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info () at /work/gdb-lab/src/debug_info_levels.c:16
+16	    return input + local_value + scaled_value + record->kind + record->value;
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -g1 -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Does not include preprocessor macro info.
+Line 16 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x55555555517e <observe_debug_info+21> and ends at 0x555555555186 <observe_debug_info+29>.
+
+--- BACKTRACE ---
+#0  observe_debug_info () at /work/gdb-lab/src/debug_info_levels.c:16
+#1  0x000055555555521b in inspect_debug_info () at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+No arguments.
+#1  0x000055555555521b in inspect_debug_info () at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+No locals.
+No symbol "input" in current context.
+No symbol "local_value" in current context.
+No symbol "scaled_value" in current context.
+No symbol "record" in current context.
+No symbol "record" in current context.
+No struct type named debug_record.
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[g1] stopped at observe_debug_info
+ASSERT_OK[g1] absent: exited normally
+
+===== GDB CASE g2 =====
+$ gdb -q -nx -batch build/debug-info-levels/g2.elf ...
+Breakpoint 1 at 0x117e: file /work/gdb-lab/src/debug_info_levels.c, line 16.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+16	    return input + local_value + scaled_value + record->kind + record->value;
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Does not include preprocessor macro info.
+Line 16 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x55555555517e <observe_debug_info+21> and ends at 0x555555555186 <observe_debug_info+29>.
+
+--- BACKTRACE ---
+#0  observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+input = 7
+local_value = 18
+scaled_value = 22
+record = 0x7fffffffeb30
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+local_value = 18
+scaled_value = 22
+record = {kind = 1, value = 40}
+$1 = 7
+$2 = 18
+$3 = 22
+$4 = {kind = 1, value = 40}
+$5 = 40
+type = struct debug_record {
+    int kind;
+    int value;
+}
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[g2] stopped at observe_debug_info
+ASSERT_OK[g2] absent: exited normally
+
+===== GDB CASE default =====
+$ gdb -q -nx -batch build/debug-info-levels/default.elf ...
+Breakpoint 1 at 0x117e: file /work/gdb-lab/src/debug_info_levels.c, line 16.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+16	    return input + local_value + scaled_value + record->kind + record->value;
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -g -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Does not include preprocessor macro info.
+Line 16 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x55555555517e <observe_debug_info+21> and ends at 0x555555555186 <observe_debug_info+29>.
+
+--- BACKTRACE ---
+#0  observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+input = 7
+local_value = 18
+scaled_value = 22
+record = 0x7fffffffeb30
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+local_value = 18
+scaled_value = 22
+record = {kind = 1, value = 40}
+$1 = 7
+$2 = 18
+$3 = 22
+$4 = {kind = 1, value = 40}
+$5 = 40
+type = struct debug_record {
+    int kind;
+    int value;
+}
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[default] stopped at observe_debug_info
+ASSERT_OK[default] absent: exited normally
+
+===== GDB CASE g3 =====
+$ gdb -q -nx -batch build/debug-info-levels/g3.elf ...
+Breakpoint 1 at 0x117e: file /work/gdb-lab/src/debug_info_levels.c, line 16.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+16	    return input + local_value + scaled_value + record->kind + record->value;
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -g3 -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Includes preprocessor macro info.
+Line 16 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x55555555517e <observe_debug_info+21> and ends at 0x555555555186 <observe_debug_info+29>.
+
+--- BACKTRACE ---
+#0  observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+input = 7
+local_value = 18
+scaled_value = 22
+record = 0x7fffffffeb30
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+local_value = 18
+scaled_value = 22
+record = {kind = 1, value = 40}
+$1 = 7
+$2 = 18
+$3 = 22
+$4 = {kind = 1, value = 40}
+$5 = 40
+type = struct debug_record {
+    int kind;
+    int value;
+}
+
+--- MACROS ---
+Defined at /work/gdb-lab/src/debug_info_levels.c:3
+#define SAMPLE_SCALE(x) ((x) * 3 + 1)
+expands to: ((7) * 3 + 1)
+Defined at /work/gdb-lab/src/debug_info_levels.c:4
+#define SAMPLE_LABEL "debug-info-levels"
+[gdb_exit=0]
+ASSERT_OK[g3] stopped at observe_debug_info
+ASSERT_OK[g3] absent: exited normally
+
+===== GDB CASE ggdb =====
+$ gdb -q -nx -batch build/debug-info-levels/ggdb.elf ...
+Breakpoint 1 at 0x117e: file /work/gdb-lab/src/debug_info_levels.c, line 16.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+16	    return input + local_value + scaled_value + record->kind + record->value;
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -ggdb -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Does not include preprocessor macro info.
+Line 16 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x55555555517e <observe_debug_info+21> and ends at 0x555555555186 <observe_debug_info+29>.
+
+--- BACKTRACE ---
+#0  observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+input = 7
+local_value = 18
+scaled_value = 22
+record = 0x7fffffffeb30
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+local_value = 18
+scaled_value = 22
+record = {kind = 1, value = 40}
+$1 = 7
+$2 = 18
+$3 = 22
+$4 = {kind = 1, value = 40}
+$5 = 40
+type = struct debug_record {
+    int kind;
+    int value;
+}
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[ggdb] stopped at observe_debug_info
+ASSERT_OK[ggdb] absent: exited normally
+
+===== GDB CASE ggdb3 =====
+$ gdb -q -nx -batch build/debug-info-levels/ggdb3.elf ...
+Breakpoint 1 at 0x117e: file /work/gdb-lab/src/debug_info_levels.c, line 16.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+16	    return input + local_value + scaled_value + record->kind + record->value;
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -ggdb3 -O0 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Includes preprocessor macro info.
+Line 16 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x55555555517e <observe_debug_info+21> and ends at 0x555555555186 <observe_debug_info+29>.
+
+--- BACKTRACE ---
+#0  observe_debug_info (input=7, local_value=18, scaled_value=22, record=0x7fffffffeb30) at /work/gdb-lab/src/debug_info_levels.c:16
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+input = 7
+local_value = 18
+scaled_value = 22
+record = 0x7fffffffeb30
+#1  0x000055555555521b in inspect_debug_info (input=7) at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+local_value = 18
+scaled_value = 22
+record = {kind = 1, value = 40}
+$1 = 7
+$2 = 18
+$3 = 22
+$4 = {kind = 1, value = 40}
+$5 = 40
+type = struct debug_record {
+    int kind;
+    int value;
+}
+
+--- MACROS ---
+Defined at /work/gdb-lab/src/debug_info_levels.c:3
+#define SAMPLE_SCALE(x) ((x) * 3 + 1)
+expands to: ((7) * 3 + 1)
+Defined at /work/gdb-lab/src/debug_info_levels.c:4
+#define SAMPLE_LABEL "debug-info-levels"
+[gdb_exit=0]
+ASSERT_OK[ggdb3] stopped at observe_debug_info
+ASSERT_OK[ggdb3] absent: exited normally
+
+===== GDB CASE o2g2 =====
+$ gdb -q -nx -batch build/debug-info-levels/o2g2.elf ...
+Breakpoint 1 at 0x11b0: file /work/gdb-lab/src/debug_info_levels.c, line 15.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe_debug_info (input=input@entry=7, local_value=local_value@entry=18, scaled_value=scaled_value@entry=22, record=record@entry=0x7fffffffeb40) at /work/gdb-lab/src/debug_info_levels.c:15
+15	    const struct debug_record *record) {
+
+--- SOURCE ---
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O2 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Does not include preprocessor macro info.
+Line 15 of "/work/gdb-lab/src/debug_info_levels.c" starts at address 0x5555555551b0 <observe_debug_info> and ends at 0x5555555551b4 <observe_debug_info+4>.
+
+--- BACKTRACE ---
+#0  observe_debug_info (input=input@entry=7, local_value=local_value@entry=18, scaled_value=scaled_value@entry=22, record=record@entry=0x7fffffffeb40) at /work/gdb-lab/src/debug_info_levels.c:15
+#1  0x0000555555555210 in inspect_debug_info (input=input@entry=7) at /work/gdb-lab/src/debug_info_levels.c:26
+
+--- OBSERVE FRAME ARGS ---
+input = 7
+local_value = 18
+scaled_value = 22
+record = 0x7fffffffeb40
+#1  0x0000555555555210 in inspect_debug_info (input=input@entry=7) at /work/gdb-lab/src/debug_info_levels.c:26
+26	    return observe_debug_info(input, local_value, scaled_value, &record);
+
+--- CALLER LOCALS ---
+local_value = 18
+scaled_value = 22
+record = {kind = 1, value = 40}
+$1 = 7
+$2 = 18
+$3 = 22
+$4 = {kind = 1, value = 40}
+$5 = 40
+type = struct debug_record {
+    int kind;
+    int value;
+}
+
+--- MACROS ---
+The symbol `SAMPLE_SCALE' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+expands to: SAMPLE_SCALE(7)
+The symbol `SAMPLE_LABEL' has no definition as a C/C++ preprocessor macro
+at <user-defined>:-1
+[gdb_exit=0]
+ASSERT_OK[o2g2] stopped at observe_debug_info
+ASSERT_OK[o2g2] absent: exited normally
+ASSERT_OK[none] up reaches caller: inspect_debug_info
+ASSERT_OK[none] caller locals without debug info: No symbol table info available.
+ASSERT_OK[none] contains: No current source file.
+ASSERT_OK[none] contains: No line number information available.
+ASSERT_OK[none] absent: local_value = 18
+ASSERT_OK[g0] up reaches caller: inspect_debug_info
+ASSERT_OK[g0] caller locals without debug info: No symbol table info available.
+ASSERT_OK[g0] contains: No current source file.
+ASSERT_OK[g0] contains: No line number information available.
+ASSERT_OK[g0] absent: local_value = 18
+ASSERT_OK[g1] up reaches caller: inspect_debug_info
+ASSERT_OK[g1] g1 caller locals omission: No locals.
+ASSERT_OK[g1] absent: local_value = 18
+ASSERT_OK[g1] absent: record = {kind = 1, value = 40}
+ASSERT_OK[g1] contains: No struct type named debug_record.
+ASSERT_OK[g1] contains: Current source file is
+ASSERT_OK[g2] stopped at observe_debug_info
+ASSERT_OK[default] stopped at observe_debug_info
+ASSERT_OK[g3] stopped at observe_debug_info
+ASSERT_OK[ggdb] stopped at observe_debug_info
+ASSERT_OK[ggdb3] stopped at observe_debug_info
+ASSERT_OK[o2g2] stopped at observe_debug_info
+ASSERT_OK[g2] contains: local_value = 18
+ASSERT_OK[g2] contains: scaled_value = 22
+ASSERT_OK[g2] contains: record = {kind = 1, value = 40}
+ASSERT_OK[g2] contains: struct debug_record {
+ASSERT_OK[default] contains: local_value = 18
+ASSERT_OK[default] contains: scaled_value = 22
+ASSERT_OK[default] contains: record = {kind = 1, value = 40}
+ASSERT_OK[default] contains: struct debug_record {
+ASSERT_OK[g3] contains: local_value = 18
+ASSERT_OK[g3] contains: scaled_value = 22
+ASSERT_OK[g3] contains: record = {kind = 1, value = 40}
+ASSERT_OK[g3] contains: struct debug_record {
+ASSERT_OK[ggdb] contains: local_value = 18
+ASSERT_OK[ggdb] contains: scaled_value = 22
+ASSERT_OK[ggdb] contains: record = {kind = 1, value = 40}
+ASSERT_OK[ggdb] contains: struct debug_record {
+ASSERT_OK[ggdb3] contains: local_value = 18
+ASSERT_OK[ggdb3] contains: scaled_value = 22
+ASSERT_OK[ggdb3] contains: record = {kind = 1, value = 40}
+ASSERT_OK[ggdb3] contains: struct debug_record {
+ASSERT_OK[none] absent: #define SAMPLE_SCALE
+ASSERT_OK[none] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[none] absent: #define SAMPLE_LABEL
+ASSERT_OK[none] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[g0] absent: #define SAMPLE_SCALE
+ASSERT_OK[g0] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[g0] absent: #define SAMPLE_LABEL
+ASSERT_OK[g0] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[g1] absent: #define SAMPLE_SCALE
+ASSERT_OK[g1] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[g1] absent: #define SAMPLE_LABEL
+ASSERT_OK[g1] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[g2] absent: #define SAMPLE_SCALE
+ASSERT_OK[g2] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[g2] absent: #define SAMPLE_LABEL
+ASSERT_OK[g2] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[default] absent: #define SAMPLE_SCALE
+ASSERT_OK[default] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[default] absent: #define SAMPLE_LABEL
+ASSERT_OK[default] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[ggdb] absent: #define SAMPLE_SCALE
+ASSERT_OK[ggdb] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[ggdb] absent: #define SAMPLE_LABEL
+ASSERT_OK[ggdb] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[o2g2] absent: #define SAMPLE_SCALE
+ASSERT_OK[o2g2] SAMPLE_SCALE has no macro definition diagnostic
+ASSERT_OK[o2g2] absent: #define SAMPLE_LABEL
+ASSERT_OK[o2g2] SAMPLE_LABEL has no macro definition diagnostic
+ASSERT_OK[g3] contains: #define SAMPLE_SCALE(x) ((x) * 3 + 1)
+ASSERT_OK[g3] contains: ((7) * 3 + 1)
+ASSERT_OK[g3] contains: #define SAMPLE_LABEL "debug-info-levels"
+ASSERT_OK[ggdb3] contains: #define SAMPLE_SCALE(x) ((x) * 3 + 1)
+ASSERT_OK[ggdb3] contains: ((7) * 3 + 1)
+ASSERT_OK[ggdb3] contains: #define SAMPLE_LABEL "debug-info-levels"
+
+===== MACHINE SUMMARY =====
+MEASURE none file_bytes=16160 debug_bytes=0
+MEASURE g0 file_bytes=16160 debug_bytes=0
+MEASURE g1 file_bytes=17440 debug_bytes=812
+MEASURE g2 file_bytes=18048 debug_bytes=1427
+MEASURE default file_bytes=18048 debug_bytes=1426
+MEASURE g3 file_bytes=45336 debug_bytes=28643
+MEASURE ggdb file_bytes=18056 debug_bytes=1429
+MEASURE ggdb3 file_bytes=45344 debug_bytes=28646
+MEASURE o2g2 file_bytes=19136 debug_bytes=2355
+ASSERT_OK[relations] bare -g and -g2 linked file bytes: 18048 -eq 18048
+ASSERT_OK[relations] g3 adds macro information bytes: 28643 -gt 1427
+ASSERT_OK[relations] g3 has .debug_macro
+ASSERT_OK[relations] g2 has no .debug_macro
+
+===== OPTIMIZATION BOUNDARY (separate from -g) =====
+O2_G2_NOTE=at the observe call, live values remain printable; this does not guarantee every local has a location
+ASSERT_OK[o2g2] regex: Current source file is .*src/debug_info_levels\.c
+ASSERT_OK[o2g2] contains: #0  observe_debug_info
+ASSERT_OK[o2g2] contains: struct debug_record {
+ASSERT_OK[o2g2] absent: #define SAMPLE_SCALE
+
+--- GDB CASE o2g2-opt: optimized_local_probe ---
+Breakpoint 1 at 0x1230: file /work/gdb-lab/src/debug_info_levels.c, line 29.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, optimized_local_probe (input=input@entry=7) at /work/gdb-lab/src/debug_info_levels.c:29
+29	__attribute__((noinline)) int optimized_local_probe(int input) {
+Current source file is /work/gdb-lab/src/debug_info_levels.c
+Compilation directory is /work/gdb-lab
+Located in /work/gdb-lab/src/debug_info_levels.c
+Contains 40 lines.
+Source language is c.
+Producer is GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O2 -fno-omit-frame-pointer -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection.
+Compiled with DWARF 5 debugging format.
+Does not include preprocessor macro info.
+input = 7
+kept = <optimized out>
+gone = <optimized out>
+$1 = <optimized out>
+$2 = <optimized out>
+[gdb_exit=0]
+ASSERT_OK[o2g2-opt] regex: ^Breakpoint 1, .*optimized_local_probe
+ASSERT_OK[o2g2-opt] contains: gone = <optimized out>
+ASSERT_OK[o2g2-opt] contains: $2 = <optimized out>
+ASSERT_OK[o2g2-opt] regex: Current source file is .*src/debug_info_levels\.c
+O2_OBSERVATION=-g2 retains source information, but optimized local storage and liveness can make values unavailable
+
+FAILURES=0
+ALL_DEBUG_INFO_ASSERTIONS_PASSED

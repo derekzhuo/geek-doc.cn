@@ -57,6 +57,32 @@ expect_regex() {
     fi
 }
 
+expect_between_contains() {
+    local label=$1
+    local start_marker=$2
+    local end_marker=$3
+    local text=$4
+    if awk -v start="$start_marker" -v end="$end_marker" '
+        $0 == start { inside=1; next }
+        $0 == end { inside=0 }
+        inside { print }
+    ' "$OUT/$CASE_NAME.log" | grep -Fq -- "$text"; then
+        echo "ASSERT_OK[$CASE_NAME] $label: $text"
+    else
+        fail "$label; missing between $start_marker and $end_marker: $text"
+    fi
+}
+
+expect_macro_absence() {
+    local macro=$1
+    if grep -F -- "$macro" "$OUT/$CASE_NAME.log" \
+        | grep -Fq -e 'No macro definition' -e 'No macro information defined' -e 'No macro support' -e 'has no definition as a C/C++ preprocessor macro'; then
+        echo "ASSERT_OK[$CASE_NAME] $macro has no macro definition diagnostic"
+    else
+        fail "missing macro absence diagnostic for $macro"
+    fi
+}
+
 expect_breakpoint_hit() {
     if grep -Eq '^Breakpoint 1, (0x[0-9a-f]+ in )?observe_debug_info' "$OUT/$CASE_NAME.log"; then
         echo "ASSERT_OK[$CASE_NAME] stopped at observe_debug_info"
@@ -249,24 +275,25 @@ done
 
 for name in none g0; do
     CASE_NAME=$name
-    expect_any_contains 'missing local symbol diagnostic' \
-        'No symbol "local_value" in current context.' \
-        'No symbol table info available.' \
-        'No locals.'
+    expect_between_contains 'up reaches caller' \
+        '--- OBSERVE FRAME ARGS ---' '--- CALLER LOCALS ---' 'inspect_debug_info'
+    expect_between_contains 'caller locals without debug info' \
+        '--- CALLER LOCALS ---' '--- MACROS ---' 'No symbol table info available.'
+    expect_contains 'No current source file.'
+    expect_contains 'No line number information available.'
     expect_not_contains 'local_value = 18'
-    expect_not_contains '#define SAMPLE_SCALE'
 done
 
 for name in g1; do
     CASE_NAME=$name
+    expect_between_contains 'up reaches caller' \
+        '--- OBSERVE FRAME ARGS ---' '--- CALLER LOCALS ---' 'inspect_debug_info'
+    expect_between_contains 'g1 caller locals omission' \
+        '--- CALLER LOCALS ---' '--- MACROS ---' 'No locals.'
     expect_not_contains 'local_value = 18'
     expect_not_contains 'record = {kind = 1, value = 40}'
-    expect_not_contains '#define SAMPLE_SCALE'
     expect_contains 'No struct type named debug_record.'
-    expect_any_contains 'g1 local omission diagnostic' \
-        'No locals.' \
-        'No symbol table info available.' \
-        'optimized out'
+    expect_contains 'Current source file is'
 done
 
 for name in g2 default g3 ggdb ggdb3 o2g2; do
@@ -282,14 +309,12 @@ for name in g2 default g3 ggdb ggdb3; do
     expect_contains 'struct debug_record {'
 done
 
-for name in g1 g2 default ggdb o2g2; do
+for name in none g0 g1 g2 default ggdb o2g2; do
     CASE_NAME=$name
-    expect_not_contains '#define SAMPLE_SCALE'
-    expect_any_contains 'macro absence diagnostic' \
-        'No macro definition' \
-        'No macro information defined' \
-        'No macro support' \
-        'has no definition as a C/C++ preprocessor macro'
+    for macro in SAMPLE_SCALE SAMPLE_LABEL; do
+        expect_not_contains "#define $macro"
+        expect_macro_absence "$macro"
+    done
 done
 
 for name in g3 ggdb3; do
