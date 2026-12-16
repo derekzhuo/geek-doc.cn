@@ -1,0 +1,49 @@
+INPUT group=repetitive-text bytes=10289152 sha256=ec34c5481ef03969194f09c8d91a3da6f410b2cd04fab946ee0dd96cb12d4ea1
+INPUT group=irregular-text bytes=10920085 sha256=e134f4037914a994114e9fec1c9e9731f1df9dcdef9dd0d9a82c7dcbe92c7e68
+INPUT group=binary-trace bytes=12582936 sha256=37b1f9b04d7bf2246f966f4daafaa6a2422c1a790f984271ec167a37fc219012
+date_utc=2026-12-16T19:36:59+00:00
+platform=macOS-26.5.2-x86_64-i386-64bit-Mach-O
+hardware_model=MacBookPro16,1
+logical_cpus=12
+memory_bytes=17179869184
+python=3.15.2
+gzip=Apple gzip 479
+zstd=*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***
+cache=every measured case has one unrecorded compress/decompress warmup; warm page cache
+timing=CLI process wall and child user/sys CPU; output writes included, post-run SHA-256 excluded; no fsync
+affinity=no CPU affinity or host isolation
+PRIMARY rows=90 cases=18 rounds=5
+INNER group=already-gzip bytes=2503743 sha256=ad7d1248f0c05926dc8c834495385f2334b497783f189405512e157af593c791
+INNER group=already-zstd bytes=2677286 sha256=398bd3a488d985c56b45f83df44e7455e0a13d7062c873db2d634e1cd67b04b4
+RECOMPRESS rows=12 rounds=3
+NEGATIVE tool=gzip test_rc=1 decompress_rc=1 rejected=yes
+NEGATIVE tool=zstd test_rc=1 decompress_rc=1 rejected=yes
+group             tool level   source_MiB archive_MiB saved_%  comp_cpu_ms decomp_cpu_ms
+binary-trace      gzip      1      12.00        4.79   60.06       132.0          26.6
+binary-trace      gzip      6      12.00        4.73   60.57       586.6          23.1
+binary-trace      gzip      9      12.00        4.71   60.71      8293.8          22.6
+binary-trace      zstd      1      12.00        3.74   68.80        50.4          23.7
+binary-trace      zstd      3      12.00        3.66   69.49        73.4          21.4
+binary-trace      zstd     19      12.00        3.85   67.89      5042.0          29.9
+irregular-text    gzip      1      10.41        3.00   71.23        86.6          22.8
+irregular-text    gzip      6      10.41        2.39   77.07       235.8          22.1
+irregular-text    gzip      9      10.41        2.27   78.16       537.0          21.3
+irregular-text    zstd      1      10.41        2.29   78.02        39.7          19.8
+irregular-text    zstd      3      10.41        2.55   75.48        63.3          21.3
+irregular-text    zstd     19      10.41        1.85   82.23      6846.4          25.5
+repetitive-text   gzip      1       9.81        1.01   89.74        31.1          11.3
+repetitive-text   gzip      6       9.81        0.80   91.81        75.0          10.0
+repetitive-text   gzip      9       9.81        0.81   91.73       253.9          10.0
+repetitive-text   zstd      1       9.81        0.36   96.34        23.6          12.3
+repetitive-text   zstd      3       9.81        0.25   97.50        23.1          12.6
+repetitive-text   zstd     19       9.81        0.12   98.76     10025.2          19.1
+
+recompress group       outer level  inner_bytes outer_bytes delta_bytes saved_%
+already-gzip          gzip -6       2503743     2504526        +783   -0.03
+already-gzip          zstd -3       2503743     2503817         +74   -0.00
+already-zstd          gzip -6       2677286     2678124        +838   -0.03
+already-zstd          zstd -3       2677286     2677363         +77   -0.00
+MATRIX-ALL-OK primary_cases=18 primary_rounds=5 recompress_cases=4 recompress_rounds=3 integrity=sha256-ok negative=rejected
+VERIFY inputs=3 primary_rows=90 recompress_rows=12 summary_rows=22 negative_controls=2
+VERIFY checks=871 fail=0
+VERIFY ALL-OK sha256-roundtrips=ok truncated-streams=rejected summary=consistent

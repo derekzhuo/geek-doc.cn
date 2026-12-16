@@ -1,0 +1,25 @@
+group             tool level   source_MiB archive_MiB saved_%  comp_cpu_ms decomp_cpu_ms
+binary-trace      gzip      1      12.00        4.79   60.06       132.0          26.6
+binary-trace      gzip      6      12.00        4.73   60.57       586.6          23.1
+binary-trace      gzip      9      12.00        4.71   60.71      8293.8          22.6
+binary-trace      zstd      1      12.00        3.74   68.80        50.4          23.7
+binary-trace      zstd      3      12.00        3.66   69.49        73.4          21.4
+binary-trace      zstd     19      12.00        3.85   67.89      5042.0          29.9
+irregular-text    gzip      1      10.41        3.00   71.23        86.6          22.8
+irregular-text    gzip      6      10.41        2.39   77.07       235.8          22.1
+irregular-text    gzip      9      10.41        2.27   78.16       537.0          21.3
+irregular-text    zstd      1      10.41        2.29   78.02        39.7          19.8
+irregular-text    zstd      3      10.41        2.55   75.48        63.3          21.3
+irregular-text    zstd     19      10.41        1.85   82.23      6846.4          25.5
+repetitive-text   gzip      1       9.81        1.01   89.74        31.1          11.3
+repetitive-text   gzip      6       9.81        0.80   91.81        75.0          10.0
+repetitive-text   gzip      9       9.81        0.81   91.73       253.9          10.0
+repetitive-text   zstd      1       9.81        0.36   96.34        23.6          12.3
+repetitive-text   zstd      3       9.81        0.25   97.50        23.1          12.6
+repetitive-text   zstd     19       9.81        0.12   98.76     10025.2          19.1
+
+recompress group       outer level  inner_bytes outer_bytes delta_bytes saved_%
+already-gzip          gzip -6       2503743     2504526        +783   -0.03
+already-gzip          zstd -3       2503743     2503817         +74   -0.00
+already-zstd          gzip -6       2677286     2678124        +838   -0.03
+already-zstd          zstd -3       2677286     2677363         +77   -0.00

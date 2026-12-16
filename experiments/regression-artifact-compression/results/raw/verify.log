@@ -1,0 +1,18 @@
+$ bash verify.sh results/raw
+GENERATOR TEST ALL-OK groups=3 repeated_runs=identical
+VERIFY inputs=3 primary_rows=90 recompress_rows=12 summary_rows=22 negative_controls=2
+VERIFY checks=871 fail=0
+KEY group tool level archive_bytes savings_pct compress_cpu_ms decompress_cpu_ms delta_bytes
+KEY binary-trace gzip-6 4961056 60.57 586.6 23.1 -7621880
+KEY binary-trace zstd-3 3839077 69.49 73.4 21.4 -8743859
+KEY binary-trace zstd-19 4040339 67.89 5042.0 29.9 -8542597
+KEY irregular-text gzip-6 2503743 77.07 235.8 22.1 -8416342
+KEY irregular-text zstd-19 1940134 82.23 6846.4 25.5 -8979951
+KEY repetitive-text gzip-6 842967 91.81 75.0 10.0 -9446185
+KEY repetitive-text zstd-3 257502 97.50 23.1 12.6 -10031650
+KEY repetitive-text zstd-19 127919 98.76 10025.2 19.1 -10161233
+KEY already-gzip gzip-6 2504526 -0.03 58.5 3.9 +783
+KEY already-gzip zstd-3 2503817 -0.00 11.1 8.2 +74
+KEY already-zstd gzip-6 2678124 -0.03 62.2 4.1 +838
+KEY already-zstd zstd-3 2677363 -0.00 11.9 8.5 +77
+VERIFY ALL-OK sha256-roundtrips=ok truncated-streams=rejected summary=consistent
