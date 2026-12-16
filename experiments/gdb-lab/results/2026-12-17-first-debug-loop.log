@@ -1,5 +1,5 @@
 $ bash scripts/run-first-debug-loop.sh
-UTC_START=2026-12-16T18:48:53Z
+UTC_START=2026-12-16T18:57:23Z
 x86_64
 GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
 gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
@@ -140,15 +140,18 @@ ASSERT_OK count=1 value=^CALC_OBSERVE
 ASSERT_OK count=1 value=^CASE_DONE 
 ASSERT_OK count=1 value=^FIRST_LOOP_DONE 
 ASSERT_OK count=2 value=breakpoint already hit 1 time
+ASSERT_OK breakpoint_hit bp=1 count=1
+ASSERT_OK breakpoint_hit bp=2 count=1
 ASSERT_OK count=1 value=No stack\.
 ASSERT_OK order=Breakpoint 1, calculate_result@13 before No symbol "caller_token" in current context@27
 ASSERT_OK order=No symbol "caller_token" in current context@27 before \$[0-9]+ = 41@32
+ASSERT_OK caller_frame_sequence frame@28 stack@29 print@31 value@32
 ASSERT_OK order=Breakpoint 2, calculate_result@42 before CALC_OBSERVE left=11@59
 ASSERT_OK order=CALC_OBSERVE left=11@59 before CASE_DONE input=11@60
 ASSERT_OK order=CASE_DONE input=11@60 before FIRST_LOOP_DONE input=11 result=62@61
 ASSERT_OK order=FIRST_LOOP_DONE input=11 result=62@61 before exited normally@62
 ASSERT_OK order=exited normally@62 before No stack\.@64
 ASSERT_OK gdb_completed gdb_exit=0
-UTC_END=2026-12-16T18:48:54Z
+UTC_END=2026-12-16T18:57:23Z
 ALL_FIRST_DEBUG_LOOP_ASSERTIONS_PASSED
 SUMMARY function_breakpoint=ok source_line_breakpoint=8 stop_frames=3 caller_frame=1 locals=left,right,bias,sum continue_count=2 final_result=62 exit=0 negative_wrong_frame=ok negative_no_stack_after_exit=ok

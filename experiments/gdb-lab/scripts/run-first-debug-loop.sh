@@ -136,6 +136,41 @@ assert_order() {
         "$first" "$first_line" "$second" "$second_line"
 }
 
+assert_caller_frame_sequence() {
+    local frame_line stack_line print_line value_line
+    frame_line=$(grep -n -m1 -Fx '+frame 1' "$OUT" | cut -d: -f1)
+    stack_line=$(awk -v after="$frame_line" \
+        'NR > after && /^#1  .*run_case \(input=11\)/ { print NR; exit }' "$OUT")
+    print_line=$(awk -v after="$stack_line" \
+        'NR > after && /^\+print caller_token$/ { print NR; exit }' "$OUT")
+    value_line=$(awk -v after="$print_line" \
+        'NR > after && /^\$[0-9]+ = 41$/ { print NR; exit }' "$OUT")
+    if [[ -z "$frame_line" || -z "$stack_line" || -z "$print_line" || -z "$value_line" ]]; then
+        echo "ASSERT_FAILED caller_frame_sequence frame=$frame_line stack=$stack_line print=$print_line value=$value_line"
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+    printf 'ASSERT_OK caller_frame_sequence frame@%s stack@%s print@%s value@%s\n' \
+        "$frame_line" "$stack_line" "$print_line" "$value_line"
+}
+
+assert_breakpoint_hit_count() {
+    local number="$1"
+    local expected="$2"
+    local actual
+    actual=$(awk -v bp="$number" '
+        /^[0-9]+[[:space:]]+breakpoint[[:space:]]/ { current=$1 }
+        /^[[:space:]]+breakpoint already hit / && current == bp { count++ }
+        END { print count + 0 }
+    ' "$OUT")
+    if [[ "$actual" != "$expected" ]]; then
+        echo "ASSERT_FAILED breakpoint_hit bp=$number expected=$expected actual=$actual"
+        FAILURES=$((FAILURES + 1))
+        return
+    fi
+    printf 'ASSERT_OK breakpoint_hit bp=%s count=%s\n' "$number" "$actual"
+}
+
 assert_contains 'Breakpoint 1 at .*first_debug_loop\.c, line [0-9]+\.'
 assert_contains "Breakpoint 2 at .*first_debug_loop\\.c, line $OBSERVE_LINE\\."
 assert_contains 'Breakpoint 1, calculate_result \(left=11, right=3\)'
@@ -159,9 +194,12 @@ assert_count '^CALC_OBSERVE ' 1
 assert_count '^CASE_DONE ' 1
 assert_count '^FIRST_LOOP_DONE ' 1
 assert_count 'breakpoint already hit 1 time' 2
+assert_breakpoint_hit_count 1 1
+assert_breakpoint_hit_count 2 1
 assert_count 'No stack\.' 1
 assert_order 'Breakpoint 1, calculate_result' 'No symbol "caller_token" in current context'
 assert_order 'No symbol "caller_token" in current context' '\$[0-9]+ = 41'
+assert_caller_frame_sequence
 assert_order 'Breakpoint 2, calculate_result' 'CALC_OBSERVE left=11'
 assert_order 'CALC_OBSERVE left=11' 'CASE_DONE input=11'
 assert_order 'CASE_DONE input=11' 'FIRST_LOOP_DONE input=11 result=62'
