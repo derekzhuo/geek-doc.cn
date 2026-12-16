@@ -1,0 +1,17 @@
+$ make test
+g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -o wavequery src/wavequery.cpp
+python3 scripts/functional_checks.py --binary "/work/wavequery" --work /tmp/wavequery-functional
+FUNCTIONAL case=inclusive-boundaries exact_records=yes modes_match=yes count=4
+FUNCTIONAL case=other-signal exact_records=yes modes_match=yes count=1
+FUNCTIONAL case=missing-signal exact_records=yes modes_match=yes count=0
+FUNCTIONAL case=empty-gap exact_records=yes modes_match=yes count=0
+FUNCTIONAL case=outside-file exact_records=yes modes_match=yes count=0
+FUNCTIONAL case=single-timestamp exact_records=yes modes_match=yes count=1
+FUNCTIONAL case=reversed-window mode=full rc=2 rejected=yes
+FUNCTIONAL case=reversed-window mode=stream rc=2 rejected=yes
+FUNCTIONAL case=truncated-count mode=full rc=3 rejected=yes
+FUNCTIONAL case=truncated-count mode=stream rc=3 rejected=yes
+FUNCTIONAL case=malformed-record mode=full rc=3 rejected=yes
+FUNCTIONAL case=malformed-record mode=stream rc=3 rejected=yes
+FUNCTIONAL case=missing-file mode=full rc=4 rejected=yes
+FUNCTIONAL ALL-OK query_cases=6 negative_cases=reversed,truncated,malformed,missing-file

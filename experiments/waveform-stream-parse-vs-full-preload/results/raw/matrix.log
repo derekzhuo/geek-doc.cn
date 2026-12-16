@@ -1,0 +1,19 @@
+$ bash run.sh results/raw 5
+g++ -O2 -std=c++17 -Wall -Wextra -Wpedantic -o wavequery src/wavequery.cpp
+GENERATE signals=32 ticks=250000 dt_ns=10 events=8000000
+FILE bytes=167874893 events=8000000 signals=32 ticks=250000 dt_ns=10 sha256=a3d545f10cc67385a4c822aee16131d91f11e01f8b0da641275dae973ba6c43d
+QUERY q=window-5pct signal=17 window=[1000000,1124990] count=12500 first_ts=1000000 last_ts=1124990 hash=6f5a057a7c7da9ff modes_match=yes
+QUERY q=full-history signal=17 window=[0,2499990] count=250000 first_ts=0 last_ts=2499990 hash=3b29c2f0e17be3c9 modes_match=yes
+QUERY q=missing-signal signal=999 window=[1000000,1124990] count=0 first_ts=-1 last_ts=-1 hash=cbf29ce484222325 modes_match=yes
+QUERY q=empty-gap signal=17 window=[1000001,1000009] count=0 first_ts=-1 last_ts=-1 hash=cbf29ce484222325 modes_match=yes
+SUMMARY q=window-5pct mode=full n=5 wall_ms_median=987.879 range=[980.883,999.718] vmhwm_kb_median=191132.0 range=[190980.0,191256.0] retained=8000000
+SUMMARY q=window-5pct mode=stream n=5 wall_ms_median=957.053 range=[942.139,971.485] vmhwm_kb_median=4096.0 range=[3968.0,4096.0] retained=12500
+SUMMARY q=full-history mode=stream n=5 wall_ms_median=950.853 range=[946.619,988.218] vmhwm_kb_median=11260.0 range=[10584.0,11832.0] retained=250000
+SUMMARY q=full-history mode=full n=5 wall_ms_median=995.933 range=[981.968,1002.107] vmhwm_kb_median=191036.0 range=[190920.0,191148.0] retained=8000000
+SUMMARY q=missing-signal mode=full n=5 wall_ms_median=982.842 range=[981.908,991.990] vmhwm_kb_median=191136.0 range=[191040.0,191260.0] retained=8000000
+SUMMARY q=missing-signal mode=stream n=5 wall_ms_median=960.895 range=[953.803,974.103] vmhwm_kb_median=3584.0 range=[3456.0,3712.0] retained=0
+SUMMARY q=empty-gap mode=stream n=5 wall_ms_median=941.253 range=[939.484,966.345] vmhwm_kb_median=3456.0 range=[3456.0,3584.0] retained=0
+SUMMARY q=empty-gap mode=full n=5 wall_ms_median=999.019 range=[989.331,1006.999] vmhwm_kb_median=191140.0 range=[190912.0,191200.0] retained=8000000
+MATRIX-ALL-OK queries=4 rounds=5 runs=40 file_unchanged=True
+CHECKS pass=114 fail=0
+VERIFY ALL-OK

@@ -1,0 +1,33 @@
+$ bash verify.sh
+make: Nothing to be done for 'all'.
+GENERATE signals=32 ticks=250000 dt_ns=10 events=8000000
+FUNCTIONAL case=inclusive-boundaries exact_records=yes modes_match=yes count=4
+FUNCTIONAL case=other-signal exact_records=yes modes_match=yes count=1
+FUNCTIONAL case=missing-signal exact_records=yes modes_match=yes count=0
+FUNCTIONAL case=empty-gap exact_records=yes modes_match=yes count=0
+FUNCTIONAL case=outside-file exact_records=yes modes_match=yes count=0
+FUNCTIONAL case=single-timestamp exact_records=yes modes_match=yes count=1
+FUNCTIONAL case=reversed-window mode=full rc=2 rejected=yes
+FUNCTIONAL case=reversed-window mode=stream rc=2 rejected=yes
+FUNCTIONAL case=truncated-count mode=full rc=3 rejected=yes
+FUNCTIONAL case=truncated-count mode=stream rc=3 rejected=yes
+FUNCTIONAL case=malformed-record mode=full rc=3 rejected=yes
+FUNCTIONAL case=malformed-record mode=stream rc=3 rejected=yes
+FUNCTIONAL case=missing-file mode=full rc=4 rejected=yes
+FUNCTIONAL ALL-OK query_cases=6 negative_cases=reversed,truncated,malformed,missing-file
+FILE bytes=167874893 events=8000000 signals=32 ticks=250000 dt_ns=10 sha256=a3d545f10cc67385a4c822aee16131d91f11e01f8b0da641275dae973ba6c43d
+QUERY q=window-5pct signal=17 window=[1000000,1124990] count=12500 first_ts=1000000 last_ts=1124990 hash=6f5a057a7c7da9ff modes_match=yes
+QUERY q=full-history signal=17 window=[0,2499990] count=250000 first_ts=0 last_ts=2499990 hash=3b29c2f0e17be3c9 modes_match=yes
+QUERY q=missing-signal signal=999 window=[1000000,1124990] count=0 first_ts=-1 last_ts=-1 hash=cbf29ce484222325 modes_match=yes
+QUERY q=empty-gap signal=17 window=[1000001,1000009] count=0 first_ts=-1 last_ts=-1 hash=cbf29ce484222325 modes_match=yes
+SUMMARY q=window-5pct mode=full n=5 wall_ms_median=1042.141 range=[988.834,1068.579] vmhwm_kb_median=191036.0 range=[190920.0,191084.0] retained=8000000
+SUMMARY q=window-5pct mode=stream n=5 wall_ms_median=979.520 range=[972.821,988.704] vmhwm_kb_median=4096.0 range=[3968.0,4224.0] retained=12500
+SUMMARY q=full-history mode=stream n=5 wall_ms_median=984.877 range=[969.288,1003.578] vmhwm_kb_median=10452.0 range=[9936.0,11724.0] retained=250000
+SUMMARY q=full-history mode=full n=5 wall_ms_median=1003.748 range=[993.679,1019.110] vmhwm_kb_median=191072.0 range=[190972.0,191196.0] retained=8000000
+SUMMARY q=missing-signal mode=full n=5 wall_ms_median=1027.204 range=[1014.259,1066.388] vmhwm_kb_median=191060.0 range=[190920.0,191140.0] retained=8000000
+SUMMARY q=missing-signal mode=stream n=5 wall_ms_median=968.329 range=[941.592,984.081] vmhwm_kb_median=3456.0 range=[3456.0,3712.0] retained=0
+SUMMARY q=empty-gap mode=stream n=5 wall_ms_median=997.731 range=[951.135,1020.214] vmhwm_kb_median=3584.0 range=[3456.0,3584.0] retained=0
+SUMMARY q=empty-gap mode=full n=5 wall_ms_median=1016.998 range=[988.059,1034.478] vmhwm_kb_median=191072.0 range=[191044.0,191256.0] retained=8000000
+MATRIX-ALL-OK queries=4 rounds=5 runs=40 file_unchanged=True
+CHECKS pass=261 fail=0
+VERIFY ALL-OK

@@ -1,0 +1,251 @@
+WARMUP q=window-5pct mode=full
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=window-5pct mode=full parse_ms=981.896 query_ms=10.625 wall_ms=992.521
+MEM q=window-5pct mode=full vmhwm_kb=191040
+
+WARMUP q=window-5pct mode=stream
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=stream events=8000000 retained=12500 sizeof_event=24
+TIME q=window-5pct mode=stream parse_ms=976.600 query_ms=0.352 wall_ms=976.952
+MEM q=window-5pct mode=stream vmhwm_kb=4096
+
+RUN round=1 order=1 q=window-5pct mode=full
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=window-5pct mode=full parse_ms=989.138 query_ms=10.581 wall_ms=999.718
+MEM q=window-5pct mode=full vmhwm_kb=191132
+
+RUN round=1 order=2 q=window-5pct mode=stream
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=stream events=8000000 retained=12500 sizeof_event=24
+TIME q=window-5pct mode=stream parse_ms=955.286 query_ms=0.306 wall_ms=955.592
+MEM q=window-5pct mode=stream vmhwm_kb=4096
+
+RUN round=1 order=3 q=full-history mode=stream
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=stream events=8000000 retained=250000 sizeof_event=24
+TIME q=full-history mode=stream parse_ms=952.182 query_ms=6.192 wall_ms=958.373
+MEM q=full-history mode=stream vmhwm_kb=10584
+
+RUN round=1 order=4 q=full-history mode=full
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=full-history mode=full parse_ms=979.045 query_ms=13.254 wall_ms=992.299
+MEM q=full-history mode=full vmhwm_kb=191148
+
+RUN round=1 order=5 q=missing-signal mode=full
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=missing-signal mode=full parse_ms=972.234 query_ms=10.287 wall_ms=982.521
+MEM q=missing-signal mode=full vmhwm_kb=191260
+
+RUN round=1 order=6 q=missing-signal mode=stream
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=missing-signal mode=stream parse_ms=960.895 query_ms=0.000 wall_ms=960.895
+MEM q=missing-signal mode=stream vmhwm_kb=3712
+
+RUN round=1 order=7 q=empty-gap mode=stream
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=empty-gap mode=stream parse_ms=966.345 query_ms=0.000 wall_ms=966.345
+MEM q=empty-gap mode=stream vmhwm_kb=3456
+
+RUN round=1 order=8 q=empty-gap mode=full
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=empty-gap mode=full parse_ms=996.544 query_ms=10.455 wall_ms=1006.999
+MEM q=empty-gap mode=full vmhwm_kb=191148
+
+RUN round=2 order=9 q=window-5pct mode=stream
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=stream events=8000000 retained=12500 sizeof_event=24
+TIME q=window-5pct mode=stream parse_ms=971.135 query_ms=0.350 wall_ms=971.485
+MEM q=window-5pct mode=stream vmhwm_kb=4096
+
+RUN round=2 order=10 q=window-5pct mode=full
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=window-5pct mode=full parse_ms=977.116 query_ms=10.763 wall_ms=987.879
+MEM q=window-5pct mode=full vmhwm_kb=191256
+
+RUN round=2 order=11 q=full-history mode=full
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=full-history mode=full parse_ms=988.745 query_ms=13.362 wall_ms=1002.107
+MEM q=full-history mode=full vmhwm_kb=190920
+
+RUN round=2 order=12 q=full-history mode=stream
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=stream events=8000000 retained=250000 sizeof_event=24
+TIME q=full-history mode=stream parse_ms=942.245 query_ms=6.340 wall_ms=948.586
+MEM q=full-history mode=stream vmhwm_kb=11408
+
+RUN round=2 order=13 q=missing-signal mode=stream
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=missing-signal mode=stream parse_ms=974.103 query_ms=0.000 wall_ms=974.103
+MEM q=missing-signal mode=stream vmhwm_kb=3584
+
+RUN round=2 order=14 q=missing-signal mode=full
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=missing-signal mode=full parse_ms=980.582 query_ms=11.408 wall_ms=991.990
+MEM q=missing-signal mode=full vmhwm_kb=191136
+
+RUN round=2 order=15 q=empty-gap mode=full
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=empty-gap mode=full parse_ms=995.378 query_ms=10.544 wall_ms=1005.922
+MEM q=empty-gap mode=full vmhwm_kb=191200
+
+RUN round=2 order=16 q=empty-gap mode=stream
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=empty-gap mode=stream parse_ms=940.138 query_ms=0.000 wall_ms=940.138
+MEM q=empty-gap mode=stream vmhwm_kb=3456
+
+RUN round=3 order=17 q=window-5pct mode=full
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=window-5pct mode=full parse_ms=971.581 query_ms=10.951 wall_ms=982.532
+MEM q=window-5pct mode=full vmhwm_kb=190980
+
+RUN round=3 order=18 q=window-5pct mode=stream
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=stream events=8000000 retained=12500 sizeof_event=24
+TIME q=window-5pct mode=stream parse_ms=941.665 query_ms=0.473 wall_ms=942.139
+MEM q=window-5pct mode=stream vmhwm_kb=4096
+
+RUN round=3 order=19 q=full-history mode=stream
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=stream events=8000000 retained=250000 sizeof_event=24
+TIME q=full-history mode=stream parse_ms=981.456 query_ms=6.762 wall_ms=988.218
+MEM q=full-history mode=stream vmhwm_kb=11832
+
+RUN round=3 order=20 q=full-history mode=full
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=full-history mode=full parse_ms=982.590 query_ms=13.343 wall_ms=995.933
+MEM q=full-history mode=full vmhwm_kb=191036
+
+RUN round=3 order=21 q=missing-signal mode=full
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=missing-signal mode=full parse_ms=972.474 query_ms=10.368 wall_ms=982.842
+MEM q=missing-signal mode=full vmhwm_kb=191040
+
+RUN round=3 order=22 q=missing-signal mode=stream
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=missing-signal mode=stream parse_ms=968.546 query_ms=0.000 wall_ms=968.546
+MEM q=missing-signal mode=stream vmhwm_kb=3584
+
+RUN round=3 order=23 q=empty-gap mode=stream
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=empty-gap mode=stream parse_ms=941.253 query_ms=0.000 wall_ms=941.253
+MEM q=empty-gap mode=stream vmhwm_kb=3456
+
+RUN round=3 order=24 q=empty-gap mode=full
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=empty-gap mode=full parse_ms=985.763 query_ms=10.528 wall_ms=996.291
+MEM q=empty-gap mode=full vmhwm_kb=191140
+
+RUN round=4 order=25 q=window-5pct mode=stream
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=stream events=8000000 retained=12500 sizeof_event=24
+TIME q=window-5pct mode=stream parse_ms=956.688 query_ms=0.365 wall_ms=957.053
+MEM q=window-5pct mode=stream vmhwm_kb=3968
+
+RUN round=4 order=26 q=window-5pct mode=full
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=window-5pct mode=full parse_ms=985.473 query_ms=10.639 wall_ms=996.112
+MEM q=window-5pct mode=full vmhwm_kb=191148
+
+RUN round=4 order=27 q=full-history mode=full
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=full-history mode=full parse_ms=968.952 query_ms=13.016 wall_ms=981.968
+MEM q=full-history mode=full vmhwm_kb=190988
+
+RUN round=4 order=28 q=full-history mode=stream
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=stream events=8000000 retained=250000 sizeof_event=24
+TIME q=full-history mode=stream parse_ms=940.402 query_ms=6.217 wall_ms=946.619
+MEM q=full-history mode=stream vmhwm_kb=11172
+
+RUN round=4 order=29 q=missing-signal mode=stream
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=missing-signal mode=stream parse_ms=960.695 query_ms=0.000 wall_ms=960.696
+MEM q=missing-signal mode=stream vmhwm_kb=3456
+
+RUN round=4 order=30 q=missing-signal mode=full
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=missing-signal mode=full parse_ms=973.025 query_ms=10.621 wall_ms=983.646
+MEM q=missing-signal mode=full vmhwm_kb=191088
+
+RUN round=4 order=31 q=empty-gap mode=full
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=empty-gap mode=full parse_ms=978.791 query_ms=10.540 wall_ms=989.331
+MEM q=empty-gap mode=full vmhwm_kb=191092
+
+RUN round=4 order=32 q=empty-gap mode=stream
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=empty-gap mode=stream parse_ms=939.484 query_ms=0.000 wall_ms=939.484
+MEM q=empty-gap mode=stream vmhwm_kb=3456
+
+RUN round=5 order=33 q=window-5pct mode=full
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=window-5pct mode=full parse_ms=969.849 query_ms=11.034 wall_ms=980.883
+MEM q=window-5pct mode=full vmhwm_kb=191056
+
+RUN round=5 order=34 q=window-5pct mode=stream
+RESULT q=window-5pct count=12500 hash=6f5a057a7c7da9ff first_ts=1000000 last_ts=1124990
+SCAN q=window-5pct mode=stream events=8000000 retained=12500 sizeof_event=24
+TIME q=window-5pct mode=stream parse_ms=958.631 query_ms=0.351 wall_ms=958.982
+MEM q=window-5pct mode=stream vmhwm_kb=4096
+
+RUN round=5 order=35 q=full-history mode=stream
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=stream events=8000000 retained=250000 sizeof_event=24
+TIME q=full-history mode=stream parse_ms=944.640 query_ms=6.213 wall_ms=950.853
+MEM q=full-history mode=stream vmhwm_kb=11260
+
+RUN round=5 order=36 q=full-history mode=full
+RESULT q=full-history count=250000 hash=3b29c2f0e17be3c9 first_ts=0 last_ts=2499990
+SCAN q=full-history mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=full-history mode=full parse_ms=983.156 query_ms=14.577 wall_ms=997.732
+MEM q=full-history mode=full vmhwm_kb=191140
+
+RUN round=5 order=37 q=missing-signal mode=full
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=missing-signal mode=full parse_ms=971.549 query_ms=10.359 wall_ms=981.908
+MEM q=missing-signal mode=full vmhwm_kb=191156
+
+RUN round=5 order=38 q=missing-signal mode=stream
+RESULT q=missing-signal count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=missing-signal mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=missing-signal mode=stream parse_ms=953.803 query_ms=0.000 wall_ms=953.803
+MEM q=missing-signal mode=stream vmhwm_kb=3456
+
+RUN round=5 order=39 q=empty-gap mode=stream
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=stream events=8000000 retained=0 sizeof_event=24
+TIME q=empty-gap mode=stream parse_ms=945.352 query_ms=0.000 wall_ms=945.352
+MEM q=empty-gap mode=stream vmhwm_kb=3584
+
+RUN round=5 order=40 q=empty-gap mode=full
+RESULT q=empty-gap count=0 hash=cbf29ce484222325 first_ts=-1 last_ts=-1
+SCAN q=empty-gap mode=full events=8000000 retained=8000000 sizeof_event=24
+TIME q=empty-gap mode=full parse_ms=988.558 query_ms=10.461 wall_ms=999.019
+MEM q=empty-gap mode=full vmhwm_kb=190912
