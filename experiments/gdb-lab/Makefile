@@ -6,11 +6,12 @@ NATIVE_BIN := $(BUILD_DIR)/session_target
 INVOCATION_BIN := $(BUILD_DIR)/invocation_options
 START_RUN_BIN := $(BUILD_DIR)/start_run_context
 FIRST_LOOP_BIN := $(BUILD_DIR)/first-debug-loop/first_debug_loop
+STEP_BOUNDARIES_BIN := $(BUILD_DIR)/step-boundaries/step_boundaries
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -27,6 +28,11 @@ first-debug-loop:
 	CC="$(CC)" bash scripts/run-first-debug-loop.sh
 
 first-debug-loop-bin: $(FIRST_LOOP_BIN)
+
+step-boundaries:
+	CC="$(CC)" bash scripts/run-step-boundaries.sh
+
+step-boundaries-bin: $(STEP_BOUNDARIES_BIN)
 
 gdbinit: invocation
 
@@ -48,6 +54,10 @@ $(START_RUN_BIN): src/start_run_context.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(FIRST_LOOP_BIN): src/first_debug_loop.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(STEP_BOUNDARIES_BIN): src/step_boundaries.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $<
 

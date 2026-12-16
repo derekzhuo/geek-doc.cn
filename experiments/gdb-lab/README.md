@@ -8,6 +8,7 @@
 - [GDB 调试信息级别：`-g`、`-g3`、`-ggdb` 与宏可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-004-debug-info-g-levels.html)（文章上线后生效）。
 - [GDB start run 怎么选：start、run、参数、环境变量与工作目录](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-005-start-run-args-cwd.html)（文章上线后生效）。
 - [GDB 第一个 C 程序调试闭环：断点、栈、变量与 continue](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-006-first-debug-loop.html)（文章上线后生效）。
+- [GDB 单步调试边界：step、next、finish、until 与 advance 的停止位置](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-007-step-next-finish-until.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -129,6 +130,29 @@ docker run --rm --platform linux/amd64 \
 脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`，以 `-nx` 启动 GDB，并把二进制和场景输出放在 `build/first-debug-loop/`。除正常路径外，还检查两个边界：在 `calculate_result` 当前帧直接打印调用者的 `caller_token` 会得到 `No symbol ... in current context`，切到第 1 帧后才能读取；进程退出后再执行 `backtrace` 会得到 `No stack`。每项关键输出、命令顺序、命中次数和最终退出状态都有断言，失败时脚本非零退出。
 
 完整实测见 `results/2026-12-17-first-debug-loop.log`。本次环境为 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64；地址和进程号可以不同，源码行号以日志中的 `nl` 清单为准。
+
+## 单步命令边界实验
+
+`step_boundaries.c` 用 `run_case → enter_value` 的调用链和三次循环，比较 `step`、`next`、`finish`、无参数 `until`、带位置的 `until` 与 `advance`。脚本会在每个停止点核对函数、源码行、调用帧和变量，再检查程序输出与正常退出，而不是只检查 GDB 是否结束。
+
+在本目录执行：
+
+```bash
+make step-boundaries
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-step-boundaries.sh
+```
+
+脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/step-boundaries/`。除了步入、步过、函数返回、循环退出和同帧位置目标，还覆盖两个容易误解的边界：跨帧的 `until 位置` 会等当前帧返回，而 `advance 位置` 可以停到另一帧；在最外层 `main` 执行 `finish` 会得到 `"finish" not meaningful in the outermost frame.`。`finish` 从 `enter_value` 返回时停在调用行，返回值进入 GDB 值历史，再执行一次 `next` 才完成调用赋值。
+
+完整实测见 `results/2026-12-17-step-next-finish-until.log`。结论只覆盖该日志记录的 GDB、gcc、glibc、x86-64 原生进程和 `-O0` 小样本；递归、优化、内联和远程 target 需要另行验证。
 
 ## gdbinit 与 auto-load 实验
 

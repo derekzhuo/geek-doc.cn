@@ -1,0 +1,428 @@
+$ bash scripts/run-step-boundaries.sh
+UTC_START=2026-12-16T19:14:05Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/step-boundaries/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/step-boundaries/step_boundaries src/step_boundaries.c
+SOURCE_LINES entry=5 enter_print=7 loop_print=17 for=15 loop_done=19 call=29 after_call=30 after_add=31 main_entry=39 main_call=44
+     1	#include <stdio.h>
+     2	
+     3	static int enter_value(int input)
+     4	{
+     5	    int adjusted = input + 5;
+     6	
+     7	    printf("STEP_ENTER input=%d adjusted=%d\n", input, adjusted);
+     8	    return adjusted;
+     9	}
+    10	
+    11	static int sum_loop(int limit)
+    12	{
+    13	    int total = 0;
+    14	
+    15	    for (int i = 0; i < limit; ++i) {
+    16	        total += i;
+    17	        printf("STEP_LOOP i=%d total=%d\n", i, total);
+    18	    }
+    19	    printf("STEP_LOOP_DONE limit=%d total=%d\n", limit, total);
+    20	    return total;
+    21	}
+    22	
+    23	static int run_case(int input)
+    24	{
+    25	    int local = input * 2;
+    26	    int value;
+    27	    int after = 0;
+    28	
+    29	    value = enter_value(input);
+    30	    local += value;
+    31	    after = local + 1;
+    32	    printf("STEP_CASE input=%d value=%d local=%d after=%d\n",
+    33	           input, value, local, after);
+    34	    return after;
+    35	}
+    36	
+    37	int main(void)
+    38	{
+    39	    int input = 10;
+    40	    int result;
+    41	    int loop_total;
+    42	
+    43	    setbuf(stdout, NULL);
+    44	    result = run_case(input);
+    45	    loop_total = sum_loop(3);
+    46	    printf("STEP_MAIN result=%d loop_total=%d\n", result, loop_total);
+    47	    return result == 36 && loop_total == 3 ? 0 : 1;
+    48	}
+
+===== BUILT-IN COMMAND HELP =====
+step, s
+Step program until it reaches a different source line.
+Usage: step [N]
+Argument N means step N times (or till program stops for another reason).
+next, n
+Step program, proceeding through subroutine calls.
+Usage: next [N]
+Unlike "step", if the current source line calls a subroutine,
+this command does not enter the subroutine, but instead steps over
+the call, in effect treating it as a single source line.
+finish, fin
+Execute until selected stack frame returns.
+Usage: finish
+Upon return, the value returned is printed and put in the value history.
+until, u
+Execute until past the current line or past a LOCATION.
+Execute until the program reaches a source line greater than the current
+or a specified location (same args as break command) within the current frame.
+Continue the program up to the given location (same form as args for break command).
+Execution will also stop upon exit from the current stack frame.
+
+===== SCENARIO step-into =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ src/step_boundaries.c:29 -ex run -ex step -ex bt\ 2 -ex print\ input -ex continue
++break src/step_boundaries.c:29
+Breakpoint 1 at 0x122e: file src/step_boundaries.c, line 29.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, run_case (input=10) at src/step_boundaries.c:29
+29	    value = enter_value(input);
++step
+enter_value (input=10) at src/step_boundaries.c:5
+5	    int adjusted = input + 5;
++bt 2
+#0  enter_value (input=10) at src/step_boundaries.c:5
+#1  0x0000555555555238 in run_case (input=10) at src/step_boundaries.c:29
++print input
+$1 = 10
++continue
+STEP_ENTER input=10 adjusted=15
+STEP_CASE input=10 value=15 local=35 after=36
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 99) exited normally]
+[gdb_exit=0]
+ASSERT_OK step-into gdb_exit=0
+ASSERT_OK step-into stop_after=step occurrence=1 frame=enter_value line=5
+STOP_EVIDENCE step-into #0  enter_value (input=10) at src/step_boundaries.c:5
+ASSERT_OK step-into print_after=print input occurrence=1 value=10
+ASSERT_OK step-into command=step occurrence=1 absent=^STEP_ENTER 
+ASSERT_OK step-into fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK step-into contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK step-into count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK step-into count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK step-into count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK step-into count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO next-over =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ src/step_boundaries.c:29 -ex run -ex next -ex bt\ 2 -ex print\ value -ex print\ local -ex continue
++break src/step_boundaries.c:29
+Breakpoint 1 at 0x122e: file src/step_boundaries.c, line 29.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, run_case (input=10) at src/step_boundaries.c:29
+29	    value = enter_value(input);
++next
+STEP_ENTER input=10 adjusted=15
+30	    local += value;
++bt 2
+#0  run_case (input=10) at src/step_boundaries.c:30
+#1  0x00005555555552a5 in main () at src/step_boundaries.c:44
++print value
+$1 = 15
++print local
+$2 = 20
++continue
+STEP_CASE input=10 value=15 local=35 after=36
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 131) exited normally]
+[gdb_exit=0]
+ASSERT_OK next-over gdb_exit=0
+ASSERT_OK next-over stop_after=next occurrence=1 frame=run_case line=30
+STOP_EVIDENCE next-over #0  run_case (input=10) at src/step_boundaries.c:30
+ASSERT_OK next-over print_after=print value occurrence=1 value=15
+ASSERT_OK next-over print_after=print local occurrence=1 value=20
+ASSERT_OK next-over command=next occurrence=1 contains=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK next-over fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK next-over contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK next-over count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK next-over count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK next-over count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK next-over count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO finish-return =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ enter_value -ex run -ex finish -ex bt\ 2 -ex next -ex bt\ 2 -ex print\ value -ex continue
++break enter_value
+Breakpoint 1 at 0x1178: file src/step_boundaries.c, line 5.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, enter_value (input=10) at src/step_boundaries.c:5
+5	    int adjusted = input + 5;
++finish
+STEP_ENTER input=10 adjusted=15
+0x0000555555555238 in run_case (input=10) at src/step_boundaries.c:29
+29	    value = enter_value(input);
+Value returned is $1 = 15
++bt 2
+#0  0x0000555555555238 in run_case (input=10) at src/step_boundaries.c:29
+#1  0x00005555555552a5 in main () at src/step_boundaries.c:44
++next
+30	    local += value;
++bt 2
+#0  run_case (input=10) at src/step_boundaries.c:30
+#1  0x00005555555552a5 in main () at src/step_boundaries.c:44
++print value
+$2 = 15
++continue
+STEP_CASE input=10 value=15 local=35 after=36
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 165) exited normally]
+[gdb_exit=0]
+ASSERT_OK finish-return gdb_exit=0
+ASSERT_OK finish-return stop_after=finish occurrence=1 frame=run_case line=29
+STOP_EVIDENCE finish-return #0  0x0000555555555238 in run_case (input=10) at src/step_boundaries.c:29
+ASSERT_OK finish-return command=finish occurrence=1 contains=Value returned is \$[0-9]+ = 15
+ASSERT_OK finish-return stop_after=next occurrence=1 frame=run_case line=30
+STOP_EVIDENCE finish-return #0  run_case (input=10) at src/step_boundaries.c:30
+ASSERT_OK finish-return print_after=print value occurrence=1 value=15
+ASSERT_OK finish-return fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK finish-return contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK finish-return count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK finish-return count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK finish-return count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK finish-return count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO until-loop =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ src/step_boundaries.c:17 -ex run -ex delete\ 1 -ex until -ex bt\ 1 -ex print\ total -ex until -ex bt\ 1 -ex print\ total -ex continue
++break src/step_boundaries.c:17
+Breakpoint 1 at 0x11c7: file src/step_boundaries.c, line 17.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+STEP_ENTER input=10 adjusted=15
+STEP_CASE input=10 value=15 local=35 after=36
+
+Breakpoint 1, sum_loop (limit=3) at src/step_boundaries.c:17
+17	        printf("STEP_LOOP i=%d total=%d\n", i, total);
++delete 1
++until
+STEP_LOOP i=0 total=0
+15	    for (int i = 0; i < limit; ++i) {
++bt 1
+#0  sum_loop (limit=3) at src/step_boundaries.c:15
++print total
+$1 = 0
++until
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+19	    printf("STEP_LOOP_DONE limit=%d total=%d\n", limit, total);
++bt 1
+#0  sum_loop (limit=3) at src/step_boundaries.c:19
++print total
+$2 = 3
++continue
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 201) exited normally]
+[gdb_exit=0]
+ASSERT_OK until-loop gdb_exit=0
+ASSERT_OK until-loop stop_after=until occurrence=1 frame=sum_loop line=15
+STOP_EVIDENCE until-loop #0  sum_loop (limit=3) at src/step_boundaries.c:15
+ASSERT_OK until-loop print_after=print total occurrence=1 value=0
+ASSERT_OK until-loop command=until occurrence=1 contains=^STEP_LOOP i=0 total=0$
+ASSERT_OK until-loop command=until occurrence=1 absent=^STEP_LOOP i=1 
+ASSERT_OK until-loop stop_after=until occurrence=2 frame=sum_loop line=19
+STOP_EVIDENCE until-loop #0  sum_loop (limit=3) at src/step_boundaries.c:19
+ASSERT_OK until-loop print_after=print total occurrence=2 value=3
+ASSERT_OK until-loop command=until occurrence=2 contains=^STEP_LOOP i=1 total=1$
+ASSERT_OK until-loop command=until occurrence=2 contains=^STEP_LOOP i=2 total=3$
+ASSERT_OK until-loop command=until occurrence=2 absent=^STEP_LOOP_DONE 
+ASSERT_OK until-loop fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK until-loop contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK until-loop count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK until-loop count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK until-loop count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK until-loop count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO until-same-frame =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ src/step_boundaries.c:29 -ex run -ex until\ src/step_boundaries.c:31 -ex bt\ 1 -ex print\ value -ex print\ local -ex continue
++break src/step_boundaries.c:29
+Breakpoint 1 at 0x122e: file src/step_boundaries.c, line 29.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, run_case (input=10) at src/step_boundaries.c:29
+29	    value = enter_value(input);
++until src/step_boundaries.c:31
+STEP_ENTER input=10 adjusted=15
+run_case (input=10) at src/step_boundaries.c:31
+31	    after = local + 1;
++bt 1
+#0  run_case (input=10) at src/step_boundaries.c:31
++print value
+$1 = 15
++print local
+$2 = 35
++continue
+STEP_CASE input=10 value=15 local=35 after=36
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 247) exited normally]
+[gdb_exit=0]
+ASSERT_OK until-same-frame gdb_exit=0
+ASSERT_OK until-same-frame stop_after=until occurrence=1 frame=run_case line=31
+STOP_EVIDENCE until-same-frame #0  run_case (input=10) at src/step_boundaries.c:31
+ASSERT_OK until-same-frame print_after=print value occurrence=1 value=15
+ASSERT_OK until-same-frame print_after=print local occurrence=1 value=35
+ASSERT_OK until-same-frame fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK until-same-frame contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK until-same-frame count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK until-same-frame count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK until-same-frame count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK until-same-frame count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO until-other-frame =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ src/step_boundaries.c:29 -ex run -ex until\ src/step_boundaries.c:7 -ex bt\ 1 -ex continue
++break src/step_boundaries.c:29
+Breakpoint 1 at 0x122e: file src/step_boundaries.c, line 29.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, run_case (input=10) at src/step_boundaries.c:29
+29	    value = enter_value(input);
++until src/step_boundaries.c:7
+STEP_ENTER input=10 adjusted=15
+STEP_CASE input=10 value=15 local=35 after=36
+0x00005555555552a5 in main () at src/step_boundaries.c:44
+44	    result = run_case(input);
++bt 1
+#0  0x00005555555552a5 in main () at src/step_boundaries.c:44
++continue
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 279) exited normally]
+[gdb_exit=0]
+ASSERT_OK until-other-frame gdb_exit=0
+ASSERT_OK until-other-frame stop_after=until occurrence=1 frame=main line=44
+STOP_EVIDENCE until-other-frame #0  0x00005555555552a5 in main () at src/step_boundaries.c:44
+ASSERT_OK until-other-frame command=until occurrence=1 contains=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK until-other-frame command=until occurrence=1 contains=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK until-other-frame fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK until-other-frame contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK until-other-frame count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK until-other-frame count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK until-other-frame count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK until-other-frame count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO advance-other-frame =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ src/step_boundaries.c:29 -ex run -ex advance\ src/step_boundaries.c:7 -ex bt\ 2 -ex print\ input -ex print\ adjusted -ex continue
++break src/step_boundaries.c:29
+Breakpoint 1 at 0x122e: file src/step_boundaries.c, line 29.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, run_case (input=10) at src/step_boundaries.c:29
+29	    value = enter_value(input);
++advance src/step_boundaries.c:7
+enter_value (input=10) at src/step_boundaries.c:7
+7	    printf("STEP_ENTER input=%d adjusted=%d\n", input, adjusted);
++bt 2
+#0  enter_value (input=10) at src/step_boundaries.c:7
+#1  0x0000555555555238 in run_case (input=10) at src/step_boundaries.c:29
++print input
+$1 = 10
++print adjusted
+$2 = 15
++continue
+STEP_ENTER input=10 adjusted=15
+STEP_CASE input=10 value=15 local=35 after=36
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 311) exited normally]
+[gdb_exit=0]
+ASSERT_OK advance-other-frame gdb_exit=0
+ASSERT_OK advance-other-frame stop_after=advance occurrence=1 frame=enter_value line=7
+STOP_EVIDENCE advance-other-frame #0  enter_value (input=10) at src/step_boundaries.c:7
+ASSERT_OK advance-other-frame print_after=print input occurrence=1 value=10
+ASSERT_OK advance-other-frame print_after=print adjusted occurrence=1 value=15
+ASSERT_OK advance-other-frame command=advance occurrence=1 absent=^STEP_ENTER 
+ASSERT_OK advance-other-frame fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK advance-other-frame contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK advance-other-frame count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK advance-other-frame count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK advance-other-frame count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK advance-other-frame count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+===== SCENARIO finish-outermost =====
+$ gdb -q -nx -batch /work/gdb-lab/build/step-boundaries/step_boundaries -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ print\ finish\ on -ex set\ trace-commands\ on -ex break\ main -ex run -ex finish -ex bt\ 1 -ex continue
++break main
+Breakpoint 1 at 0x1280: file src/step_boundaries.c, line 39.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/step_boundaries.c:39
+39	    int input = 10;
++finish
+"finish" not meaningful in the outermost frame.
++bt 1
+#0  main () at src/step_boundaries.c:39
++continue
+STEP_ENTER input=10 adjusted=15
+STEP_CASE input=10 value=15 local=35 after=36
+STEP_LOOP i=0 total=0
+STEP_LOOP i=1 total=1
+STEP_LOOP i=2 total=3
+STEP_LOOP_DONE limit=3 total=3
+STEP_MAIN result=36 loop_total=3
+[Inferior 1 (process 345) exited normally]
+[gdb_exit=0]
+ASSERT_OK finish-outermost gdb_exit=0
+ASSERT_OK finish-outermost fixed="finish" not meaningful in the outermost frame.
+ASSERT_OK finish-outermost stop_after=finish occurrence=1 frame=main line=39
+STOP_EVIDENCE finish-outermost #0  main () at src/step_boundaries.c:39
+ASSERT_OK finish-outermost fixed=STEP_MAIN result=36 loop_total=3
+ASSERT_OK finish-outermost contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK finish-outermost count=1 pattern=^STEP_ENTER input=10 adjusted=15$
+ASSERT_OK finish-outermost count=1 pattern=^STEP_CASE input=10 value=15 local=35 after=36$
+ASSERT_OK finish-outermost count=3 pattern=^STEP_LOOP i=[012] total=[013]$
+ASSERT_OK finish-outermost count=1 pattern=^STEP_LOOP_DONE limit=3 total=3$
+
+FAILURE_COUNT=0
+UTC_END=2026-12-16T19:14:06Z
+ALL_STEP_BOUNDARY_ASSERTIONS_PASSED
+SUMMARY scenarios=8 checks=88 step=enter_value:5 next=run_case:30 finish=return15_at:29 until_loop=15,19 until_same_frame=31 until_other_frame=main:44 advance_other_frame=enter_value:7 negative_finish_outermost=ok failure_count=0
