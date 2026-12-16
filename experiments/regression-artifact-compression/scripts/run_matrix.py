@@ -278,7 +278,7 @@ def main() -> None:
     rows = []
     runs_path = args.out / "runs.csv"
     with runs_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=RUN_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=RUN_FIELDS, lineterminator="\n")
         writer.writeheader()
 
         cases = [
@@ -400,7 +400,7 @@ def main() -> None:
             raise RuntimeError(f"truncated stream was not rejected: {tool}")
 
     with (args.out / "negative-controls.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(negative_rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(negative_rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(negative_rows)
 
@@ -411,7 +411,7 @@ def main() -> None:
     summaries = summarize(rows)
     summary_fields = list(summaries[0])
     with (args.out / "summary.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=summary_fields)
+        writer = csv.DictWriter(handle, fieldnames=summary_fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(summaries)
     write_summary_text(summaries, args.out / "summary.txt")
