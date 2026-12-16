@@ -4,17 +4,23 @@ CFLAGS ?= -g -O0 -Wall -Wextra -fno-omit-frame-pointer
 BUILD_DIR := build
 NATIVE_BIN := $(BUILD_DIR)/session_target
 INVOCATION_BIN := $(BUILD_DIR)/invocation_options
+START_RUN_BIN := $(BUILD_DIR)/start_run_context
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
 native: $(NATIVE_BIN)
 
 invocation: $(INVOCATION_BIN)
+
+start-run-context-bin: $(START_RUN_BIN)
+
+start-run-context:
+	CC="$(CC)" CFLAGS="$(CFLAGS)" bash scripts/run-start-run-context.sh
 
 gdbinit: invocation
 
@@ -30,6 +36,9 @@ $(NATIVE_BIN): src/session_target.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(INVOCATION_BIN): src/invocation_options.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(START_RUN_BIN): src/start_run_context.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(REMOTE_OBJ): src/remote_target.c | $(BUILD_DIR)

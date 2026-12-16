@@ -6,6 +6,7 @@
 - [GDB 启动参数全解：`--args`、`-q`、`-batch`、`-ex`、`-x` 与 `--pid`](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-002-invocation-options.html)（文章上线后生效）。
 - [GDB gdbinit 加载顺序与 auto-load 安全边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-003-gdbinit-startup-security.html)（文章上线后生效）。
 - [GDB 调试信息级别：`-g`、`-g3`、`-ggdb` 与宏可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-004-debug-info-g-levels.html)（文章上线后生效）。
+- [GDB start run 怎么选：start、run、参数、环境变量与工作目录](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-005-start-run-args-cwd.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -85,6 +86,25 @@ docker run --rm --platform linux/amd64 \
 6. 对已经退出的 PID 使用 `--pid`，并比较后续成功 `-ex` 对 GDB 最终退出码的影响。
 
 预期失败不会被脚本当成整次复现失败；每条命令的真实退出码都跟在 `[exit=N]` 后。完整记录见 `results/2026-12-16-invocation-options.log`。手工构建可执行 `make invocation`，命令文件位于 `scripts/invocation-options.gdb`。
+
+## start、run 与启动上下文实验
+
+`start_run_context.c` 打印完整参数向量、五个受控环境变量、进程当前目录，并可按相对路径读取文件；缺少路径参数或文件打不开时分别返回 64 和 65。脚本会重新编译样本，为每个 GDB 场景保存独立输出，再检查停止位置、参数顺序、环境状态、目录、具体错误诊断和退出码。
+
+在本目录执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-start-run-context.sh
+```
+
+也可在具备 GDB 15.1、gcc 13.3.0 和 make 的 Linux 环境运行 `make start-run-context`。脚本使用 `-nx` 排除用户初始化文件，固定编译选项 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`，并在 `build/start-run-context/` 下创建互相独立的 GDB 目录、inferior 目录和只有后者包含的 `context.txt`。
+
+覆盖的行为包括：`start` 在 `main` 的临时断点停下、无断点的 `run` 直接运行到结束、已有普通断点时 `run` 停在对应函数、`continue` 后进程退出；`run ARGS` 与 `set args` 的参数保留、替换和清空；环境变量继承、覆盖、置空和移除；`pwd`/`cd` 与 `show cwd`/`set cwd` 的区别及裸 `set cwd` 的恢复语义；缺少必需参数、相对文件打开失败和失效 `cd` 三类阴性对照。
+
+预期 inferior 非零退出和 GDB 命令错误不会被当成整次脚本失败，但对应场景必须出现指定诊断。完整实测见 `results/2026-12-17-start-run-context.log`；结论只覆盖记录中的 GDB、glibc、原生进程与 `-O0` 构建，不直接外推到远程调试或其他版本。
 
 ## gdbinit 与 auto-load 实验
 

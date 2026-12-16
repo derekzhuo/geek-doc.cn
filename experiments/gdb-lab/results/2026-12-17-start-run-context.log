@@ -1,0 +1,389 @@
+$ bash scripts/run-start-run-context.sh
+UTC_START=2026-12-16T18:22:47Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/start_run_context src/start_run_context.c
+
+===== 1. start stops at main through a temporary breakpoint =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex set\ pagination\ off -ex start\ alpha\ \"two\ words\"\ \"\" -ex show\ args -ex print\ argc -ex info\ breakpoints -ex continue -ex info\ breakpoints
+Temporary breakpoint 1 at 0x1596: file src/start_run_context.c, line 66.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=4, argv=0x7fffffffec18) at src/start_run_context.c:66
+66	{
+Argument list to give program being debugged when it is started is "alpha "two words" """.
+$1 = 4
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+CONTEXT_BEGIN pid=48
+CONTEXT_ARGC=4
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<alpha>
+CONTEXT_ARG[2]=<two words>
+CONTEXT_ARG[3]=<>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 48) exited normally]
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK start-main gdb_exit=0
+ASSERT_OK start-main contains=Temporary breakpoint 1 at
+ASSERT_OK start-main contains=Temporary breakpoint 1, main \(argc=4
+ASSERT_OK start-main contains=\$1 = 4
+ASSERT_OK start-main contains=Argument list to give program being debugged
+ASSERT_OK start-main contains=No breakpoints, watchpoints, tracepoints, or catchpoints\.
+ASSERT_OK start-main contains=CONTEXT_ARGC=4
+ASSERT_OK start-main fixed=CONTEXT_ARG[1]=<alpha>
+ASSERT_OK start-main fixed=CONTEXT_ARG[2]=<two words>
+ASSERT_OK start-main fixed=CONTEXT_ARG[3]=<>
+ASSERT_OK start-main order=Temporary breakpoint 1, main@5 before ^CONTEXT_BEGIN@10
+ASSERT_OK start-main order=\$1 = 4@8 before No breakpoints, watchpoints, tracepoints, or catchpoints\.@9
+ASSERT_OK start-main order=^CONTEXT_DONE@22 before exited normally@23
+
+===== 2. run without a breakpoint runs to completion and reuses args =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex set\ pagination\ off -ex run\ beta -ex show\ args -ex run -ex show\ args
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=89
+CONTEXT_ARGC=2
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<beta>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 89) exited normally]
+Argument list to give program being debugged when it is started is "beta".
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=92
+CONTEXT_ARGC=2
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<beta>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 92) exited normally]
+Argument list to give program being debugged when it is started is "beta".
+[gdb_exit=0]
+ASSERT_OK run-reuses-args gdb_exit=0
+ASSERT_OK run-reuses-args count=2 value=^CONTEXT_BEGIN
+ASSERT_OK run-reuses-args count=2 value=^CONTEXT_ARG\[1\]=<beta>
+ASSERT_OK run-reuses-args contains=Argument list to give program being debugged
+ASSERT_OK run-reuses-args absent=Temporary breakpoint [0-9]+, main
+ASSERT_OK run-reuses-args absent=Breakpoint [0-9]+, context_entry
+ASSERT_OK run-reuses-args count=2 value=exited normally
+
+===== 3. run respects an ordinary pre-existing breakpoint =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex set\ pagination\ off -ex break\ context_entry -ex run\ gamma -ex print\ argc -ex info\ breakpoints -ex continue
+Breakpoint 1 at 0x12f8: file src/start_run_context.c, line 11.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, context_entry (argc=2, argv=0x7fffffffec28) at src/start_run_context.c:11
+11	    volatile int observed_argc = argc;
+$1 = 2
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555552f8 in context_entry at src/start_run_context.c:11
+	breakpoint already hit 1 time
+CONTEXT_BEGIN pid=113
+CONTEXT_ARGC=2
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<gamma>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 113) exited normally]
+[gdb_exit=0]
+ASSERT_OK run-existing-breakpoint gdb_exit=0
+ASSERT_OK run-existing-breakpoint contains=Breakpoint 1, context_entry
+ASSERT_OK run-existing-breakpoint contains=\$1 = 2
+ASSERT_OK run-existing-breakpoint contains=breakpoint already hit 1 time
+ASSERT_OK run-existing-breakpoint absent=stop only once
+ASSERT_OK run-existing-breakpoint order=Breakpoint 1, context_entry@5 before ^CONTEXT_BEGIN@11
+ASSERT_OK run-existing-breakpoint order=^CONTEXT_DONE@21 before exited normally@22
+
+===== 4. set args replaces the list; bare set args clears it =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex set\ args\ delta\ \"blue\ green\"\ \"\" -ex show\ args -ex run
+Argument list to give program being debugged when it is started is "delta "blue green" """.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=143
+CONTEXT_ARGC=4
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<delta>
+CONTEXT_ARG[2]=<blue green>
+CONTEXT_ARG[3]=<>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 143) exited normally]
+[gdb_exit=0]
+ASSERT_OK set-args-replace gdb_exit=0
+ASSERT_OK set-args-replace contains=^CONTEXT_ARGC=4
+ASSERT_OK set-args-replace fixed=CONTEXT_ARG[1]=<delta>
+ASSERT_OK set-args-replace fixed=CONTEXT_ARG[2]=<blue green>
+ASSERT_OK set-args-replace fixed=CONTEXT_ARG[3]=<>
+ASSERT_OK set-args-replace contains=Argument list to give program being debugged
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex set\ args\ old-value -ex set\ args -ex show\ args -ex run
+Argument list to give program being debugged when it is started is "".
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=162
+CONTEXT_ARGC=1
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 162) exited normally]
+[gdb_exit=0]
+ASSERT_OK set-args-clear gdb_exit=0
+ASSERT_OK set-args-clear contains=^CONTEXT_ARGC=1
+ASSERT_OK set-args-clear absent=^CONTEXT_ARG\[1\]=
+ASSERT_OK set-args-clear contains=Argument list to give program being debugged when it is started is ""\.
+
+===== 5. environment inheritance before GDB modifications =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex show\ environment\ GDB_CTX_PARENT -ex show\ environment\ GDB_CTX_REMOVE -ex run
+GDB_CTX_PARENT = from-shell
+GDB_CTX_REMOVE = remove-me
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=179
+CONTEXT_ARGC=1
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 179) exited normally]
+[gdb_exit=0]
+ASSERT_OK environment-inherit gdb_exit=0
+ASSERT_OK environment-inherit contains=GDB_CTX_PARENT = from-shell
+ASSERT_OK environment-inherit contains=GDB_CTX_REMOVE = remove-me
+ASSERT_OK environment-inherit contains=ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ASSERT_OK environment-inherit contains=ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ASSERT_OK environment-inherit contains=ENV_STATE GDB_CTX_ADDED=UNSET
+ASSERT_OK environment-inherit contains=ENV_STATE GDB_CTX_EMPTY=EMPTY
+
+===== 6. set/unset environment distinguish changed, empty and absent =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex set\ environment\ GDB_CTX_PARENT\ changed-by-gdb -ex set\ environment\ GDB_CTX_ADDED\ hello -ex set\ environment\ GDB_CTX_BLANK= -ex unset\ environment\ GDB_CTX_REMOVE -ex show\ environment\ GDB_CTX_PARENT -ex run
+Setting environment variable "GDB_CTX_BLANK" to null value.
+GDB_CTX_PARENT = changed-by-gdb
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=199
+CONTEXT_ARGC=1
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<changed-by-gdb>
+ENV_STATE GDB_CTX_REMOVE=UNSET
+ENV_STATE GDB_CTX_ADDED=VALUE:<hello>
+ENV_STATE GDB_CTX_BLANK=EMPTY
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 199) exited normally]
+[gdb_exit=0]
+ASSERT_OK environment-modify gdb_exit=0
+ASSERT_OK environment-modify contains=GDB_CTX_PARENT = changed-by-gdb
+ASSERT_OK environment-modify contains=ENV_STATE GDB_CTX_PARENT=VALUE:<changed-by-gdb>
+ASSERT_OK environment-modify contains=ENV_STATE GDB_CTX_REMOVE=UNSET
+ASSERT_OK environment-modify contains=ENV_STATE GDB_CTX_ADDED=VALUE:<hello>
+ASSERT_OK environment-modify contains=ENV_STATE GDB_CTX_BLANK=EMPTY
+ASSERT_OK environment-modify contains=ENV_STATE GDB_CTX_EMPTY=EMPTY
+
+===== 7. initial GDB and inferior working directories =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex pwd -ex show\ cwd -ex run
+Working directory /work/gdb-lab.
+You have not set the inferior's current working directory.
+The inferior will inherit GDB's cwd if native debugging, or the remote
+server's cwd if remote debugging.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=219
+CONTEXT_ARGC=1
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+CONTEXT_DONE
+[Inferior 1 (process 219) exited normally]
+[gdb_exit=0]
+ASSERT_OK cwd-initial gdb_exit=0
+ASSERT_OK cwd-initial contains=Working directory /work/gdb-lab
+ASSERT_OK cwd-initial contains=You have not set the inferior's current working directory\.
+ASSERT_OK cwd-initial contains=INFERIOR_CWD=</work/gdb-lab>
+
+===== 8. cd changes the inherited inferior cwd; missing relative file returns 65 =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex cd\ /work/gdb-lab/build/start-run-context/gdb-dir -ex pwd -ex show\ cwd -ex set\ args\ --read\ context.txt -ex run
+Working directory /work/gdb-lab/build/start-run-context/gdb-dir.
+You have not set the inferior's current working directory.
+The inferior will inherit GDB's cwd if native debugging, or the remote
+server's cwd if remote debugging.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=236
+CONTEXT_ARGC=3
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<--read>
+CONTEXT_ARG[2]=<context.txt>
+INFERIOR_CWD=</work/gdb-lab/build/start-run-context/gdb-dir>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+READ_FAILED path=<context.txt> errno=2 reason=<No such file or directory>
+CONTEXT_DONE read_rc=65
+[Inferior 1 (process 236) exited with code 0101]
+[gdb_exit=0]
+ASSERT_OK cwd-cd-read-failure gdb_exit=0
+ASSERT_OK cwd-cd-read-failure contains=Working directory /work/gdb-lab/build/start-run-context/gdb-dir
+ASSERT_OK cwd-cd-read-failure contains=INFERIOR_CWD=</work/gdb-lab/build/start-run-context/gdb-dir>
+ASSERT_OK cwd-cd-read-failure contains=READ_FAILED path=<context.txt> errno=2 reason=<No such file or directory>
+ASSERT_OK cwd-cd-read-failure contains=exited with code 0101
+ASSERT_OK cwd-cd-read-failure absent=READ_OK
+
+===== 9. set cwd controls inferior independently while pwd stays in gdb-dir =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex cd\ /work/gdb-lab/build/start-run-context/gdb-dir -ex set\ cwd\ /work/gdb-lab/build/start-run-context/inferior-dir -ex pwd -ex show\ cwd -ex set\ args\ --read\ context.txt -ex run
+Working directory /work/gdb-lab/build/start-run-context/gdb-dir.
+Current working directory that will be used when starting the inferior is "/work/gdb-lab/build/start-run-context/inferior-dir".
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=255
+CONTEXT_ARGC=3
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<--read>
+CONTEXT_ARG[2]=<context.txt>
+INFERIOR_CWD=</work/gdb-lab/build/start-run-context/inferior-dir>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+READ_OK path=<context.txt> content=<context-file-content>
+CONTEXT_DONE read_rc=0
+[Inferior 1 (process 255) exited normally]
+[gdb_exit=0]
+ASSERT_OK cwd-set-read-success gdb_exit=0
+ASSERT_OK cwd-set-read-success contains=Working directory /work/gdb-lab/build/start-run-context/gdb-dir
+ASSERT_OK cwd-set-read-success contains=/work/gdb-lab/build/start-run-context/inferior-dir
+ASSERT_OK cwd-set-read-success contains=INFERIOR_CWD=</work/gdb-lab/build/start-run-context/inferior-dir>
+ASSERT_OK cwd-set-read-success contains=READ_OK path=<context.txt> content=<context-file-content>
+ASSERT_OK cwd-set-read-success contains=exited normally
+
+===== 10. bare set cwd clears the explicit inferior directory =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex cd\ /work/gdb-lab/build/start-run-context/gdb-dir -ex set\ cwd\ /work/gdb-lab/build/start-run-context/inferior-dir -ex set\ cwd -ex show\ cwd -ex set\ args\ --read\ context.txt -ex run
+You have not set the inferior's current working directory.
+The inferior will inherit GDB's cwd if native debugging, or the remote
+server's cwd if remote debugging.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=274
+CONTEXT_ARGC=3
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<--read>
+CONTEXT_ARG[2]=<context.txt>
+INFERIOR_CWD=</work/gdb-lab/build/start-run-context/gdb-dir>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+READ_FAILED path=<context.txt> errno=2 reason=<No such file or directory>
+CONTEXT_DONE read_rc=65
+[Inferior 1 (process 274) exited with code 0101]
+[gdb_exit=0]
+ASSERT_OK cwd-reset gdb_exit=0
+ASSERT_OK cwd-reset contains=INFERIOR_CWD=</work/gdb-lab/build/start-run-context/gdb-dir>
+ASSERT_OK cwd-reset contains=READ_FAILED path=<context.txt>
+ASSERT_OK cwd-reset contains=exited with code 0101
+
+===== negative A: missing required path is an inferior failure, not a GDB failure =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex run\ --read -ex show\ args
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONTEXT_BEGIN pid=291
+CONTEXT_ARGC=2
+CONTEXT_ARG[0]=</work/gdb-lab/build/start_run_context>
+CONTEXT_ARG[1]=<--read>
+INFERIOR_CWD=</work/gdb-lab>
+ENV_STATE GDB_CTX_PARENT=VALUE:<from-shell>
+ENV_STATE GDB_CTX_REMOVE=VALUE:<remove-me>
+ENV_STATE GDB_CTX_ADDED=UNSET
+ENV_STATE GDB_CTX_BLANK=UNSET
+ENV_STATE GDB_CTX_EMPTY=EMPTY
+MISSING_PATH usage: --read <relative-file>
+CONTEXT_DONE missing_rc=64
+[Inferior 1 (process 291) exited with code 0100]
+Argument list to give program being debugged when it is started is "--read".
+[gdb_exit=0]
+ASSERT_OK missing-required-path gdb_exit=0
+ASSERT_OK missing-required-path contains=MISSING_PATH usage: --read <relative-file>
+ASSERT_OK missing-required-path contains=CONTEXT_DONE missing_rc=64
+ASSERT_OK missing-required-path contains=exited with code 0100
+ASSERT_OK missing-required-path absent=READ_FAILED|READ_OK
+ASSERT_OK missing-required-path contains=Argument list to give program being debugged
+
+===== negative B: a nonexistent cd target is a GDB command error =====
+
+$ gdb -q -nx -batch /work/gdb-lab/build/start_run_context -ex cd\ /work/gdb-lab/build/start-run-context/does-not-exist -ex printf\ \"AFTER_CD_ERROR\\n\"
+/work/gdb-lab/build/start-run-context/does-not-exist: No such file or directory.
+AFTER_CD_ERROR
+[gdb_exit=0]
+GDB_COMMAND_ERROR_SCENARIO_EXIT=0
+ASSERT_OK missing-cd-target gdb_exit=0
+ASSERT_OK missing-cd-target contains=No such file or directory
+ASSERT_OK missing-cd-target contains=^AFTER_CD_ERROR$
+UTC_END=2026-12-16T18:22:48Z
+ALL_START_RUN_CONTEXT_ASSERTIONS_PASSED
+SUMMARY start_main=ok run_completion=ok run_reuse=ok ordinary_breakpoint=ok args=ok env=ok cwd=ok missing_arg_inferior_exit=64 missing_file_inferior_exit=65 gdb_cd_error=recorded
