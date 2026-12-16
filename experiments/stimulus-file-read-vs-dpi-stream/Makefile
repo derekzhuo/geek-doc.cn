@@ -8,7 +8,7 @@ GEN := $(BUILD)/gen_stim
 
 all: $(SIM) $(GEN)
 
-$(SIM): rtl/stream_pipe.sv tb/tb_top.sv cpp/stimulus.cpp cpp/tb_main.cpp
+$(SIM): rtl/stream_pipe.sv tb/tb_top.sv cpp/stimulus.cpp cpp/tb_main.cpp cpp/generator.hpp
 	$(VERILATOR) --cc --exe --build -j 4 --Wall --Wno-fatal --no-timing \
 		--top-module tb_top -CFLAGS "-O3 -std=c++17" -Mdir $(BUILD) \
 		rtl/stream_pipe.sv tb/tb_top.sv cpp/stimulus.cpp cpp/tb_main.cpp

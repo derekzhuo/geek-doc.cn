@@ -82,8 +82,12 @@ def main():
 
     if args.rounds < 5:
         parser.error("--rounds must be at least 5")
+    if args.pregen_rounds < 1:
+        parser.error("--pregen-rounds must be at least 1")
     if args.txns <= 0 or args.txns > 0xffffffff:
         parser.error("txns must fit in uint32")
+    if not 0 <= args.seed <= 0xffffffff:
+        parser.error("--seed must fit in uint32")
 
     root = Path(__file__).resolve().parent.parent
     sim = str((root / args.sim).resolve()) if not os.path.isabs(args.sim) else args.sim

@@ -31,7 +31,7 @@ docker run --rm -v "$PWD":/work -w /work geek-eda:ccache bash ./run.sh
 ./verify.sh
 ```
 
-本次环境为 Verilator 5.020、g++ 13.3.0、Python 3.12.3。可用 `TXNS`、`ROUNDS`、`PREGEN_ROUNDS`、`SEED` 覆盖默认值；若修改 `SEED`，后续 `verify.sh` 也要传入相同的 `SEED`。
+本次环境为 Verilator 5.020、g++ 13.3.0、Python 3.12.3。可用 `TXNS`、`ROUNDS`、`PREGEN_ROUNDS`、`SEED` 覆盖默认值；`PREGEN_ROUNDS` 至少为 1，`SEED` 取 0～4294967295。若修改 `SEED` 或 `PREGEN_ROUNDS`，后续 `verify.sh` 也要传入相同值。
 
 ```bash
 TXNS=1000000 ROUNDS=5 SEED=20261217 ./run.sh
@@ -51,7 +51,7 @@ SEED=20261217 ./verify.sh
 
 文件没有额外头部，字节数必须严格等于 `TXNS × 16`。seed 是生成参数，不写进文件；文件回放时 `+SEED=` 只作为本次运行标签，不改变文件内容。
 
-输入哈希对全部 16 字节做 FNV-1a 64；输出哈希对期望 `id` 和实际 DUT `data` 拼接的 8 字节做 FNV-1a 64。小规模功能测试另用 Python 独立实现生成器和两个哈希，不只是让 C++ 两条路径互相对拍。
+输入哈希对全部 16 字节做 FNV-1a 64；输出哈希对期望 `id` 和实际 DUT `data` 拼接的 8 字节做 FNV-1a 64。程序只打印输入哈希，不把它与可信摘要自动比较；接入 CI 时需由外层回归系统核对已知正确值，或把期望摘要传入仿真并强制校验。小规模功能测试另用 Python 独立实现生成器和两个哈希，不只是让 C++ 两条路径互相对拍。
 
 本次 8,388,608 笔交易的共同结果：
 
@@ -63,7 +63,7 @@ mismatches=0
 status=PASS
 ```
 
-`verify.py` 还会验证：换 seed 后输入与输出哈希都改变；缺失文件、截断 7 字节、多 1 字节和 `TXNS` 少 1 导致的长度不符都必须非零退出，并打印明确的 `STIM_ERROR`。
+`verify.py` 还会验证：换 seed 后输入与输出哈希都改变；缺失文件、截断 7 字节、完整文件后多 1 字节和 `TXNS` 少 1 导致的长度不符都必须非零退出，并打印明确的 `STIM_ERROR`。小规模功能测试中，超长文件报告 `actual=160049 expected=160048`。
 
 ## 本次实测结果
 

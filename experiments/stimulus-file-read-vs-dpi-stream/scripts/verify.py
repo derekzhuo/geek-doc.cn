@@ -61,8 +61,13 @@ def main():
     parser.add_argument("--generator", required=True)
     parser.add_argument("--results", default="results")
     parser.add_argument("--seed", type=int, default=20261217)
+    parser.add_argument("--pregen-rounds", type=int, default=3)
     parser.add_argument("--functional-only", action="store_true")
     args = parser.parse_args()
+    if not 0 <= args.seed <= MASK32:
+        parser.error("--seed must fit in uint32")
+    if args.pregen_rounds < 1:
+        parser.error("--pregen-rounds must be at least 1")
 
     root = Path(__file__).resolve().parent.parent
     sim = str((root / args.sim).resolve()) if not os.path.isabs(args.sim) else args.sim
@@ -140,7 +145,7 @@ def main():
               and stream_summary["output_hash"] == summary["output_hash"]
               and stream_summary["input_hash"] == expected_input)
 
-        changed_seed = seed + 1
+        changed_seed = (seed + 1) & MASK32
         rc, text, changed = run_sim(
             [f"+MODE=stream", f"+TXNS={count}", f"+SEED={changed_seed}"],
             cwd,
@@ -151,9 +156,9 @@ def main():
               and changed["input_hash"] != expected_input
               and changed["output_hash"] != expected_output)
 
-        (cwd / "truncated.bin").write_bytes((cwd / "stimulus.bin").read_bytes()[:-7])
-        with (cwd / "oversized.bin").open("ab") as handle:
-            handle.write(b"\0")
+        stimulus_bytes = (cwd / "stimulus.bin").read_bytes()
+        (cwd / "truncated.bin").write_bytes(stimulus_bytes[:-7])
+        (cwd / "oversized.bin").write_bytes(stimulus_bytes + b"\0")
 
         negatives = [
             ("missing", ["+MODE=file", "+FILE=missing.bin", f"+TXNS={count}", f"+SEED={seed}"], "fopen"),
@@ -163,8 +168,11 @@ def main():
         ]
         for name, arguments, expected_error in negatives:
             rc, text, _ = run_sim(arguments, cwd, f"negative-{name}.log")
-            check(f"negative_{name}_rejected", rc != 0 and "STIM_ERROR" in text and expected_error in text,
-                  f"rc={rc}, output={text[-300:]}")
+            expected_size = (f"actual={len(stimulus_bytes) + 1} expected={len(stimulus_bytes)}"
+                             if name == "oversized" else "")
+            size_matches = not expected_size or expected_size in text
+            check(f"negative_{name}_rejected", rc != 0 and "STIM_ERROR" in text and expected_error in text
+                  and size_matches, f"rc={rc}, output={text[-300:]}")
 
     if not args.functional_only:
         runs = read_csv(results / "runs.csv")
@@ -195,8 +203,8 @@ def main():
         check("full_run_cross_mode_hash", len(all_hashes) == 1, str(all_hashes))
         txns = int(runs[0]["txns"])
         expected_bytes = txns * 16
-        check("generation_rounds", len(generations) >= 3 and all(row["exit_code"] == "0"
-              and row["seed"] == str(seed) for row in generations))
+        check("generation_rounds", len(generations) == args.pregen_rounds
+              and all(row["exit_code"] == "0" and row["seed"] == str(seed) for row in generations))
         check("file_bytes_exact", all(int(row["file_bytes"]) == expected_bytes for row in generations),
               f"expected={expected_bytes}")
 

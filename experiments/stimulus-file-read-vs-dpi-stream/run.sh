@@ -18,7 +18,7 @@ mkdir -p results/raw
   printf 'txns=%s\nrounds=%s\npregen_rounds=%s\nseed=%s\n' \
     "$TXNS" "$ROUNDS" "$PREGEN_ROUNDS" "$SEED"
   printf 'measurement=fork+exec and wait4 rusage per child; wall includes process startup; compile excluded\n'
-  printf 'cache=three file generations followed by one unmeasured full replay per mode; warm page cache, no drop_caches\n'
+  printf 'cache=%s file generations followed by one unmeasured full replay per mode; warm page cache, no drop_caches\n' "$PREGEN_ROUNDS"
   printf 'hash=FNV-1a 64 over all 16 input record bytes and over expected id plus actual output data\n'
 } > results/environment.txt
 printf '%s\n' "$SEED" > results/seed.txt
@@ -36,4 +36,5 @@ python3 scripts/verify.py \
   --sim build/Vtb_top \
   --generator build/gen_stim \
   --results results \
-  --seed "$SEED"
+  --seed "$SEED" \
+  --pregen-rounds "$PREGEN_ROUNDS"
