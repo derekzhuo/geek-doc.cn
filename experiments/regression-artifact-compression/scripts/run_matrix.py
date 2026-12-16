@@ -374,11 +374,14 @@ def main() -> None:
         decompress_result = execute(
             decompression_command(tool, truncated_name), args.work, args.work / output_name,
         )
+        actual_bytes = (args.work / output_name).stat().st_size
         actual_sha = sha256_file(args.work / output_name)
+        original = samples[inner["original_group"]]
         rejected = (
             test_result["returncode"] != 0
             and decompress_result["returncode"] != 0
-            and actual_sha != inner["sha256"]
+            and actual_sha != original["sha256"]
+            and actual_bytes < original["bytes"]
         )
         negative_rows.append({
             "tool": tool,
@@ -386,7 +389,7 @@ def main() -> None:
             "truncated_bytes": 4096,
             "test_rc": test_result["returncode"],
             "decompress_rc": decompress_result["returncode"],
-            "output_bytes": (args.work / output_name).stat().st_size,
+            "output_bytes": actual_bytes,
             "output_sha256": actual_sha,
             "expected_sha256": inner["sha256"],
             "rejected": "yes" if rejected else "no",

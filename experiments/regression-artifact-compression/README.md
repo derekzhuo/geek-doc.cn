@@ -87,7 +87,7 @@ bash verify.sh results/reproduced
 | already-zstd | gzip -6 | 2,678,124 | +838 |
 | already-zstd | zstd -3 | 2,677,363 | +77 |
 
-这些组没有获得空间收益，还额外消耗了压缩与解压 CPU。阴性对照中，两个截断流的 `test` 和解压命令退出码均为 1，部分输出的哈希不等于内层归档哈希；原始内层文件在测试后保持不变。
+这些组没有获得空间收益，还额外消耗了压缩与解压 CPU。阴性对照中，两个截断流的 `test` 和解压命令退出码均为 1，部分输出小于原始明文文件且哈希不等于完整明文；原始内层归档在测试后保持不变。
 
 ## 文件说明
 
@@ -100,6 +100,7 @@ bash verify.sh results/reproduced
 - `results/raw/summary.csv`、`summary.txt`：中位数与范围；
 - `results/raw/negative-controls.csv`：截断流退出码、部分输出大小和哈希；
 - `results/raw/environment.json`、`environment.txt`：工具版本和测量边界；
-- `results/raw/verify.log`：871 项一致性检查及关键数值。
+- `results/raw/matrix.log`：正式采集当时的终端转录，去掉了含调用路径的首行，保留首次 871 项检查的现场输出；
+- `results/raw/verify.log`：事后用加强后的阴性对照检查对 `results/raw` 重跑 `verify.sh` 的完整输出，共 875 项检查及关键数值。
 
 这些数字只描述本次文件集和环境，不是所有日志、波形或归档格式的固定压缩倍率。

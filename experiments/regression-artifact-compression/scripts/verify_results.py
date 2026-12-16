@@ -89,11 +89,16 @@ def main() -> None:
             )
 
     check(len(negatives) == 2, "negative control count")
+    inner_by_group = {entry["group"]: entry for entry in precompressed}
     for row in negatives:
+        inner = inner_by_group[row["source_group"]]
+        original = expected_inputs[inner["original_group"]]
         check(row["rejected"] == "yes", f"truncated accepted: {row['tool']}")
         check(int(row["test_rc"]) != 0, f"test rc: {row['tool']}")
         check(int(row["decompress_rc"]) != 0, f"decompress rc: {row['tool']}")
-        check(row["output_sha256"] != row["expected_sha256"], f"partial output hash: {row['tool']}")
+        check(row["expected_sha256"] == inner["sha256"], f"inner archive hash: {row['tool']}")
+        check(row["output_sha256"] != original["sha256"], f"partial output equals source: {row['tool']}")
+        check(int(row["output_bytes"]) < original["bytes"], f"partial output size: {row['tool']}")
 
     env = json.loads((args.out / "environment.json").read_text(encoding="utf-8"))
     check("gzip" in env["compression"] and "zstd" in env["compression"], "tool versions")
