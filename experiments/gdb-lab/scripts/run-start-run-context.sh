@@ -154,15 +154,19 @@ run_gdb run-reuses-args \
     -ex 'set pagination off' \
     -ex 'run beta' \
     -ex 'show args' \
+    -ex 'run gamma' \
+    -ex 'show args' \
     -ex 'run' \
     -ex 'show args'
 expect_gdb_rc run-reuses-args 0
-assert_count run-reuses-args '^CONTEXT_BEGIN' 2
-assert_count run-reuses-args '^CONTEXT_ARG\[1\]=<beta>' 2
+assert_count run-reuses-args '^CONTEXT_BEGIN' 3
+assert_count run-reuses-args '^CONTEXT_ARG\[1\]=<beta>' 1
+assert_count run-reuses-args '^CONTEXT_ARG\[1\]=<gamma>' 2
+assert_order run-reuses-args '^CONTEXT_ARG\[1\]=<beta>' '^CONTEXT_ARG\[1\]=<gamma>'
 assert_contains run-reuses-args 'Argument list to give program being debugged'
 assert_not_contains run-reuses-args 'Temporary breakpoint [0-9]+, main'
 assert_not_contains run-reuses-args 'Breakpoint [0-9]+, context_entry'
-assert_count run-reuses-args 'exited normally' 2
+assert_count run-reuses-args 'exited normally' 3
 
 echo
 echo '===== 3. run respects an ordinary pre-existing breakpoint ====='
@@ -226,14 +230,16 @@ run_gdb environment-modify \
     -ex 'set environment GDB_CTX_BLANK=' \
     -ex 'unset environment GDB_CTX_REMOVE' \
     -ex 'show environment GDB_CTX_PARENT' \
+    -ex 'run' \
     -ex 'run'
 expect_gdb_rc environment-modify 0
 assert_contains environment-modify 'GDB_CTX_PARENT = changed-by-gdb'
-assert_contains environment-modify 'ENV_STATE GDB_CTX_PARENT=VALUE:<changed-by-gdb>'
-assert_contains environment-modify 'ENV_STATE GDB_CTX_REMOVE=UNSET'
-assert_contains environment-modify 'ENV_STATE GDB_CTX_ADDED=VALUE:<hello>'
-assert_contains environment-modify 'ENV_STATE GDB_CTX_BLANK=EMPTY'
-assert_contains environment-modify 'ENV_STATE GDB_CTX_EMPTY=EMPTY'
+assert_count environment-modify 'ENV_STATE GDB_CTX_PARENT=VALUE:<changed-by-gdb>' 2
+assert_count environment-modify 'ENV_STATE GDB_CTX_REMOVE=UNSET' 2
+assert_count environment-modify 'ENV_STATE GDB_CTX_ADDED=VALUE:<hello>' 2
+assert_count environment-modify 'ENV_STATE GDB_CTX_BLANK=EMPTY' 2
+assert_count environment-modify 'ENV_STATE GDB_CTX_EMPTY=EMPTY' 2
+assert_count environment-modify 'exited normally' 2
 
 echo
 echo '===== 7. initial GDB and inferior working directories ====='
@@ -269,13 +275,14 @@ run_gdb cwd-set-read-success \
     -ex 'pwd' \
     -ex 'show cwd' \
     -ex 'set args --read context.txt' \
+    -ex 'run' \
     -ex 'run'
 expect_gdb_rc cwd-set-read-success 0
 assert_contains cwd-set-read-success "Working directory $GDB_DIR"
 assert_contains cwd-set-read-success "$INFERIOR_DIR"
-assert_contains cwd-set-read-success "INFERIOR_CWD=<$INFERIOR_DIR>"
-assert_contains cwd-set-read-success 'READ_OK path=<context.txt> content=<context-file-content>'
-assert_contains cwd-set-read-success 'exited normally'
+assert_count cwd-set-read-success "INFERIOR_CWD=<$INFERIOR_DIR>" 2
+assert_count cwd-set-read-success 'READ_OK path=<context.txt> content=<context-file-content>' 2
+assert_count cwd-set-read-success 'exited normally' 2
 
 echo
 echo '===== 10. bare set cwd clears the explicit inferior directory ====='
@@ -287,6 +294,7 @@ run_gdb cwd-reset \
     -ex 'set args --read context.txt' \
     -ex 'run'
 expect_gdb_rc cwd-reset 0
+assert_contains cwd-reset "You have not set the inferior's current working directory\."
 assert_contains cwd-reset "INFERIOR_CWD=<$GDB_DIR>"
 assert_contains cwd-reset 'READ_FAILED path=<context.txt>'
 assert_contains cwd-reset 'exited with code 0101'
@@ -305,14 +313,20 @@ assert_contains missing-required-path 'Argument list to give program being debug
 
 echo
 echo '===== negative B: a nonexistent cd target is a GDB command error ====='
+run_gdb missing-cd-target-last \
+    -ex "cd $CTX/does-not-exist"
+printf 'GDB_CD_LAST_EXIT=%s\n' "$LAST_RC"
+expect_gdb_rc missing-cd-target-last 1
+assert_contains missing-cd-target-last 'No such file or directory'
+
 run_gdb missing-cd-target \
     -ex "cd $CTX/does-not-exist" \
     -ex 'printf "AFTER_CD_ERROR\n"'
-printf 'GDB_COMMAND_ERROR_SCENARIO_EXIT=%s\n' "$LAST_RC"
+printf 'GDB_CD_FOLLOWED_EXIT=%s\n' "$LAST_RC"
 expect_gdb_rc missing-cd-target 0
 assert_contains missing-cd-target 'No such file or directory'
 assert_contains missing-cd-target '^AFTER_CD_ERROR$'
 
 date -u '+UTC_END=%Y-%m-%dT%H:%M:%SZ'
 printf 'ALL_START_RUN_CONTEXT_ASSERTIONS_PASSED\n'
-printf 'SUMMARY start_main=ok run_completion=ok run_reuse=ok ordinary_breakpoint=ok args=ok env=ok cwd=ok missing_arg_inferior_exit=64 missing_file_inferior_exit=65 gdb_cd_error=recorded\n'
+printf 'SUMMARY start_main=ok run_completion=ok run_override_and_reuse=ok ordinary_breakpoint=ok args=ok env_persists_across_runs=ok cwd_persists_across_runs=ok missing_arg_inferior_exit=64 missing_file_inferior_exit=65 gdb_cd_error_last=1_followed_by_printf=0\n'

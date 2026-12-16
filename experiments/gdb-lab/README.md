@@ -102,7 +102,7 @@ docker run --rm --platform linux/amd64 \
 
 也可在具备 GDB 15.1、gcc 13.3.0 和 make 的 Linux 环境运行 `make start-run-context`。脚本使用 `-nx` 排除用户初始化文件，固定编译选项 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`，并在 `build/start-run-context/` 下创建互相独立的 GDB 目录、inferior 目录和只有后者包含的 `context.txt`。
 
-覆盖的行为包括：`start` 在 `main` 的临时断点停下、无断点的 `run` 直接运行到结束、已有普通断点时 `run` 停在对应函数、`continue` 后进程退出；`run ARGS` 与 `set args` 的参数保留、替换和清空；环境变量继承、覆盖、置空和移除；`pwd`/`cd` 与 `show cwd`/`set cwd` 的区别及裸 `set cwd` 的恢复语义；缺少必需参数、相对文件打开失败和失效 `cd` 三类阴性对照。
+覆盖的行为包括：`start` 在 `main` 的临时断点停下、无断点的 `run` 直接运行到结束、已有普通断点时 `run` 停在对应函数、`continue` 后进程退出；`run ARGS` 与 `set args` 的参数覆盖、保留和清空；环境变量继承、覆盖、置空、移除以及跨进程退出后的会话保留；`pwd`/`cd` 与 `show cwd`/`set cwd` 的区别、显式目录跨启动保留及裸 `set cwd` 的恢复语义；缺少必需参数、相对文件打开失败和失效 `cd` 三类阴性对照，其中失效 `cd` 分别记录作为末条命令和后接成功命令时的 GDB 退出码。
 
 预期 inferior 非零退出和 GDB 命令错误不会被当成整次脚本失败，但对应场景必须出现指定诊断。完整实测见 `results/2026-12-17-start-run-context.log`；结论只覆盖记录中的 GDB、glibc、原生进程与 `-O0` 构建，不直接外推到远程调试或其他版本。
 
