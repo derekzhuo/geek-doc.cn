@@ -7,6 +7,7 @@
 - [GDB gdbinit 加载顺序与 auto-load 安全边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-003-gdbinit-startup-security.html)（文章上线后生效）。
 - [GDB 调试信息级别：`-g`、`-g3`、`-ggdb` 与宏可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-004-debug-info-g-levels.html)（文章上线后生效）。
 - [GDB start run 怎么选：start、run、参数、环境变量与工作目录](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-005-start-run-args-cwd.html)（文章上线后生效）。
+- [GDB 第一个 C 程序调试闭环：断点、栈、变量与 continue](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-006-first-debug-loop.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -105,6 +106,29 @@ docker run --rm --platform linux/amd64 \
 覆盖的行为包括：`start` 在 `main` 的临时断点停下、无断点的 `run` 直接运行到结束、已有普通断点时 `run` 停在对应函数、`continue` 后进程退出；`run ARGS` 与 `set args` 的参数覆盖、保留和清空；环境变量继承、覆盖、置空、移除以及跨进程退出后的会话保留；`pwd`/`cd` 与 `show cwd`/`set cwd` 的区别、显式目录跨启动保留及裸 `set cwd` 的恢复语义；缺少必需参数、相对文件打开失败和失效 `cd` 三类阴性对照，其中失效 `cd` 分别记录作为末条命令和后接成功命令时的 GDB 退出码。
 
 预期 inferior 非零退出和 GDB 命令错误不会被当成整次脚本失败，但对应场景必须出现指定诊断。完整实测见 `results/2026-12-17-start-run-context.log`；结论只覆盖记录中的 GDB、glibc、原生进程与 `-O0` 构建，不直接外推到远程调试或其他版本。
+
+## 第一个调试闭环实验
+
+`first_debug_loop.c` 包含 `main`、`run_case` 和 `calculate_result` 三层调用。脚本分别在 `calculate_result` 函数和打印 `CALC_OBSERVE` 的源码行设置断点，启动后核对三个栈帧、函数参数和局部变量，切换到 `run_case` 读取 `caller_token`，再恢复执行并核对最终输出与正常退出。
+
+在本目录执行：
+
+```bash
+make first-debug-loop
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-first-debug-loop.sh
+```
+
+脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`，以 `-nx` 启动 GDB，并把二进制和场景输出放在 `build/first-debug-loop/`。除正常路径外，还检查两个边界：在 `calculate_result` 当前帧直接打印调用者的 `caller_token` 会得到 `No symbol ... in current context`，切到第 1 帧后才能读取；进程退出后再执行 `backtrace` 会得到 `No stack`。每项关键输出、命令顺序、命中次数和最终退出状态都有断言，失败时脚本非零退出。
+
+完整实测见 `results/2026-12-17-first-debug-loop.log`。本次环境为 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64；地址和进程号可以不同，源码行号以日志中的 `nl` 清单为准。
 
 ## gdbinit 与 auto-load 实验
 

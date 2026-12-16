@@ -1,0 +1,154 @@
+$ bash scripts/run-first-debug-loop.sh
+UTC_START=2026-12-16T18:48:53Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/first-debug-loop/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/first-debug-loop/first_debug_loop src/first_debug_loop.c
+SOURCE_OBSERVE_LINE=8
+     1	#include <stdio.h>
+     2	
+     3	static int calculate_result(int left, int right)
+     4	{
+     5	    const int bias = 7;
+     6	    int sum = left + right + bias;
+     7	
+     8	    printf("CALC_OBSERVE left=%d right=%d bias=%d sum=%d\n",
+     9	           left, right, bias, sum);
+    10	    return sum;
+    11	}
+    12	
+    13	static int run_case(int input)
+    14	{
+    15	    int caller_token = 41;
+    16	    int subtotal = calculate_result(input, 3);
+    17	    int total = subtotal + caller_token;
+    18	
+    19	    printf("CASE_DONE input=%d subtotal=%d total=%d caller_token=%d\n",
+    20	           input, subtotal, total, caller_token);
+    21	    return total;
+    22	}
+    23	
+    24	int main(void)
+    25	{
+    26	    int input = 11;
+    27	    int final_result = run_case(input);
+    28	
+    29	    printf("FIRST_LOOP_DONE input=%d result=%d\n", input, final_result);
+    30	    return final_result == 62 ? 0 : 1;
+    31	}
+
+$ gdb -q -nx -batch /work/gdb-lab/build/first-debug-loop/first_debug_loop -ex set\ pagination\ off -ex set\ trace-commands\ on -ex break\ calculate_result -ex break\ src/first_debug_loop.c:8 -ex info\ breakpoints -ex run -ex backtrace -ex info\ args -ex print\ left -ex print\ right -ex print\ caller_token -ex frame\ 1 -ex print\ caller_token -ex info\ locals -ex frame\ 0 -ex continue -ex backtrace -ex info\ args -ex info\ locals -ex print\ bias -ex print\ sum -ex continue -ex backtrace -ex info\ breakpoints
++break calculate_result
+Breakpoint 1 at 0x115b: file src/first_debug_loop.c, line 5.
++break src/first_debug_loop.c:8
+Breakpoint 2 at 0x1172: file src/first_debug_loop.c, line 8.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000000000000115b in calculate_result at src/first_debug_loop.c:5
+2       breakpoint     keep y   0x0000000000001172 in calculate_result at src/first_debug_loop.c:8
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, calculate_result (left=11, right=3) at src/first_debug_loop.c:5
+5	    const int bias = 7;
++backtrace
+#0  calculate_result (left=11, right=3) at src/first_debug_loop.c:5
+#1  0x00005555555551c1 in run_case (input=11) at src/first_debug_loop.c:16
+#2  0x0000555555555216 in main () at src/first_debug_loop.c:27
++info args
+left = 11
+right = 3
++print left
+$1 = 11
++print right
+$2 = 3
++print caller_token
+No symbol "caller_token" in current context.
++frame 1
+#1  0x00005555555551c1 in run_case (input=11) at src/first_debug_loop.c:16
+16	    int subtotal = calculate_result(input, 3);
++print caller_token
+$3 = 41
++info locals
+caller_token = 41
+subtotal = 0
+total = 0
++frame 0
+#0  calculate_result (left=11, right=3) at src/first_debug_loop.c:5
+5	    const int bias = 7;
++continue
+
+Breakpoint 2, calculate_result (left=11, right=3) at src/first_debug_loop.c:8
+8	    printf("CALC_OBSERVE left=%d right=%d bias=%d sum=%d\n",
++backtrace
+#0  calculate_result (left=11, right=3) at src/first_debug_loop.c:8
+#1  0x00005555555551c1 in run_case (input=11) at src/first_debug_loop.c:16
+#2  0x0000555555555216 in main () at src/first_debug_loop.c:27
++info args
+left = 11
+right = 3
++info locals
+bias = 7
+sum = 21
++print bias
+$4 = 7
++print sum
+$5 = 21
++continue
+CALC_OBSERVE left=11 right=3 bias=7 sum=21
+CASE_DONE input=11 subtotal=21 total=62 caller_token=41
+FIRST_LOOP_DONE input=11 result=62
+[Inferior 1 (process 52) exited normally]
++backtrace
+No stack.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000055555555515b in calculate_result at src/first_debug_loop.c:5
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x0000555555555172 in calculate_result at src/first_debug_loop.c:8
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK contains=Breakpoint 1 at .*first_debug_loop\.c, line [0-9]+\.
+ASSERT_OK contains=Breakpoint 2 at .*first_debug_loop\.c, line 8\.
+ASSERT_OK contains=Breakpoint 1, calculate_result \(left=11, right=3\)
+ASSERT_OK contains=#0  calculate_result \(left=11, right=3\)
+ASSERT_OK contains=#1  .*run_case \(input=11\)
+ASSERT_OK contains=#2  .*main \(\)
+ASSERT_OK contains=No symbol "caller_token" in current context\.
+ASSERT_OK contains=\$[0-9]+ = 41
+ASSERT_OK contains=caller_token = 41
+ASSERT_OK contains=Breakpoint 2, calculate_result \(left=11, right=3\) at .*:8
+ASSERT_OK contains=bias = 7
+ASSERT_OK contains=sum = 21
+ASSERT_OK contains=\$[0-9]+ = 21
+ASSERT_OK fixed=CALC_OBSERVE left=11 right=3 bias=7 sum=21
+ASSERT_OK fixed=CASE_DONE input=11 subtotal=21 total=62 caller_token=41
+ASSERT_OK fixed=FIRST_LOOP_DONE input=11 result=62
+ASSERT_OK contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK count=1 value=^\+run$
+ASSERT_OK count=2 value=^\+continue$
+ASSERT_OK count=1 value=^CALC_OBSERVE 
+ASSERT_OK count=1 value=^CASE_DONE 
+ASSERT_OK count=1 value=^FIRST_LOOP_DONE 
+ASSERT_OK count=2 value=breakpoint already hit 1 time
+ASSERT_OK count=1 value=No stack\.
+ASSERT_OK order=Breakpoint 1, calculate_result@13 before No symbol "caller_token" in current context@27
+ASSERT_OK order=No symbol "caller_token" in current context@27 before \$[0-9]+ = 41@32
+ASSERT_OK order=Breakpoint 2, calculate_result@42 before CALC_OBSERVE left=11@59
+ASSERT_OK order=CALC_OBSERVE left=11@59 before CASE_DONE input=11@60
+ASSERT_OK order=CASE_DONE input=11@60 before FIRST_LOOP_DONE input=11 result=62@61
+ASSERT_OK order=FIRST_LOOP_DONE input=11 result=62@61 before exited normally@62
+ASSERT_OK order=exited normally@62 before No stack\.@64
+ASSERT_OK gdb_completed gdb_exit=0
+UTC_END=2026-12-16T18:48:54Z
+ALL_FIRST_DEBUG_LOOP_ASSERTIONS_PASSED
+SUMMARY function_breakpoint=ok source_line_breakpoint=8 stop_frames=3 caller_frame=1 locals=left,right,bias,sum continue_count=2 final_result=62 exit=0 negative_wrong_frame=ok negative_no_stack_after_exit=ok
