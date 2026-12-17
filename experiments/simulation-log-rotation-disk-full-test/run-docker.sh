@@ -29,4 +29,7 @@ docker run --rm \
   "$IMAGE" \
   bash -lc "${SETUP}make clean && make && python3 run_experiment.py --results '/work/$RESULTS_REL'"
 
-python3 verify.py --results "$RESULTS_ABS" | tee "$RESULTS_ABS/verify.log"
+{
+    printf '$ python3 verify.py --results %s\n' "$RESULTS_REL"
+    python3 verify.py --results "$RESULTS_ABS"
+} | tee "$RESULTS_ABS/verify.log"
