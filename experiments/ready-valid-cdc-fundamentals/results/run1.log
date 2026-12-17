@@ -1,0 +1,18 @@
+rm -rf build
+mkdir -p build
+iverilog -g2012 -Wall -o build/sim.vvp \
+		rtl/cdc_ready_valid.v \
+		tb/tb_cdc_ready_valid.sv
+vvp build/sim.vvp
+VCD info: dumpfile build/waves.vcd opened for output.
+UNSAFE_DIRECT_RX t=13000 data=0xa1 index=0
+SAFE_RX t=65000 data=0xa1 index=0
+UNSAFE_DIRECT_RX t=104000 data=0xa2 index=1
+SAFE_RX t=195000 data=0xa2 index=1
+UNSAFE_DIRECT_RX t=195000 data=0xa3 index=2
+SAFE_RX t=325000 data=0xa3 index=2
+SAFE_RX t=455000 data=0xa4 index=3
+UNSAFE_SUMMARY sent=4 direct_rx=3 sync_events=3 lost=1 mask=0111 errors=0
+SAFE_SUMMARY sent=4 source_done=4 rx=4 data_errors=0 duplicates=0 hold_checks=20
+TEST_RESULT: PASS one narrow pulse lost; four held transfers all received exactly once
+tb/tb_cdc_ready_valid.sv:145: $finish called at 780000 (1ps)
