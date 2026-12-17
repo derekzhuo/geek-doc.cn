@@ -27,6 +27,10 @@ std::uint8_t naive_shift(int op, std::uint8_t value, unsigned count) {
 }
 
 std::uint8_t fixed_shift(int op, std::uint8_t value, unsigned count) {
+    if (op != SHL && op != LSR && op != ASR) {
+        throw std::invalid_argument("unknown op");
+    }
+
     if (count >= 8) {
         if (op == ASR && (value & 0x80u) != 0) {
             return 0xffu;
@@ -40,15 +44,13 @@ std::uint8_t fixed_shift(int op, std::uint8_t value, unsigned count) {
     if (op == LSR) {
         return static_cast<std::uint8_t>(value >> count);
     }
-    if (op == ASR) {
-        std::uint32_t result = value >> count;
-        if (count > 0 && (value & 0x80u) != 0) {
-            const std::uint32_t mask = ((std::uint32_t{1} << count) - 1u) << (8 - count);
-            result |= mask;
-        }
-        return static_cast<std::uint8_t>(result);
+
+    std::uint32_t result = value >> count;
+    if (count > 0 && (value & 0x80u) != 0) {
+        const std::uint32_t mask = ((std::uint32_t{1} << count) - 1u) << (8 - count);
+        result |= mask;
     }
-    throw std::invalid_argument("unknown op");
+    return static_cast<std::uint8_t>(result);
 }
 
 }  // namespace

@@ -26,5 +26,9 @@ mkdir -p build results
         ./build/ref_model fixed vectors.txt > results/fixed.out 2> results/fixed-ubsan.log
     ./build/conversion_probe > results/conversion.log
 
-    python3 verify_results.py
+    if [ "$(uname -m)" = "x86_64" ]; then
+        python3 verify_results.py --archived-x86
+    else
+        python3 verify_results.py
+    fi
 } 2>&1 | tee results/run.log

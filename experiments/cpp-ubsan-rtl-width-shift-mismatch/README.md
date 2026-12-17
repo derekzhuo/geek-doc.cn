@@ -31,6 +31,6 @@ bash docker-run.sh
 VERIFY PASS: 26 vectors; fixed C++ and RTL match; naive differs in 10 cases; fixed UBSan clean
 ```
 
-`results/naive-ubsan.log` 保存未修复模型的诊断和栈，`results/fixed-ubsan.log` 应为空；`results/naive.out`、`results/fixed.out` 与 `results/rtl.out` 保存逐向量输出。`conversion_probe.cpp` 观察 `0x80` 转为有符号 8 位值的本机结果；该转换在 C++17 中属于实现定义行为，不应把本机的 `-128` 当作所有工具链的统一保证。
+`results/naive-ubsan.log` 保存未修复模型的诊断和栈，`results/fixed-ubsan.log` 应为空；`results/naive.out`、`results/fixed.out` 与 `results/rtl.out` 保存逐向量输出。x86_64 复现会额外核对本次归档的完整 10 组 naive 差异；其他架构只检查 fixed/RTL 与 UBSan 诊断，因为非法移位的 naive 输出没有可移植保证。`conversion_probe.cpp` 观察 `0x80` 转为有符号 8 位值的本机结果；该转换在 C++17 中属于实现定义行为，不应把本机的 `-128` 当作所有工具链的统一保证。
 
 这组实验只覆盖 `vectors.txt` 中的定向边界和该 8 位 RTL 契约，不是穷举证明，也不代表 UBSan 未报告的程序不存在其他未定义行为。
