@@ -9,6 +9,7 @@
 - [GDB start run 怎么选：start、run、参数、环境变量与工作目录](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-005-start-run-args-cwd.html)（文章上线后生效）。
 - [GDB 第一个 C 程序调试闭环：断点、栈、变量与 continue](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-006-first-debug-loop.html)（文章上线后生效）。
 - [GDB 单步调试边界：step、next、finish、until 与 advance 的停止位置](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-007-step-next-finish-until.html)（文章上线后生效）。
+- [GDB continue 与 ignore：重复断点命中的跳过计数和边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-008-continue-ignore-count.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -153,6 +154,29 @@ docker run --rm --platform linux/amd64 \
 脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/step-boundaries/`。除了步入、步过、函数返回、循环退出和同帧位置目标，还覆盖两个容易误解的边界：跨帧的 `until 位置` 会等当前帧返回，而 `advance 位置` 可以停到另一帧；在最外层 `main` 执行 `finish` 会得到 `"finish" not meaningful in the outermost frame.`。`finish` 从 `enter_value` 返回时停在调用行，返回值进入 GDB 值历史，再执行一次 `next` 才完成调用赋值。
 
 完整实测见 `results/2026-12-17-step-next-finish-until.log`。结论只覆盖该日志记录的 GDB、gcc、glibc、x86-64 原生进程和 `-O0` 小样本；递归、优化、内联和远程 target 需要另行验证。
+
+## continue 与 ignore 重复命中实验
+
+`continue_ignore.c` 的 8 次循环每次都会经过同一个 `HIT_EVENT` 源码行，另一行 `HIT_OTHER` 用于验证第二个断点。脚本分别覆盖运行前设置忽略数、当前停止后设置忽略数、`ignore 1 0` 清除、忽略数大于剩余命中、`continue N` 的 `N-1` 计数、`continue N` 覆盖已有忽略数、非断点停止后的 `continue N`、其他断点提前停止、临时断点首次命中后删除以及无效断点编号。
+
+在本目录执行：
+
+```bash
+make continue-ignore
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-continue-ignore.sh
+```
+
+脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/continue-ignore/`。每个场景都是独立 GDB 会话，并核对停止时的 `i`、断点命中次数、剩余忽略数、程序输出和退出状态；全部 74 项断言通过时输出 `ALL_CONTINUE_IGNORE_ASSERTIONS_PASSED`。
+
+完整实测见 `results/2026-12-18-continue-ignore-count.log`。在本次 GDB 15.1 中，从 `i=0` 的当前停止执行 `ignore 1 3` 后停在 `i=4`，而 `continue 3` 停在 `i=3`，因为后者把当前断点的忽略数设为 2。该结论只覆盖日志中的版本、x86-64 原生进程和 `-O0` 构建，不直接外推到多线程、远程 target、信号或条件断点。
 
 ## gdbinit 与 auto-load 实验
 

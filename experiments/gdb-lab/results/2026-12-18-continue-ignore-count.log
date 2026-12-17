@@ -1,0 +1,508 @@
+$ bash scripts/run-continue-ignore.sh
+UTC_START=2026-12-17T17:10:47Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/continue-ignore/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/continue-ignore/continue_ignore src/continue_ignore.c
+SOURCE_LINES event=7 other=8 done=20 loop=17
+     1	#include <stdio.h>
+     2	
+     3	static int process_item(int i)
+     4	{
+     5	    int value = i * 10;
+     6	
+     7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
+     8	    printf("HIT_OTHER i=%d\n", i);
+     9	    return value;
+    10	}
+    11	
+    12	int main(void)
+    13	{
+    14	    int total = 0;
+    15	
+    16	    setbuf(stdout, NULL);
+    17	    for (int i = 0; i < 8; ++i) {
+    18	        total += process_item(i);
+    19	    }
+    20	    printf("IGNORE_DONE count=8 total=%d\n", total);
+    21	    return total == 280 ? 0 : 1;
+    22	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ ignore -ex help\ continue
++help ignore
+Set ignore-count of breakpoint number N to COUNT.
+Usage is `ignore N COUNT'.
++help continue
+continue, fg, c
+Continue program being debugged, after signal or breakpoint.
+Usage: continue [N]
+If proceeding from breakpoint, a number N may be used as an argument,
+which means to set the ignore count of that breakpoint to N - 1 (so that
+the breakpoint won't break until the Nth time it is reached).
+
+If non-stop mode is enabled, continue only the current thread,
+otherwise all the threads in the program are continued.  To
+continue all stopped threads in non-stop mode, use the -a option.
+Specifying -a and an ignore count simultaneously is an error.
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0
+ASSERT_OK help fixed=Set ignore-count of breakpoint number N to COUNT.
+ASSERT_OK help fixed=Usage is `ignore N COUNT
+ASSERT_OK help fixed=which means to set the ignore count of that breakpoint to N - 1
+
+===== SCENARIO pre-run-ignore =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex ignore\ 1\ 3 -ex info\ breakpoints -ex run -ex print\ i -ex info\ breakpoints -ex kill
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++ignore 1 3
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001187 in process_item at src/continue_ignore.c:7
+	ignore next 3 hits
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+HIT_EVENT i=2 value=20
+HIT_OTHER i=2
+
+Breakpoint 1, process_item (i=3) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 3
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 4 times
++kill
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 74) killed]
+[gdb_exit=0]
+ASSERT_OK pre-run-ignore gdb_exit=0
+ASSERT_OK pre-run-ignore info occurrence=1 ignore=3
+ASSERT_OK pre-run-ignore command=run occurrence=1 contains=Breakpoint 1, process_item \(i=3\)
+ASSERT_OK pre-run-ignore print_i occurrence=1 value=3
+ASSERT_OK pre-run-ignore info occurrence=2 hit=4
+ASSERT_OK pre-run-ignore info occurrence=2 no_pending_ignore
+ASSERT_OK pre-run-ignore count=3 pattern=^HIT_EVENT i=[0-2] value=[0-9]+$
+
+===== SCENARIO current-ignore =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex run -ex ignore\ 1\ 3 -ex info\ breakpoints -ex continue -ex print\ i -ex info\ breakpoints -ex ignore\ 1\ 2 -ex continue -ex print\ i -ex info\ breakpoints -ex disable\ 1 -ex continue -ex info\ breakpoints
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++ignore 1 3
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 1 time
+	ignore next 3 hits
++continue
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+HIT_EVENT i=2 value=20
+HIT_OTHER i=2
+HIT_EVENT i=3 value=30
+HIT_OTHER i=3
+
+Breakpoint 1, process_item (i=4) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 4
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 5 times
++ignore 1 2
++continue
+HIT_EVENT i=4 value=40
+HIT_OTHER i=4
+HIT_EVENT i=5 value=50
+HIT_OTHER i=5
+HIT_EVENT i=6 value=60
+HIT_OTHER i=6
+
+Breakpoint 1, process_item (i=7) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$2 = 7
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 8 times
++disable 1
++continue
+HIT_EVENT i=7 value=70
+HIT_OTHER i=7
+IGNORE_DONE count=8 total=280
+[Inferior 1 (process 102) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep n   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 8 times
+[gdb_exit=0]
+ASSERT_OK current-ignore gdb_exit=0
+ASSERT_OK current-ignore info occurrence=1 ignore=3
+ASSERT_OK current-ignore print_i occurrence=1 value=4
+ASSERT_OK current-ignore info occurrence=2 hit=5
+ASSERT_OK current-ignore info occurrence=2 no_pending_ignore
+ASSERT_OK current-ignore print_i occurrence=2 value=7
+ASSERT_OK current-ignore info occurrence=3 hit=8
+ASSERT_OK current-ignore info occurrence=3 no_pending_ignore
+ASSERT_OK current-ignore command=info occurrence=4 contains=1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+n
+ASSERT_OK current-ignore count=8 pattern=^HIT_EVENT i=[0-7] value=[0-9]+$
+ASSERT_OK current-ignore count=8 pattern=^HIT_OTHER i=[0-7]$
+ASSERT_OK current-ignore fixed=IGNORE_DONE count=8 total=280
+ASSERT_OK current-ignore contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO clear-zero =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex run -ex ignore\ 1\ 4 -ex info\ breakpoints -ex ignore\ 1\ 0 -ex info\ breakpoints -ex continue -ex print\ i -ex disable\ 1 -ex continue
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++ignore 1 4
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 1 time
+	ignore next 4 hits
++ignore 1 0
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 1 time
++continue
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+
+Breakpoint 1, process_item (i=1) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 1
++disable 1
++continue
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+HIT_EVENT i=2 value=20
+HIT_OTHER i=2
+HIT_EVENT i=3 value=30
+HIT_OTHER i=3
+HIT_EVENT i=4 value=40
+HIT_OTHER i=4
+HIT_EVENT i=5 value=50
+HIT_OTHER i=5
+HIT_EVENT i=6 value=60
+HIT_OTHER i=6
+HIT_EVENT i=7 value=70
+HIT_OTHER i=7
+IGNORE_DONE count=8 total=280
+[Inferior 1 (process 142) exited normally]
+[gdb_exit=0]
+ASSERT_OK clear-zero gdb_exit=0
+ASSERT_OK clear-zero info occurrence=1 ignore=4
+ASSERT_OK clear-zero info occurrence=2 no_pending_ignore
+ASSERT_OK clear-zero print_i occurrence=1 value=1
+ASSERT_OK clear-zero count=8 pattern=^HIT_EVENT i=[0-7] value=[0-9]+$
+ASSERT_OK clear-zero count=8 pattern=^HIT_OTHER i=[0-7]$
+ASSERT_OK clear-zero fixed=IGNORE_DONE count=8 total=280
+ASSERT_OK clear-zero contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO large-ignore =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex ignore\ 1\ 20 -ex run -ex info\ breakpoints
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++ignore 1 20
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+HIT_EVENT i=2 value=20
+HIT_OTHER i=2
+HIT_EVENT i=3 value=30
+HIT_OTHER i=3
+HIT_EVENT i=4 value=40
+HIT_OTHER i=4
+HIT_EVENT i=5 value=50
+HIT_OTHER i=5
+HIT_EVENT i=6 value=60
+HIT_OTHER i=6
+HIT_EVENT i=7 value=70
+HIT_OTHER i=7
+IGNORE_DONE count=8 total=280
+[Inferior 1 (process 170) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 8 times
+	ignore next 12 hits
+[gdb_exit=0]
+ASSERT_OK large-ignore gdb_exit=0
+ASSERT_OK large-ignore command=run occurrence=1 contains=IGNORE_DONE count=8 total=280
+ASSERT_OK large-ignore command=run occurrence=1 contains=exited normally
+ASSERT_OK large-ignore count=0 pattern=^Breakpoint 1, process_item
+ASSERT_OK large-ignore info occurrence=1 hit=8
+ASSERT_OK large-ignore info occurrence=1 ignore=12
+ASSERT_OK large-ignore count=8 pattern=^HIT_EVENT i=[0-7] value=[0-9]+$
+ASSERT_OK large-ignore count=8 pattern=^HIT_OTHER i=[0-7]$
+ASSERT_OK large-ignore fixed=IGNORE_DONE count=8 total=280
+ASSERT_OK large-ignore contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO continue-n =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex run -ex continue\ 3 -ex print\ i -ex info\ breakpoints -ex continue\ 1 -ex print\ i -ex disable\ 1 -ex continue
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++continue 3
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+HIT_EVENT i=2 value=20
+HIT_OTHER i=2
+
+Breakpoint 1, process_item (i=3) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 3
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 4 times
++continue 1
+HIT_EVENT i=3 value=30
+HIT_OTHER i=3
+
+Breakpoint 1, process_item (i=4) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$2 = 4
++disable 1
++continue
+HIT_EVENT i=4 value=40
+HIT_OTHER i=4
+HIT_EVENT i=5 value=50
+HIT_OTHER i=5
+HIT_EVENT i=6 value=60
+HIT_OTHER i=6
+HIT_EVENT i=7 value=70
+HIT_OTHER i=7
+IGNORE_DONE count=8 total=280
+[Inferior 1 (process 200) exited normally]
+[gdb_exit=0]
+ASSERT_OK continue-n gdb_exit=0
+ASSERT_OK continue-n print_i occurrence=1 value=3
+ASSERT_OK continue-n info occurrence=1 hit=4
+ASSERT_OK continue-n info occurrence=1 no_pending_ignore
+ASSERT_OK continue-n print_i occurrence=2 value=4
+ASSERT_OK continue-n count=8 pattern=^HIT_EVENT i=[0-7] value=[0-9]+$
+ASSERT_OK continue-n count=8 pattern=^HIT_OTHER i=[0-7]$
+ASSERT_OK continue-n fixed=IGNORE_DONE count=8 total=280
+ASSERT_OK continue-n contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO continue-overwrites =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex run -ex ignore\ 1\ 5 -ex info\ breakpoints -ex continue\ 2 -ex print\ i -ex info\ breakpoints -ex kill
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++ignore 1 5
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 1 time
+	ignore next 5 hits
++continue 2
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+
+Breakpoint 1, process_item (i=2) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 2
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 3 times
++kill
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 232) killed]
+[gdb_exit=0]
+ASSERT_OK continue-overwrites gdb_exit=0
+ASSERT_OK continue-overwrites info occurrence=1 ignore=5
+ASSERT_OK continue-overwrites print_i occurrence=1 value=2
+ASSERT_OK continue-overwrites info occurrence=2 hit=3
+ASSERT_OK continue-overwrites info occurrence=2 no_pending_ignore
+
+===== SCENARIO non-bp-continue =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex run -ex next -ex continue\ 3 -ex print\ i -ex info\ breakpoints -ex kill
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++next
+HIT_EVENT i=0 value=0
+8	    printf("HIT_OTHER i=%d\n", i);
++continue 3
+HIT_OTHER i=0
+
+Breakpoint 1, process_item (i=1) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 2 times
++kill
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 256) killed]
+[gdb_exit=0]
+ASSERT_OK non-bp-continue gdb_exit=0
+ASSERT_OK non-bp-continue contains=^8[[:space:]]+printf\("HIT_OTHER
+ASSERT_OK non-bp-continue print_i occurrence=1 value=1
+ASSERT_OK non-bp-continue info occurrence=1 hit=2
+
+===== SCENARIO other-breakpoint =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex break\ src/continue_ignore.c:8 -ex run -ex continue\ 3 -ex print\ i -ex info\ breakpoints -ex kill
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++break src/continue_ignore.c:8
+Breakpoint 2 at 0x11a3: file src/continue_ignore.c, line 8.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++continue 3
+HIT_EVENT i=0 value=0
+
+Breakpoint 2, process_item (i=0) at src/continue_ignore.c:8
+8	    printf("HIT_OTHER i=%d\n", i);
++print i
+$1 = 0
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555187 in process_item at src/continue_ignore.c:7
+	breakpoint already hit 1 time
+	ignore next 2 hits
+2       breakpoint     keep y   0x00005555555551a3 in process_item at src/continue_ignore.c:8
+	breakpoint already hit 1 time
++kill
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 277) killed]
+[gdb_exit=0]
+ASSERT_OK other-breakpoint gdb_exit=0
+ASSERT_OK other-breakpoint command=continue occurrence=1 contains=Breakpoint 2, process_item \(i=0\)
+ASSERT_OK other-breakpoint print_i occurrence=1 value=0
+ASSERT_OK other-breakpoint info occurrence=1 ignore=2
+
+===== SCENARIO temporary-breakpoint =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex tbreak\ src/continue_ignore.c:7 -ex run -ex info\ breakpoints -ex continue
++tbreak src/continue_ignore.c:7
+Temporary breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++continue
+HIT_EVENT i=0 value=0
+HIT_OTHER i=0
+HIT_EVENT i=1 value=10
+HIT_OTHER i=1
+HIT_EVENT i=2 value=20
+HIT_OTHER i=2
+HIT_EVENT i=3 value=30
+HIT_OTHER i=3
+HIT_EVENT i=4 value=40
+HIT_OTHER i=4
+HIT_EVENT i=5 value=50
+HIT_OTHER i=5
+HIT_EVENT i=6 value=60
+HIT_OTHER i=6
+HIT_EVENT i=7 value=70
+HIT_OTHER i=7
+IGNORE_DONE count=8 total=280
+[Inferior 1 (process 299) exited normally]
+[gdb_exit=0]
+ASSERT_OK temporary-breakpoint gdb_exit=0
+ASSERT_OK temporary-breakpoint command=run occurrence=1 contains=Temporary breakpoint 1, process_item \(i=0\)
+ASSERT_OK temporary-breakpoint command=info occurrence=1 contains=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK temporary-breakpoint count=8 pattern=^HIT_EVENT i=[0-7] value=[0-9]+$
+ASSERT_OK temporary-breakpoint count=8 pattern=^HIT_OTHER i=[0-7]$
+ASSERT_OK temporary-breakpoint fixed=IGNORE_DONE count=8 total=280
+ASSERT_OK temporary-breakpoint contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO invalid-number =====
+$ gdb -q -nx -batch /work/gdb-lab/build/continue-ignore/continue_ignore -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/continue_ignore.c:7 -ex ignore\ 9\ 3 -ex run -ex print\ i -ex kill
++break src/continue_ignore.c:7
+Breakpoint 1 at 0x1187: file src/continue_ignore.c, line 7.
++ignore 9 3
+No breakpoint number 9.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_item (i=0) at src/continue_ignore.c:7
+7	    printf("HIT_EVENT i=%d value=%d\n", i, value);
++print i
+$1 = 0
++kill
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 323) killed]
+[gdb_exit=0]
+ASSERT_OK invalid-number gdb_exit=0
+ASSERT_OK invalid-number command=ignore occurrence=1 contains=No breakpoint number 9\.
+ASSERT_OK invalid-number print_i occurrence=1 value=0
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-17T17:10:48Z
+ALL_CONTINUE_IGNORE_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=74
+SUMMARY before_run_ignore3=stop_i3 current_i0_ignore3=stop_i4 current_i4_ignore2=stop_i7 continue3_from_i0=stop_i3 continue2_after_ignore5=stop_i2 clear0_next=stop_i1 large20_hits8_remaining12 other_bp2_stops_i0 tbreak_deleted_after_i0 invalid_bp9_rejected all_8_events_executed
