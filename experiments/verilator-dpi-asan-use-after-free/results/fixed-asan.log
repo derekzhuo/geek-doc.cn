@@ -1,0 +1,17 @@
+$ ASAN_OPTIONS=detect_leaks=0:abort_on_error=0:exitcode=86 ../build/fixed/Vtop
+SV_VECTOR_BEGIN token=41 payload=112
+DPI_ALLOC ptr=0x503000000410 tx_id=41 payload=112 refs=2
+SV_AFTER_CREATE
+CALLBACK_ENTER cycle=7 alias=0x503000000410 refs=3
+CALLBACK_READ cycle=7 tx_id=41 payload=112 checksum=3
+SV_AFTER_EARLY_CALLBACK
+DPI_RELEASE_BEGIN owner=0x503000000410 callback=0x503000000410 refs=2
+DPI_RELEASE_END owner=(nil) callback=0x503000000410 refs=1
+SV_AFTER_RELEASE
+CALLBACK_ENTER cycle=9 alias=0x503000000410 refs=2
+CALLBACK_READ cycle=9 tx_id=41 payload=112 checksum=3
+SV_AFTER_LATE_CALLBACK
+- /work/rtl/top.sv:20: Verilog $finish
+FIXED_VECTOR_PASS dispatches=2 failures=0
+TB_VECTOR_RETURNED
+[exit_code] 0

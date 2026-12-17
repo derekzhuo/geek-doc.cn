@@ -1,0 +1,14 @@
+==1623==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000070 at pc 0x55addfb3adf7 bp 0x7ffc601d1190 sp 0x7ffc601d1180
+READ of size 4 at 0x502000000070 thread T0
+    #0 0x55addfb3adf6 in callback_dispatch /work/tb/dpi_buggy.cpp:62
+    #1 0x55addfb943bb in Vtop___024root____Vdpiimwrap_top__DOT__callback_dispatch_TOP(unsigned int) /work/build/buggy/obj/Vtop___024root__DepSet_h84412442__0.cpp:36
+    #2 0x55addfb946c3 in Vtop___024root___eval_initial__TOP(Vtop___024root*) /work/build/buggy/obj/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp:40
+    #3 0x55addfb947e4 in Vtop___024root___eval_initial(Vtop___024root*) /work/build/buggy/obj/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp:21
+    #4 0x55addfb947e4 in Vtop::eval_step() /work/build/buggy/obj/Vtop.cpp:52
+    #5 0x55addfb3af80 in Vtop::eval() Vtop.h:52
+    #6 0x55addfb3af80 in main /work/tb/verilator_main.cpp:11
+    #7 0x7f458635d1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #8 0x7f458635d28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x55addfb3aa44 in _start (/work/build/buggy/Vtop+0xaa44) (BuildId: 0830f99b6fd93e7ad26580686892e14770b19d8a)
+
+0x502000000070 is located 0 bytes inside of 12-byte region [0x502000000070,0x50200000007c)

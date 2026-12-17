@@ -1,0 +1,47 @@
+previously allocated by thread T0 here:
+    #0 0x7f45869e5548 in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:95
+    #1 0x55addfb3ab1e in transaction_create /work/tb/dpi_buggy.cpp:26
+    #2 0x55addfb943a5 in Vtop___024root____Vdpiimwrap_top__DOT__transaction_create_TOP(unsigned int, unsigned int) /work/build/buggy/obj/Vtop___024root__DepSet_h84412442__0.cpp:18
+    #3 0x55addfb94680 in Vtop___024root___eval_initial__TOP(Vtop___024root*) /work/build/buggy/obj/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp:34
+    #4 0x55addfb947e4 in Vtop___024root___eval_initial(Vtop___024root*) /work/build/buggy/obj/Vtop___024root__DepSet_heccd7ead__0__Slow.cpp:21
+    #5 0x55addfb947e4 in Vtop::eval_step() /work/build/buggy/obj/Vtop.cpp:52
+    #6 0x55addfb3af80 in Vtop::eval() Vtop.h:52
+    #7 0x55addfb3af80 in main /work/tb/verilator_main.cpp:11
+    #8 0x7f458635d1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #9 0x7f458635d28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #10 0x55addfb3aa44 in _start (/work/build/buggy/Vtop+0xaa44) (BuildId: 0830f99b6fd93e7ad26580686892e14770b19d8a)
+
+SUMMARY: AddressSanitizer: heap-use-after-free /work/tb/dpi_buggy.cpp:62 in callback_dispatch
+Shadow bytes around the buggy address:
+  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x502000000000: fa fa 04 fa fa fa fd fa fa fa fd fd fa fa[fd]fd
+  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1623==ABORTING
+[exit_code] 86
