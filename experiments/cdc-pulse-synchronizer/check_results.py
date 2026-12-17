@@ -27,6 +27,29 @@ HANDSHAKE_RE = re.compile(
     r"rx_width_errors=(\d+)"
 )
 
+MATRIX_GOLDEN = {
+    (20, 20): ((0, 0, 8, 0, 7), [1, 2, 3, 4, 5, 6, 7, 8]),
+    (20, 80): ((0, 0, 8, 0, 0), [1, 2, 3, 4, 5, 6, 7, 8]),
+    (20, 200): ((0, 0, 8, 0, 0), [1, 2, 3, 4, 5, 6, 7, 8]),
+    (30, 20): ((3, 3, 4, 0, 1), [2, 3, 5, 6, 8]),
+    (30, 80): ((3, 3, 8, 0, 0), [2, 3, 5, 6, 8]),
+    (30, 200): ((3, 3, 8, 0, 0), [2, 3, 5, 6, 8]),
+    (40, 20): ((4, 1, 0, 0, 0), [2, 4, 6, 8]),
+    (40, 80): ((8, 8, 8, 0, 0), []),
+    (40, 200): ((8, 8, 8, 0, 0), []),
+}
+
+WIDTH_RX_GOLDEN = {
+    1: (0, 0, 0, 1, 1, 1),
+    4: (0, 0, 0, 1, 1, 1),
+    7: (1, 1, 1, 1, 1, 1),
+    10: (1, 1, 1, 1, 1, 1),
+    13: (1, 1, 1, 1, 1, 1),
+    16: (0, 1, 1, 1, 1, 1),
+    19: (0, 1, 1, 1, 1, 1),
+    22: (0, 1, 1, 1, 1, 1),
+}
+
 assertions = 0
 errors = []
 
@@ -58,13 +81,13 @@ def main() -> int:
         }
 
     source_indices = defaultdict(list)
-    direct_indices = defaultdict(set)
+    direct_indices = defaultdict(list)
     for match in SRC_RE.finditer(text):
         b, gap, index, _ = map(int, match.groups())
         source_indices[(b, gap)].append(index)
     for match in DIRECT_RE.finditer(text):
         b, gap, index, _ = map(int, match.groups())
-        direct_indices[(b, gap)].add(index)
+        direct_indices[(b, gap)].append(index)
 
     expected = {(b, gap) for b in (20, 30, 40) for gap in (20, 80, 200)}
     actual = {(b, gap) for b, gap, sent in rows if sent == 8}
@@ -77,23 +100,26 @@ def main() -> int:
         if row is None:
             continue
 
-        check(len(source_indices[(b, gap)]) == 8,
-              f"source event count mismatch: {(b, gap)}")
-        check(row["direct"] == len(direct_indices[(b, gap)]),
-              f"direct sample/index accounting mismatch: {(b, gap)}")
-        check(row["raw"] <= row["direct"],
-              f"raw sync exceeds direct samples: {(b, gap)}")
-        check(gap not in (80, 200) or row["raw"] == row["direct"],
-              f"raw sync/direct mismatch at safe spacing: {(b, gap)}")
-        check(row["raw_we"] == 0, f"raw event width error: {(b, gap)}")
-        check(gap not in (80, 200) or row["toggle_we"] == 0,
-              f"toggle repeated event at safe spacing: {(b, gap)}")
+        golden_counts, expected_missing = MATRIX_GOLDEN[(b, gap)]
+        actual_counts = (
+            row["direct"], row["raw"], row["toggle"],
+            row["raw_we"], row["toggle_we"],
+        )
+        check(actual_counts == golden_counts,
+              f"matrix count mismatch: {(b, gap)} {actual_counts}")
+        check(source_indices[(b, gap)] == list(range(1, 9)),
+              f"source event sequence mismatch: {(b, gap)}")
 
-        missing = sorted(set(source_indices[(b, gap)]) - direct_indices[(b, gap)])
-        check(len(missing) == 8 - row["direct"],
-              f"missing-index accounting mismatch: {(b, gap)}")
-        check(gap not in (80, 200) or row["toggle"] == 8,
-              f"safe-spacing toggle loss: {(b, gap)}")
+        expected_direct = [
+            index for index in range(1, 9) if index not in expected_missing
+        ]
+        check(direct_indices[(b, gap)] == expected_direct,
+              f"direct sample index mismatch: {(b, gap)} "
+              f"{direct_indices[(b, gap)]}")
+
+        missing = sorted(set(source_indices[(b, gap)]) - set(direct_indices[(b, gap)]))
+        check(missing == expected_missing,
+              f"missing-index mismatch: {(b, gap)} {missing}")
         print(
             f"{b:4d} {gap:6d}    8 {row['direct']:6d} {row['raw']:8d} "
             f"{row['toggle']:6d} {missing}"
@@ -106,8 +132,16 @@ def main() -> int:
     dense = rows.get((40, 10, 12))
     check(dense is not None, "dense toggle case missing")
     if dense is not None:
-        check(0 <= dense["toggle"] < 12,
-              f"dense toggle did not collapse: {dense}")
+        dense_counts = (
+            dense["direct"], dense["raw"], dense["toggle"],
+            dense["raw_we"], dense["toggle_we"],
+        )
+        check(dense_counts == (3, 1, 0, 0, 0),
+              f"dense toggle count mismatch: {dense_counts}")
+        check(source_indices[(40, 10)] == list(range(1, 13)),
+              "dense source event sequence mismatch")
+        check(direct_indices[(40, 10)] == [1, 5, 9],
+              f"dense direct sample index mismatch: {direct_indices[(40, 10)]}")
         print(f"DENSE sent=12 toggle={dense['toggle']} (fewer than sent)")
 
     width = defaultdict(dict)
@@ -115,6 +149,12 @@ def main() -> int:
         phase, cycles, hold_ns, rx = map(int, match.groups())
         check(hold_ns == cycles * 10,
               f"width accounting mismatch: {match.groups()}")
+        golden_rx = WIDTH_RX_GOLDEN.get(phase)
+        check(
+            golden_rx is not None and 1 <= cycles <= 6
+            and rx == golden_rx[cycles - 1],
+            f"width receive mismatch: {match.groups()}",
+        )
         width[cycles][phase] = rx
 
     check(len(width) == 6 and all(len(width[h]) == 8 for h in range(1, 7)),
@@ -123,10 +163,9 @@ def main() -> int:
     for h in range(1, 7):
         width_totals[h] = sum(width[h].values())
         print(f"WIDTH hold_ns={h * 10:2d} captured_phases={width_totals[h]}/8")
-    check(width_totals.get(5) == 8 and width_totals.get(6) == 8,
-          "50/60 ns stretch did not cover all eight phases")
-    check(width_totals.get(1, 8) < 8,
-          "10 ns stretch unexpectedly captured every phase")
+    expected_totals = [3, 6, 6, 8, 8, 8]
+    check([width_totals.get(h) for h in range(1, 7)] == expected_totals,
+          f"width capture totals mismatch: {width_totals}")
 
     handshake = HANDSHAKE_RE.search(text)
     check(handshake is not None, "handshake summary missing")
@@ -139,10 +178,9 @@ def main() -> int:
             f"hold_checks={checks} violations={violations} "
             f"rx_width_errors={width_errors}"
         )
-        check((accepted, rejected, rx) == (3, 1, 3),
-              "handshake acceptance/rejection count mismatch")
-        check(checks > 0 and violations == 0 and width_errors == 0,
-              "handshake stability/duplicate check failed")
+        check((accepted, rejected, rx, checks, violations, width_errors)
+              == (3, 1, 3, 39, 0, 0),
+              "handshake count, hold or width mismatch")
 
     print(f"CHECK_ASSERTIONS total={assertions} failed={len(errors)}")
     if errors:
