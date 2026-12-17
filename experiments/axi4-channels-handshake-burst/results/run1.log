@@ -1,0 +1,54 @@
+$ iverilog -V 2>&1 | head -n 1
+Icarus Verilog version 13.0 (stable) (v13_0)
+$ make clean run
+rm -rf build
+mkdir -p build
+iverilog -g2012 -Wall -o build/axi4_channels.out tb/tb_axi4_channels.v rtl/axi4_teaching_master.v rtl/axi4_teaching_slave.v
+vvp build/axi4_channels.out
+VCD info: dumpfile build/waves.vcd opened for output.
+TEST_START    aligned INCR, SIZE=2 (4 bytes/beat)
+BACKPRESSURE  AW/AR/W/R wait before each handshake; B waits too
+AW_HANDSHAKE  addr=0x00001000 len=3 beats=4
+W_HANDSHAKE   beat=0 data=0x00001000 last=0
+W_HANDSHAKE   beat=1 data=0x00001004 last=0
+W_HANDSHAKE   beat=2 data=0x00001008 last=0
+W_HANDSHAKE   beat=3 data=0x0000100c last=1
+B_HANDSHAKE   resp=0
+WRITE_DONE    main-write addr=0x00001000 len=3 w_total=4 b_total=1
+AR_HANDSHAKE  addr=0x00001000 len=3 beats=4
+R_HANDSHAKE   beat=0 data=0x00001000 last=0
+R_HANDSHAKE   beat=1 data=0x00001004 last=0
+R_HANDSHAKE   beat=2 data=0x00001008 last=0
+R_HANDSHAKE   beat=3 data=0x0000100c last=1
+READ_DONE     main-read addr=0x00001000 len=3 r_total=4
+BOUNDARY      start=0x00000ff8 beats=4 bytes_to_4k=8 first_chunk=2 first_len=1 second=0x00001000
+AW_HANDSHAKE  addr=0x00000ff8 len=1 beats=2
+W_HANDSHAKE   beat=0 data=0x00000ff8 last=0
+W_HANDSHAKE   beat=1 data=0x00000ffc last=1
+B_HANDSHAKE   resp=0
+WRITE_DONE    split-low addr=0x00000ff8 len=1 w_total=6 b_total=2
+AW_HANDSHAKE  addr=0x00001000 len=1 beats=2
+W_HANDSHAKE   beat=0 data=0x00001000 last=0
+W_HANDSHAKE   beat=1 data=0x00001004 last=1
+B_HANDSHAKE   resp=0
+WRITE_DONE    split-high addr=0x00001000 len=1 w_total=8 b_total=3
+AR_HANDSHAKE  addr=0x00000ff8 len=1 beats=2
+R_HANDSHAKE   beat=0 data=0x00000ff8 last=0
+R_HANDSHAKE   beat=1 data=0x00000ffc last=1
+READ_DONE     split-low addr=0x00000ff8 len=1 r_total=6
+AR_HANDSHAKE  addr=0x00001000 len=1 beats=2
+R_HANDSHAKE   beat=0 data=0x00001000 last=0
+R_HANDSHAKE   beat=1 data=0x00001004 last=1
+READ_DONE     split-high addr=0x00001000 len=1 r_total=8
+TXN_COUNTS    AW=3 W=8 B=3 AR=3 R=8 WLAST=3 RLAST=3
+TB_RESULT: PASS checks=127 errors=0
+tb/tb_axi4_channels.v:431: $finish called at 900000 (1ps)
+iverilog -g2012 -Wall -o build/valid_drop_negative.out tb/tb_valid_drop_negative.v
+vvp build/valid_drop_negative.out
+NEGATIVE_STEP   A valid=1 ready=0 for two cycles
+NEGATIVE_STEP   A withdrawn without handshake
+NEGATIVE_DETECT t=85000 VALID/DATA changed before READY
+NEGATIVE_XFER   t=105000 data=0x000000b0
+NEGATIVE_RESULT transfers=1 received=0x000000b0 violations=1
+TB_NEGATIVE_RESULT: PASS expected loss reproduced; A was never transferred
+tb/tb_valid_drop_negative.v:80: $finish called at 120000 (1ps)
