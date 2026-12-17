@@ -1,0 +1,401 @@
+$ bash scripts/run-print-formats.sh
+UTC_START=2026-12-17T17:52:18Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/print-formats/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/print-formats/print_formats src/print_formats.c
+SOURCE_LINES format_result=15
+     1	#include <stdint.h>
+     2	#include <stdio.h>
+     3	
+     4	int main(void)
+     5	{
+     6	    int number = 42;
+     7	    int negative = -1;
+     8	    uint32_t word = UINT32_C(0x3f800001);
+     9	    double pi = 3.141592653589793;
+    10	    char letter = 'A';
+    11	    const char *text = "GDB";
+    12	    int *pointer = &number;
+    13	
+    14	    setbuf(stdout, NULL);
+    15	    printf("FORMAT_RESULT number=%d negative=%d word=0x%08x pi=%.17g "
+    16	           "letter=%d text=%s pointed=%d\n",
+    17	           number, negative, word, pi, letter, text, *pointer);
+    18	    return number == 42 && negative == -1 && word == UINT32_C(0x3f800001) &&
+    19	                   letter == 'A' && text[0] == 'G' && *pointer == 42
+    20	               ? 0
+    21	               : 1;
+    22	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/print-formats/print_formats -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ print -ex help\ x
++help print
+print, inspect, p
+Print value of expression EXP.
+Usage: print [[OPTION]... --] [/FMT] [EXP]
+
+Options:
+  -address [on|off]
+    Set printing of addresses.
+
+  -array [on|off]
+    Set pretty formatting of arrays.
+
+  -array-indexes [on|off]
+    Set printing of array indexes.
+
+  -nibbles [on|off]
+    Set whether to print binary values in groups of four bits.
+
+  -characters NUMBER|elements|unlimited
+    Set limit on string chars to print.
+    "elements" causes the array element limit to be used.
+    "unlimited" causes there to be no limit.
+
+  -elements NUMBER|unlimited
+    Set limit on array elements to print.
+    "unlimited" causes there to be no limit.
+    This setting also applies to string chars when "print characters"
+    is set to "elements".
+
+  -max-depth NUMBER|unlimited
+    Set maximum print depth for nested structures, unions and arrays.
+    When structures, unions, or arrays are nested beyond this depth then they
+    will be replaced with either '{...}' or '(...)' depending on the language.
+    Use "unlimited" to print the complete structure.
+
+  -memory-tag-violations [on|off]
+    Set printing of memory tag violations for pointers.
+    Issue a warning when the printed value is a pointer
+    whose logical tag doesn't match the allocation tag of the memory
+    location it points to.
+
+  -null-stop [on|off]
+    Set printing of char arrays to stop at first null char.
+
+  -object [on|off]
+    Set printing of C++ virtual function tables.
+
+  -pretty [on|off]
+    Set pretty formatting of structures.
+
+  -raw-values [on|off]
+    Set whether to print values in raw form.
+    If set, values are printed in raw form, bypassing any
+    pretty-printers for that value.
+
+  -repeats NUMBER|unlimited
+    Set threshold for repeated print elements.
+    "unlimited" causes all elements to be individually printed.
+
+  -static-members [on|off]
+    Set printing of C++ static members.
+
+  -symbol [on|off]
+    Set printing of symbol names when printing pointers.
+
+  -union [on|off]
+    Set printing of unions interior to structures.
+
+  -vtbl [on|off]
+    Set printing of C++ virtual function tables.
+
+Note: because this command accepts arbitrary expressions, if you
+specify any command option, you must use a double dash ("--")
+to mark the end of option processing.  E.g.: "print -o -- myobj".
+
+Variables accessible are those of the lexical environment of the selected
+stack frame, plus all those whose scope is global or an entire file.
+
+$NUM gets previous value number NUM.  $ and $$ are the last two values.
+$$NUM refers to NUM'th value back from the last one.
+Names starting with $ refer to registers (with the values they would have
+if the program were to return to the stack frame now selected, restoring
+all registers saved by frames farther in) or else to debugger
+"convenience" variables (any such name not a known register).
+Use assignment expressions to give values to convenience variables.
+
+{TYPE}ADREXP refers to a datum of data type TYPE, located at address ADREXP.
+@ is a binary operator for treating consecutive data objects
+anywhere in memory as an array.  FOO@NUM gives an array whose first
+element is FOO, whose second element is stored in the space following
+where FOO is stored, etc.  FOO must be an expression whose value
+resides in memory.
+
+EXP may be preceded with /FMT, where FMT is a format letter
+but no count or size letter (see "x" command).
++help x
+Examine memory: x/FMT ADDRESS.
+ADDRESS is an expression for the memory address to examine.
+FMT is a repeat count followed by a format letter and a size letter.
+Format letters are o(octal), x(hex), d(decimal), u(unsigned decimal),
+  t(binary), f(float), a(address), i(instruction), c(char), s(string)
+  and z(hex, zero padded on the left).
+Size letters are b(byte), h(halfword), w(word), g(giant, 8 bytes).
+The specified number of objects of the specified size are printed
+according to the format.  If a negative number is specified, memory is
+examined backward from the address.
+
+Defaults for format and size letters are those previously used.
+Default count is 1.  Default address is following last thing printed
+with this command or "print".
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0
+ASSERT_OK help fixed=Usage: print [[OPTION]... --] [/FMT] [EXP]
+ASSERT_OK help fixed=EXP may be preceded with /FMT, where FMT is a format letter
+ASSERT_OK help fixed=but no count or size letter (see "x" command).
+ASSERT_OK help fixed=t(binary), f(float), a(address), i(instruction), c(char), s(string)
+ASSERT_OK help fixed=z(hex, zero padded on the left)
+
+===== SCENARIO radix =====
+$ gdb -q -nx -batch /work/gdb-lab/build/print-formats/print_formats -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/print_formats.c:15 -ex run -ex print\ number -ex print/x\ number -ex print/d\ number -ex print/d\ negative -ex print/u\ negative -ex print/x\ negative -ex print/o\ negative -ex print/t\ number -ex print/t\ negative -ex print/z\ number -ex print\ number -ex continue
++break src/print_formats.c:15
+Breakpoint 1 at 0x11f1: file src/print_formats.c, line 15.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/print_formats.c:15
+15	    printf("FORMAT_RESULT number=%d negative=%d word=0x%08x pi=%.17g "
++print number
+$1 = 42
++print/x number
+$2 = 0x2a
++print/d number
+$3 = 42
++print/d negative
+$4 = -1
++print/u negative
+$5 = 4294967295
++print/x negative
+$6 = 0xffffffff
++print/o negative
+$7 = 037777777777
++print/t number
+$8 = 101010
++print/t negative
+$9 = 11111111111111111111111111111111
++print/z number
+$10 = 0x0000002a
++print number
+$11 = 42
++continue
+FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+[Inferior 1 (process 67) exited normally]
+[gdb_exit=0]
+ASSERT_OK radix gdb_exit=0
+ASSERT_OK radix command=run occurrence=1 contains=Breakpoint 1, main \(\) at src/print_formats.c:15
+ASSERT_OK radix command=print number occurrence=1 value=42
+ASSERT_OK radix command=print/x number occurrence=1 value=0x2a
+ASSERT_OK radix command=print/d number occurrence=1 value=42
+ASSERT_OK radix command=print/d negative occurrence=1 value=-1
+ASSERT_OK radix command=print/u negative occurrence=1 value=4294967295
+ASSERT_OK radix command=print/x negative occurrence=1 value=0xffffffff
+ASSERT_OK radix command=print/o negative occurrence=1 value=037777777777
+ASSERT_OK radix command=print/t number occurrence=1 value=101010
+ASSERT_OK radix command=print/t negative occurrence=1 value=11111111111111111111111111111111
+ASSERT_OK radix command=print/z number occurrence=1 value=0x0000002a
+ASSERT_OK radix command=print number occurrence=2 value=42
+ASSERT_OK radix fixed=FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+ASSERT_OK radix count=1 pattern=^FORMAT_RESULT 
+ASSERT_OK radix contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO float-bits =====
+$ gdb -q -nx -batch /work/gdb-lab/build/print-formats/print_formats -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/print_formats.c:15 -ex run -ex ptype\ word -ex print\ sizeof\(word\) -ex print\ sizeof\(pi\) -ex print/f\ word -ex print\ \(float\)\ word -ex print/x\ pi -ex print/t\ pi -ex print/d\ pi -ex print\ \(int\)\ pi -ex print\ word -ex continue
++break src/print_formats.c:15
+Breakpoint 1 at 0x11f1: file src/print_formats.c, line 15.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/print_formats.c:15
+15	    printf("FORMAT_RESULT number=%d negative=%d word=0x%08x pi=%.17g "
++ptype word
+type = unsigned int
++print sizeof(word)
+$1 = 4
++print sizeof(pi)
+$2 = 8
++print/f word
+$3 = 1.00000012
++print (float) word
+$4 = 1.06535322e+09
++print/x pi
+$5 = 0x400921fb54442d18
++print/t pi
+$6 = 100000000001001001000011111101101010100010001000010110100011000
++print/d pi
+$7 = 4614256656552045848
++print (int) pi
+$8 = 3
++print word
+$9 = 1065353217
++continue
+FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+[Inferior 1 (process 131) exited normally]
+[gdb_exit=0]
+ASSERT_OK float-bits gdb_exit=0
+ASSERT_OK float-bits command=ptype word occurrence=1 contains=type = unsigned int
+ASSERT_OK float-bits command=print sizeof(word) occurrence=1 value=4
+ASSERT_OK float-bits command=print sizeof(pi) occurrence=1 value=8
+ASSERT_OK float-bits command=print/f word occurrence=1 value=1\.00000012
+ASSERT_OK float-bits command=print (float) word occurrence=1 value=1\.06535322e\+09
+ASSERT_OK float-bits command=print/x pi occurrence=1 value=0x400921fb54442d18
+ASSERT_OK float-bits command=print/t pi occurrence=1 value=100000000001001001000011111101101010100010001000010110100011000
+ASSERT_OK float-bits command=print/d pi occurrence=1 value=4614256656552045848
+ASSERT_OK float-bits command=print (int) pi occurrence=1 value=3
+ASSERT_OK float-bits command=print word occurrence=1 value=1065353217
+ASSERT_OK float-bits fixed=FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+ASSERT_OK float-bits count=1 pattern=^FORMAT_RESULT 
+ASSERT_OK float-bits contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO char-pointer =====
+$ gdb -q -nx -batch /work/gdb-lab/build/print-formats/print_formats -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/print_formats.c:15 -ex run -ex print/c\ letter -ex print/d\ letter -ex print/x\ letter -ex print/c\ number -ex print\ text -ex print/s\ text -ex print/x\ text -ex print/c\ text -ex print\ pointer -ex print/x\ pointer -ex print/d\ pointer -ex print/x\ \*pointer -ex print/s\ number -ex print/s\ \*text -ex print/s\ \(char\ \*\)\ number -ex continue
++break src/print_formats.c:15
+Breakpoint 1 at 0x11f1: file src/print_formats.c, line 15.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/print_formats.c:15
+15	    printf("FORMAT_RESULT number=%d negative=%d word=0x%08x pi=%.17g "
++print/c letter
+$1 = 65 'A'
++print/d letter
+$2 = 65
++print/x letter
+$3 = 0x41
++print/c number
+$4 = 42 '*'
++print text
+$5 = 0x555555556008 "GDB"
++print/s text
+$6 = 0x555555556008 "GDB"
++print/x text
+$7 = 0x555555556008
++print/c text
+$8 = 8 '\b'
++print pointer
+$9 = (int *) 0x7fffffffeb74
++print/x pointer
+$10 = 0x7fffffffeb74
++print/d pointer
+$11 = 140737488350068
++print/x *pointer
+$12 = 0x2a
++print/s number
+$13 = 42
++print/s *text
+$14 = 71 'G'
++print/s (char *) number
+$15 = 0x2a <error: Cannot access memory at address 0x2a>
++continue
+FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+[Inferior 1 (process 187) exited normally]
+[gdb_exit=0]
+ASSERT_OK char-pointer gdb_exit=0
+ASSERT_OK char-pointer command=print/c letter occurrence=1 value=65 'A'
+ASSERT_OK char-pointer command=print/d letter occurrence=1 value=65
+ASSERT_OK char-pointer command=print/x letter occurrence=1 value=0x41
+ASSERT_OK char-pointer command=print/c number occurrence=1 value=42 '\*'
+ASSERT_OK char-pointer command=print text occurrence=1 contains=^\$[0-9]+ = 0x[0-9a-f]+ "GDB"$
+ASSERT_OK char-pointer command=print/s text occurrence=1 contains=^\$[0-9]+ = 0x[0-9a-f]+ "GDB"$
+ASSERT_OK char-pointer command=print/x text occurrence=1 value=0x[0-9a-f]+
+ASSERT_OK char-pointer command=print/c text occurrence=1 absent=71 'G'
+ASSERT_OK char-pointer command=print/c text occurrence=1 value=[0-9]+ '.*'
+ASSERT_OK char-pointer command=print pointer occurrence=1 contains=^\$[0-9]+ = \(int \*\) 0x[0-9a-f]+$
+ASSERT_OK char-pointer command=print/x pointer occurrence=1 value=0x[0-9a-f]+
+ASSERT_OK char-pointer command=print/d pointer occurrence=1 value=[0-9]+
+ASSERT_OK char-pointer command=print/x *pointer occurrence=1 value=0x2a
+ASSERT_OK char-pointer command=print/s number occurrence=1 value=42
+ASSERT_OK char-pointer command=print/s *text occurrence=1 value=71 'G'
+ASSERT_OK char-pointer command=print/s (char *) number occurrence=1 contains=<error: Cannot access memory at address 0x2a>
+ASSERT_OK char-pointer fixed=FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+ASSERT_OK char-pointer count=1 pattern=^FORMAT_RESULT 
+ASSERT_OK char-pointer contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO invalid-formats =====
+$ gdb -q -nx -batch /work/gdb-lab/build/print-formats/print_formats -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/print_formats.c:15 -ex run -ex print/q\ number -ex print/4x\ number -ex print/xw\ number -ex print/i\ number -ex print/x\ number -ex print/1x\ number -ex print\ number -ex continue
++break src/print_formats.c:15
+Breakpoint 1 at 0x11f1: file src/print_formats.c, line 15.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/print_formats.c:15
+15	    printf("FORMAT_RESULT number=%d negative=%d word=0x%08x pi=%.17g "
++print/q number
+$1 = Undefined output format "q".
++print/4x number
+Item count other than 1 is meaningless in "print" command.
++print/xw number
+Size letters are meaningless in "print" command.
++print/i number
+Format letter "i" is meaningless in "print" command.
++print/x number
+$2 = 0x2a
++print/1x number
+$3 = 0x2a
++print number
+$4 = 42
++continue
+FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+[Inferior 1 (process 259) exited normally]
+[gdb_exit=0]
+ASSERT_OK invalid-formats gdb_exit=0
+ASSERT_OK invalid-formats command=print/q number occurrence=1 contains=Undefined output format "q"\.
+ASSERT_OK invalid-formats command=print/4x number occurrence=1 contains=Item count other than 1 is meaningless in "print" command\.
+ASSERT_OK invalid-formats command=print/xw number occurrence=1 contains=Size letters are meaningless in "print" command\.
+ASSERT_OK invalid-formats command=print/i number occurrence=1 contains=Format letter "i" is meaningless in "print" command\.
+ASSERT_OK invalid-formats command=print/x number occurrence=1 value=0x2a
+ASSERT_OK invalid-formats command=print/1x number occurrence=1 value=0x2a
+ASSERT_OK invalid-formats command=print number occurrence=1 value=42
+ASSERT_OK invalid-formats fixed=FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+ASSERT_OK invalid-formats count=1 pattern=^FORMAT_RESULT 
+ASSERT_OK invalid-formats contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO value-history =====
+$ gdb -q -nx -batch /work/gdb-lab/build/print-formats/print_formats -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/print_formats.c:15 -ex run -ex print/x\ number -ex print\ number -ex print/d\ \$1 -ex print/x\ \$2 -ex continue
++break src/print_formats.c:15
+Breakpoint 1 at 0x11f1: file src/print_formats.c, line 15.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/print_formats.c:15
+15	    printf("FORMAT_RESULT number=%d negative=%d word=0x%08x pi=%.17g "
++print/x number
+$1 = 0x2a
++print number
+$2 = 42
++print/d $1
+$3 = 42
++print/x $2
+$4 = 0x2a
++continue
+FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+[Inferior 1 (process 297) exited normally]
+[gdb_exit=0]
+ASSERT_OK value-history gdb_exit=0
+ASSERT_OK value-history command=print/x number occurrence=1 contains=^\$1 = 0x2a$
+ASSERT_OK value-history command=print number occurrence=1 contains=^\$2 = 42$
+ASSERT_OK value-history command=print/d $1 occurrence=1 contains=^\$3 = 42$
+ASSERT_OK value-history command=print/x $2 occurrence=1 contains=^\$4 = 0x2a$
+ASSERT_OK value-history fixed=FORMAT_RESULT number=42 negative=-1 word=0x3f800001 pi=3.1415926535897931 letter=65 text=GDB pointed=42
+ASSERT_OK value-history count=1 pattern=^FORMAT_RESULT 
+ASSERT_OK value-history contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-17T17:52:19Z
+ALL_PRINT_FORMAT_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=75
+SUMMARY number42_hex2a signed_minus1_u4294967295 octal037777777777 binary42_101010 word_float_raw1.00000012 numeric_cast1.06535322e09 pi_hex400921fb54442d18 char_A65 pointer_address_separate_from_pointee invalid_q_count4_size_w_i rejected history_reused program_values_unchanged

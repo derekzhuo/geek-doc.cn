@@ -10,6 +10,7 @@
 - [GDB 第一个 C 程序调试闭环：断点、栈、变量与 continue](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-006-first-debug-loop.html)（文章上线后生效）。
 - [GDB 单步调试边界：step、next、finish、until 与 advance 的停止位置](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-007-step-next-finish-until.html)（文章上线后生效）。
 - [GDB continue 与 ignore：重复断点命中的跳过计数和边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-008-continue-ignore-count.html)（文章上线后生效）。
+- [GDB print 格式：/x、/d、/t、/f、/c 怎样改变值的解释](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-009-print-format.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -177,6 +178,29 @@ docker run --rm --platform linux/amd64 \
 脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/continue-ignore/`。每个场景都是独立 GDB 会话，并核对停止时的 `i`、断点命中次数、剩余忽略数、程序输出和退出状态；全部 74 项断言通过时输出 `ALL_CONTINUE_IGNORE_ASSERTIONS_PASSED`。
 
 完整实测见 `results/2026-12-18-continue-ignore-count.log`。在本次 GDB 15.1 中，从 `i=0` 的当前停止执行 `ignore 1 3` 后停在 `i=4`，而 `continue 3` 停在 `i=3`，因为后者把当前断点的忽略数设为 2。该结论只覆盖日志中的版本、x86-64 原生进程和 `-O0` 构建，不直接外推到多线程、远程 target、信号或条件断点。
+
+## print 显示格式实验
+
+`print_formats.c` 固定准备 `42`、`-1`、`0x3f800001`、`double pi`、字符 `A`、字符串指针和指向 `number` 的指针。脚本在最终结果打印语句前停下，分别检查 `/x`、`/d`、`/u`、`/o`、`/t`、`/z`、`/f`、`/c`、`/s` 和默认显示，再比较 C 强制类型转换、指针与解引用、值历史 `$1` 至 `$4`，以及未知格式、计数、宽度和 `/i` 的诊断。
+
+在本目录执行：
+
+```bash
+make print-formats
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-print-formats.sh
+```
+
+脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/print-formats/`。每个正常场景最后都会 `continue`，核对程序输出的变量原值和正常退出；全部 75 项断言通过时输出 `ALL_PRINT_FORMAT_ASSERTIONS_PASSED`。
+
+完整实测见 `results/2026-12-18-print-format.log`。本次环境为 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64；`uint32_t` 和 `double` 的位模式、指针显示及诊断文字不直接外推到其他架构、GDB 版本或优化构建。
 
 ## gdbinit 与 auto-load 实验
 

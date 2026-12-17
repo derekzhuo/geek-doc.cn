@@ -8,11 +8,12 @@ START_RUN_BIN := $(BUILD_DIR)/start_run_context
 FIRST_LOOP_BIN := $(BUILD_DIR)/first-debug-loop/first_debug_loop
 STEP_BOUNDARIES_BIN := $(BUILD_DIR)/step-boundaries/step_boundaries
 CONTINUE_IGNORE_BIN := $(BUILD_DIR)/continue-ignore/continue_ignore
+PRINT_FORMATS_BIN := $(BUILD_DIR)/print-formats/print_formats
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -39,6 +40,11 @@ continue-ignore:
 	CC="$(CC)" bash scripts/run-continue-ignore.sh
 
 continue-ignore-bin: $(CONTINUE_IGNORE_BIN)
+
+print-formats:
+	CC="$(CC)" bash scripts/run-print-formats.sh
+
+print-formats-bin: $(PRINT_FORMATS_BIN)
 
 gdbinit: invocation
 
@@ -68,6 +74,10 @@ $(STEP_BOUNDARIES_BIN): src/step_boundaries.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(CONTINUE_IGNORE_BIN): src/continue_ignore.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(PRINT_FORMATS_BIN): src/print_formats.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $<
 
