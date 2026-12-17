@@ -1,0 +1,39 @@
+$ python3 scripts/make_negative.py rtl/gray2bin.sv build/gray2bin_bad.sv
+$ iverilog -g2012 -s exhaustive_tb -Pexhaustive_tb.WIDTH=4 -Pexhaustive_tb.VECTOR_COUNT=16 ...
+$ vvp build/sim_negative +VECTORS=vectors/w4.memh
+G2B mismatch width=4 index=0 gray=0 actual=f expected=0
+ROUNDTRIP mismatch width=4 index=0 bin=0 gray=0 restored=f
+G2B mismatch width=4 index=1 gray=1 actual=e expected=1
+ROUNDTRIP mismatch width=4 index=1 bin=1 gray=1 restored=e
+G2B mismatch width=4 index=2 gray=3 actual=d expected=2
+ROUNDTRIP mismatch width=4 index=2 bin=2 gray=3 restored=d
+G2B mismatch width=4 index=3 gray=2 actual=c expected=3
+ROUNDTRIP mismatch width=4 index=3 bin=3 gray=2 restored=c
+G2B mismatch width=4 index=4 gray=6 actual=b expected=4
+ROUNDTRIP mismatch width=4 index=4 bin=4 gray=6 restored=b
+G2B mismatch width=4 index=5 gray=7 actual=a expected=5
+ROUNDTRIP mismatch width=4 index=5 bin=5 gray=7 restored=a
+G2B mismatch width=4 index=6 gray=5 actual=9 expected=6
+ROUNDTRIP mismatch width=4 index=6 bin=6 gray=5 restored=9
+G2B mismatch width=4 index=7 gray=4 actual=8 expected=7
+ROUNDTRIP mismatch width=4 index=7 bin=7 gray=4 restored=8
+G2B mismatch width=4 index=8 gray=c actual=7 expected=8
+ROUNDTRIP mismatch width=4 index=8 bin=8 gray=c restored=7
+G2B mismatch width=4 index=9 gray=d actual=6 expected=9
+ROUNDTRIP mismatch width=4 index=9 bin=9 gray=d restored=6
+G2B mismatch width=4 index=10 gray=f actual=5 expected=a
+ROUNDTRIP mismatch width=4 index=10 bin=a gray=f restored=5
+G2B mismatch width=4 index=11 gray=e actual=4 expected=b
+ROUNDTRIP mismatch width=4 index=11 bin=b gray=e restored=4
+G2B mismatch width=4 index=12 gray=a actual=3 expected=c
+ROUNDTRIP mismatch width=4 index=12 bin=c gray=a restored=3
+G2B mismatch width=4 index=13 gray=b actual=2 expected=d
+ROUNDTRIP mismatch width=4 index=13 bin=d gray=b restored=2
+G2B mismatch width=4 index=14 gray=9 actual=1 expected=e
+ROUNDTRIP mismatch width=4 index=14 bin=e gray=9 restored=1
+G2B mismatch width=4 index=15 gray=8 actual=0 expected=f
+ROUNDTRIP mismatch width=4 index=15 bin=f gray=8 restored=0
+FAIL WIDTH=4 vectors=16 checks=48 errors=32
+FATAL: tb/exhaustive_tb.sv:80: functional comparison failed
+       Time: 48  Scope: exhaustive_tb
+NEGATIVE_CONTROL rejected as expected; nonzero status=1

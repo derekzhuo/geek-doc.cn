@@ -1,0 +1,299 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -sv tb/formal_reference.sv; read_verilog -sv tb/formal_miter.sv; read_verilog build/bin2gray_w8_gate.v build/gray2bin_w8_gate.v; chparam -set WIDTH 8 formal_miter; hierarchy -top formal_miter; proc; opt; flatten; opt; sat -verify -prove mismatch 0' --
+
+1. Executing Verilog-2005 frontend: tb/formal_reference.sv
+Parsing SystemVerilog input from `tb/formal_reference.sv' to AST representation.
+Generating RTLIL representation for module `\bin2gray_ref'.
+Generating RTLIL representation for module `\gray2bin_ref'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: tb/formal_miter.sv
+Parsing SystemVerilog input from `tb/formal_miter.sv' to AST representation.
+Generating RTLIL representation for module `\formal_miter'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: build/bin2gray_w8_gate.v
+Parsing Verilog input from `build/bin2gray_w8_gate.v' to AST representation.
+Generating RTLIL representation for module `\bin2gray'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: build/gray2bin_w8_gate.v
+Parsing Verilog input from `build/gray2bin_w8_gate.v' to AST representation.
+Generating RTLIL representation for module `\gray2bin'.
+Successfully finished Verilog frontend.
+Parameter \WIDTH = 8
+
+5. Executing AST frontend in derive mode using pre-parsed AST for module `\formal_miter'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\formal_miter\WIDTH=32'00000000000000000000000000001000'.
+
+6. Executing HIERARCHY pass (managing design hierarchy).
+
+6.1. Analyzing design hierarchy..
+Top module:  \formal_miter
+Used module:     \bin2gray
+Used module:     \bin2gray_ref
+Used module:     \gray2bin
+Used module:     \gray2bin_ref
+Parameter \WIDTH = 8
+
+6.2. Executing AST frontend in derive mode using pre-parsed AST for module `\bin2gray_ref'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000'.
+Parameter \WIDTH = 8
+
+6.3. Executing AST frontend in derive mode using pre-parsed AST for module `\gray2bin_ref'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000'.
+
+6.4. Analyzing design hierarchy..
+Top module:  \formal_miter
+Used module:     \bin2gray
+Used module:     $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000
+Used module:     \gray2bin
+Used module:     $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000
+
+6.5. Analyzing design hierarchy..
+Top module:  \formal_miter
+Used module:     \bin2gray
+Used module:     $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000
+Used module:     \gray2bin
+Used module:     $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000
+Removing unused module `\gray2bin_ref'.
+Removing unused module `\bin2gray_ref'.
+Removed 2 unused modules.
+
+7. Executing PROC pass (convert processes to netlists).
+
+7.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+7.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+7.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+7.4. Executing PROC_INIT pass (extract init attributes).
+
+7.5. Executing PROC_ARST pass (detect async resets in processes).
+
+7.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+7.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+7.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+7.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+7.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+7.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+7.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module gray2bin.
+<suppressed ~1 debug messages>
+Optimizing module bin2gray.
+Optimizing module formal_miter.
+Optimizing module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+<suppressed ~1 debug messages>
+Optimizing module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+
+8. Executing OPT pass (performing simple optimizations).
+
+8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module gray2bin.
+Optimizing module bin2gray.
+Optimizing module formal_miter.
+Optimizing module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+
+8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\gray2bin'.
+Finding identical cells in module `\bin2gray'.
+Finding identical cells in module `\formal_miter'.
+Finding identical cells in module `$paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `$paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \gray2bin..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \bin2gray..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \formal_miter..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \gray2bin.
+  Optimizing cells in module \bin2gray.
+  Optimizing cells in module \formal_miter.
+  Optimizing cells in module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+Performed a total of 0 changes.
+
+8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\gray2bin'.
+Finding identical cells in module `\bin2gray'.
+Finding identical cells in module `\formal_miter'.
+Finding identical cells in module `$paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `$paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+8.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \gray2bin..
+Finding unused cells or wires in module \bin2gray..
+Finding unused cells or wires in module \formal_miter..
+Finding unused cells or wires in module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000..
+Removed 0 unused cells and 33 unused wires.
+<suppressed ~5 debug messages>
+
+8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module bin2gray.
+Optimizing module formal_miter.
+Optimizing module gray2bin.
+
+8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \bin2gray..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \formal_miter..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \gray2bin..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \bin2gray.
+  Optimizing cells in module \formal_miter.
+  Optimizing cells in module \gray2bin.
+Performed a total of 0 changes.
+
+8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `$paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\bin2gray'.
+Finding identical cells in module `\formal_miter'.
+Finding identical cells in module `\gray2bin'.
+Removed a total of 0 cells.
+
+8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \bin2gray..
+Finding unused cells or wires in module \formal_miter..
+Finding unused cells or wires in module \gray2bin..
+
+8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module bin2gray.
+Optimizing module formal_miter.
+Optimizing module gray2bin.
+
+8.16. Finished OPT passes. (There is nothing left to do.)
+
+9. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\bin2gray_ref\WIDTH=s32'00000000000000000000000000001000.
+Deleting now unused module $paramod\gray2bin_ref\WIDTH=s32'00000000000000000000000000001000.
+Deleting now unused module bin2gray.
+Deleting now unused module gray2bin.
+<suppressed ~4 debug messages>
+
+10. Executing OPT pass (performing simple optimizations).
+
+10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module formal_miter.
+
+10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\formal_miter'.
+<suppressed ~21 debug messages>
+Removed a total of 7 cells.
+
+10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \formal_miter..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \formal_miter.
+Performed a total of 0 changes.
+
+10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\formal_miter'.
+Removed a total of 0 cells.
+
+10.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \formal_miter..
+
+10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module formal_miter.
+
+10.9. Finished OPT passes. (There is nothing left to do.)
+
+11. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 33 cells to SAT database.
+Import proof-constraint: \mismatch = 1'0
+Final proof equation: \mismatch = 1'0
+
+Solving problem with 282 variables and 722 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: bf1e56ac77, CPU: user 0.06s system 0.01s, MEM: 8.00 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 36% 6x opt_expr (0 sec), 19% 5x opt_merge (0 sec), ...

@@ -1,0 +1,70 @@
+$ bash run.sh
+== Environment ==
+date=2026-12-18
+system=Darwin 25.5.0 x86_64
+macos=26.5.2
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Icarus Verilog version 13.0 (stable) (v13_0)
+Python 3.15.2
+
+== Generate independent expected vectors ==
+Generated 510 exhaustive inputs for WIDTH=1..8 and 64 WIDTH=16 vectors
+
+== Exhaustive simulation WIDTH=1..8 and supplemental WIDTH=16 ==
+PASS WIDTH=1 vectors=2 checks=6 direction_checks=4 roundtrip_checks=2 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 6 (1s)
+PASS WIDTH=2 vectors=4 checks=12 direction_checks=8 roundtrip_checks=4 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 12 (1s)
+PASS WIDTH=3 vectors=8 checks=24 direction_checks=16 roundtrip_checks=8 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 24 (1s)
+PASS WIDTH=4 vectors=16 checks=48 direction_checks=32 roundtrip_checks=16 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 48 (1s)
+PASS WIDTH=5 vectors=32 checks=96 direction_checks=64 roundtrip_checks=32 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 96 (1s)
+PASS WIDTH=6 vectors=64 checks=192 direction_checks=128 roundtrip_checks=64 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 192 (1s)
+PASS WIDTH=7 vectors=128 checks=384 direction_checks=256 roundtrip_checks=128 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 384 (1s)
+PASS WIDTH=8 vectors=256 checks=768 direction_checks=512 roundtrip_checks=256 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 768 (1s)
+PASS WIDTH=16 vectors=64 checks=192 direction_checks=128 roundtrip_checks=64 errors=0
+tb/exhaustive_tb.sv:85: $finish called at 192 (1s)
+
+== WIDTH=0 parameter rejection in both directions ==
+FATAL: rtl/bin2gray.sv:10: bin2gray: WIDTH must be at least 1, got 0
+       Time: 0  Scope: width_zero_tb.g_encoder.dut
+WIDTH_ZERO bin2gray rejected as expected; nonzero status=1
+FATAL: rtl/gray2bin.sv:13: gray2bin: WIDTH must be at least 1, got 0
+       Time: 0  Scope: width_zero_tb.g_decoder.dut
+WIDTH_ZERO gray2bin rejected as expected; nonzero status=1
+
+== Negative control: inverted decoder top bit at WIDTH=4 ==
+Mutated gray2bin top bit: bin[WIDTH-1] = ~gray[WIDTH-1]
+G2B mismatch width=4 index=0 gray=0 actual=f expected=0
+G2B mismatch width=4 index=1 gray=1 actual=e expected=1
+G2B mismatch width=4 index=2 gray=3 actual=d expected=2
+G2B mismatch width=4 index=3 gray=2 actual=c expected=3
+G2B mismatch width=4 index=4 gray=6 actual=b expected=4
+
+== Synthesized SAT equivalence WIDTH=1,2,4,8 ==
+SAT proof finished - no model found: SUCCESS!
+FORMAL_PASS WIDTH=1 bin2gray+gray2bin synthesized gates vs independent references
+SAT proof finished - no model found: SUCCESS!
+FORMAL_PASS WIDTH=2 bin2gray+gray2bin synthesized gates vs independent references
+SAT proof finished - no model found: SUCCESS!
+FORMAL_PASS WIDTH=4 bin2gray+gray2bin synthesized gates vs independent references
+SAT proof finished - no model found: SUCCESS!
+FORMAL_PASS WIDTH=8 bin2gray+gray2bin synthesized gates vs independent references
+exhaustive_widths=1,2,3,4,5,6,7,8
+exhaustive_vectors=510
+supplementary_width=16
+supplementary_vectors=64
+direction_checks=1148
+roundtrip_checks=574
+total_simulation_checks=1722
+formal_widths=1,2,4,8
+formal_directions=bin2gray,gray2bin
+negative_control=rejected_with_G2B_mismatch
+width_zero=rejected_with_explicit_parameter_error
+
+ALL_CHECKS_PASSED
