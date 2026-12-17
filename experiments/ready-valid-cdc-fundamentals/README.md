@@ -31,7 +31,7 @@ make clean run 2>&1 | tee results/run1.log
 
 ## 本次结果
 
-在 Icarus Verilog 13.0 下，四项窄脉冲中直接采样和同步后事件均为 3 次，`a4` 丢失；安全对照完成 `source_done=4`、`rx=4`，`data_errors=0`、`duplicates=0`、`hold_checks=20`，最终输出 `TEST_RESULT: PASS`。完整时刻与计数见 `results/run1.log`。
+在 Icarus Verilog 13.0 下，四项窄脉冲中直接采样和同步后事件均为 3 次，`a4` 丢失；安全对照完成 `source_done=4`、`rx=4`，`data_errors=0`、`duplicates=0`、`hold_checks=20`，最终输出 `TEST_RESULT: PASS`。`data_errors` 汇总数据/顺序、额外接收、未知值和 VALID/DATA 保持违例，`hold_checks` 是前一拍仍在等待时执行的保持检查次数。完整时刻与计数见 `results/run1.log`。
 
 ## 边界
 
