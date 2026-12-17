@@ -1,10 +1,11 @@
 `timescale 1ns/1ps
 // async_fifo 测试平台：
 // 阶段1 写满判满；阶段2 读空判空；阶段3 双时钟并发随机读写 + 数据一致性校验
-module tb_async_fifo;
-
-    localparam WIDTH = 8;
-    localparam DEPTH = 16;
+module tb_async_fifo #(
+    parameter WIDTH = 8,
+    parameter DEPTH = 16,
+    parameter AW    = $clog2(DEPTH)
+);
 
     reg wr_clk = 0, rd_clk = 0;
     reg wr_rst_n = 0, rd_rst_n = 0;
@@ -13,7 +14,7 @@ module tb_async_fifo;
     wire [WIDTH-1:0] rd_data;
     wire full, empty;
 
-    async_fifo #(.WIDTH(WIDTH), .DEPTH(DEPTH)) dut (
+    async_fifo #(.WIDTH(WIDTH), .DEPTH(DEPTH), .AW(AW)) dut (
         .wr_clk(wr_clk), .wr_rst_n(wr_rst_n),
         .wr_en(wr_en), .wr_data(wr_data), .full(full),
         .rd_clk(rd_clk), .rd_rst_n(rd_rst_n),
@@ -28,7 +29,7 @@ module tb_async_fifo;
     integer i;
 
     // 记分板：期望数据队列
-    reg [WIDTH-1:0] expq [0:255];
+    reg [WIDTH-1:0] expq [0:DEPTH-1];
     integer wh = 0, rh = 0;
 
     task check(input cond, input [511:0] msg);
@@ -58,6 +59,7 @@ module tb_async_fifo;
         // full 是写域寄存量，最后一次写入后再等一拍生效
         @(posedge wr_clk); #1;
         check(full === 1'b1, "full asserted when FIFO filled");
+        check(wh == DEPTH, "write count equals DEPTH after fill");
         check(empty === 1'b0, "empty not asserted when full");
 
         // ---- 阶段 2：读空判空 ----
@@ -71,6 +73,7 @@ module tb_async_fifo;
         // empty 是读域寄存量，最后一次读出后再等一拍生效
         @(posedge rd_clk); #1;
         check(empty === 1'b1, "empty asserted when FIFO drained");
+        check(rh == DEPTH, "read count equals DEPTH after drain");
         // full 在写域判定，读指针经两级同步器回传，需等若干写时钟
         repeat (4) @(posedge wr_clk);
         check(full === 1'b0, "full deasserted after drain (write domain synced)");
@@ -118,16 +121,16 @@ module tb_async_fifo;
     // 写侧记分：实际写入成功时入队期望值
     always @(posedge wr_clk) begin
         if (wr_rst_n && wr_en && !full) begin
-            expq[wh] = wr_data; wh = wh + 1;
+            expq[wh % DEPTH] = wr_data; wh = wh + 1;
         end
     end
 
     // 读侧记分：实际读出成功时对拍
     always @(posedge rd_clk) begin
         if (rd_rst_n && rd_en && !empty) begin
-            if (rd_data !== expq[rh]) begin
+            if (rd_data !== expq[rh % DEPTH]) begin
                 errors = errors + 1;
-                $display("[FAIL] data mismatch: got %02x expect %02x at %0t", rd_data, expq[rh], $time);
+                $display("[FAIL] data mismatch: got %02x expect %02x at %0t", rd_data, expq[rh % DEPTH], $time);
             end
             rh = rh + 1;
         end

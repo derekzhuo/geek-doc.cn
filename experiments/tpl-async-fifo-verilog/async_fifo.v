@@ -20,6 +20,15 @@ module async_fifo #(
     output wire             empty    // 寄存量：读域时序输出
 );
 
+    initial begin
+        if (WIDTH < 1)
+            $fatal(1, "WIDTH must be at least 1, got %0d", WIDTH);
+        if (DEPTH < 4 || (DEPTH & (DEPTH - 1)) != 0)
+            $fatal(1, "DEPTH must be a power of two and at least 4, got %0d", DEPTH);
+        if (AW != $clog2(DEPTH))
+            $fatal(1, "AW must equal $clog2(DEPTH): AW=%0d DEPTH=%0d", AW, DEPTH);
+    end
+
     // 双口存储体
     reg [WIDTH-1:0] mem [0:DEPTH-1];
 
