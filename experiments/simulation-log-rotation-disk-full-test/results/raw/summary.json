@@ -1,0 +1,621 @@
+{
+  "record_size": 256,
+  "planned_records": 50000,
+  "target_records_per_second": 5000,
+  "record_interval_ns": 200000,
+  "pause_seq": [
+    5000,
+    24000
+  ],
+  "rotation": {
+    "bytes": 1048576,
+    "keep": 3,
+    "max_own_log_bytes": 4194304
+  },
+  "results": [
+    {
+      "name": "none-fatal",
+      "strategy": "none",
+      "on_error": "fatal",
+      "append": false,
+      "runner_rc": 43,
+      "shell_child_rc": 43,
+      "sim_exit": 43,
+      "sim_complete": false,
+      "result": {
+        "attempted": "32769",
+        "written": "32768",
+        "failed": "1",
+        "write_errors": "1",
+        "first_errno": "28",
+        "last_success": "32767",
+        "rotations": "0",
+        "final_pos": "8388608",
+        "final_size": "8388608",
+        "close_rc": "0"
+      },
+      "first_write_error": "SIM_WRITE_ERROR seq=32768 errno=28 (No space left on device) bytes=0 offset_before=8388608",
+      "snapshots": [
+        {
+          "seq": 5000,
+          "child_pid": 25,
+          "before": {
+            "fd_pos": 1280256,
+            "stat_size": 1280256,
+            "disk": {
+              "total": 8388608,
+              "used": 1282048,
+              "free": 7106560
+            }
+          },
+          "truncate_called": false
+        },
+        {
+          "seq": 24000,
+          "child_pid": 25,
+          "before": {
+            "fd_pos": 6144256,
+            "stat_size": 6144256,
+            "disk": {
+              "total": 8388608,
+              "used": 6148096,
+              "free": 2240512
+            }
+          },
+          "truncate_called": false
+        }
+      ],
+      "final": {
+        "disk": {
+          "total": 8388608,
+          "used": 8388608,
+          "free": 0
+        },
+        "files": [
+          {
+            "name": "sim.log",
+            "size": 8388608,
+            "allocated_bytes": 8388608,
+            "record_matches": 32768,
+            "first_seq": 0,
+            "last_seq": 32767,
+            "first_record_offset": 0,
+            "last_record_offset": 8388352,
+            "first_line": "HEAD seq=000000 phase=regression payload=......................................................................................................................................................................................................................",
+            "last_line": "EVENT seq=032767 phase=regression payload=.....................................................................................................................................................................................................................",
+            "sha256": "4231dc1242b7ff124e8284d7df99af6c34cf40fb786da151c45405710ff3455d",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 8388608
+              }
+            ]
+          }
+        ]
+      },
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      },
+      "start_marker": true,
+      "stdout": "stdout.log",
+      "stderr": "stderr.log"
+    },
+    {
+      "name": "none-ignore",
+      "strategy": "none",
+      "on_error": "ignore",
+      "append": false,
+      "runner_rc": 0,
+      "shell_child_rc": 0,
+      "sim_exit": 0,
+      "sim_complete": true,
+      "result": {
+        "attempted": "50000",
+        "written": "32768",
+        "failed": "17232",
+        "write_errors": "17232",
+        "first_errno": "28",
+        "last_success": "32767",
+        "rotations": "0",
+        "final_pos": "8388608",
+        "final_size": "8388608",
+        "close_rc": "0"
+      },
+      "first_write_error": "SIM_WRITE_ERROR seq=32768 errno=28 (No space left on device) bytes=0 offset_before=8388608",
+      "snapshots": [
+        {
+          "seq": 5000,
+          "child_pid": 27,
+          "before": {
+            "fd_pos": 1280256,
+            "stat_size": 1280256,
+            "disk": {
+              "total": 8388608,
+              "used": 1282048,
+              "free": 7106560
+            }
+          },
+          "truncate_called": false
+        },
+        {
+          "seq": 24000,
+          "child_pid": 27,
+          "before": {
+            "fd_pos": 6144256,
+            "stat_size": 6144256,
+            "disk": {
+              "total": 8388608,
+              "used": 6148096,
+              "free": 2240512
+            }
+          },
+          "truncate_called": false
+        }
+      ],
+      "final": {
+        "disk": {
+          "total": 8388608,
+          "used": 8388608,
+          "free": 0
+        },
+        "files": [
+          {
+            "name": "sim.log",
+            "size": 8388608,
+            "allocated_bytes": 8388608,
+            "record_matches": 32768,
+            "first_seq": 0,
+            "last_seq": 32767,
+            "first_record_offset": 0,
+            "last_record_offset": 8388352,
+            "first_line": "HEAD seq=000000 phase=regression payload=......................................................................................................................................................................................................................",
+            "last_line": "EVENT seq=032767 phase=regression payload=.....................................................................................................................................................................................................................",
+            "sha256": "4231dc1242b7ff124e8284d7df99af6c34cf40fb786da151c45405710ff3455d",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 8388608
+              }
+            ]
+          }
+        ]
+      },
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      },
+      "start_marker": true,
+      "stdout": "stdout.log",
+      "stderr": "stderr.log"
+    },
+    {
+      "name": "rotate",
+      "strategy": "rotate",
+      "on_error": "fatal",
+      "append": false,
+      "runner_rc": 0,
+      "shell_child_rc": 0,
+      "sim_exit": 0,
+      "sim_complete": true,
+      "result": {
+        "attempted": "50000",
+        "written": "50000",
+        "failed": "0",
+        "write_errors": "0",
+        "first_errno": "0",
+        "last_success": "49999",
+        "rotations": "12",
+        "final_pos": "217088",
+        "final_size": "217088",
+        "close_rc": "0"
+      },
+      "first_write_error": null,
+      "snapshots": [
+        {
+          "seq": 5000,
+          "child_pid": 29,
+          "before": {
+            "fd_pos": 231680,
+            "stat_size": 231680,
+            "disk": {
+              "total": 8388608,
+              "used": 1282048,
+              "free": 7106560
+            }
+          },
+          "early_inventory": {
+            "disk": {
+              "total": 8388608,
+              "used": 1282048,
+              "free": 7106560
+            },
+            "files": [
+              {
+                "name": "sim.log",
+                "size": 231680,
+                "allocated_bytes": 233472,
+                "record_matches": 905,
+                "first_seq": 4096,
+                "last_seq": 5000,
+                "first_record_offset": 0,
+                "last_record_offset": 231424,
+                "first_line": "EVENT seq=004096 phase=regression payload=.....................................................................................................................................................................................................................",
+                "last_line": "EVENT seq=005000 phase=regression payload=.....................................................................................................................................................................................................................",
+                "sha256": "4f62eaeb65a19fa94dbf7424f86e67554f45cb6c4c60dac888984c3df0db2a85",
+                "extents": [
+                  {
+                    "data_start": 0,
+                    "data_end": 231680
+                  }
+                ]
+              },
+              {
+                "name": "sim.log.1",
+                "size": 1048576,
+                "allocated_bytes": 1048576,
+                "record_matches": 4096,
+                "first_seq": 0,
+                "last_seq": 4095,
+                "first_record_offset": 0,
+                "last_record_offset": 1048320,
+                "first_line": "HEAD seq=000000 phase=regression payload=......................................................................................................................................................................................................................",
+                "last_line": "EVENT seq=004095 phase=regression payload=.....................................................................................................................................................................................................................",
+                "sha256": "42e36f90646a73779b99338b3dd0b2d02c594a948acb7a6192608b010712651d",
+                "extents": [
+                  {
+                    "data_start": 0,
+                    "data_end": 1048576
+                  }
+                ]
+              }
+            ]
+          },
+          "truncate_called": false
+        },
+        {
+          "seq": 24000,
+          "child_pid": 29,
+          "before": {
+            "fd_pos": 901376,
+            "stat_size": 901376,
+            "disk": {
+              "total": 8388608,
+              "used": 4050944,
+              "free": 4337664
+            }
+          },
+          "truncate_called": false
+        }
+      ],
+      "final": {
+        "disk": {
+          "total": 8388608,
+          "used": 3362816,
+          "free": 5025792
+        },
+        "files": [
+          {
+            "name": "sim.log",
+            "size": 217088,
+            "allocated_bytes": 217088,
+            "record_matches": 848,
+            "first_seq": 49152,
+            "last_seq": 49999,
+            "first_record_offset": 0,
+            "last_record_offset": 216832,
+            "first_line": "EVENT seq=049152 phase=regression payload=.....................................................................................................................................................................................................................",
+            "last_line": "ASSERT seq=049999 phase=regression payload=....................................................................................................................................................................................................................",
+            "sha256": "8f3aa1ec71ab85cbde6054cb7dc5c7727f7a6494f49b2616716b0d825bf641bd",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 217088
+              }
+            ]
+          },
+          {
+            "name": "sim.log.1",
+            "size": 1048576,
+            "allocated_bytes": 1048576,
+            "record_matches": 4096,
+            "first_seq": 45056,
+            "last_seq": 49151,
+            "first_record_offset": 0,
+            "last_record_offset": 1048320,
+            "first_line": "EVENT seq=045056 phase=regression payload=.....................................................................................................................................................................................................................",
+            "last_line": "EVENT seq=049151 phase=regression payload=.....................................................................................................................................................................................................................",
+            "sha256": "a31a87302bd3f24e0e81b7a7716bd3b60ae8141402c28f50c2bbf46e8b965cfc",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 1048576
+              }
+            ]
+          },
+          {
+            "name": "sim.log.2",
+            "size": 1048576,
+            "allocated_bytes": 1048576,
+            "record_matches": 4096,
+            "first_seq": 40960,
+            "last_seq": 45055,
+            "first_record_offset": 0,
+            "last_record_offset": 1048320,
+            "first_line": "EVENT seq=040960 phase=regression payload=.....................................................................................................................................................................................................................",
+            "last_line": "EVENT seq=045055 phase=regression payload=.....................................................................................................................................................................................................................",
+            "sha256": "a46f3dc7917f5a7fd079e8c55377af792202055aa4870450c0763a57b90abc09",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 1048576
+              }
+            ]
+          },
+          {
+            "name": "sim.log.3",
+            "size": 1048576,
+            "allocated_bytes": 1048576,
+            "record_matches": 4096,
+            "first_seq": 36864,
+            "last_seq": 40959,
+            "first_record_offset": 0,
+            "last_record_offset": 1048320,
+            "first_line": "EVENT seq=036864 phase=regression payload=.....................................................................................................................................................................................................................",
+            "last_line": "EVENT seq=040959 phase=regression payload=.....................................................................................................................................................................................................................",
+            "sha256": "1e41c5c63dcd7c57b0fe2b4a0ccc48294ef184ce8cc44d51cdbdfb7e5d9a7679",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 1048576
+              }
+            ]
+          }
+        ]
+      },
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      },
+      "start_marker": true,
+      "stdout": "stdout.log",
+      "stderr": "stderr.log"
+    },
+    {
+      "name": "truncate-append",
+      "strategy": "truncate",
+      "on_error": "fatal",
+      "append": true,
+      "runner_rc": 0,
+      "shell_child_rc": 0,
+      "sim_exit": 0,
+      "sim_complete": true,
+      "result": {
+        "attempted": "50000",
+        "written": "50000",
+        "failed": "0",
+        "write_errors": "0",
+        "first_errno": "0",
+        "last_success": "49999",
+        "rotations": "0",
+        "final_pos": "6655744",
+        "final_size": "6655744",
+        "close_rc": "0"
+      },
+      "first_write_error": null,
+      "snapshots": [
+        {
+          "seq": 5000,
+          "child_pid": 31,
+          "before": {
+            "fd_pos": 1280256,
+            "stat_size": 1280256,
+            "disk": {
+              "total": 8388608,
+              "used": 1282048,
+              "free": 7106560
+            }
+          },
+          "truncate_called": false
+        },
+        {
+          "seq": 24000,
+          "child_pid": 31,
+          "before": {
+            "fd_pos": 6144256,
+            "stat_size": 6144256,
+            "disk": {
+              "total": 8388608,
+              "used": 6148096,
+              "free": 2240512
+            }
+          },
+          "truncate_called": true,
+          "after_truncate": {
+            "fd_pos": 6144256,
+            "stat_size": 0,
+            "disk": {
+              "total": 8388608,
+              "used": 0,
+              "free": 8388608
+            }
+          }
+        }
+      ],
+      "final": {
+        "disk": {
+          "total": 8388608,
+          "used": 6656000,
+          "free": 1732608
+        },
+        "files": [
+          {
+            "name": "sim.log",
+            "size": 6655744,
+            "allocated_bytes": 6656000,
+            "record_matches": 25999,
+            "first_seq": 24001,
+            "last_seq": 49999,
+            "first_record_offset": 0,
+            "last_record_offset": 6655488,
+            "first_line": "EVENT seq=024001 phase=regression payload=.....................................................................................................................................................................................................................",
+            "last_line": "ASSERT seq=049999 phase=regression payload=....................................................................................................................................................................................................................",
+            "sha256": "d9331e10ece46642ffa3f7f1be5a5a4201a0f1dd8a52ae109cac3f20f3d26a45",
+            "extents": [
+              {
+                "data_start": 0,
+                "data_end": 6655744
+              }
+            ]
+          }
+        ]
+      },
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      },
+      "start_marker": true,
+      "stdout": "stdout.log",
+      "stderr": "stderr.log"
+    },
+    {
+      "name": "truncate-offset",
+      "strategy": "truncate",
+      "on_error": "fatal",
+      "append": false,
+      "runner_rc": 0,
+      "shell_child_rc": 0,
+      "sim_exit": 0,
+      "sim_complete": true,
+      "result": {
+        "attempted": "50000",
+        "written": "50000",
+        "failed": "0",
+        "write_errors": "0",
+        "first_errno": "0",
+        "last_success": "49999",
+        "rotations": "0",
+        "final_pos": "12800000",
+        "final_size": "12800000",
+        "close_rc": "0"
+      },
+      "first_write_error": null,
+      "snapshots": [
+        {
+          "seq": 5000,
+          "child_pid": 33,
+          "before": {
+            "fd_pos": 1280256,
+            "stat_size": 1280256,
+            "disk": {
+              "total": 8388608,
+              "used": 1282048,
+              "free": 7106560
+            }
+          },
+          "truncate_called": false
+        },
+        {
+          "seq": 24000,
+          "child_pid": 33,
+          "before": {
+            "fd_pos": 6144256,
+            "stat_size": 6144256,
+            "disk": {
+              "total": 8388608,
+              "used": 6148096,
+              "free": 2240512
+            }
+          },
+          "truncate_called": true,
+          "after_truncate": {
+            "fd_pos": 6144256,
+            "stat_size": 0,
+            "disk": {
+              "total": 8388608,
+              "used": 0,
+              "free": 8388608
+            }
+          }
+        }
+      ],
+      "final": {
+        "disk": {
+          "total": 8388608,
+          "used": 6656000,
+          "free": 1732608
+        },
+        "files": [
+          {
+            "name": "sim.log",
+            "size": 12800000,
+            "allocated_bytes": 6656000,
+            "record_matches": 25999,
+            "first_seq": 24001,
+            "last_seq": 49999,
+            "first_record_offset": 6144256,
+            "last_record_offset": 12799744,
+            "first_line": "EVENT seq=024001 phase=regression payload=.....................................................................................................................................................................................................................",
+            "last_line": "ASSERT seq=049999 phase=regression payload=....................................................................................................................................................................................................................",
+            "sha256": "1ec2727588b90aed814568564a2d2a93c1a92cf9fabd262033c99dbb0e328b5a",
+            "extents": [
+              {
+                "data_start": 6144000,
+                "data_end": 12800000
+              }
+            ]
+          }
+        ]
+      },
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      },
+      "start_marker": true,
+      "stdout": "stdout.log",
+      "stderr": "stderr.log"
+    },
+    {
+      "name": "redirect-open",
+      "filler_files_created": 31,
+      "create_failure": {
+        "errno": 28,
+        "strerror": "No space left on device"
+      },
+      "shell_rc": 1,
+      "sim_started": false,
+      "stderr": "bash: line 1: /log/redirect-new.out: No space left on device",
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      }
+    },
+    {
+      "name": "redirect-write",
+      "fill_failure": {
+        "errno": 28,
+        "strerror": "No space left on device",
+        "last_chunk_bytes": 1
+      },
+      "shell_rc": 1,
+      "output_size": 0,
+      "stderr": "bash: line 1: printf: write error: No space left on device",
+      "disk_before_cleanup": {
+        "total": 8388608,
+        "used": 8388608,
+        "free": 0
+      },
+      "post_cleanup_disk": {
+        "total": 8388608,
+        "used": 0,
+        "free": 8388608
+      }
+    }
+  ]
+}

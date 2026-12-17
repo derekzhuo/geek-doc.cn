@@ -1,0 +1,12 @@
+FS total=8388608 fstype=tmpfs options=rw,nosuid,nodev,noexec,relatime,size=8192k,nr_inodes=32
+CASE                 runner shell sim written failed errno size      last_seq
+none-fatal               43    43  43   32768      1    28   8388608    32767
+none-ignore               0     0   0   32768  17232    28   8388608    32767
+rotate                    0     0   0   50000      0     0    217088    49999
+truncate-append           0     0   0   50000      0     0   6655744    49999
+truncate-offset           0     0   0   50000      0     0  12800000    49999
+ROTATE early .1 first=0 current first=4096; final files=4 total=3362816
+truncate-append pre_size=6144256 post_truncate_pos=6144256 final_size=6655744 allocated=6656000 first_data={'data_start': 0, 'data_end': 6655744}
+truncate-offset pre_size=6144256 post_truncate_pos=6144256 final_size=12800000 allocated=6656000 first_data={'data_start': 6144000, 'data_end': 12800000}
+REDIRECT open shell_rc=1 sim_started=False files=31; write shell_rc=1 output_bytes=0
+VERIFY ALL-OK checks=57 scenarios=7
