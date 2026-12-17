@@ -4,6 +4,10 @@ cd "$(dirname "$0")"
 mkdir -p build results
 
 {
+    g++ --version | sed -n '1p'
+    iverilog -V 2>&1 | sed -n '1p'
+    python3 --version
+
     printf '== build C++ models with UBSan ==\n'
     g++ -std=c++17 -O0 -g -fsanitize=shift -fno-omit-frame-pointer \
         ref_model.cpp -o build/ref_model
