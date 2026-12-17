@@ -32,7 +32,6 @@ module tb_piso_stream #(
 
     logic previous_stall = 0;
     logic previous_bit = 0;
-    logic previous_valid = 0;
     logic in_fire = 0;
 
     logic [31:0] rng_state;
@@ -112,12 +111,10 @@ module tb_piso_stream #(
             if (out_valid && !out_ready) begin
                 previous_stall = 1;
                 previous_bit = out_bit;
-                previous_valid = out_valid;
                 stall_cycles++;
             end else begin
                 previous_stall = 0;
                 previous_bit = out_bit;
-                previous_valid = out_valid;
             end
 
             if (in_fire && out_valid && out_ready && exp_head == exp_tail - 1)
