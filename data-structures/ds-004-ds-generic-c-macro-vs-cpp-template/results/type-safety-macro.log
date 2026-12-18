@@ -1,0 +1,14 @@
+src/type_safety_macro.c: In function 'push_non_integer_pointer':
+src/type_safety_macro.c:5:33: error: passing argument 2 of 'u64_stack_push' makes integer from pointer without a cast [-Werror=int-conversion]
+    5 |     (void)u64_stack_push(stack, value);
+      |                                 ^~~~~
+      |                                 |
+      |                                 const char *
+In file included from src/type_safety_macro.c:1:
+src/macro_stack.h:20:50: note: expected 'uint64_t' {aka 'long unsigned int'} but argument is of type 'const char *'
+   20 |     int prefix##_stack_push(prefix##_stack *s, T value);                     \
+      |                                                  ^
+src/macro_stack.h:24:1: note: in expansion of macro 'MACRO_STACK_DECLARE'
+   24 | MACRO_STACK_DECLARE(u64, uint64_t)
+      | ^~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors

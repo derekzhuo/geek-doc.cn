@@ -1,0 +1,10 @@
+src/type_safety_template.cpp: In function 'void push_non_integer_pointer(TemplateStack<long unsigned int>&)':
+src/type_safety_template.cpp:5:22: error: invalid conversion from 'const char*' to 'long unsigned int' [-fpermissive]
+    5 |     (void)stack.push(value);
+      |                      ^~~~~
+      |                      |
+      |                      const char*
+In file included from src/type_safety_template.cpp:1:
+src/template_stack.hpp:15:23: note:   initializing argument 1 of 'int TemplateStack<T>::push(const T&) [with T = long unsigned int]'
+   15 |     int push(const T &value);
+      |              ~~~~~~~~~^~~~~

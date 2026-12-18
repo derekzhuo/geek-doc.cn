@@ -1,0 +1,323 @@
+COMMAND bash scripts/run-all.sh
+EXPERIMENT ds-generic-c-macro-vs-cpp-template
+START_UTC 2026-12-18T12:08:36Z
+SYSTEM Ubuntu 24.04
+KERNEL 6.5.11-linuxkit
+ARCH x86_64
+COMPILER_C gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+COMPILER_CXX g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+MAKE GNU Make 4.3
+CPU_VISIBLE 12
+LOAD_BEFORE 1.08 1.42 1.46 2/610 26
+CGROUP_CPU_MAX max 100000
+CGROUP_MEMORY_MAX max
+PERF_STATUS unavailable reason=perf_not_installed
+rm -rf build
+mkdir -p build/single
+mkdir -p build/multi
+mkdir -p build/lto-single
+mkdir -p build/lto-multi
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_TYPE_COUNT=3 -c src/macro_stack.c -o build/multi/macro_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic  -c src/void_stack.c -o build/multi/void_stack.o
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_TYPE_COUNT=3 -c src/template_stack.cpp -o build/multi/template_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_TYPE_COUNT=1 -c src/macro_stack.c -o build/lto-single/macro_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic -flto -c src/void_stack.c -o build/lto-single/void_stack.o
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_TYPE_COUNT=1 -c src/template_stack.cpp -o build/lto-single/template_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_TYPE_COUNT=3 -c src/macro_stack.c -o build/lto-multi/macro_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic -flto -c src/void_stack.c -o build/lto-multi/void_stack.o
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_TYPE_COUNT=3 -c src/template_stack.cpp -o build/lto-multi/template_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_TYPE_COUNT=1 -c src/macro_stack.c -o build/single/macro_stack.o
+cc -O2 -std=c17 -Wall -Wextra -Werror -Wpedantic  -c src/void_stack.c -o build/single/void_stack.o
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_TYPE_COUNT=1 -c src/template_stack.cpp -o build/single/template_stack.o
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=3 src/benchmark.cpp src/adapters.hpp build/multi/macro_stack.o -o build/multi/bench-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/multi/macro_stack.o -o build/multi/test-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=3 src/benchmark.cpp src/adapters.hpp build/multi/void_stack.o -o build/multi/bench-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/multi/void_stack.o -o build/multi/test-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=3 src/benchmark.cpp src/adapters.hpp build/multi/template_stack.o -o build/multi/bench-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/multi/template_stack.o -o build/multi/test-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=1 src/benchmark.cpp src/adapters.hpp build/lto-single/macro_stack.o -o build/lto-single/bench-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=1 src/test_main.cpp src/adapters.hpp build/lto-single/macro_stack.o -o build/lto-single/test-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=1 src/benchmark.cpp src/adapters.hpp build/lto-single/void_stack.o -o build/lto-single/bench-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=1 src/test_main.cpp src/adapters.hpp build/lto-single/void_stack.o -o build/lto-single/test-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=1 src/benchmark.cpp src/adapters.hpp build/lto-single/template_stack.o -o build/lto-single/bench-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=1 src/test_main.cpp src/adapters.hpp build/lto-single/template_stack.o -o build/lto-single/test-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=3 src/benchmark.cpp src/adapters.hpp build/lto-multi/macro_stack.o -o build/lto-multi/bench-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/lto-multi/macro_stack.o -o build/lto-multi/test-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=3 src/benchmark.cpp src/adapters.hpp build/lto-multi/void_stack.o -o build/lto-multi/bench-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/lto-multi/void_stack.o -o build/lto-multi/test-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=3 src/benchmark.cpp src/adapters.hpp build/lto-multi/template_stack.o -o build/lto-multi/bench-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic -flto -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/lto-multi/template_stack.o -o build/lto-multi/test-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=1 src/benchmark.cpp src/adapters.hpp build/single/macro_stack.o -o build/single/bench-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=1 src/test_main.cpp src/adapters.hpp build/single/macro_stack.o -o build/single/test-macro
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=1 src/benchmark.cpp src/adapters.hpp build/single/void_stack.o -o build/single/bench-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=1 src/test_main.cpp src/adapters.hpp build/single/void_stack.o -o build/single/test-void
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=1 src/benchmark.cpp src/adapters.hpp build/single/template_stack.o -o build/single/bench-template
+g++ -O2 -std=c++17 -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=1 src/test_main.cpp src/adapters.hpp build/single/template_stack.o -o build/single/test-template
+TEST_BEGIN scenario=single impl=macro
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=single impl=void
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=single impl=template
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=multi impl=macro
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=multi impl=void
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=multi impl=template
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=lto-single impl=macro
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=lto-single impl=void
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=lto-single impl=template
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=lto-multi impl=macro
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=lto-multi impl=void
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TEST_BEGIN scenario=lto-multi impl=template
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+TYPE_SAFETY impl=macro expected=rejected actual=rejected
+TYPE_SAFETY impl=template expected=rejected actual=rejected
+TYPE_SAFETY impl=void expected=accepted actual=accepted
+SIZE kind=object scenario=single impl=macro file_bytes=2088 text_base_bytes=313 text_bytes=313 symbol_text_bytes=275 symbols=5
+SIZE kind=executable scenario=single impl=macro file_bytes=32912 stripped_file_bytes=26928 text_base_bytes=10393 text_bytes=10393
+SIZE kind=object scenario=single impl=void file_bytes=2496 text_base_bytes=436 text_bytes=436 symbol_text_bytes=371 symbols=8
+SIZE kind=executable scenario=single impl=void file_bytes=33104 stripped_file_bytes=26928 text_base_bytes=10580 text_bytes=10580
+SIZE kind=object scenario=single impl=template file_bytes=5152 text_base_bytes=0 text_bytes=437 symbol_text_bytes=437 symbols=6
+SIZE kind=executable scenario=single impl=template file_bytes=33240 stripped_file_bytes=26936 text_base_bytes=10595 text_bytes=10595
+SIZE kind=object scenario=multi impl=macro file_bytes=3808 text_base_bytes=1017 text_bytes=1017 symbol_text_bytes=882 symbols=15
+SIZE kind=executable scenario=multi impl=macro file_bytes=37400 stripped_file_bytes=31024 text_base_bytes=11097 text_bytes=11097
+SIZE kind=object scenario=multi impl=void file_bytes=2496 text_base_bytes=436 text_bytes=436 symbol_text_bytes=371 symbols=8
+SIZE kind=executable scenario=multi impl=void file_bytes=33104 stripped_file_bytes=26928 text_base_bytes=10580 text_bytes=10580
+SIZE kind=object scenario=multi impl=template file_bytes=11400 text_base_bytes=0 text_bytes=1370 symbol_text_bytes=1370 symbols=18
+SIZE kind=executable scenario=multi impl=template file_bytes=38040 stripped_file_bytes=31032 text_base_bytes=11651 text_bytes=11651
+BENCH_BEGIN scenario=single impl=macro block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=1 elapsed_ns=8888909 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=1 rounds=7 ops=1000000 min_ns_per_op=7.393 median_ns_per_op=7.965 max_ns_per_op=9.654 mean_ns_per_op=8.216 cv_percent=10.502 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=void block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=1 elapsed_ns=8923111 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=1 rounds=7 ops=1000000 min_ns_per_op=7.909 median_ns_per_op=8.505 max_ns_per_op=10.884 mean_ns_per_op=8.947 cv_percent=11.916 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=template block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=1 elapsed_ns=8383535 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=1 rounds=7 ops=1000000 min_ns_per_op=7.036 median_ns_per_op=8.662 max_ns_per_op=9.286 mean_ns_per_op=8.256 cv_percent=11.582 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=macro block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=3 elapsed_ns=7618829 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=3 rounds=7 ops=1000000 min_ns_per_op=7.019 median_ns_per_op=7.614 max_ns_per_op=9.262 mean_ns_per_op=7.911 cv_percent=11.186 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=void block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=3 elapsed_ns=9306137 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=3 rounds=7 ops=1000000 min_ns_per_op=7.888 median_ns_per_op=8.449 max_ns_per_op=10.492 mean_ns_per_op=8.867 cv_percent=12.363 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=template block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=3 elapsed_ns=7005195 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=3 rounds=7 ops=1000000 min_ns_per_op=7.109 median_ns_per_op=9.485 max_ns_per_op=13.274 mean_ns_per_op=9.541 cv_percent=20.988 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=macro block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=1 elapsed_ns=6203660 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=1 rounds=7 ops=1000000 min_ns_per_op=5.300 median_ns_per_op=5.963 max_ns_per_op=6.632 mean_ns_per_op=5.901 cv_percent=8.475 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=void block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=1 elapsed_ns=10419902 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=1 rounds=7 ops=1000000 min_ns_per_op=8.484 median_ns_per_op=9.169 max_ns_per_op=10.798 mean_ns_per_op=9.241 cv_percent=9.270 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=template block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=1 elapsed_ns=7278043 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=1 rounds=7 ops=1000000 min_ns_per_op=6.114 median_ns_per_op=6.538 max_ns_per_op=8.145 mean_ns_per_op=6.903 cv_percent=10.722 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=macro block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=3 elapsed_ns=7101427 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=3 rounds=7 ops=1000000 min_ns_per_op=6.058 median_ns_per_op=6.460 max_ns_per_op=7.188 mean_ns_per_op=6.575 cv_percent=6.820 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=void block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=3 elapsed_ns=8455669 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=3 rounds=7 ops=1000000 min_ns_per_op=8.131 median_ns_per_op=8.618 max_ns_per_op=9.086 mean_ns_per_op=8.626 cv_percent=4.364 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=template block=1 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=3 elapsed_ns=6103338 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=3 rounds=7 ops=1000000 min_ns_per_op=6.001 median_ns_per_op=6.767 max_ns_per_op=7.686 mean_ns_per_op=6.800 cv_percent=8.984 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=void block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=3 elapsed_ns=9932915 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=3 rounds=7 ops=1000000 min_ns_per_op=7.533 median_ns_per_op=9.118 max_ns_per_op=10.117 mean_ns_per_op=9.001 cv_percent=10.283 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=template block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=3 elapsed_ns=7657939 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=3 rounds=7 ops=1000000 min_ns_per_op=6.323 median_ns_per_op=7.234 max_ns_per_op=7.887 mean_ns_per_op=7.218 cv_percent=7.564 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=macro block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=3 elapsed_ns=7198831 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=3 rounds=7 ops=1000000 min_ns_per_op=5.482 median_ns_per_op=6.746 max_ns_per_op=7.245 mean_ns_per_op=6.426 cv_percent=11.117 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=void block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=1 elapsed_ns=7925723 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=1 rounds=7 ops=1000000 min_ns_per_op=8.217 median_ns_per_op=9.399 max_ns_per_op=9.888 mean_ns_per_op=9.204 cv_percent=7.178 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=template block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=1 elapsed_ns=7036852 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=1 rounds=7 ops=1000000 min_ns_per_op=6.083 median_ns_per_op=6.564 max_ns_per_op=8.378 mean_ns_per_op=6.985 cv_percent=14.154 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=macro block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=1 elapsed_ns=6435871 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=1 rounds=7 ops=1000000 min_ns_per_op=5.438 median_ns_per_op=6.302 max_ns_per_op=6.770 mean_ns_per_op=6.218 cv_percent=6.897 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=void block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=3 elapsed_ns=9943250 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=3 rounds=7 ops=1000000 min_ns_per_op=8.068 median_ns_per_op=8.877 max_ns_per_op=9.966 mean_ns_per_op=8.976 cv_percent=7.542 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=template block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=3 elapsed_ns=8597717 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=3 rounds=7 ops=1000000 min_ns_per_op=6.952 median_ns_per_op=8.208 max_ns_per_op=9.115 mean_ns_per_op=8.294 cv_percent=8.720 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=macro block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=3 elapsed_ns=9927948 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=3 rounds=7 ops=1000000 min_ns_per_op=7.407 median_ns_per_op=8.405 max_ns_per_op=9.623 mean_ns_per_op=8.335 cv_percent=9.220 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=void block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=1 elapsed_ns=9024680 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=1 rounds=7 ops=1000000 min_ns_per_op=8.986 median_ns_per_op=9.610 max_ns_per_op=10.806 mean_ns_per_op=9.743 cv_percent=7.534 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=template block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=1 elapsed_ns=9732041 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=1 rounds=7 ops=1000000 min_ns_per_op=7.282 median_ns_per_op=8.422 max_ns_per_op=9.844 mean_ns_per_op=8.579 cv_percent=9.434 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=macro block=2 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=1 elapsed_ns=9205323 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=1 rounds=7 ops=1000000 min_ns_per_op=7.420 median_ns_per_op=8.156 max_ns_per_op=8.568 mean_ns_per_op=8.086 cv_percent=5.542 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=template block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=1 elapsed_ns=9331997 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=1 rounds=7 ops=1000000 min_ns_per_op=7.631 median_ns_per_op=8.646 max_ns_per_op=9.431 mean_ns_per_op=8.578 cv_percent=7.387 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=macro block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=1 elapsed_ns=7432879 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=1 rounds=7 ops=1000000 min_ns_per_op=7.105 median_ns_per_op=8.323 max_ns_per_op=9.308 mean_ns_per_op=8.459 cv_percent=9.894 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=single impl=void block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=1 elapsed_ns=10580627 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=1 rounds=7 ops=1000000 min_ns_per_op=8.116 median_ns_per_op=9.470 max_ns_per_op=9.945 mean_ns_per_op=9.232 cv_percent=6.644 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=template block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=3 elapsed_ns=8996832 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=3 rounds=7 ops=1000000 min_ns_per_op=6.982 median_ns_per_op=7.575 max_ns_per_op=9.050 mean_ns_per_op=7.755 cv_percent=9.153 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=macro block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=3 elapsed_ns=8074355 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=3 rounds=7 ops=1000000 min_ns_per_op=7.478 median_ns_per_op=8.456 max_ns_per_op=10.073 mean_ns_per_op=8.729 cv_percent=11.697 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=multi impl=void block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=3 elapsed_ns=10466427 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=3 rounds=7 ops=1000000 min_ns_per_op=8.791 median_ns_per_op=9.826 max_ns_per_op=10.972 mean_ns_per_op=9.924 cv_percent=7.649 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=template block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=1 elapsed_ns=7447358 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=1 rounds=7 ops=1000000 min_ns_per_op=6.750 median_ns_per_op=7.728 max_ns_per_op=8.525 mean_ns_per_op=7.696 cv_percent=7.800 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=macro block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=1 elapsed_ns=6959320 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=1 rounds=7 ops=1000000 min_ns_per_op=5.486 median_ns_per_op=6.114 max_ns_per_op=6.581 mean_ns_per_op=6.126 cv_percent=7.434 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-single impl=void block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=1 elapsed_ns=10127342 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=1 rounds=7 ops=1000000 min_ns_per_op=7.899 median_ns_per_op=9.038 max_ns_per_op=9.685 mean_ns_per_op=8.801 cv_percent=8.219 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=template block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=cpp_template types=3 elapsed_ns=7685091 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=cpp_template types=3 rounds=7 ops=1000000 min_ns_per_op=6.672 median_ns_per_op=7.747 max_ns_per_op=10.372 mean_ns_per_op=7.868 cv_percent=15.548 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=macro block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=macro types=3 elapsed_ns=11474710 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=macro types=3 rounds=7 ops=1000000 min_ns_per_op=6.067 median_ns_per_op=6.748 max_ns_per_op=7.611 mean_ns_per_op=6.778 cv_percent=6.806 checksum=6724615775e08e6c depth=1696
+BENCH_BEGIN scenario=lto-multi impl=void block=3 rounds=7 ops=1000000
+CLOCK_RESOLUTION_NS=1
+WARMUP impl=void_callback types=3 elapsed_ns=8316438 checksum=6724615775e08e6c depth=1696
+SUMMARY impl=void_callback types=3 rounds=7 ops=1000000 min_ns_per_op=8.888 median_ns_per_op=9.408 max_ns_per_op=10.365 mean_ns_per_op=9.560 cv_percent=5.295 checksum=6724615775e08e6c depth=1696
+PAIRED scenario=lto-multi impl=void blocks=3 median_ratio=1.352 min_ratio=1.334 max_ratio=1.394
+PAIRED scenario=lto-multi impl=template blocks=3 median_ratio=1.072 min_ratio=1.048 max_ratio=1.148
+PAIRED scenario=lto-single impl=void blocks=3 median_ratio=1.492 min_ratio=1.478 max_ratio=1.538
+PAIRED scenario=lto-single impl=template blocks=3 median_ratio=1.096 min_ratio=1.042 max_ratio=1.264
+PAIRED scenario=multi impl=void blocks=3 median_ratio=1.110 min_ratio=1.056 max_ratio=1.162
+PAIRED scenario=multi impl=template blocks=3 median_ratio=0.977 min_ratio=0.896 max_ratio=1.246
+PAIRED scenario=single impl=void blocks=3 median_ratio=1.138 min_ratio=1.068 max_ratio=1.178
+PAIRED scenario=single impl=template blocks=3 median_ratio=1.039 min_ratio=1.033 max_ratio=1.088
+RESULT scenario=lto-multi impl=macro rounds=21 min=5.482 median=6.746 max=7.611 cv_percent=8.296 ratio_to_macro=1.000
+RESULT scenario=lto-multi impl=template rounds=21 min=6.001 median=7.177 max=10.372 cv_percent=12.662 ratio_to_macro=1.064
+RESULT scenario=lto-multi impl=void rounds=21 min=7.533 median=9.086 max=10.365 cv_percent=8.042 ratio_to_macro=1.347
+RESULT scenario=lto-single impl=macro rounds=21 min=5.300 median=6.114 max=6.770 cv_percent=7.554 ratio_to_macro=1.000
+RESULT scenario=lto-single impl=template rounds=21 min=6.083 median=7.238 max=8.525 cv_percent=11.619 ratio_to_macro=1.184
+RESULT scenario=lto-single impl=void rounds=21 min=7.899 median=9.146 max=10.798 cv_percent=8.164 ratio_to_macro=1.496
+RESULT scenario=multi impl=macro rounds=21 min=7.019 median=8.196 max=10.073 cv_percent=11.022 ratio_to_macro=1.000
+RESULT scenario=multi impl=template rounds=21 min=6.952 median=8.208 max=13.274 cv_percent=16.985 ratio_to_macro=1.001
+RESULT scenario=multi impl=void rounds=21 min=7.888 median=8.911 max=10.972 cv_percent=10.292 ratio_to_macro=1.087
+RESULT scenario=single impl=macro rounds=21 min=7.105 median=8.276 max=9.654 cv_percent=8.727 ratio_to_macro=1.000
+RESULT scenario=single impl=template rounds=21 min=7.036 median=8.646 max=9.844 cv_percent=9.261 ratio_to_macro=1.045
+RESULT scenario=single impl=void rounds=21 min=7.909 median=9.219 max=10.884 cv_percent=9.175 ratio_to_macro=1.114
+d093d795e41a0a97148aa7e11cfa4038421522f63f75ab25fbe4f189e0360381  results/block-summary.csv
+c6fddf0aa3b6cc50a36726ac38b1207b7c5492d2a2753d7323e592c0678964ec  results/paired-ratios.csv
+f49d9afbee3af050b2b37baa395cae7725092e3f0d6ab91dae8dddcfbd3866a0  results/raw/lto-multi-macro-1.csv
+2482a7f10b47dadd4d182fa80c2456bd1ec959246dcddc01e387b123c5e093b3  results/raw/lto-multi-macro-2.csv
+737c95cc5926b8c6c59b2648e8cbb3b5038628c640d5209f79d2fcd28e3634bb  results/raw/lto-multi-macro-3.csv
+919c02bc488c642f7e1397c43f8ff3b100d0cd1e0651565ee8709b79162e8f76  results/raw/lto-multi-template-1.csv
+df1ced5f15fb55c694e4d29d92454799de45791589e224778ad2967800f0c4de  results/raw/lto-multi-template-2.csv
+443c4a9d0d6640cd22be8f2e2d21602c9f5240922a9d71e8a8cd3a6c36048cef  results/raw/lto-multi-template-3.csv
+70f55f5a481462856921ee397bebefbec190236b8d99c83aebe789fa608f4d45  results/raw/lto-multi-void-1.csv
+5700fae8a505a51af445b111d290f9ac4eb0976b89034df8145b80135767dc7e  results/raw/lto-multi-void-2.csv
+a38a8dbf5868a443803c73021c5e6273ceda0916ff13b947940d2c5fa61a019f  results/raw/lto-multi-void-3.csv
+ed4c152bb0342ff45c80ed3a4a0ca14723acab55d5c4fb05c73da0c02e025b13  results/raw/lto-single-macro-1.csv
+a467ae5e9a82d792de1e8a5ed70eada4c2894a3c5319dfe85e0b23c9e93f6cfd  results/raw/lto-single-macro-2.csv
+d4db33cc9c4747ed2a6f300e26d646fe664cfe1c30fdaf4bff4a5b8eec047a74  results/raw/lto-single-macro-3.csv
+1ada3cf579e15205c494e8b8cb0ead3f1d70c8cc498611054730e6e7dba10c60  results/raw/lto-single-template-1.csv
+cea09f5b289a9909d1b125401c2759efeaacf8665d20812db2ac78bfd11cc821  results/raw/lto-single-template-2.csv
+7213994ba137bb440e29e7aec188e2726bcf1c50d28517b08207dc81b4485b88  results/raw/lto-single-template-3.csv
+d8ed4468a8030da07d59fb6ac429fea8ec2a919349b2248614312112b153fdb6  results/raw/lto-single-void-1.csv
+9b384d9555099eac5bfc5c61be9c7959e062279b01963a45acc918b9dcc5f26c  results/raw/lto-single-void-2.csv
+a7ab0756e863ed37be211f081dd94a3fc81e6e5660c0c1e2db89f79d6848ad85  results/raw/lto-single-void-3.csv
+0d3e014a0527b0a9def2da3cc6038572c50e8a994b8ed31d8bcfd8254a081c79  results/raw/multi-macro-1.csv
+8c18b9abbb50f1c3fd3fd70f3f67f78d895bfe5e0d0edb0f34842685cd432f8c  results/raw/multi-macro-2.csv
+73c30c0e084af1ec3f804c074d09e6e8ea1aeca533d58992d0b4d0e8e0c657bd  results/raw/multi-macro-3.csv
+3bab7c6d9df038fd8d34aaee7ad46bae9ba9cbc1ab871ade5169e2cd2d1a14b6  results/raw/multi-template-1.csv
+0fe251d8b6267176c81dbfcb6fffb71f7cb35b0035b7d1e4065ee362ee1d7504  results/raw/multi-template-2.csv
+6f46eadd4fc919199cc00570e7bd86193b31ca7e297b04108e0db1f1397316cc  results/raw/multi-template-3.csv
+6a478a2cbec18bfa02b4847833906893794ec90b54cf46d05dcb5f7705deba98  results/raw/multi-void-1.csv
+e65b647f637507a967351ae8bc0c22a58497a9da20b73da93b7f13b363547170  results/raw/multi-void-2.csv
+e99c08cbf8eb8f438f52df0fb24beb5dc5354ddd1dc9bfa12ccce8d95a61c6cc  results/raw/multi-void-3.csv
+559be4f79e1f7d1649c3898204b6942de03079e32ab30d551cce65bb10337f9f  results/raw/single-macro-1.csv
+f720ad918c35b0c2a1470e9e4630a214e6f1a9151e8a6f75115afa0461bab05e  results/raw/single-macro-2.csv
+01c328573ac5a1298d4d16a8e6348aa8b2a2cef2de433ac531f3ef8fcb257056  results/raw/single-macro-3.csv
+0d3ec0c2562fee67fd939c238c6a16056e491bf35bc8ab7ce05b79b2c1ed9e96  results/raw/single-template-1.csv
+7bd56cc57923b8796eadd09110b07126327395b565fcb2d893eb54efd41a3e7a  results/raw/single-template-2.csv
+e45dc197d372c29cc81dbfec24496cac25019d6587c8ae5b33a1cf7c52bd4cf8  results/raw/single-template-3.csv
+8480b3550503a9161b57a3b9d4ecc9b2999b126a12ec8bf548c4ebbcf78213b8  results/raw/single-void-1.csv
+526f96558cf8c2c1bf34a72a4cb82f08ca44294f8cb93fc91cbc5d67a8489d56  results/raw/single-void-2.csv
+077c40149134996a5a7e621d7fc7f916d9f55f49da04a3b6e6bde9512dfe95cc  results/raw/single-void-3.csv
+ed7abd2c0e73f884e4de966c7140678c0202dbf7d08e009ee462c3858aed86e5  results/sizes.csv
+73fe8d3ea257bd04a1f399e2289da5973df0d43e85ae2e0af2e37c75dad54e92  results/summary.csv
+END_UTC 2026-12-18T12:08:59Z

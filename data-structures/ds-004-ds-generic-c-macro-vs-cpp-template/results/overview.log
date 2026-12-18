@@ -1,0 +1,46 @@
+$ bash scripts/run-all.sh
+START_UTC 2026-12-18T12:08:36Z
+SYSTEM Ubuntu 24.04
+KERNEL 6.5.11-linuxkit
+ARCH x86_64
+COMPILER_C gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+COMPILER_CXX g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+MAKE GNU Make 4.3
+CPU_VISIBLE 12
+LOAD_BEFORE 1.08 1.42 1.46 2/610 26
+CGROUP_CPU_MAX max 100000
+CGROUP_MEMORY_MAX max
+PERF_STATUS unavailable reason=perf_not_installed
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+PASS all correctness cases
+TYPE_SAFETY impl=macro expected=rejected actual=rejected
+TYPE_SAFETY impl=template expected=rejected actual=rejected
+TYPE_SAFETY impl=void expected=accepted actual=accepted
+SIZE kind=object scenario=single impl=macro file_bytes=2088 text_base_bytes=313 text_bytes=313 symbol_text_bytes=275 symbols=5
+SIZE kind=object scenario=single impl=void file_bytes=2496 text_base_bytes=436 text_bytes=436 symbol_text_bytes=371 symbols=8
+SIZE kind=object scenario=single impl=template file_bytes=5152 text_base_bytes=0 text_bytes=437 symbol_text_bytes=437 symbols=6
+SIZE kind=object scenario=multi impl=macro file_bytes=3808 text_base_bytes=1017 text_bytes=1017 symbol_text_bytes=882 symbols=15
+SIZE kind=object scenario=multi impl=void file_bytes=2496 text_base_bytes=436 text_bytes=436 symbol_text_bytes=371 symbols=8
+SIZE kind=object scenario=multi impl=template file_bytes=11400 text_base_bytes=0 text_bytes=1370 symbol_text_bytes=1370 symbols=18
+RESULT scenario=lto-multi impl=macro rounds=21 min=5.482 median=6.746 max=7.611 cv_percent=8.296 ratio_to_macro=1.000
+RESULT scenario=lto-multi impl=template rounds=21 min=6.001 median=7.177 max=10.372 cv_percent=12.662 ratio_to_macro=1.064
+RESULT scenario=lto-multi impl=void rounds=21 min=7.533 median=9.086 max=10.365 cv_percent=8.042 ratio_to_macro=1.347
+RESULT scenario=lto-single impl=macro rounds=21 min=5.300 median=6.114 max=6.770 cv_percent=7.554 ratio_to_macro=1.000
+RESULT scenario=lto-single impl=template rounds=21 min=6.083 median=7.238 max=8.525 cv_percent=11.619 ratio_to_macro=1.184
+RESULT scenario=lto-single impl=void rounds=21 min=7.899 median=9.146 max=10.798 cv_percent=8.164 ratio_to_macro=1.496
+RESULT scenario=multi impl=macro rounds=21 min=7.019 median=8.196 max=10.073 cv_percent=11.022 ratio_to_macro=1.000
+RESULT scenario=multi impl=template rounds=21 min=6.952 median=8.208 max=13.274 cv_percent=16.985 ratio_to_macro=1.001
+RESULT scenario=multi impl=void rounds=21 min=7.888 median=8.911 max=10.972 cv_percent=10.292 ratio_to_macro=1.087
+RESULT scenario=single impl=macro rounds=21 min=7.105 median=8.276 max=9.654 cv_percent=8.727 ratio_to_macro=1.000
+RESULT scenario=single impl=template rounds=21 min=7.036 median=8.646 max=9.844 cv_percent=9.261 ratio_to_macro=1.045
+RESULT scenario=single impl=void rounds=21 min=7.909 median=9.219 max=10.884 cv_percent=9.175 ratio_to_macro=1.114

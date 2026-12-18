@@ -1,0 +1,25 @@
+SANITIZE_BUILD impl=macro
+cc -std=c17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic  -DSTACK_TYPE_COUNT=3 -c src/macro_stack.c -o build/sanitize/macro_stack.o
+g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/sanitize/macro_stack.o -o build/sanitize/test-macro
+SANITIZE_RUN impl=macro
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+SANITIZE_BUILD impl=void
+cc -std=c17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic  -c src/void_stack.c -o build/sanitize/void_stack.o
+g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/sanitize/void_stack.o -o build/sanitize/test-void
+SANITIZE_RUN impl=void
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+SANITIZE_BUILD impl=template
+g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic  -DSTACK_TYPE_COUNT=3 -c src/template_stack.cpp -o build/sanitize/template_stack.o
+g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic  -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=3 src/test_main.cpp src/adapters.hpp build/sanitize/template_stack.o -o build/sanitize/test-template
+SANITIZE_RUN impl=template
+PASS type=u64 cases=empty,boundary,expand,randomized steps=20000
+PASS type=u32 cases=empty,boundary,expand,randomized steps=20000
+PASS type=big24 cases=empty,boundary,expand,randomized steps=20000
+PASS all correctness cases
+SANITIZE_ALL_PASS impls=macro,void,template types=3
