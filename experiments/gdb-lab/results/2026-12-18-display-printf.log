@@ -1,0 +1,401 @@
+$ bash scripts/run-display-printf.sh
+UTC_START=2026-12-18T12:35:14Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/display-printf/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/display-printf/display_printf src/display_printf.c
+SOURCE_LINES loop=32 after_loop=36 result=37
+     1	#include <stdio.h>
+     2	
+     3	static int total;
+     4	
+     5	static int accumulate(int value)
+     6	{
+     7	    int doubled = value * 2;
+     8	
+     9	    total += doubled;
+    10	    return doubled;
+    11	}
+    12	
+    13	static int record(int index)
+    14	{
+    15	    int saved = index + 5;
+    16	
+    17	    total += saved;
+    18	    return saved;
+    19	}
+    20	
+    21	int main(void)
+    22	{
+    23	    int counter;
+    24	    const char *name = "display-lab";
+    25	    double ratio = 1.5;
+    26	
+    27	    setbuf(stdout, NULL);
+    28	    for (counter = 1; counter <= 3; ++counter) {
+    29	        int iteration = counter * 10;
+    30	
+    31	        (void)accumulate(counter);
+    32	        printf("LOOP counter=%d iteration=%d total=%d\n",
+    33	               counter, iteration, total);
+    34	    }
+    35	
+    36	    (void)record(counter);
+    37	    printf("DISPLAY_RESULT counter=%d total=%d name=%s ratio=%.2f\n",
+    38	           counter, total, name, ratio);
+    39	    return counter == 4 && total == 21 ? 0 : 1;
+    40	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/display-printf/display_printf -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ display -ex help\ undisplay -ex help\ disable\ display -ex help\ enable\ display -ex help\ printf
++help display
+Print value of expression EXP each time the program stops.
+Usage: display[/FMT] EXP
+/FMT may be used before EXP as in the "print" command.
+/FMT "i" or "s" or including a size-letter is allowed,
+as in the "x" command, and then EXP is used to get the address to examine
+and examining is done as in the "x" command.
+
+With no argument, display all currently requested auto-display expressions.
+Use "undisplay" to cancel display requests previously made.
++help undisplay
+Cancel some expressions to be displayed when program stops.
+Usage: undisplay [NUM]...
+Arguments are the code numbers of the expressions to stop displaying.
+No argument means cancel all automatic-display expressions.
+"delete display" has the same effect as this command.
+Do "info display" to see current list of code numbers.
++help disable display
+Disable some expressions to be displayed when program stops.
+Usage: disable display [NUM]...
+Arguments are the code numbers of the expressions to stop displaying.
+No argument means disable all automatic-display expressions.
+Do "info display" to see current list of code numbers.
++help enable display
+Enable some expressions to be displayed when program stops.
+Usage: enable display [NUM]...
+Arguments are the code numbers of the expressions to resume displaying.
+No argument means enable all automatic-display expressions.
+Do "info display" to see current list of code numbers.
++help printf
+Formatted printing, like the C "printf" function.
+Usage: printf "format string", ARG1, ARG2, ARG3, ..., ARGN
+This supports most C printf format specifications, like %s, %d, etc.
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0
+ASSERT_OK help fixed=Print value of expression EXP each time the program stops.
+ASSERT_OK help fixed=Usage: display[/FMT] EXP
+ASSERT_OK help fixed=With no argument, display all currently requested auto-display expressions.
+ASSERT_OK help fixed=Usage: undisplay [NUM]...
+ASSERT_OK help fixed=No argument means cancel all automatic-display expressions.
+ASSERT_OK help fixed="delete display" has the same effect as this command.
+ASSERT_OK help fixed=Usage: disable display [NUM]...
+ASSERT_OK help fixed=No argument means disable all automatic-display expressions.
+ASSERT_OK help fixed=Usage: enable display [NUM]...
+ASSERT_OK help fixed=Formatted printing, like the C "printf" function.
+
+===== SCENARIO basic =====
+$ gdb -q -nx -batch /work/gdb-lab/build/display-printf/display_printf -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/display_printf.c:32 -ex run -ex display\ counter -ex display/x\ total -ex display\ counter\ +\ iteration -ex info\ display -ex print\ counter -ex printf\ \"MANUAL\ counter=%d\ total=%d\\n\"\,\ counter\,\ total -ex printf\ \"HISTORY\ first=%d\\n\"\,\ \$1 -ex continue -ex continue -ex continue
++break src/display_printf.c:32
+Breakpoint 1 at 0x1216: file src/display_printf.c, line 32.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++display counter
++display/x total
++display counter + iteration
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   y  counter
+2:   y  /x total
+3:   y  counter + iteration
++print counter
+$1 = 1
++printf "MANUAL counter=%d total=%d\n", counter, total
+MANUAL counter=1 total=2
++printf "HISTORY first=%d\n", $1
+HISTORY first=1
++continue
+LOOP counter=1 iteration=10 total=2
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
+1: counter = 2
+2: /x total = 0x6
+3: counter + iteration = 22
++continue
+LOOP counter=2 iteration=20 total=6
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
+1: counter = 3
+2: /x total = 0xc
+3: counter + iteration = 33
++continue
+LOOP counter=3 iteration=30 total=12
+DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+[Inferior 1 (process 80) exited normally]
+[gdb_exit=0]
+ASSERT_OK basic gdb_exit=0
+ASSERT_OK basic command=display counter occurrence=1 has_no_output
+ASSERT_OK basic command=display/x total occurrence=1 has_no_output
+ASSERT_OK basic command=info display occurrence=1 contains=1: +y +counter
+ASSERT_OK basic command=info display occurrence=1 contains=2: +y +/x total
+ASSERT_OK basic command=info display occurrence=1 contains=3: +y +counter \+ iteration
+ASSERT_OK basic fixed=$1 = 1
+ASSERT_OK basic fixed=MANUAL counter=1 total=2
+ASSERT_OK basic fixed=HISTORY first=1
+ASSERT_OK basic command=continue occurrence=1 contains=1: counter = 2
+ASSERT_OK basic command=continue occurrence=1 contains=2: /x total = 0x6
+ASSERT_OK basic command=continue occurrence=1 contains=3: counter \+ iteration = 22
+ASSERT_OK basic command=continue occurrence=2 contains=1: counter = 3
+ASSERT_OK basic command=continue occurrence=2 contains=2: /x total = 0xc
+ASSERT_OK basic command=continue occurrence=2 contains=3: counter \+ iteration = 33
+ASSERT_OK basic fixed=DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+ASSERT_OK basic contains=Inferior 1 .* exited normally
+ASSERT_OK basic count=2 text=1: counter = 
+
+===== SCENARIO manage =====
+$ gdb -q -nx -batch /work/gdb-lab/build/display-printf/display_printf -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/display_printf.c:32 -ex break\ src/display_printf.c:36 -ex run -ex display\ counter -ex display\ total -ex continue -ex disable\ display\ 1 -ex info\ display -ex continue -ex enable\ display\ 1 -ex info\ display -ex continue -ex undisplay\ 2 -ex info\ display -ex delete\ display\ 1 -ex info\ display -ex continue
++break src/display_printf.c:32
+Breakpoint 1 at 0x1216: file src/display_printf.c, line 32.
++break src/display_printf.c:36
+Breakpoint 2 at 0x1242: file src/display_printf.c, line 36.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++display counter
++display total
++continue
+LOOP counter=1 iteration=10 total=2
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
+1: counter = 2
+2: total = 6
++disable display 1
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   n  counter
+2:   y  total
++continue
+LOOP counter=2 iteration=20 total=6
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
+2: total = 12
++enable display 1
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   y  counter
+2:   y  total
++continue
+LOOP counter=3 iteration=30 total=12
+
+Breakpoint 2, main () at src/display_printf.c:36
+36	    (void)record(counter);
+1: counter = 4
+2: total = 12
++undisplay 2
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   y  counter
++delete display 1
++info display
+There are no auto-display expressions now.
++continue
+DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+[Inferior 1 (process 147) exited normally]
+[gdb_exit=0]
+ASSERT_OK manage gdb_exit=0
+ASSERT_OK manage command=info display occurrence=1 contains=1: +n +counter
+ASSERT_OK manage command=info display occurrence=1 contains=2: +y +total
+ASSERT_OK manage command=continue occurrence=2 contains=2: total = 12
+ASSERT_OK manage command=continue occurrence=2 absent=1: counter = 3
+ASSERT_OK manage command=info display occurrence=2 contains=1: +y +counter
+ASSERT_OK manage command=info display occurrence=2 contains=2: +y +total
+ASSERT_OK manage command=continue occurrence=3 contains=1: counter = 4
+ASSERT_OK manage command=continue occurrence=3 contains=2: total = 12
+ASSERT_OK manage command=info display occurrence=3 contains=1: +y +counter
+ASSERT_OK manage command=info display occurrence=3 absent=2: +[yn] +total
+ASSERT_OK manage command=info display occurrence=4 contains=There are no auto-display expressions now.
+ASSERT_OK manage fixed=There are no auto-display expressions now.
+ASSERT_OK manage fixed=DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+
+===== SCENARIO scope =====
+$ gdb -q -nx -batch /work/gdb-lab/build/display-printf/display_printf -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/display_printf.c:32 -ex run -ex display\ iteration -ex break\ accumulate -ex disable\ 1 -ex continue -ex info\ display -ex up -ex info\ display -ex frame\ 0 -ex finish -ex printf\ \"CALLER\ counter=%d\ iteration=%d\\n\"\,\ counter\,\ iteration
++break src/display_printf.c:32
+Breakpoint 1 at 0x1216: file src/display_printf.c, line 32.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++display iteration
++break accumulate
+Breakpoint 2 at 0x555555555174: file src/display_printf.c, line 7.
++disable 1
++continue
+LOOP counter=1 iteration=10 total=2
+
+Breakpoint 2, accumulate (value=2) at src/display_printf.c:7
+7	    int doubled = value * 2;
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   y  iteration (cannot be evaluated in the current context)
++up
+#1  0x0000555555555216 in main () at src/display_printf.c:31
+31	        (void)accumulate(counter);
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   y  iteration
++frame 0
+#0  accumulate (value=2) at src/display_printf.c:7
+7	    int doubled = value * 2;
++finish
+main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
+1: iteration = 20
+Value returned is $1 = 4
++printf "CALLER counter=%d iteration=%d\n", counter, iteration
+CALLER counter=2 iteration=20
+[gdb_exit=0]
+ASSERT_OK scope gdb_exit=0
+ASSERT_OK scope command=continue occurrence=1 contains=Breakpoint 2, accumulate
+ASSERT_OK scope command=continue occurrence=1 absent=1: iteration = 
+ASSERT_OK scope command=info display occurrence=1 contains=1: +y +iteration \(cannot be evaluated in the current context\)
+ASSERT_OK scope command=up occurrence=1 contains=#1 .* in main .*src/display_printf.c:31
+ASSERT_OK scope command=info display occurrence=2 contains=1: +y +iteration
+ASSERT_OK scope command=info display occurrence=2 absent=cannot be evaluated
+ASSERT_OK scope command=finish occurrence=1 contains=1: iteration = 20
+ASSERT_OK scope fixed=CALLER counter=2 iteration=20
+
+===== SCENARIO printf =====
+$ gdb -q -nx -batch /work/gdb-lab/build/display-printf/display_printf -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/display_printf.c:32 -ex run -ex print\ counter -ex printf\ \"FMT\ counter=%02d\ total=%d\ hex=%#x\ name=%s\ ratio=%.2f\ pct=%%\ char=%c\\n\"\,\ counter\,\ total\,\ counter\,\ name\,\ ratio\,\ 65 -ex printf\ \"HISTORY\ again=%d\\n\"\,\ \$1 -ex set\ trace-commands\ off -ex printf\ \"NO_NEWLINE\" -ex printf\ \"\|NEXT\\n\" -ex set\ trace-commands\ on -ex info\ display -ex printf\ \"BADQ\ %q\\n\"\,\ counter -ex printf\ \"RECOVER_AFTER_Q\ %d\\n\"\,\ counter -ex printf\ \"MISSING\ %d\\n\" -ex printf\ \"RECOVER_AFTER_MISSING\ %d\\n\"\,\ total -ex continue -ex continue -ex continue
++break src/display_printf.c:32
+Breakpoint 1 at 0x1216: file src/display_printf.c, line 32.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++print counter
+$1 = 1
++printf "FMT counter=%02d total=%d hex=%#x name=%s ratio=%.2f pct=%% char=%c\n", counter, total, counter, name, ratio, 65
+FMT counter=01 total=2 hex=0x1 name=display-lab ratio=1.50 pct=% char=A
++printf "HISTORY again=%d\n", $1
+HISTORY again=1
++set trace-commands off
+NO_NEWLINE|NEXT
++info display
+There are no auto-display expressions now.
++printf "BADQ %q\n", counter
+Unrecognized format specifier 'q' in printf
++printf "RECOVER_AFTER_Q %d\n", counter
+RECOVER_AFTER_Q 1
++printf "MISSING %d\n"
+Wrong number of arguments for specified format-string
++printf "RECOVER_AFTER_MISSING %d\n", total
+RECOVER_AFTER_MISSING 2
++continue
+LOOP counter=1 iteration=10 total=2
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++continue
+LOOP counter=2 iteration=20 total=6
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++continue
+LOOP counter=3 iteration=30 total=12
+DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+[Inferior 1 (process 268) exited normally]
+[gdb_exit=0]
+ASSERT_OK printf gdb_exit=0
+ASSERT_OK printf fixed=$1 = 1
+ASSERT_OK printf fixed=FMT counter=01 total=2 hex=0x1 name=display-lab ratio=1.50 pct=% char=A
+ASSERT_OK printf fixed=HISTORY again=1
+ASSERT_OK printf fixed=NO_NEWLINE|NEXT
+ASSERT_OK printf fixed=There are no auto-display expressions now.
+ASSERT_OK printf fixed=Unrecognized format specifier 'q' in printf
+ASSERT_OK printf fixed=RECOVER_AFTER_Q 1
+ASSERT_OK printf fixed=Wrong number of arguments for specified format-string
+ASSERT_OK printf fixed=RECOVER_AFTER_MISSING 2
+ASSERT_OK printf fixed=DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+
+===== SCENARIO errors =====
+$ gdb -q -nx -batch /work/gdb-lab/build/display-printf/display_printf -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex display\ counter -ex break\ src/display_printf.c:32 -ex run -ex info\ display -ex display\ absent_xyz -ex display\ counter -ex info\ display -ex undisplay\ 99 -ex undisplay\ 1 -ex info\ display -ex continue -ex continue -ex continue
++display counter
+No symbol "counter" in current context.
++break src/display_printf.c:32
+Breakpoint 1 at 0x1216: file src/display_printf.c, line 32.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++info display
+There are no auto-display expressions now.
++display absent_xyz
+No symbol "absent_xyz" in current context.
++display counter
++info display
+Auto-display expressions now in effect:
+Num Enb Expression
+1:   y  counter
++undisplay 99
+No display number 99.
++undisplay 1
++info display
+There are no auto-display expressions now.
++continue
+LOOP counter=1 iteration=10 total=2
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++continue
+LOOP counter=2 iteration=20 total=6
+
+Breakpoint 1, main () at src/display_printf.c:32
+32	        printf("LOOP counter=%d iteration=%d total=%d\n",
++continue
+LOOP counter=3 iteration=30 total=12
+DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+[Inferior 1 (process 292) exited normally]
+[gdb_exit=0]
+ASSERT_OK errors gdb_exit=0
+ASSERT_OK errors fixed=No symbol "counter" in current context.
+ASSERT_OK errors fixed=There are no auto-display expressions now.
+ASSERT_OK errors fixed=No symbol "absent_xyz" in current context.
+ASSERT_OK errors command=info display occurrence=2 contains=1: +y +counter
+ASSERT_OK errors contains=No display number 99
+ASSERT_OK errors fixed=There are no auto-display expressions now.
+ASSERT_OK errors fixed=DISPLAY_RESULT counter=4 total=21 name=display-lab ratio=1.50
+
+===== SUMMARY =====
+CHECKS=71 FAILURES=0
+ALL_DISPLAY_PRINTF_ASSERTIONS_PASSED

@@ -10,11 +10,12 @@ STEP_BOUNDARIES_BIN := $(BUILD_DIR)/step-boundaries/step_boundaries
 CONTINUE_IGNORE_BIN := $(BUILD_DIR)/continue-ignore/continue_ignore
 PRINT_FORMATS_BIN := $(BUILD_DIR)/print-formats/print_formats
 EXAMINE_MEMORY_BIN := $(BUILD_DIR)/examine-memory/examine_memory
+DISPLAY_PRINTF_BIN := $(BUILD_DIR)/display-printf/display_printf
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin display-printf display-printf-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -52,6 +53,11 @@ examine-memory:
 
 examine-memory-bin: $(EXAMINE_MEMORY_BIN)
 
+display-printf:
+	CC="$(CC)" bash scripts/run-display-printf.sh
+
+display-printf-bin: $(DISPLAY_PRINTF_BIN)
+
 gdbinit: invocation
 
 debug-info-levels:
@@ -88,6 +94,10 @@ $(PRINT_FORMATS_BIN): src/print_formats.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(EXAMINE_MEMORY_BIN): src/examine_memory.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(DISPLAY_PRINTF_BIN): src/display_printf.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $<
 
