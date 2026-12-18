@@ -1,0 +1,205 @@
+===== kernel/main.c =====
+     1	#include "types.h"
+     2	#include "param.h"
+     3	#include "memlayout.h"
+     4	#include "riscv.h"
+     5	#include "defs.h"
+     6	
+     7	volatile static int started = 0;
+     8	
+     9	// start() jumps here in supervisor mode on all CPUs.
+    10	void
+    11	main()
+    12	{
+    13	  if (cpuid() == 0) {
+    14	    consoleinit();
+    15	    printkinit();
+    16	    printk("\n");
+    17	    printk("xv6 kernel is booting\n");
+    18	    printk("\n");
+    19	    kinit();            // physical page allocator
+    20	    kvminit();          // create kernel page table
+    21	    kvminithart();      // turn on paging
+    22	    procinit();         // process table
+    23	    trapinit();         // trap vectors
+    24	    trapinithart();     // install kernel trap vector
+    25	    plicinit();         // set up interrupt controller
+    26	    plicinithart();     // ask PLIC for device interrupts
+    27	    binit();            // buffer cache
+    28	    iinit();            // inode table
+    29	    fileinit();         // file table
+    30	    virtio_disk_init(); // emulated hard disk
+    31	    userinit();         // first user process
+    32	
+    33	    __atomic_store_n(&started, 1, __ATOMIC_RELEASE);
+    34	  } else {
+    35	    while (__atomic_load_n(&started, __ATOMIC_ACQUIRE) == 0)
+    36	      ;
+    37	
+    38	    printk("hart %d starting\n", cpuid());
+    39	    kvminithart();  // turn on paging
+    40	    trapinithart(); // install kernel trap vector
+    41	    plicinithart(); // ask PLIC for device interrupts
+    42	  }
+    43	
+    44	  scheduler();
+    45	}
+===== kernel/vm.c: kvmmake/kvminit =====
+    20	// Make a direct-map page table for the kernel.
+    21	pagetable_t
+    22	kvmmake(void)
+    23	{
+    24	  pagetable_t kpgtbl;
+    25	
+    26	  kpgtbl = (pagetable_t)kalloc();
+    27	  memset(kpgtbl, 0, PGSIZE);
+    28	
+    29	  // uart registers
+    30	  kvmmap(kpgtbl, UART0, UART0, PGSIZE, PTE_R | PTE_W);
+    31	
+    32	  // virtio mmio disk interface
+    33	  kvmmap(kpgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);
+    34	
+    35	  // PLIC
+    36	  kvmmap(kpgtbl, PLIC, PLIC, 0x4000000, PTE_R | PTE_W);
+    37	
+    38	  // map kernel text executable and read-only.
+    39	  kvmmap(kpgtbl, KERNBASE, KERNBASE, (uint64)etext - KERNBASE, PTE_R | PTE_X);
+    40	
+    41	  // map kernel data and the physical RAM we'll make use of.
+    42	  kvmmap(kpgtbl, (uint64)etext, (uint64)etext, PHYSTOP - (uint64)etext,
+    43	         PTE_R | PTE_W);
+    44	
+    45	  // map the trampoline for trap entry/exit to
+    46	  // the highest virtual address in the kernel.
+    47	  kvmmap(kpgtbl, TRAMPOLINE, (uint64)trampoline, PGSIZE, PTE_R | PTE_X);
+    48	
+    49	  // allocate and map a kernel stack for each process.
+    50	  proc_mapstacks(kpgtbl);
+    51	
+    52	  return kpgtbl;
+    53	}
+    54	
+    55	// add a mapping to the kernel page table.
+    56	// only used when booting.
+    57	// does not flush TLB or enable paging.
+    58	void
+    59	kvmmap(pagetable_t kpgtbl, uint64 va, uint64 pa, uint64 sz, int perm)
+    60	{
+    61	  if (mappages(kpgtbl, va, sz, pa, perm) != 0)
+    62	    panic("kvmmap");
+    63	}
+    64	
+    65	// Initialize the kernel_pagetable, shared by all CPUs.
+    66	void
+    67	kvminit(void)
+    68	{
+    69	  kernel_pagetable = kvmmake();
+    70	}
+    71	
+    72	// Switch the current CPU's h/w page table register to
+    73	// the kernel's page table, and enable paging.
+    74	void
+    75	kvminithart()
+    76	{
+    77	  // wait for any previous writes to the page table memory to finish.
+    78	  sfence_vma();
+    79	
+    80	  w_satp(MAKE_SATP(kernel_pagetable));
+    81	
+    82	  // flush stale entries from the TLB.
+    83	  sfence_vma();
+    84	}
+===== kernel/kalloc.c: kinit/kalloc =====
+    21	struct {
+    22	  struct spinlock lock;
+    23	  struct run *freelist;
+    24	} kmem;
+    25	
+    26	void
+    27	kinit()
+    28	{
+    29	  initlock(&kmem.lock, "kmem");
+    30	  freerange(end, (void *)PHYSTOP);
+    31	}
+    32	
+    33	void
+    34	freerange(void *pa_start, void *pa_end)
+    35	{
+    36	  char *p;
+    37	  p = (char *)PGROUNDUP((uint64)pa_start);
+    38	  for (; p + PGSIZE <= (char *)pa_end; p += PGSIZE)
+    39	    kfree(p);
+    40	}
+    41	
+    42	// Free the page of physical memory pointed at by pa,
+    43	// which normally should have been returned by a
+    44	// call to kalloc().  (The exception is when
+    45	// initializing the allocator; see kinit above.)
+    46	void
+    47	kfree(void *pa)
+    48	{
+    49	  struct run *r;
+    50	
+    51	  if (((uint64)pa % PGSIZE) != 0 || (char *)pa < end || (uint64)pa >= PHYSTOP)
+    52	    panic("kfree");
+    53	
+    54	  // Fill with junk to catch dangling refs.
+    55	  memset(pa, 1, PGSIZE);
+    56	
+    57	  r = (struct run *)pa;
+    58	
+    59	  acquire(&kmem.lock);
+    60	  r->next = kmem.freelist;
+    61	  kmem.freelist = r;
+    62	  release(&kmem.lock);
+    63	}
+    64	
+    65	// Allocate one 4096-byte page of physical memory.
+    66	// Returns a pointer that the kernel can use.
+    67	// Returns 0 if the memory cannot be allocated.
+    68	void *
+    69	kalloc(void)
+    70	{
+    71	  struct run *r;
+    72	
+    73	  acquire(&kmem.lock);
+    74	  r = kmem.freelist;
+    75	  if (r)
+    76	    kmem.freelist = r->next;
+    77	  release(&kmem.lock);
+    78	
+    79	  if (r)
+    80	    memset((char *)r, 5, PGSIZE); // fill with junk
+    81	  return (void *)r;
+===== kernel/proc.c: proc_mapstacks/procinit =====
+    30	// Map it high in memory, followed by an invalid
+    31	// guard page.
+    32	void
+    33	proc_mapstacks(pagetable_t kpgtbl)
+    34	{
+    35	  struct proc *p;
+    36	
+    37	  for (p = proc; p < &proc[NPROC]; p++) {
+    38	    char *pa = kalloc();
+    39	    if (pa == 0)
+    40	      panic("kalloc");
+    41	    uint64 va = KSTACK((int)(p - proc));
+    42	    kvmmap(kpgtbl, va, (uint64)pa, PGSIZE, PTE_R | PTE_W);
+    43	  }
+    44	}
+    45	
+    46	// initialize the proc table.
+    47	void
+    48	procinit(void)
+    49	{
+    50	  struct proc *p;
+    51	
+    52	  initlock(&pid_lock, "nextpid");
+    53	  initlock(&wait_lock, "wait_lock");
+    54	  for (p = proc; p < &proc[NPROC]; p++) {
+    55	    initlock(&p->lock, "proc");
+    56	    p->state = UNUSED;
+    57	    p->kstack = KSTACK((int)(p - proc));
+    58	  }
+    59	}

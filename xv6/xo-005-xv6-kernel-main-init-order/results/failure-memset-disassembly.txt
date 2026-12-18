@@ -1,0 +1,21 @@
+
+kernel/kernel:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000080000c94 <memset>:
+    80000c94:	1141                	addi	sp,sp,-16
+    80000c96:	e422                	sd	s0,8(sp)
+    80000c98:	0800                	addi	s0,sp,16
+    80000c9a:	ca19                	beqz	a2,80000cb0 <memset+0x1c>
+    80000c9c:	87aa                	mv	a5,a0
+    80000c9e:	1602                	slli	a2,a2,0x20
+    80000ca0:	9201                	srli	a2,a2,0x20
+    80000ca2:	00a60733          	add	a4,a2,a0
+    80000ca6:	00b78023          	sb	a1,0(a5)
+    80000caa:	0785                	addi	a5,a5,1
+    80000cac:	fee79de3          	bne	a5,a4,80000ca6 <memset+0x12>
+    80000cb0:	6422                	ld	s0,8(sp)
+    80000cb2:	0141                	addi	sp,sp,16
+    80000cb4:	8082                	ret

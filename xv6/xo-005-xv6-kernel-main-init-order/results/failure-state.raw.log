@@ -1,0 +1,16 @@
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x8000116e: file kernel/vm.c, line 68.
+
+Breakpoint 1, kvminit () at kernel/vm.c:68
+68	{
+AT kvminit: kmem.freelist=(nil) stvec=0 satp=0
+Breakpoint 2 at 0x800010ce: file kernel/vm.c, line 27.
+
+Breakpoint 2, kvmmake () at kernel/vm.c:27
+27	  memset(kpgtbl, 0, PGSIZE);
+AFTER first kalloc: kpgtbl=(nil) kmem.freelist=(nil)
+BEFORE memset: stvec=0 satp=0 pc=0x800010ce
+=> 0x800010ce <kvmmake+18>:	lui	a2,0x1
+   0x800010d0 <kvmmake+20>:	li	a1,0
+   0x800010d2 <kvmmake+22>:	jal	0x80000c94 <memset>
+[Inferior 1 (process 1) detached]
