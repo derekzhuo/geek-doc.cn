@@ -1,0 +1,99 @@
+===== 2026-12-18T20:07:14+08:00 =====
+$ xsim ef011_snap -tclbatch reg.tcl
+
+****** xsim v2017.4 (64-bit)
+  **** SW Build 2086221 on Fri Dec 15 20:55:39 MST 2017
+  **** IP Build 2085800 on Fri Dec 15 22:25:07 MST 2017
+    ** Copyright 1986-2017 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ef011_snap/xsim_script.tcl
+# xsim {ef011_snap} -autoloadwcfg -tclbatch {reg.tcl}
+Vivado Simulator 2017.4
+Time resolution is 1 ps
+source reg.tcl
+## set scenario reg
+## source common.tcl
+### proc show_ef011 {tag} {
+###     set now [current_time]
+###     set rst [get_value /tb_force_demo/rst_n]
+###     set data [get_value /tb_force_demo/d]
+###     set drv [get_value /tb_force_demo/driver]
+###     set q [get_value /tb_force_demo/q]
+###     set w [get_value /tb_force_demo/w]
+###     puts "EF011_MARKER scenario=$::scenario tag=$tag time=$now rst_n=$rst d=$data driver=$drv q=$q w=$w"
+### }
+## run 30ns
+EF011_HDL time_ps=0 rst_n=0 d=0 driver=0 q=0 w=0
+EF011_HDL time_ps=12000 rst_n=1 d=0 driver=0 q=0 w=0
+EF011_HDL time_ps=13000 rst_n=1 d=1 driver=0 q=0 w=0
+EF011_HDL time_ps=15000 rst_n=1 d=1 driver=0 q=1 w=0
+EF011_HDL time_ps=23000 rst_n=1 d=0 driver=0 q=1 w=0
+EF011_HDL time_ps=25000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 before
+EF011_MARKER scenario=reg tag=before time=30 ns rst_n=1 d=0 driver=0 q=0 w=0
+## set qforce [add_force -radix bin /tb_force_demo/q {1 0ns}]
+## puts "EF011_FORCE_OBJECT scenario=reg object=$qforce"
+EF011_FORCE_OBJECT scenario=reg object=force1
+## show_ef011 forced_at30
+EF011_MARKER scenario=reg tag=forced_at30 time=30 ns rst_n=1 d=0 driver=0 q=1 w=0
+## run 5ns
+EF011_HDL time_ps=30000 rst_n=1 d=0 driver=0 q=1 w=0
+EF011_HDL time_ps=31000 rst_n=1 d=0 driver=1 q=1 w=1
+EF011_HDL time_ps=33000 rst_n=1 d=0 driver=0 q=1 w=0
+## run 1ps
+## show_ef011 forced_across_posedge35
+EF011_MARKER scenario=reg tag=forced_across_posedge35 time=35001 ps rst_n=1 d=0 driver=0 q=1 w=0
+## run 5ns
+## show_ef011 between_edges40
+EF011_MARKER scenario=reg tag=between_edges40 time=40001 ps rst_n=1 d=0 driver=0 q=1 w=0
+## remove_forces $qforce
+## show_ef011 removed_between_edges_immediately40
+EF011_MARKER scenario=reg tag=removed_between_edges_immediately40 time=40001 ps rst_n=1 d=0 driver=0 q=0 w=0
+## run 1ps
+EF011_HDL time_ps=40000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 removed_between_edges_settled40
+EF011_MARKER scenario=reg tag=removed_between_edges_settled40 time=40002 ps rst_n=1 d=0 driver=0 q=0 w=0
+## run 5ns
+EF011_HDL time_ps=41000 rst_n=1 d=0 driver=1 q=0 w=1
+EF011_HDL time_ps=43000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 next_posedge45
+EF011_MARKER scenario=reg tag=next_posedge45 time=45002 ps rst_n=1 d=0 driver=0 q=0 w=0
+## run 5ns
+## show_ef011 normal_q_at50
+EF011_MARKER scenario=reg tag=normal_q_at50 time=50002 ps rst_n=1 d=0 driver=0 q=0 w=0
+## set qforce2 [add_force -radix bin /tb_force_demo/q {1 0ns}]
+## puts "EF011_FORCE_OBJECT scenario=reg object=$qforce2"
+EF011_FORCE_OBJECT scenario=reg object=force2
+## show_ef011 forced_again50
+EF011_MARKER scenario=reg tag=forced_again50 time=50002 ps rst_n=1 d=0 driver=0 q=1 w=0
+## run 7ns
+EF011_HDL time_ps=50000 rst_n=1 d=0 driver=0 q=1 w=0
+EF011_HDL time_ps=57000 rst_n=0 d=0 driver=0 q=1 w=0
+## show_ef011 reset_still_forced57
+EF011_MARKER scenario=reg tag=reset_still_forced57 time=57002 ps rst_n=0 d=0 driver=0 q=1 w=0
+## remove_forces $qforce2
+## show_ef011 removed_while_reset_low_immediately57
+EF011_MARKER scenario=reg tag=removed_while_reset_low_immediately57 time=57002 ps rst_n=0 d=0 driver=0 q=0 w=0
+## run 1ps
+EF011_HDL time_ps=57000 rst_n=0 d=0 driver=0 q=0 w=0
+## show_ef011 removed_while_reset_low_settled57
+EF011_MARKER scenario=reg tag=removed_while_reset_low_settled57 time=57003 ps rst_n=0 d=0 driver=0 q=0 w=0
+## run 8ns
+EF011_HDL time_ps=63000 rst_n=0 d=1 driver=0 q=0 w=0
+## show_ef011 posedge_with_reset_low65
+EF011_MARKER scenario=reg tag=posedge_with_reset_low65 time=65003 ps rst_n=0 d=1 driver=0 q=0 w=0
+## run 2ns
+EF011_HDL time_ps=67000 rst_n=1 d=1 driver=0 q=0 w=0
+## show_ef011 reset_deasserted67
+EF011_MARKER scenario=reg tag=reset_deasserted67 time=67003 ps rst_n=1 d=1 driver=0 q=0 w=0
+## run 8ns
+EF011_HDL time_ps=75000 rst_n=1 d=1 driver=0 q=1 w=0
+## show_ef011 normal_capture75
+EF011_MARKER scenario=reg tag=normal_capture75 time=75003 ps rst_n=1 d=1 driver=0 q=1 w=0
+## run 10ns
+EF011_HDL time_ps=83000 rst_n=1 d=0 driver=0 q=1 w=0
+EF011_HDL time_ps=85000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 normal_capture85
+EF011_MARKER scenario=reg tag=normal_capture85 time=85003 ps rst_n=1 d=0 driver=0 q=0 w=0
+## quit
+INFO: [Common 17-206] Exiting xsim at Fri Dec 18 20:07:46 2026...
