@@ -1,0 +1,49 @@
+$ docker run --rm --network none -v "$HOME/Project/geek-doc.cn:/work" geek-eda:pcie bash -lc "/work/pcie/pb-065-pb-enumeration-full-walkthrough/run.sh"
+run_started_utc=2026-12-18T17:10:43Z
+grep: /work/pcie/pb-065-pb-enumeration-full-walkthrough/results/kernel-log.txt: No such file or directory
+nl: /work/pcie/pb-065-pb-enumeration-full-walkthrough/results/kernel-log.txt: No such file or directory
+wc: /work/pcie/pb-065-pb-enumeration-full-walkthrough/results/lspci-full.txt: No such file or directory
+qemu_collection_rc=1
+total 276K
+-rw-r--r-- 1 root root    0 Dec 18 17:17 dmesg-raw.txt
+-rw-r--r-- 1 root root  95K Dec 18 17:17 enumeration.boot.log
+-rw-r--r-- 1 root root 126K Dec 18 17:17 enumeration.guest.log
+-rw-r--r-- 1 root root  349 Dec 18 17:10 environment.txt
+-rw-r--r-- 1 root root  179 Dec 18 17:17 evidence-line-counts.txt
+-rw-r--r-- 1 root root   10 Dec 18 17:17 exit-status.txt
+-rw-r--r-- 1 root root    0 Dec 18 17:17 pci-dmesg-events.numbered.txt
+-rw-r--r-- 1 root root  524 Dec 18 17:17 run1.log
+-rw-r--r-- 1 root root  705 Dec 18 17:10 topology-args.txt
+1784 /work/pcie/pb-065-pb-enumeration-full-walkthrough/results/enumeration.guest.log
+run_finished_utc=2026-12-18T17:17:02Z
+wrapper_rc=1
+
+$ split-log.sh results/enumeration.guest.log results  # post-process the completed QEMU run
+postprocess_rc=0
+total 1040
+-rw-r--r--@ 1 derekzhuo  staff   2.4K Dec 19 01:17 bridges.txt
+-rw-r--r--@ 1 derekzhuo  staff   2.9K Dec 19 01:17 capabilities.txt
+-rw-r--r--@ 1 derekzhuo  staff   114B Dec 19 01:17 collection-end.txt
+-rw-r--r--@ 1 derekzhuo  staff    63K Dec 19 01:17 dmesg-raw.txt
+-rw-r--r--@ 1 derekzhuo  staff   2.0K Dec 19 01:17 drivers-lspci.txt
+-rw-r--r--@ 1 derekzhuo  staff   1.1K Dec 19 01:17 drivers-sysfs.txt
+-rw-r--r--  1 derekzhuo  staff    95K Dec 19 01:17 enumeration.boot.log
+-rw-r--r--  1 derekzhuo  staff   125K Dec 19 01:17 enumeration.guest.log
+-rw-r--r--  1 derekzhuo  staff   349B Dec 19 01:10 environment.txt
+-rw-r--r--@ 1 derekzhuo  staff   360B Dec 19 01:17 evidence-line-counts.txt
+-rw-r--r--@ 1 derekzhuo  staff    37B Dec 19 01:17 exit-status.txt
+-rw-r--r--@ 1 derekzhuo  staff   265B Dec 19 01:17 guest-environment.txt
+-rw-r--r--@ 1 derekzhuo  staff   1.8K Dec 19 01:17 iomem.txt
+-rw-r--r--@ 1 derekzhuo  staff   906B Dec 19 01:17 ioports.txt
+-rw-r--r--@ 1 derekzhuo  staff    63K Dec 19 01:17 kernel-log.txt
+-rw-r--r--@ 1 derekzhuo  staff   1.5K Dec 19 01:17 lspci-bdf.txt
+-rw-r--r--@ 1 derekzhuo  staff    32K Dec 19 01:17 lspci-full.txt
+-rw-r--r--@ 1 derekzhuo  staff   689B Dec 19 01:17 lspci-tree.txt
+-rw-r--r--@ 1 derekzhuo  staff   144B Dec 19 01:17 nvme.txt
+-rw-r--r--@ 1 derekzhuo  staff    17K Dec 19 01:17 pci-dmesg-events.numbered.txt
+-rw-r--r--@ 1 derekzhuo  staff   1.3K Dec 19 01:17 run1.log
+-rw-r--r--@ 1 derekzhuo  staff    14K Dec 19 01:17 sysfs-resource.txt
+-rw-r--r--  1 derekzhuo  staff   705B Dec 19 01:10 topology-args.txt
+     698 /Users/derekzhuo/Project/geek-doc.cn/pcie/pb-065-pb-enumeration-full-walkthrough/results/kernel-log.txt
+     543 /Users/derekzhuo/Project/geek-doc.cn/pcie/pb-065-pb-enumeration-full-walkthrough/results/lspci-full.txt
+    1241 total

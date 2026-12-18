@@ -1,0 +1,47 @@
+PB-065 本次启动日志行号索引
+行号基准：enumeration.guest.log 的从 1 开始物理行号（CRLF 不影响行计数）。
+用途：帮助定位文章引用；时间戳和数值均为原始记录，不代表逐函数调用栈。
+
+[采集边界]
+1-9       客户机环境；启动参数为 console=tty1 console=ttyS0，无额外 pci= 参数
+10-14     内核日志来源与首末行；dmesg -b 返回 1，改用 journalctl -k -b
+15-707    693 条本次启动内核日志，首条时间戳 0.000000
+709-718   lspci -tv
+720-736   lspci -D -nn
+738-1280  lspci -D -nnvv
+1282-1324 桥 Bus、窗口和驱动摘要
+1326-1369 最终配置空间 capability 摘要
+1412-1664 sysfs 每个 PCI 设备的 resource（按 BDF 排序）
+1666-1682 驱动链接摘要（按 BDF 排序，不是 probe 时间顺序）
+1684-1736 /proc/iomem
+1780-1784 采集结束时间；用户态采集约在 uptime 317-362 秒
+
+[设备发现与桥范围]
+228       00:00.0 Host bridge 身份和 type 00
+234-238   00:02.0 Root Port；BAR 0；bridge to bus 01-06；两个 memory window
+239-243   00:03.0 Root Port；bridge to bus 07；两个 memory window
+255-258   01:00.0 Switch Upstream；bridge to bus 02-06
+260-263   02:00.0 下游口 d0；bridge to bus 03
+264-267   02:01.0 下游口 d1；bridge to bus 04-06
+270-271   03:00.0 edu A；BAR 0
+273-276   04:00.0 第二级 Switch Upstream；bridge to bus 05-06
+278-281   05:00.0 下游口 d2；bridge to bus 06
+284-285   06:00.0 NVMe Endpoint；BAR 0
+288-289   07:00.0 edu B；BAR 0
+
+[资源分配阶段]
+355-361   七个桥的 I/O window add_size；顺序不是 DFS 调用顺序
+362-366   rp0、rp1、up0、d0、d1 的 I/O window assigned
+371-372   up1、d2 的 I/O window assigned
+389-396   rp0 与 rp1 的桥 Bus 和 I/O/Memory/Prefetchable window 再次汇总
+397-423   root bus 与 bus 01-07 的 resource 汇总
+
+[驱动接管]
+439-442   pcieport 00:02.0 PME/AER；00:03.0 在随后四行
+546       nvme nvme0: pci function 0000:06:00.0（时间戳 15.490428）
+555-556   NVMe 队列与 namespace 相关后续日志
+
+[能力发现的证据边界]
+本次内核日志没有逐次配置读或逐条 capability 扫描记录。
+capabilities.txt 是启动约 317 秒后从最终配置空间读取的 capability 链。
+第 219 行的 _OSC PCIeCapability 是固件/操作系统控制协商，不是某个设备的 capability 枚举事件。
