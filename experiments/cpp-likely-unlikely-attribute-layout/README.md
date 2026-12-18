@@ -2,7 +2,7 @@
 
 **对应教程**：<https://geek-doc.cn/concepts/cpp-perf/cpp-likely-unlikely-attribute-layout.html>
 
-同一套条件累加逻辑编译成四个二进制：无提示、`true` 分支 `[[likely]]`、`true` 分支 `[[unlikely]]`，以及只给 `else` 加 `[[unlikely]]`。输入为确定性随机数，`true` 比例分别为 50%、90%、99%，采集耗时、cycles、instructions、branches、branch-misses 和 `L1-icache-load-misses`。
+同一套条件累加逻辑编译成四个二进制：无提示、`true` 分支 `[[likely]]`、`true` 分支 `[[unlikely]]`，以及只给 `else` 加 `[[unlikely]]`。输入为确定性随机数，阈值对应的目标 `true` 比例分别为 50%、90%、99%（有限样本的实际比例会有小幅波动），采集耗时、cycles、instructions、branches、branch-misses 和 `L1-icache-load-misses`。
 
 ## 复现环境
 
