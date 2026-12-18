@@ -1,0 +1,55 @@
+===== 2026-12-18T20:30:03+08:00 =====
+$ xsim ef011_snap -tclbatch wire-release-high.tcl
+
+****** xsim v2017.4 (64-bit)
+  **** SW Build 2086221 on Fri Dec 15 20:55:39 MST 2017
+  **** IP Build 2085800 on Fri Dec 15 22:25:07 MST 2017
+    ** Copyright 1986-2017 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ef011_snap/xsim_script.tcl
+# xsim {ef011_snap} -autoloadwcfg -tclbatch {wire-release-high.tcl}
+Vivado Simulator 2017.4
+Time resolution is 1 ps
+source wire-release-high.tcl
+## set scenario wire_release_high
+## source common.tcl
+### proc show_ef011 {tag} {
+###     set now [current_time]
+###     set rst [get_value /tb_force_demo/rst_n]
+###     set data [get_value /tb_force_demo/d]
+###     set drv [get_value /tb_force_demo/driver]
+###     set q [get_value /tb_force_demo/q]
+###     set w [get_value /tb_force_demo/w]
+###     puts "EF011_MARKER scenario=$::scenario tag=$tag time=$now rst_n=$rst d=$data driver=$drv q=$q w=$w"
+### }
+## run 30ns
+EF011_HDL time_ps=0 rst_n=0 d=0 driver=0 q=0 w=0
+EF011_HDL time_ps=12000 rst_n=1 d=0 driver=0 q=0 w=0
+EF011_HDL time_ps=13000 rst_n=1 d=1 driver=0 q=0 w=0
+EF011_HDL time_ps=15000 rst_n=1 d=1 driver=0 q=1 w=0
+EF011_HDL time_ps=23000 rst_n=1 d=0 driver=0 q=1 w=0
+EF011_HDL time_ps=25000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 before
+EF011_MARKER scenario=wire_release_high tag=before time=30 ns rst_n=1 d=0 driver=0 q=0 w=0
+## set wforce [add_force -radix bin /tb_force_demo/w {1 0ns}]
+## puts "EF011_FORCE_OBJECT scenario=wire_release_high object=$wforce"
+EF011_FORCE_OBJECT scenario=wire_release_high object=force1
+## show_ef011 forced_at30
+EF011_MARKER scenario=wire_release_high tag=forced_at30 time=30 ns rst_n=1 d=0 driver=0 q=0 w=1
+## run 1ns
+EF011_HDL time_ps=30000 rst_n=1 d=0 driver=0 q=0 w=1
+EF011_HDL time_ps=31000 rst_n=1 d=0 driver=1 q=0 w=1
+## show_ef011 driver_high_before_release31
+EF011_MARKER scenario=wire_release_high tag=driver_high_before_release31 time=31 ns rst_n=1 d=0 driver=1 q=0 w=1
+## remove_forces $wforce
+## show_ef011 removed_while_driver_high_immediately31
+EF011_MARKER scenario=wire_release_high tag=removed_while_driver_high_immediately31 time=31 ns rst_n=1 d=0 driver=1 q=0 w=1
+## run 1ps
+## show_ef011 removed_while_driver_high_settled31
+EF011_MARKER scenario=wire_release_high tag=removed_while_driver_high_settled31 time=31001 ps rst_n=1 d=0 driver=1 q=0 w=1
+## run 2ns
+EF011_HDL time_ps=33000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 driver_low33
+EF011_MARKER scenario=wire_release_high tag=driver_low33 time=33001 ps rst_n=1 d=0 driver=0 q=0 w=0
+## quit
+INFO: [Common 17-206] Exiting xsim at Fri Dec 18 20:30:31 2026...

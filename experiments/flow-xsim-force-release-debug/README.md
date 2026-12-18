@@ -14,6 +14,8 @@ Tcl 强制、撤销、时钟沿和复位之间的关系，并与 Verilog 原生 
 - `common.tcl`：统一打印 `EF011_MARKER`，记录时间、复位、D、driver、q、w。
 - `baseline.tcl`：不加强制，记录正常采样与复位。
 - `wire.tcl`：强制 `w=1`，在 driver 高低变化时保持，再撤销并观察连续赋值恢复。
+- `wire-release-high.tcl`：在 driver=1 时撤销，区分恢复当前驱动与恢复强制前旧值。
+- `reg-old1.tcl`：强制前 q=1，强制为 0 并跨过 25 ns 时钟沿后再撤销，检查是否恢复旧值。
 - `reg.tcl`：在两个时钟沿之间强制和撤销 `q`，并单独观察复位有效时撤销。
 - `reg-before.tcl`：在下一个上升沿之前撤销 Tcl 强制，检查当前值和后续采样。
 - `tcl-force-unsupported.tcl`：确认这个版本的 Tcl 是否提供 `force`、`release` 命令。
@@ -44,6 +46,8 @@ xelab -debug typical tb_force_demo -s ef011_snap
 xelab -debug typical tb_hdl_compare -s hdl_compare_snap
 xsim ef011_snap -tclbatch baseline.tcl
 xsim ef011_snap -tclbatch wire.tcl
+xsim ef011_snap -tclbatch wire-release-high.tcl
+xsim ef011_snap -tclbatch reg-old1.tcl
 xsim ef011_snap -tclbatch reg-before.tcl
 xsim ef011_snap -tclbatch reg.tcl
 xsim hdl_compare_snap -tclbatch run-hdl-compare.tcl
@@ -56,8 +60,11 @@ xsim hdl_compare_snap -tclbatch run-hdl-compare.tcl
 
 - 当前版本的 XSim Tcl 没有 `force`、`release` 命令；Tcl 侧使用 `add_force`
   创建强制对象，保存返回的对象名，再交给 `remove_forces`。
-- `w` 被强制为 1 后，driver 在 31 ns 变高、33 ns 变低期间仍保持 1；撤销后
-  当前连续赋值重新决定 `w`，41 ns 和 43 ns 分别跟随 driver 为 1、0。
+- `w` 被强制为 1 后，driver 在 31 ns 变高、33 ns 变低期间仍保持 1；在 31 ns
+  driver=1 时撤销，`w` 仍为 1，到 33 ns driver=0 后才变 0。41 ns 和 43 ns
+  的另一组观察也分别跟随 driver 为 1、0，说明撤销不是恢复强制前的旧值。
+- `q` 在 20 ns 强制前为 1、被强制为 0 并跨过 25 ns 时钟沿后，30 ns 撤销
+  Tcl 强制仍为 0，没有回到强制前的 1。
 - 原生 Verilog `release u_after.q` 在 40 ns 执行后，`q` 仍为 1，直到 45 ns
   的有效时钟沿才被 D 更新为 0；复位有效的实例在 57 ns 撤销后仍为 1，到
   65 ns 的复位时钟沿变为 0。

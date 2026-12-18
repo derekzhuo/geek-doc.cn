@@ -18,6 +18,10 @@ call "%XSIM%" ef011_snap -tclbatch baseline.tcl > baseline.log 2>&1
 type baseline.log
 call "%XSIM%" ef011_snap -tclbatch wire.tcl > wire.log 2>&1
 type wire.log
+call "%XSIM%" ef011_snap -tclbatch wire-release-high.tcl > wire-release-high.log 2>&1
+type wire-release-high.log
+call "%XSIM%" ef011_snap -tclbatch reg-old1.tcl > reg-old1.log 2>&1
+type reg-old1.log
 call "%XSIM%" ef011_snap -tclbatch reg.tcl > reg.log 2>&1
 type reg.log
 call "%XSIM%" ef011_snap -tclbatch reg-before.tcl > reg-before.log 2>&1

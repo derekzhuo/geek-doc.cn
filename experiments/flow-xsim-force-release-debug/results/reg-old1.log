@@ -1,0 +1,58 @@
+===== 2026-12-18T20:30:03+08:00 =====
+$ xsim ef011_snap -tclbatch reg-old1.tcl
+
+****** xsim v2017.4 (64-bit)
+  **** SW Build 2086221 on Fri Dec 15 20:55:39 MST 2017
+  **** IP Build 2085800 on Fri Dec 15 22:25:07 MST 2017
+    ** Copyright 1986-2017 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/ef011_snap/xsim_script.tcl
+# xsim {ef011_snap} -autoloadwcfg -tclbatch {reg-old1.tcl}
+Vivado Simulator 2017.4
+Time resolution is 1 ps
+source reg-old1.tcl
+## set scenario reg_old1
+## source common.tcl
+### proc show_ef011 {tag} {
+###     set now [current_time]
+###     set rst [get_value /tb_force_demo/rst_n]
+###     set data [get_value /tb_force_demo/d]
+###     set drv [get_value /tb_force_demo/driver]
+###     set q [get_value /tb_force_demo/q]
+###     set w [get_value /tb_force_demo/w]
+###     puts "EF011_MARKER scenario=$::scenario tag=$tag time=$now rst_n=$rst d=$data driver=$drv q=$q w=$w"
+### }
+## run 20ns
+EF011_HDL time_ps=0 rst_n=0 d=0 driver=0 q=0 w=0
+EF011_HDL time_ps=12000 rst_n=1 d=0 driver=0 q=0 w=0
+EF011_HDL time_ps=13000 rst_n=1 d=1 driver=0 q=0 w=0
+EF011_HDL time_ps=15000 rst_n=1 d=1 driver=0 q=1 w=0
+## show_ef011 q1_before_force0_at20
+EF011_MARKER scenario=reg_old1 tag=q1_before_force0_at20 time=20 ns rst_n=1 d=1 driver=0 q=1 w=0
+## set qforce [add_force -radix bin /tb_force_demo/q {0 0ns}]
+## puts "EF011_FORCE_OBJECT scenario=reg_old1 object=$qforce"
+EF011_FORCE_OBJECT scenario=reg_old1 object=force1
+## show_ef011 forced0_at20
+EF011_MARKER scenario=reg_old1 tag=forced0_at20 time=20 ns rst_n=1 d=1 driver=0 q=0 w=0
+## run 5ns
+EF011_HDL time_ps=20000 rst_n=1 d=1 driver=0 q=0 w=0
+EF011_HDL time_ps=23000 rst_n=1 d=0 driver=0 q=0 w=0
+## run 1ps
+## show_ef011 forced0_across_posedge25
+EF011_MARKER scenario=reg_old1 tag=forced0_across_posedge25 time=25001 ps rst_n=1 d=0 driver=0 q=0 w=0
+## run 5ns
+## show_ef011 before_remove_at30
+EF011_MARKER scenario=reg_old1 tag=before_remove_at30 time=30001 ps rst_n=1 d=0 driver=0 q=0 w=0
+## remove_forces $qforce
+## show_ef011 removed_after_posedge25_immediately30
+EF011_MARKER scenario=reg_old1 tag=removed_after_posedge25_immediately30 time=30001 ps rst_n=1 d=0 driver=0 q=0 w=0
+## run 1ps
+## show_ef011 removed_after_posedge25_settled30
+EF011_MARKER scenario=reg_old1 tag=removed_after_posedge25_settled30 time=30002 ps rst_n=1 d=0 driver=0 q=0 w=0
+## run 5ns
+EF011_HDL time_ps=31000 rst_n=1 d=0 driver=1 q=0 w=1
+EF011_HDL time_ps=33000 rst_n=1 d=0 driver=0 q=0 w=0
+## show_ef011 next_posedge35
+EF011_MARKER scenario=reg_old1 tag=next_posedge35 time=35002 ps rst_n=1 d=0 driver=0 q=0 w=0
+## quit
+INFO: [Common 17-206] Exiting xsim at Fri Dec 18 20:30:35 2026...
