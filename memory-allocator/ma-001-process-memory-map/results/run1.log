@@ -1,0 +1,753 @@
+$ bash run.sh
+date_utc=2026-12-18T13:32:34Z
+kernel=Linux 6.5.11-linuxkit x86_64 GNU/Linux
+os=Ubuntu 24.04.5 LTS
+gcc_version=13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+Written by Roland McGrath and Ulrich Drepper.
+gcc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE  -o ma_process_map ma_process_map.c 
+CONFIG small_bytes=128 large_bytes=8388608 touch_step_bytes=4096 pid=18
+
+=== MAPS stage=before ===
+56243f701000-56243f702000 r--p 00000000 00:28 9719                       /work/ma_process_map
+56243f702000-56243f704000 r-xp 00001000 00:28 9719                       /work/ma_process_map
+56243f704000-56243f705000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f705000-56243f706000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f706000-56243f707000 rw-p 00004000 00:28 9719                       /work/ma_process_map
+56243f707000-56243f757000 rw-p 00000000 00:00 0 
+7f22777e0000-7f22777e3000 rw-p 00000000 00:00 0 
+7f22777e3000-7f227780b000 r--p 00000000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f227780b000-7f2277994000 r-xp 00028000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2277994000-7f22779e3000 r--p 001b1000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e3000-7f22779e7000 r--p 001ff000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e7000-7f22779e9000 rw-p 00203000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e9000-7f22779f6000 rw-p 00000000 00:00 0 
+7f22779ff000-7f2277a01000 rw-p 00000000 00:00 0 
+7f2277a01000-7f2277a02000 r--p 00000000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a02000-7f2277a2d000 r-xp 00001000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a2d000-7f2277a37000 r--p 0002c000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a37000-7f2277a39000 r--p 00036000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a39000-7f2277a3b000 rw-p 00038000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7ffcf627b000-7ffcf629c000 rw-p 00000000 00:00 0                          [stack]
+7ffcf62f0000-7ffcf62f4000 r--p 00000000 00:00 0                          [vvar]
+7ffcf62f4000-7ffcf62f6000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+=== STATUS stage=before ===
+Name:	ma_process_map
+Umask:	0022
+State:	R (running)
+Tgid:	18
+Ngid:	0
+Pid:	18
+PPid:	1
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	18
+NSpid:	18
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	    2912 kB
+VmSize:	    2876 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    1280 kB
+VmRSS:	    1280 kB
+RssAnon:	       0 kB
+RssFile:	    1280 kB
+RssShmem:	       0 kB
+VmData:	     412 kB
+VmStk:	     132 kB
+VmExe:	       8 kB
+VmLib:	    1752 kB
+VmPTE:	      44 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/31381
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	fff
+Cpus_allowed_list:	0-11
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3
+nonvoluntary_ctxt_switches:	0
+=== SMAPS_ROLLUP stage=before ===
+56243f701000-7ffcf62f6000 ---p 00000000 00:00 0                          [rollup]
+Rss:                1412 kB
+Pss:                 773 kB
+Pss_Dirty:           100 kB
+Pss_Anon:            100 kB
+Pss_File:            673 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1256 kB
+Shared_Dirty:          0 kB
+Private_Clean:        56 kB
+Private_Dirty:       100 kB
+Referenced:         1412 kB
+Anonymous:           100 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+MEM stage=before vmsize_kb=2876 vmrss_kb=1280 rss_anon_kb=0 vmdata_kb=412 vmstk_kb=132 vmexe_kb=8
+ROLL stage=before rss_kb=1412 pss_kb=773 anonymous_kb=100 private_dirty_kb=100
+VMA stage=before count=23 heap_kb=0 stack_kb=132
+REG stage=before role=text addr=0x56243f702220 found=1 kind=file range=0x56243f702000-0x56243f704000 perms=r-xp
+REG stage=before role=stack addr=0x7ffcf6299afc found=1 kind=stack range=0x7ffcf627b000-0x7ffcf629c000 perms=rw-p
+REG stage=before role=small addr=0x0 found=0 kind=none
+REG stage=before role=large addr=0x0 found=0 kind=none
+CHECK stage=before id=maps_and_vmas_present result=PASS
+CHECK stage=before id=status_vm_fields_present result=PASS
+CHECK stage=before id=rollup_fields_present result=PASS
+CHECK stage=before id=text_address_mapped result=PASS
+CHECK stage=before id=stack_address_in_stack_vma result=PASS
+CHECK stage=small id=malloc_returns result=PASS
+
+=== MAPS stage=small ===
+56243f701000-56243f702000 r--p 00000000 00:28 9719                       /work/ma_process_map
+56243f702000-56243f704000 r-xp 00001000 00:28 9719                       /work/ma_process_map
+56243f704000-56243f705000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f705000-56243f706000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f706000-56243f707000 rw-p 00004000 00:28 9719                       /work/ma_process_map
+56243f707000-56243f757000 rw-p 00000000 00:00 0 
+562440fb6000-562440fd7000 rw-p 00000000 00:00 0                          [heap]
+7f22777e0000-7f22777e3000 rw-p 00000000 00:00 0 
+7f22777e3000-7f227780b000 r--p 00000000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f227780b000-7f2277994000 r-xp 00028000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2277994000-7f22779e3000 r--p 001b1000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e3000-7f22779e7000 r--p 001ff000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e7000-7f22779e9000 rw-p 00203000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e9000-7f22779f6000 rw-p 00000000 00:00 0 
+7f22779ff000-7f2277a01000 rw-p 00000000 00:00 0 
+7f2277a01000-7f2277a02000 r--p 00000000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a02000-7f2277a2d000 r-xp 00001000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a2d000-7f2277a37000 r--p 0002c000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a37000-7f2277a39000 r--p 00036000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a39000-7f2277a3b000 rw-p 00038000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7ffcf627b000-7ffcf629c000 rw-p 00000000 00:00 0                          [stack]
+7ffcf62f0000-7ffcf62f4000 r--p 00000000 00:00 0                          [vvar]
+7ffcf62f4000-7ffcf62f6000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+=== STATUS stage=small ===
+Name:	ma_process_map
+Umask:	0022
+State:	R (running)
+Tgid:	18
+Ngid:	0
+Pid:	18
+PPid:	1
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	18
+NSpid:	18
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	    3008 kB
+VmSize:	    3008 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    1280 kB
+VmRSS:	    1280 kB
+RssAnon:	       0 kB
+RssFile:	    1280 kB
+RssShmem:	       0 kB
+VmData:	     544 kB
+VmStk:	     132 kB
+VmExe:	       8 kB
+VmLib:	    1752 kB
+VmPTE:	      52 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/31381
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	fff
+Cpus_allowed_list:	0-11
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3
+nonvoluntary_ctxt_switches:	0
+=== SMAPS_ROLLUP stage=small ===
+56243f701000-7ffcf62f6000 ---p 00000000 00:00 0                          [rollup]
+Rss:                1416 kB
+Pss:                 777 kB
+Pss_Dirty:           104 kB
+Pss_Anon:            104 kB
+Pss_File:            673 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1256 kB
+Shared_Dirty:          0 kB
+Private_Clean:        56 kB
+Private_Dirty:       104 kB
+Referenced:         1416 kB
+Anonymous:           104 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+MEM stage=small vmsize_kb=3008 vmrss_kb=1280 rss_anon_kb=0 vmdata_kb=544 vmstk_kb=132 vmexe_kb=8
+ROLL stage=small rss_kb=1416 pss_kb=777 anonymous_kb=104 private_dirty_kb=104
+VMA stage=small count=24 heap_kb=132 stack_kb=132
+REG stage=small role=text addr=0x56243f702220 found=1 kind=file range=0x56243f702000-0x56243f704000 perms=r-xp
+REG stage=small role=stack addr=0x7ffcf6299afc found=1 kind=stack range=0x7ffcf627b000-0x7ffcf629c000 perms=rw-p
+REG stage=small role=small addr=0x562440fb62a0 found=1 kind=heap range=0x562440fb6000-0x562440fd7000 perms=rw-p
+REG stage=small role=large addr=0x0 found=0 kind=none
+CHECK stage=small id=maps_and_vmas_present result=PASS
+CHECK stage=small id=status_vm_fields_present result=PASS
+CHECK stage=small id=rollup_fields_present result=PASS
+CHECK stage=small id=text_address_mapped result=PASS
+CHECK stage=small id=stack_address_in_stack_vma result=PASS
+CHECK stage=small id=small_address_mapped result=PASS
+CHECK stage=large_untouched id=malloc_returns result=PASS
+
+=== MAPS stage=large_untouched ===
+56243f701000-56243f702000 r--p 00000000 00:28 9719                       /work/ma_process_map
+56243f702000-56243f704000 r-xp 00001000 00:28 9719                       /work/ma_process_map
+56243f704000-56243f705000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f705000-56243f706000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f706000-56243f707000 rw-p 00004000 00:28 9719                       /work/ma_process_map
+56243f707000-56243f757000 rw-p 00000000 00:00 0 
+562440fb6000-562440fd7000 rw-p 00000000 00:00 0                          [heap]
+7f2276fdf000-7f22777e3000 rw-p 00000000 00:00 0 
+7f22777e3000-7f227780b000 r--p 00000000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f227780b000-7f2277994000 r-xp 00028000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2277994000-7f22779e3000 r--p 001b1000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e3000-7f22779e7000 r--p 001ff000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e7000-7f22779e9000 rw-p 00203000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e9000-7f22779f6000 rw-p 00000000 00:00 0 
+7f22779ff000-7f2277a01000 rw-p 00000000 00:00 0 
+7f2277a01000-7f2277a02000 r--p 00000000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a02000-7f2277a2d000 r-xp 00001000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a2d000-7f2277a37000 r--p 0002c000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a37000-7f2277a39000 r--p 00036000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a39000-7f2277a3b000 rw-p 00038000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7ffcf627b000-7ffcf629c000 rw-p 00000000 00:00 0                          [stack]
+7ffcf62f0000-7ffcf62f4000 r--p 00000000 00:00 0                          [vvar]
+7ffcf62f4000-7ffcf62f6000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+=== STATUS stage=large_untouched ===
+Name:	ma_process_map
+Umask:	0022
+State:	R (running)
+Tgid:	18
+Ngid:	0
+Pid:	18
+PPid:	1
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	18
+NSpid:	18
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	   11204 kB
+VmSize:	   11204 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    1280 kB
+VmRSS:	    1280 kB
+RssAnon:	       0 kB
+RssFile:	    1280 kB
+RssShmem:	       0 kB
+VmData:	    8740 kB
+VmStk:	     132 kB
+VmExe:	       8 kB
+VmLib:	    1752 kB
+VmPTE:	      56 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/31381
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	fff
+Cpus_allowed_list:	0-11
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3
+nonvoluntary_ctxt_switches:	0
+=== SMAPS_ROLLUP stage=large_untouched ===
+56243f701000-7ffcf62f6000 ---p 00000000 00:00 0                          [rollup]
+Rss:                1420 kB
+Pss:                 781 kB
+Pss_Dirty:           108 kB
+Pss_Anon:            108 kB
+Pss_File:            673 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1256 kB
+Shared_Dirty:          0 kB
+Private_Clean:        56 kB
+Private_Dirty:       108 kB
+Referenced:         1420 kB
+Anonymous:           108 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+MEM stage=large_untouched vmsize_kb=11204 vmrss_kb=1280 rss_anon_kb=0 vmdata_kb=8740 vmstk_kb=132 vmexe_kb=8
+ROLL stage=large_untouched rss_kb=1420 pss_kb=781 anonymous_kb=108 private_dirty_kb=108
+VMA stage=large_untouched count=24 heap_kb=132 stack_kb=132
+REG stage=large_untouched role=text addr=0x56243f702220 found=1 kind=file range=0x56243f702000-0x56243f704000 perms=r-xp
+REG stage=large_untouched role=stack addr=0x7ffcf6299afc found=1 kind=stack range=0x7ffcf627b000-0x7ffcf629c000 perms=rw-p
+REG stage=large_untouched role=small addr=0x562440fb62a0 found=1 kind=heap range=0x562440fb6000-0x562440fd7000 perms=rw-p
+REG stage=large_untouched role=large addr=0x7f2276fdf010 found=1 kind=anonymous range=0x7f2276fdf000-0x7f22777e3000 perms=rw-p
+CHECK stage=large_untouched id=maps_and_vmas_present result=PASS
+CHECK stage=large_untouched id=status_vm_fields_present result=PASS
+CHECK stage=large_untouched id=rollup_fields_present result=PASS
+CHECK stage=large_untouched id=text_address_mapped result=PASS
+CHECK stage=large_untouched id=stack_address_in_stack_vma result=PASS
+CHECK stage=large_untouched id=large_address_mapped result=PASS
+CHECK stage=large_untouched id=large_region_anonymous result=PASS
+CHECK stage=large_untouched id=vmsize_growth_covers_request result=PASS
+CHECK stage=large_untouched id=vmsize_growth_below_1mib_overhead result=PASS
+CHECK stage=large_untouched id=rss_not_fully_resident_before_touch result=PASS
+
+=== MAPS stage=touched ===
+56243f701000-56243f702000 r--p 00000000 00:28 9719                       /work/ma_process_map
+56243f702000-56243f704000 r-xp 00001000 00:28 9719                       /work/ma_process_map
+56243f704000-56243f705000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f705000-56243f706000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f706000-56243f707000 rw-p 00004000 00:28 9719                       /work/ma_process_map
+56243f707000-56243f757000 rw-p 00000000 00:00 0 
+562440fb6000-562440fd7000 rw-p 00000000 00:00 0                          [heap]
+7f2276fdf000-7f22777e3000 rw-p 00000000 00:00 0 
+7f22777e3000-7f227780b000 r--p 00000000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f227780b000-7f2277994000 r-xp 00028000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2277994000-7f22779e3000 r--p 001b1000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e3000-7f22779e7000 r--p 001ff000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e7000-7f22779e9000 rw-p 00203000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e9000-7f22779f6000 rw-p 00000000 00:00 0 
+7f22779ff000-7f2277a01000 rw-p 00000000 00:00 0 
+7f2277a01000-7f2277a02000 r--p 00000000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a02000-7f2277a2d000 r-xp 00001000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a2d000-7f2277a37000 r--p 0002c000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a37000-7f2277a39000 r--p 00036000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a39000-7f2277a3b000 rw-p 00038000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7ffcf627b000-7ffcf629c000 rw-p 00000000 00:00 0                          [stack]
+7ffcf62f0000-7ffcf62f4000 r--p 00000000 00:00 0                          [vvar]
+7ffcf62f4000-7ffcf62f6000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+=== STATUS stage=touched ===
+Name:	ma_process_map
+Umask:	0022
+State:	R (running)
+Tgid:	18
+Ngid:	0
+Pid:	18
+PPid:	1
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	18
+NSpid:	18
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	   11204 kB
+VmSize:	   11204 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    9452 kB
+VmRSS:	    9452 kB
+RssAnon:	    8172 kB
+RssFile:	    1280 kB
+RssShmem:	       0 kB
+VmData:	    8740 kB
+VmStk:	     132 kB
+VmExe:	       8 kB
+VmLib:	    1752 kB
+VmPTE:	      68 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/31381
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	fff
+Cpus_allowed_list:	0-11
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3
+nonvoluntary_ctxt_switches:	0
+=== SMAPS_ROLLUP stage=touched ===
+56243f701000-7ffcf62f6000 ---p 00000000 00:00 0                          [rollup]
+Rss:                9608 kB
+Pss:                8969 kB
+Pss_Dirty:          8296 kB
+Pss_Anon:           8296 kB
+Pss_File:            673 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1256 kB
+Shared_Dirty:          0 kB
+Private_Clean:        56 kB
+Private_Dirty:      8296 kB
+Referenced:         9608 kB
+Anonymous:          8296 kB
+LazyFree:              0 kB
+AnonHugePages:      6144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+MEM stage=touched vmsize_kb=11204 vmrss_kb=9452 rss_anon_kb=8172 vmdata_kb=8740 vmstk_kb=132 vmexe_kb=8
+ROLL stage=touched rss_kb=9608 pss_kb=8969 anonymous_kb=8296 private_dirty_kb=8296
+VMA stage=touched count=24 heap_kb=132 stack_kb=132
+REG stage=touched role=text addr=0x56243f702220 found=1 kind=file range=0x56243f702000-0x56243f704000 perms=r-xp
+REG stage=touched role=stack addr=0x7ffcf6299afc found=1 kind=stack range=0x7ffcf627b000-0x7ffcf629c000 perms=rw-p
+REG stage=touched role=small addr=0x562440fb62a0 found=1 kind=heap range=0x562440fb6000-0x562440fd7000 perms=rw-p
+REG stage=touched role=large addr=0x7f2276fdf010 found=1 kind=anonymous range=0x7f2276fdf000-0x7f22777e3000 perms=rw-p
+CHECK stage=touched id=maps_and_vmas_present result=PASS
+CHECK stage=touched id=status_vm_fields_present result=PASS
+CHECK stage=touched id=rollup_fields_present result=PASS
+CHECK stage=touched id=text_address_mapped result=PASS
+CHECK stage=touched id=stack_address_in_stack_vma result=PASS
+CHECK stage=touched id=rss_growth_exceeds_6mib result=PASS
+CHECK stage=touched id=rollup_rss_growth_exceeds_6mib result=PASS
+CHECK stage=touched id=anonymous_growth_exceeds_6mib result=PASS
+
+=== MAPS stage=large_freed ===
+56243f701000-56243f702000 r--p 00000000 00:28 9719                       /work/ma_process_map
+56243f702000-56243f704000 r-xp 00001000 00:28 9719                       /work/ma_process_map
+56243f704000-56243f705000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f705000-56243f706000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f706000-56243f707000 rw-p 00004000 00:28 9719                       /work/ma_process_map
+56243f707000-56243f757000 rw-p 00000000 00:00 0 
+562440fb6000-562440fd7000 rw-p 00000000 00:00 0                          [heap]
+7f22777e0000-7f22777e3000 rw-p 00000000 00:00 0 
+7f22777e3000-7f227780b000 r--p 00000000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f227780b000-7f2277994000 r-xp 00028000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2277994000-7f22779e3000 r--p 001b1000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e3000-7f22779e7000 r--p 001ff000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e7000-7f22779e9000 rw-p 00203000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e9000-7f22779f6000 rw-p 00000000 00:00 0 
+7f22779ff000-7f2277a01000 rw-p 00000000 00:00 0 
+7f2277a01000-7f2277a02000 r--p 00000000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a02000-7f2277a2d000 r-xp 00001000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a2d000-7f2277a37000 r--p 0002c000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a37000-7f2277a39000 r--p 00036000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a39000-7f2277a3b000 rw-p 00038000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7ffcf627b000-7ffcf629c000 rw-p 00000000 00:00 0                          [stack]
+7ffcf62f0000-7ffcf62f4000 r--p 00000000 00:00 0                          [vvar]
+7ffcf62f4000-7ffcf62f6000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+=== STATUS stage=large_freed ===
+Name:	ma_process_map
+Umask:	0022
+State:	R (running)
+Tgid:	18
+Ngid:	0
+Pid:	18
+PPid:	1
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	18
+NSpid:	18
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	   11204 kB
+VmSize:	    3008 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    9452 kB
+VmRSS:	    1384 kB
+RssAnon:	     104 kB
+RssFile:	    1280 kB
+RssShmem:	       0 kB
+VmData:	     544 kB
+VmStk:	     132 kB
+VmExe:	       8 kB
+VmLib:	    1752 kB
+VmPTE:	      52 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/31381
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	fff
+Cpus_allowed_list:	0-11
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3
+nonvoluntary_ctxt_switches:	0
+=== SMAPS_ROLLUP stage=large_freed ===
+56243f701000-7ffcf62f6000 ---p 00000000 00:00 0                          [rollup]
+Rss:                1416 kB
+Pss:                 777 kB
+Pss_Dirty:           104 kB
+Pss_Anon:            104 kB
+Pss_File:            673 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1256 kB
+Shared_Dirty:          0 kB
+Private_Clean:        56 kB
+Private_Dirty:       104 kB
+Referenced:         1416 kB
+Anonymous:           104 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+MEM stage=large_freed vmsize_kb=3008 vmrss_kb=1384 rss_anon_kb=104 vmdata_kb=544 vmstk_kb=132 vmexe_kb=8
+ROLL stage=large_freed rss_kb=1416 pss_kb=777 anonymous_kb=104 private_dirty_kb=104
+VMA stage=large_freed count=24 heap_kb=132 stack_kb=132
+REG stage=large_freed role=text addr=0x56243f702220 found=1 kind=file range=0x56243f702000-0x56243f704000 perms=r-xp
+REG stage=large_freed role=stack addr=0x7ffcf6299afc found=1 kind=stack range=0x7ffcf627b000-0x7ffcf629c000 perms=rw-p
+REG stage=large_freed role=small addr=0x562440fb62a0 found=1 kind=heap range=0x562440fb6000-0x562440fd7000 perms=rw-p
+REG stage=large_freed role=large addr=0x7f2276fdf010 found=0 kind=none
+CHECK stage=large_freed id=maps_and_vmas_present result=PASS
+CHECK stage=large_freed id=status_vm_fields_present result=PASS
+CHECK stage=large_freed id=rollup_fields_present result=PASS
+CHECK stage=large_freed id=text_address_mapped result=PASS
+CHECK stage=large_freed id=stack_address_in_stack_vma result=PASS
+CHECK stage=large_freed id=vmsize_drop_exceeds_6mib result=PASS
+CHECK stage=large_freed id=large_address_no_longer_mapped result=PASS
+
+=== MAPS stage=all_freed ===
+56243f701000-56243f702000 r--p 00000000 00:28 9719                       /work/ma_process_map
+56243f702000-56243f704000 r-xp 00001000 00:28 9719                       /work/ma_process_map
+56243f704000-56243f705000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f705000-56243f706000 r--p 00003000 00:28 9719                       /work/ma_process_map
+56243f706000-56243f707000 rw-p 00004000 00:28 9719                       /work/ma_process_map
+56243f707000-56243f757000 rw-p 00000000 00:00 0 
+562440fb6000-562440fd7000 rw-p 00000000 00:00 0                          [heap]
+7f22777e0000-7f22777e3000 rw-p 00000000 00:00 0 
+7f22777e3000-7f227780b000 r--p 00000000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f227780b000-7f2277994000 r-xp 00028000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f2277994000-7f22779e3000 r--p 001b1000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e3000-7f22779e7000 r--p 001ff000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e7000-7f22779e9000 rw-p 00203000 fe:01 544582                     /usr/lib/x86_64-linux-gnu/libc.so.6
+7f22779e9000-7f22779f6000 rw-p 00000000 00:00 0 
+7f22779ff000-7f2277a01000 rw-p 00000000 00:00 0 
+7f2277a01000-7f2277a02000 r--p 00000000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a02000-7f2277a2d000 r-xp 00001000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a2d000-7f2277a37000 r--p 0002c000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a37000-7f2277a39000 r--p 00036000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7f2277a39000-7f2277a3b000 rw-p 00038000 fe:01 544562                     /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+7ffcf627b000-7ffcf629c000 rw-p 00000000 00:00 0                          [stack]
+7ffcf62f0000-7ffcf62f4000 r--p 00000000 00:00 0                          [vvar]
+7ffcf62f4000-7ffcf62f6000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 r-xp 00000000 00:00 0                  [vsyscall]
+=== STATUS stage=all_freed ===
+Name:	ma_process_map
+Umask:	0022
+State:	R (running)
+Tgid:	18
+Ngid:	0
+Pid:	18
+PPid:	1
+TracerPid:	0
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+FDSize:	256
+Groups:	0 
+NStgid:	18
+NSpid:	18
+NSpgid:	1
+NSsid:	1
+Kthread:	0
+VmPeak:	   11204 kB
+VmSize:	    3008 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    9452 kB
+VmRSS:	    1384 kB
+RssAnon:	     104 kB
+RssFile:	    1280 kB
+RssShmem:	       0 kB
+VmData:	     544 kB
+VmStk:	     132 kB
+VmExe:	       8 kB
+VmLib:	    1752 kB
+VmPTE:	      52 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/31381
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000000000000
+SigIgn:	0000000000000000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	00000000a80425fb
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	fff
+Cpus_allowed_list:	0-11
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	3
+nonvoluntary_ctxt_switches:	0
+=== SMAPS_ROLLUP stage=all_freed ===
+56243f701000-7ffcf62f6000 ---p 00000000 00:00 0                          [rollup]
+Rss:                1416 kB
+Pss:                 777 kB
+Pss_Dirty:           104 kB
+Pss_Anon:            104 kB
+Pss_File:            673 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1256 kB
+Shared_Dirty:          0 kB
+Private_Clean:        56 kB
+Private_Dirty:       104 kB
+Referenced:         1416 kB
+Anonymous:           104 kB
+LazyFree:              0 kB
+AnonHugePages:         0 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+MEM stage=all_freed vmsize_kb=3008 vmrss_kb=1384 rss_anon_kb=104 vmdata_kb=544 vmstk_kb=132 vmexe_kb=8
+ROLL stage=all_freed rss_kb=1416 pss_kb=777 anonymous_kb=104 private_dirty_kb=104
+VMA stage=all_freed count=24 heap_kb=132 stack_kb=132
+REG stage=all_freed role=text addr=0x56243f702220 found=1 kind=file range=0x56243f702000-0x56243f704000 perms=r-xp
+REG stage=all_freed role=stack addr=0x7ffcf6299afc found=1 kind=stack range=0x7ffcf627b000-0x7ffcf629c000 perms=rw-p
+REG stage=all_freed role=small addr=0x562440fb62a0 found=1 kind=heap range=0x562440fb6000-0x562440fd7000 perms=rw-p
+REG stage=all_freed role=large addr=0x7f2276fdf010 found=0 kind=none
+CHECK stage=all_freed id=maps_and_vmas_present result=PASS
+CHECK stage=all_freed id=status_vm_fields_present result=PASS
+CHECK stage=all_freed id=rollup_fields_present result=PASS
+CHECK stage=all_freed id=text_address_mapped result=PASS
+CHECK stage=all_freed id=stack_address_in_stack_vma result=PASS
+
+CMP unit=kB vms=VmSize rss=VmRSS srss=rollupRss anon=rollupAnonymous
+CMP stage=before vms=2876 rss=1280 srss=1412 pss=773 anon=100 heap=0
+CMP stage=small vms=3008 rss=1280 srss=1416 pss=777 anon=104 heap=132
+CMP stage=large_untouched vms=11204 rss=1280 srss=1420 pss=781 anon=108 heap=132
+CMP stage=touched vms=11204 rss=9452 srss=9608 pss=8969 anon=8296 heap=132
+CMP stage=large_freed vms=3008 rss=1384 srss=1416 pss=777 anon=104 heap=132
+CMP stage=all_freed vms=3008 rss=1384 srss=1416 pss=777 anon=104 heap=132
+SUMMARY checks=43 failures=0 sink=261120
