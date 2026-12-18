@@ -1,5 +1,5 @@
 $ bash scripts/run-examine-memory.sh
-UTC_START=2026-12-18T11:54:11Z
+UTC_START=2026-12-18T11:55:59Z
 x86_64
 GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
 gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
@@ -120,7 +120,7 @@ Breakpoint 1, main () at src/examine_memory.c:46
 0x555555558024 <words+4>:	0xdeadbeef
 +continue
 EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
-[Inferior 1 (process 69) exited normally]
+[Inferior 1 (process 70) exited normally]
 [gdb_exit=0]
 ASSERT_OK units gdb_exit=0
 ASSERT_OK units command=x/8bx packet occurrence=1 contains=0x78.*0x56.*0x34.*0x12.*0xef.*0xbe.*0xad.*0xde
@@ -133,7 +133,7 @@ ASSERT_OK units fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text
 ASSERT_OK units contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
 
 ===== SCENARIO formats =====
-$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x/1ow\ packet -ex x/1dw\ packet -ex x/1uw\ packet -ex x/1tw\ packet -ex x/4cb\ packet -ex x/1fw\ \&one -ex x/1fg\ \&pi -ex x/1gx\ \&pi -ex x/1xb\ packet+11 -ex x/1zb\ packet+11 -ex continue
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x/1ow\ packet -ex x/1dw\ packet+4 -ex x/1uw\ packet+4 -ex x/1tw\ packet -ex x/4cb\ packet -ex x/1fw\ \&one -ex x/1fg\ \&pi -ex x/1gx\ \&pi -ex x/1xb\ packet+11 -ex x/1zb\ packet+11 -ex continue
 +break src/examine_memory.c:46
 Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
 +run
@@ -144,10 +144,10 @@ Breakpoint 1, main () at src/examine_memory.c:46
 46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
 +x/1ow packet
 0x555555558010 <packet>:	02215053170
-+x/1dw packet
-0x555555558010 <packet>:	305419896
-+x/1uw packet
-0x555555558010 <packet>:	305419896
++x/1dw packet+4
+0x555555558014 <packet+4>:	-559038737
++x/1uw packet+4
+0x555555558014 <packet+4>:	3735928559
 +x/1tw packet
 0x555555558010 <packet>:	00010010001101000101011001111000
 +x/4cb packet
@@ -164,12 +164,12 @@ Breakpoint 1, main () at src/examine_memory.c:46
 0x55555555801b <packet+11>:	0x00
 +continue
 EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
-[Inferior 1 (process 115) exited normally]
+[Inferior 1 (process 116) exited normally]
 [gdb_exit=0]
 ASSERT_OK formats gdb_exit=0
 ASSERT_OK formats command=x/1ow packet occurrence=1 fixed=02215053170
-ASSERT_OK formats command=x/1dw packet occurrence=1 fixed=305419896
-ASSERT_OK formats command=x/1uw packet occurrence=1 fixed=305419896
+ASSERT_OK formats command=x/1dw packet+4 occurrence=1 fixed=-559038737
+ASSERT_OK formats command=x/1uw packet+4 occurrence=1 fixed=3735928559
 ASSERT_OK formats command=x/1tw packet occurrence=1 fixed=00010010001101000101011001111000
 ASSERT_OK formats command=x/4cb packet occurrence=1 fixed=120 'x'
 ASSERT_OK formats command=x/4cb packet occurrence=1 fixed=18 '\022'
@@ -204,7 +204,7 @@ Breakpoint 1, main () at src/examine_memory.c:46
    0x555555555191 <checksum+8>:	mov    %rdi,-0x18(%rbp)
 +continue
 EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
-[Inferior 1 (process 153) exited normally]
+[Inferior 1 (process 154) exited normally]
 [gdb_exit=0]
 ASSERT_OK strings-instructions gdb_exit=0
 ASSERT_OK strings-instructions command=x/s text_pool occurrence=1 contains=text_pool>.*"GDB"
@@ -243,7 +243,7 @@ $5 = 0x2a
 0x555555558010 <packet>:	0x12345678	0xdeadbeef
 +continue
 EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
-[Inferior 1 (process 184) exited normally]
+[Inferior 1 (process 185) exited normally]
 [gdb_exit=0]
 ASSERT_OK addresses-print gdb_exit=0
 ASSERT_OK addresses-print command=print/x packet occurrence=1 contains=\$[0-9]+ = \{0x78, 0x56.*0x47, 0x44
@@ -291,7 +291,7 @@ $1 = 0x7fffffffeb88
 0x555555558014 <packet+4>:	0xdeadbeef
 +continue
 EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
-[Inferior 1 (process 231) exited normally]
+[Inferior 1 (process 232) exited normally]
 [gdb_exit=0]
 ASSERT_OK repetition gdb_exit=0
 ASSERT_OK repetition command=x occurrence=1 contains=packet\+4.*0xef.*0xbe.*0xad.*0xde
@@ -330,7 +330,7 @@ Argument required (starting display address).
 $1 = 42
 +continue
 EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
-[Inferior 1 (process 272) exited normally]
+[Inferior 1 (process 273) exited normally]
 [gdb_exit=0]
 ASSERT_OK errors gdb_exit=0
 ASSERT_OK errors contains=Argument required \(starting display address\)\.
@@ -344,7 +344,7 @@ ASSERT_OK errors fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 tex
 ASSERT_OK errors contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
 
 ===== FINAL SUMMARY =====
-UTC_END=2026-12-18T11:54:12Z
+UTC_END=2026-12-18T11:56:01Z
 ALL_EXAMINE_MEMORY_ASSERTIONS_PASSED
 FAILURE_COUNT=0 CHECK_COUNT=70
 SUMMARY bytes78_56_34_12 halfwords5678_1234 word12345678 giantdeadbeef12345678 strings_GDB_A_mem three_instructions_four count_bare_x_repeats4 omitted_count1 negative2wx_backward zero_count_no_output invalid_address_0x2a rejected session_recovers program_values_unchanged

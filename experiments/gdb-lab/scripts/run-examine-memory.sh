@@ -199,8 +199,8 @@ assert_final_and_exit units
 
 run_gdb formats "${COMMON[@]}" "${START[@]}" \
     -ex 'x/1ow packet' \
-    -ex 'x/1dw packet' \
-    -ex 'x/1uw packet' \
+    -ex 'x/1dw packet+4' \
+    -ex 'x/1uw packet+4' \
     -ex 'x/1tw packet' \
     -ex 'x/4cb packet' \
     -ex 'x/1fw &one' \
@@ -210,8 +210,8 @@ run_gdb formats "${COMMON[@]}" "${START[@]}" \
     -ex 'x/1zb packet+11' \
     -ex 'continue'
 assert_cmd_fixed formats 'x/1ow packet' 1 '02215053170'
-assert_cmd_fixed formats 'x/1dw packet' 1 '305419896'
-assert_cmd_fixed formats 'x/1uw packet' 1 '305419896'
+assert_cmd_fixed formats 'x/1dw packet+4' 1 '-559038737'
+assert_cmd_fixed formats 'x/1uw packet+4' 1 '3735928559'
 assert_cmd_fixed formats 'x/1tw packet' 1 '00010010001101000101011001111000'
 assert_cmd_fixed formats 'x/4cb packet' 1 "120 'x'"
 assert_cmd_fixed formats 'x/4cb packet' 1 "18 '\\022'"
