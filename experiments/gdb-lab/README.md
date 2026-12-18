@@ -11,6 +11,7 @@
 - [GDB 单步调试边界：step、next、finish、until 与 advance 的停止位置](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-007-step-next-finish-until.html)（文章上线后生效）。
 - [GDB continue 与 ignore：重复断点命中的跳过计数和边界](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-008-continue-ignore-count.html)（文章上线后生效）。
 - [GDB print 格式：/x、/d、/t、/f、/c 怎样改变值的解释](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-009-print-format.html)（文章上线后生效）。
+- [x 命令详解：GDB 按地址检查内存的单元、长度与格式](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-010-examine-memory.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -201,6 +202,29 @@ docker run --rm --platform linux/amd64 \
 脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/print-formats/`。每个正常场景最后都会 `continue`，核对程序输出的变量原值和正常退出；全部 75 项断言通过时输出 `ALL_PRINT_FORMAT_ASSERTIONS_PASSED`。
 
 完整实测见 `results/2026-12-18-print-format.log`。本次环境为 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64；`uint32_t` 和 `double` 的位模式、指针显示及诊断文字不直接外推到其他架构、GDB 版本或优化构建。
+
+## x 命令与内存检查实验
+
+`examine_memory.c` 准备已知字节序列、两个 32 位字、连续字符串、`float`、`double`、指针和一个小型校验函数。脚本在最终结果打印前停下，比较 `b/h/w/g` 四种单元、`o/x/d/u/t/c/f/s/i` 等格式、类型化地址表达式、负计数、零计数、省略地址和连续检查，并与 `print` 的数组、地址和解引用结果对照。
+
+在本目录执行：
+
+```bash
+make examine-memory
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-examine-memory.sh
+```
+
+脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，构建及分场景输出位于 `build/examine-memory/`。每个正常场景最后都会 `continue`，核对程序输出的变量原值和正常退出；全部 70 项断言通过时输出 `ALL_EXAMINE_MEMORY_ASSERTIONS_PASSED`。
+
+完整实测见 `results/2026-12-18-examine-memory.log`。在本次 GDB 15.1 中，`x/3s` 依次显示从 `text_pool`、`text_pool+4` 和 `text_pool+6` 开始的三个字符串，`x/4i` 显示四条指令；裸 `x` 在上一条 `x/4bx` 后继续显示四个字节，而 `x/x` 和带地址的 `x/bx` 省略计数时只检查一个对象。`x/1wx number` 将数值 42 当作地址并报告无法访问，`x/1wx &number` 才能读到变量内容。结论只覆盖日志中的版本、x86-64 原生进程和 `-O0` 构建，不直接外推到其他架构、远程 target 或优化代码。
 
 ## gdbinit 与 auto-load 实验
 

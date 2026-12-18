@@ -1,0 +1,350 @@
+$ bash scripts/run-examine-memory.sh
+UTC_START=2026-12-18T11:54:11Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/examine-memory/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/examine-memory/examine_memory src/examine_memory.c
+SOURCE_LINES examine_result=46
+     1	#include <stddef.h>
+     2	#include <stdint.h>
+     3	#include <stdio.h>
+     4	
+     5	static unsigned char packet[16] = {
+     6	    0x78, 0x56, 0x34, 0x12,
+     7	    0xef, 0xbe, 0xad, 0xde,
+     8	    0x47, 0x44, 0x42, 0x00,
+     9	    0x41, 0x00, 0x42, 0x00,
+    10	};
+    11	
+    12	static const char text_pool[12] = {
+    13	    'G', 'D', 'B', '\0',
+    14	    'A', '\0', 'm', 'e',
+    15	    'm', '\0', 'X', '\0',
+    16	};
+    17	
+    18	static uint32_t words[2] = {
+    19	    UINT32_C(0x12345678),
+    20	    UINT32_C(0xdeadbeef),
+    21	};
+    22	
+    23	static float one = 1.0f;
+    24	static double pi = 3.141592653589793;
+    25	
+    26	static uint32_t checksum(const unsigned char *data, size_t length)
+    27	{
+    28	    uint32_t sum = 0;
+    29	    size_t i;
+    30	
+    31	    for (i = 0; i < length; ++i) {
+    32	        sum = (sum << 1) ^ data[i];
+    33	    }
+    34	    return sum;
+    35	}
+    36	
+    37	int main(void)
+    38	{
+    39	    int number = 42;
+    40	    int *pointer = &number;
+    41	    uint32_t result = checksum(packet, 8);
+    42	
+    43	    (void)one;
+    44	    (void)pi;
+    45	    setbuf(stdout, NULL);
+    46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
+    47	           "text=%s second=%s\n",
+    48	           number, *pointer, result, text_pool, text_pool + 4);
+    49	    return number == 42 && *pointer == 42 && words[0] == UINT32_C(0x12345678) &&
+    50	                   words[1] == UINT32_C(0xdeadbeef) && text_pool[3] == '\0' &&
+    51	                   result != 0
+    52	               ? 0
+    53	               : 1;
+    54	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ x
++help x
+Examine memory: x/FMT ADDRESS.
+ADDRESS is an expression for the memory address to examine.
+FMT is a repeat count followed by a format letter and a size letter.
+Format letters are o(octal), x(hex), d(decimal), u(unsigned decimal),
+  t(binary), f(float), a(address), i(instruction), c(char), s(string)
+  and z(hex, zero padded on the left).
+Size letters are b(byte), h(halfword), w(word), g(giant, 8 bytes).
+The specified number of objects of the specified size are printed
+according to the format.  If a negative number is specified, memory is
+examined backward from the address.
+
+Defaults for format and size letters are those previously used.
+Default count is 1.  Default address is following last thing printed
+with this command or "print".
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0
+ASSERT_OK help fixed=Examine memory: x/FMT ADDRESS.
+ASSERT_OK help fixed=Format letters are o(octal), x(hex), d(decimal), u(unsigned decimal),
+ASSERT_OK help fixed=t(binary), f(float), a(address), i(instruction), c(char), s(string)
+ASSERT_OK help fixed=Size letters are b(byte), h(halfword), w(word), g(giant, 8 bytes).
+ASSERT_OK help fixed=The specified number of objects of the specified size are printed
+ASSERT_OK help fixed=Defaults for format and size letters are those previously used.
+ASSERT_OK help fixed=Default count is 1.
+ASSERT_OK help fixed=Default address is following last thing printed
+
+===== SCENARIO units =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x/8bx\ packet -ex x/4hx\ packet -ex x/2wx\ packet -ex x/1gx\ packet -ex x/4bx\ packet+4 -ex x/1wx\ words+1 -ex continue
++break src/examine_memory.c:46
+Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/examine_memory.c:46
+46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
++x/8bx packet
+0x555555558010 <packet>:	0x78	0x56	0x34	0x12	0xef	0xbe	0xad	0xde
++x/4hx packet
+0x555555558010 <packet>:	0x5678	0x1234	0xbeef	0xdead
++x/2wx packet
+0x555555558010 <packet>:	0x12345678	0xdeadbeef
++x/1gx packet
+0x555555558010 <packet>:	0xdeadbeef12345678
++x/4bx packet+4
+0x555555558014 <packet+4>:	0xef	0xbe	0xad	0xde
++x/1wx words+1
+0x555555558024 <words+4>:	0xdeadbeef
++continue
+EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+[Inferior 1 (process 69) exited normally]
+[gdb_exit=0]
+ASSERT_OK units gdb_exit=0
+ASSERT_OK units command=x/8bx packet occurrence=1 contains=0x78.*0x56.*0x34.*0x12.*0xef.*0xbe.*0xad.*0xde
+ASSERT_OK units command=x/4hx packet occurrence=1 contains=0x5678.*0x1234.*0xbeef.*0xdead
+ASSERT_OK units command=x/2wx packet occurrence=1 contains=0x12345678.*0xdeadbeef
+ASSERT_OK units command=x/1gx packet occurrence=1 contains=0xdeadbeef12345678
+ASSERT_OK units command=x/4bx packet+4 occurrence=1 contains=packet\+4.*0xef.*0xbe.*0xad.*0xde
+ASSERT_OK units command=x/1wx words+1 occurrence=1 contains=words\+4.*0xdeadbeef
+ASSERT_OK units fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+ASSERT_OK units contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO formats =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x/1ow\ packet -ex x/1dw\ packet -ex x/1uw\ packet -ex x/1tw\ packet -ex x/4cb\ packet -ex x/1fw\ \&one -ex x/1fg\ \&pi -ex x/1gx\ \&pi -ex x/1xb\ packet+11 -ex x/1zb\ packet+11 -ex continue
++break src/examine_memory.c:46
+Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/examine_memory.c:46
+46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
++x/1ow packet
+0x555555558010 <packet>:	02215053170
++x/1dw packet
+0x555555558010 <packet>:	305419896
++x/1uw packet
+0x555555558010 <packet>:	305419896
++x/1tw packet
+0x555555558010 <packet>:	00010010001101000101011001111000
++x/4cb packet
+0x555555558010 <packet>:	120 'x'	86 'V'	52 '4'	18 '\022'
++x/1fw &one
+0x555555558028 <one>:	1
++x/1fg &pi
+0x555555558030 <pi>:	3.1415926535897931
++x/1gx &pi
+0x555555558030 <pi>:	0x400921fb54442d18
++x/1xb packet+11
+0x55555555801b <packet+11>:	0x00
++x/1zb packet+11
+0x55555555801b <packet+11>:	0x00
++continue
+EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+[Inferior 1 (process 115) exited normally]
+[gdb_exit=0]
+ASSERT_OK formats gdb_exit=0
+ASSERT_OK formats command=x/1ow packet occurrence=1 fixed=02215053170
+ASSERT_OK formats command=x/1dw packet occurrence=1 fixed=305419896
+ASSERT_OK formats command=x/1uw packet occurrence=1 fixed=305419896
+ASSERT_OK formats command=x/1tw packet occurrence=1 fixed=00010010001101000101011001111000
+ASSERT_OK formats command=x/4cb packet occurrence=1 fixed=120 'x'
+ASSERT_OK formats command=x/4cb packet occurrence=1 fixed=18 '\022'
+ASSERT_OK formats command=x/1fw &one occurrence=1 fixed=1
+ASSERT_OK formats command=x/1fg &pi occurrence=1 fixed=3.1415926535897931
+ASSERT_OK formats command=x/1gx &pi occurrence=1 fixed=0x400921fb54442d18
+ASSERT_OK formats command=x/1xb packet+11 occurrence=1 fixed=0x00
+ASSERT_OK formats command=x/1zb packet+11 occurrence=1 fixed=0x00
+ASSERT_OK formats fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+ASSERT_OK formats contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO strings-instructions =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x/s\ text_pool -ex x/3s\ text_pool -ex x/4i\ checksum -ex continue
++break src/examine_memory.c:46
+Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/examine_memory.c:46
+46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
++x/s text_pool
+0x555555556008 <text_pool>:	"GDB"
++x/3s text_pool
+0x555555556008 <text_pool>:	"GDB"
+0x55555555600c <text_pool+4>:	"A"
+0x55555555600e <text_pool+6>:	"mem"
++x/4i checksum
+   0x555555555189 <checksum>:	endbr64
+   0x55555555518d <checksum+4>:	push   %rbp
+   0x55555555518e <checksum+5>:	mov    %rsp,%rbp
+   0x555555555191 <checksum+8>:	mov    %rdi,-0x18(%rbp)
++continue
+EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+[Inferior 1 (process 153) exited normally]
+[gdb_exit=0]
+ASSERT_OK strings-instructions gdb_exit=0
+ASSERT_OK strings-instructions command=x/s text_pool occurrence=1 contains=text_pool>.*"GDB"
+ASSERT_OK strings-instructions command=x/3s text_pool occurrence=1 contains="GDB".*text_pool\+4>.*"A".*text_pool\+6>.*"mem"
+ASSERT_OK strings-instructions command=x/4i checksum occurrence=1 contains=checksum>.*endbr64.*checksum\+4>.*push.*%rbp.*checksum\+5>.*mov.*%rsp,%rbp.*checksum\+8>.*mov.*%rdi,-0x18\(%rbp\)
+ASSERT_OK strings-instructions fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+ASSERT_OK strings-instructions contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO addresses-print =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex print/x\ packet -ex print/x\ words -ex print/x\ \&number -ex x/1wx\ \&number -ex print/x\ number -ex x/1wx\ pointer -ex print/x\ \*pointer -ex x/1wx\ \(char\ \*\)\ words\ +\ 1 -ex x/-2wx\ packet+8 -ex continue
++break src/examine_memory.c:46
+Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/examine_memory.c:46
+46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
++print/x packet
+$1 = {0x78, 0x56, 0x34, 0x12, 0xef, 0xbe, 0xad, 0xde, 0x47, 0x44, 0x42, 0x0, 0x41, 0x0, 0x42, 0x0}
++print/x words
+$2 = {0x12345678, 0xdeadbeef}
++print/x &number
+$3 = 0x7fffffffeb88
++x/1wx &number
+0x7fffffffeb88:	0x0000002a
++print/x number
+$4 = 0x2a
++x/1wx pointer
+0x7fffffffeb88:	0x0000002a
++print/x *pointer
+$5 = 0x2a
++x/1wx (char *) words + 1
+0x555555558021 <words+1>:	0xef123456
++x/-2wx packet+8
+0x555555558010 <packet>:	0x12345678	0xdeadbeef
++continue
+EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+[Inferior 1 (process 184) exited normally]
+[gdb_exit=0]
+ASSERT_OK addresses-print gdb_exit=0
+ASSERT_OK addresses-print command=print/x packet occurrence=1 contains=\$[0-9]+ = \{0x78, 0x56.*0x47, 0x44
+ASSERT_OK addresses-print command=print/x words occurrence=1 contains=\$[0-9]+ = \{0x12345678, 0xdeadbeef\}
+ASSERT_OK addresses-print command=x/1wx &number occurrence=1 fixed=0x0000002a
+ASSERT_OK addresses-print command=print/x number occurrence=1 contains=\$[0-9]+ = 0x2a
+ASSERT_OK addresses-print command=x/1wx pointer occurrence=1 fixed=0x0000002a
+ASSERT_OK addresses-print command=print/x *pointer occurrence=1 contains=\$[0-9]+ = 0x2a
+ASSERT_OK addresses-print command=x/1wx (char *) words + 1 occurrence=1 fixed=0xef123456
+ASSERT_OK addresses-print command=x/-2wx packet+8 occurrence=1 contains=packet>.*0x12345678.*0xdeadbeef
+ASSERT_OK addresses-print fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+ASSERT_OK addresses-print contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO repetition =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x/4bx\ packet -ex x -ex x -ex x/bx\ packet -ex x/2hx\ packet -ex x/hx\ packet+4 -ex x/4bx\ packet -ex x/x -ex x/1wx\ packet -ex print/x\ \&number -ex x/1wx -ex continue
++break src/examine_memory.c:46
+Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/examine_memory.c:46
+46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
++x/4bx packet
+0x555555558010 <packet>:	0x78	0x56	0x34	0x12
++x
+0x555555558014 <packet+4>:	0xef	0xbe	0xad	0xde
++x
+0x555555558018 <packet+8>:	0x47	0x44	0x42	0x00
++x/bx packet
+0x555555558010 <packet>:	0x78
++x/2hx packet
+0x555555558010 <packet>:	0x5678	0x1234
++x/hx packet+4
+0x555555558014 <packet+4>:	0xbeef
++x/4bx packet
+0x555555558010 <packet>:	0x78	0x56	0x34	0x12
++x/x
+0x555555558014 <packet+4>:	0xef
++x/1wx packet
+0x555555558010 <packet>:	0x12345678
++print/x &number
+$1 = 0x7fffffffeb88
++x/1wx
+0x555555558014 <packet+4>:	0xdeadbeef
++continue
+EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+[Inferior 1 (process 231) exited normally]
+[gdb_exit=0]
+ASSERT_OK repetition gdb_exit=0
+ASSERT_OK repetition command=x occurrence=1 contains=packet\+4.*0xef.*0xbe.*0xad.*0xde
+ASSERT_OK repetition command=x occurrence=2 contains=packet\+8.*0x47.*0x44.*0x42.*0x00
+ASSERT_OK repetition command=x/bx packet occurrence=1 fixed=0x78
+ASSERT_OK repetition command=x/bx packet occurrence=1 absent=0x56
+ASSERT_OK repetition command=x/hx packet+4 occurrence=1 fixed=0xbeef
+ASSERT_OK repetition command=x/x occurrence=1 fixed=0xef
+ASSERT_OK repetition command=x/x occurrence=1 absent=0xbe
+ASSERT_OK repetition command=x/1wx occurrence=2 contains=packet\+4.*0xdeadbeef
+ASSERT_OK repetition fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+ASSERT_OK repetition contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO errors =====
+$ gdb -q -nx -batch /work/gdb-lab/build/examine-memory/examine_memory -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/examine_memory.c:46 -ex run -ex x -ex x/1wx\ number -ex x/1xl\ packet -ex x/1xq\ packet -ex x/0bx\ packet -ex x/1wx\ \&number -ex print\ number -ex continue
++break src/examine_memory.c:46
+Breakpoint 1 at 0x122f: file src/examine_memory.c, line 46.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main () at src/examine_memory.c:46
+46	    printf("EXAMINE_RESULT number=%d pointed=%d result=0x%08x "
++x
+Argument required (starting display address).
++x/1wx number
+0x2a:	Cannot access memory at address 0x2a
++x/1xl packet
+0x555555558010 <packet>:	Undefined output format "l".
++x/1xq packet
+0x555555558010 <packet>:	Undefined output format "q".
++x/0bx packet
++x/1wx &number
+0x7fffffffeb88:	0x0000002a
++print number
+$1 = 42
++continue
+EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+[Inferior 1 (process 272) exited normally]
+[gdb_exit=0]
+ASSERT_OK errors gdb_exit=0
+ASSERT_OK errors contains=Argument required \(starting display address\)\.
+ASSERT_OK errors contains=Cannot access memory at address 0x2a
+ASSERT_OK errors contains=Undefined output format "l"\.
+ASSERT_OK errors contains=Undefined output format "q"\.
+ASSERT_OK errors command=x/0bx packet occurrence=1 produced_no_value
+ASSERT_OK errors command=x/1wx &number occurrence=1 fixed=0x0000002a
+ASSERT_OK errors command=print number occurrence=1 contains=\$[0-9]+ = 42
+ASSERT_OK errors fixed=EXAMINE_RESULT number=42 pointed=42 result=0x00002a24 text=GDB second=A
+ASSERT_OK errors contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-18T11:54:12Z
+ALL_EXAMINE_MEMORY_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=70
+SUMMARY bytes78_56_34_12 halfwords5678_1234 word12345678 giantdeadbeef12345678 strings_GDB_A_mem three_instructions_four count_bare_x_repeats4 omitted_count1 negative2wx_backward zero_count_no_output invalid_address_0x2a rejected session_recovers program_values_unchanged

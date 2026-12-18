@@ -9,11 +9,12 @@ FIRST_LOOP_BIN := $(BUILD_DIR)/first-debug-loop/first_debug_loop
 STEP_BOUNDARIES_BIN := $(BUILD_DIR)/step-boundaries/step_boundaries
 CONTINUE_IGNORE_BIN := $(BUILD_DIR)/continue-ignore/continue_ignore
 PRINT_FORMATS_BIN := $(BUILD_DIR)/print-formats/print_formats
+EXAMINE_MEMORY_BIN := $(BUILD_DIR)/examine-memory/examine_memory
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -45,6 +46,11 @@ print-formats:
 	CC="$(CC)" bash scripts/run-print-formats.sh
 
 print-formats-bin: $(PRINT_FORMATS_BIN)
+
+examine-memory:
+	CC="$(CC)" bash scripts/run-examine-memory.sh
+
+examine-memory-bin: $(EXAMINE_MEMORY_BIN)
 
 gdbinit: invocation
 
@@ -78,6 +84,10 @@ $(CONTINUE_IGNORE_BIN): src/continue_ignore.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(PRINT_FORMATS_BIN): src/print_formats.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(EXAMINE_MEMORY_BIN): src/examine_memory.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $<
 
