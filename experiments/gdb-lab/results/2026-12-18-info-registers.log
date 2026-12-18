@@ -1,0 +1,326 @@
+$ bash scripts/run-info-registers.sh
+UTC_START=2026-12-18T13:15:24Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/info-registers/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/info-registers/registers_frame src/registers_frame.c
+O2_COMPILE gcc -g -O2 -Wall -Wextra -fomit-frame-pointer
+SOURCE_LINES observe=13 result=36
+     1	#include <stdio.h>
+     2	
+     3	#if defined(__GNUC__) || defined(__clang__)
+     4	#define NOINLINE __attribute__((noinline))
+     5	#else
+     6	#define NOINLINE
+     7	#endif
+     8	
+     9	static NOINLINE int leaf_probe(int token)
+    10	{
+    11	    int local = token + 7;
+    12	    int saved = token * 3;
+    13	    volatile int observed = local + saved;
+    14	
+    15	    printf("LEAF token=%d local=%d saved=%d observed=%d\n",
+    16	           token, local, saved, observed);
+    17	    return observed;
+    18	}
+    19	
+    20	static NOINLINE int caller_probe(int token)
+    21	{
+    22	    int caller_local = token + 5;
+    23	    int result = leaf_probe(token);
+    24	
+    25	    printf("CALLER token=%d caller_local=%d result=%d\n",
+    26	           token, caller_local, result);
+    27	    return result + caller_local;
+    28	}
+    29	
+    30	int main(void)
+    31	{
+    32	    int answer;
+    33	
+    34	    setbuf(stdout, NULL);
+    35	    answer = caller_probe(42);
+    36	    printf("REGISTERS_RESULT answer=%d\n", answer);
+    37	    return answer == 222 ? 0 : 1;
+    38	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-registers/registers_frame -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ info\ registers -ex help\ info\ all-registers
++help info registers
+info registers, info r
+List of integer registers and their contents, for selected stack frame.
+One or more register names as argument means describe the given registers.
+One or more register group names as argument means describe the registers
+in the named register groups.
++help info all-registers
+List of all registers and their contents, for selected stack frame.
+One or more register names as argument means describe the given registers.
+One or more register group names as argument means describe the registers
+in the named register groups.
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0
+ASSERT_OK help fixed=List of integer registers and their contents, for selected stack frame.
+ASSERT_OK help fixed=One or more register names as argument means describe the given registers.
+ASSERT_OK help fixed=List of all registers and their contents, for selected stack frame.
+
+===== SCENARIO no-process =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-registers/registers_frame -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex info\ registers\ rip -ex p/x\ \$pc
++info registers rip
+The program has no registers now.
++p/x $pc
+No registers.
+[gdb_exit=1]
+ASSERT_OK no-process gdb_exit=1
+ASSERT_OK no-process contains=The program has no registers now.
+ASSERT_OK no-process contains=No registers.
+
+===== SCENARIO entry-formats =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-registers/registers_frame -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ \*leaf_probe -ex run -ex info\ registers -ex info\ registers\ rip\ rdi\ rsp\ rbp -ex p/x\ \$rdi -ex p/d\ \$rdi -ex p/t\ \$rdi -ex set\ \$entry_fp\ =\ \$rbp -ex set\ \$entry_return\ =\ \*\(unsigned\ long\ \*\)\$rsp -ex p/x\ \$entry_fp -ex p/x\ \$entry_return -ex x/1gx\ \$rsp -ex x/i\ \$rip -ex info\ all-registers\ xmm0 -ex continue
++break *leaf_probe
+Breakpoint 1 at 0x1169: file src/registers_frame.c, line 10.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, leaf_probe (token=32767) at src/registers_frame.c:10
+10	{
++info registers
+rax            0x2a                42
+rbx            0x7fffffffecc8      140737488350408
+rcx            0x555555557db8      93824992247224
+rdx            0x1                 1
+rsi            0x0                 0
+rdi            0x2a                42
+rbp            0x7fffffffeb80      0x7fffffffeb80
+rsp            0x7fffffffeb58      0x7fffffffeb58
+r8             0x0                 0
+r9             0x7ffff7fca380      140737353917312
+r10            0x7fffffffe8c0      140737488349376
+r11            0x203               515
+r12            0x1                 1
+r13            0x0                 0
+r14            0x555555557db8      93824992247224
+r15            0x7ffff7ffd000      140737354125312
+rip            0x555555555169      0x555555555169 <leaf_probe>
+eflags         0x202               [ IF ]
+cs             0x33                51
+ss             0x2b                43
+ds             0x0                 0
+es             0x0                 0
+fs             0x0                 0
+gs             0x0                 0
+fs_base        0x7ffff7d9e740      140737351640896
+gs_base        0x0                 0
++info registers rip rdi rsp rbp
+rip            0x555555555169      0x555555555169 <leaf_probe>
+rdi            0x2a                42
+rsp            0x7fffffffeb58      0x7fffffffeb58
+rbp            0x7fffffffeb80      0x7fffffffeb80
++p/x $rdi
+$1 = 0x2a
++p/d $rdi
+$2 = 42
++p/t $rdi
+$3 = 101010
++set $entry_fp = $rbp
++set $entry_return = *(unsigned long *)$rsp
++p/x $entry_fp
+$4 = 0x7fffffffeb80
++p/x $entry_return
+$5 = 0x5555555551e4
++x/1gx $rsp
+0x7fffffffeb58:	0x00005555555551e4
++x/i $rip
+=> 0x555555555169 <leaf_probe>:	endbr64
++info all-registers xmm0
+xmm0           {v8_bfloat16 = {0x6643, 0xf7fa, 0x7fff, 0x0, 0x6643, 0xf7fa, 0x7fff, 0x0}, v8_half = {0x6643, 0xf7fa, 0x7fff, 0x0, 0x6643, 0xf7fa, 0x7fff, 0x0}, v4_float = {0xf7fa6643, 0x7fff, 0xf7fa6643, 0x7fff}, v2_double = {0x7ffff7fa6643, 0x7ffff7fa6643}, v16_int8 = {0x43, 0x66, 0xfa, 0xf7, 0xff, 0x7f, 0x0, 0x0, 0x43, 0x66, 0xfa, 0xf7, 0xff, 0x7f, 0x0, 0x0}, v8_int16 = {0x6643, 0xf7fa, 0x7fff, 0x0, 0x6643, 0xf7fa, 0x7fff, 0x0}, v4_int32 = {0xf7fa6643, 0x7fff, 0xf7fa6643, 0x7fff}, v2_int64 = {0x7ffff7fa6643, 0x7ffff7fa6643}, uint128 = 0x7ffff7fa664300007ffff7fa6643}
++continue
+LEAF token=42 local=49 saved=126 observed=175
+CALLER token=42 caller_local=47 result=175
+REGISTERS_RESULT answer=222
+[Inferior 1 (process 87) exited normally]
+[gdb_exit=0]
+ASSERT_OK entry-formats gdb_exit=0
+ASSERT_OK entry-formats command=info registers rip rdi rsp rbp contains=rip[[:space:]]+0x[0-9a-f]+.*rdi[[:space:]]+0x2a.*rsp[[:space:]]+0x[0-9a-f]+.*rbp[[:space:]]+0x[0-9a-f]+
+ASSERT_OK entry-formats command=info registers contains=rax[[:space:]]+0x[0-9a-f]+.*rip[[:space:]]+0x[0-9a-f]+.*eflags[[:space:]]+0x[0-9a-f]+
+ASSERT_OK entry-formats command=p/x $rdi fixed== 0x2a
+ASSERT_OK entry-formats command=p/d $rdi fixed== 42
+ASSERT_OK entry-formats command=p/t $rdi fixed== 101010
+ASSERT_OK entry-formats command=x/1gx $rsp contains=0x7f[f0-9a-f]+:.*0x[0-9a-f]+
+ASSERT_OK entry-formats command=x/i $rip contains==> 0x[0-9a-f]+ <leaf_probe>:.*(endbr64|push)
+ASSERT_OK entry-formats command=info all-registers xmm0 fixed=uint128 =
+ASSERT_OK entry-formats fixed=LEAF token=42 local=49 saved=126 observed=175
+ASSERT_OK entry-formats fixed=REGISTERS_RESULT answer=222
+ASSERT_OK entry-formats contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO frame =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-registers/registers_frame -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ \*leaf_probe -ex run -ex set\ \$entry_fp\ =\ \$rbp -ex set\ \$entry_return\ =\ \*\(unsigned\ long\ \*\)\$rsp -ex break\ src/registers_frame.c:13 -ex continue -ex info\ registers\ rip\ rsp\ rbp -ex print\ \$pc\ ==\ \$rip -ex print\ \$sp\ ==\ \$rsp -ex print\ \$fp\ ==\ \$rbp -ex x/i\ \$pc -ex x/4bx\ \$pc -ex x/gx\ \$rbp -ex x/gx\ \$rbp+8 -ex set\ \$saved_fp\ =\ \*\(unsigned\ long\ \*\)\$rbp -ex set\ \$return_pc\ =\ \*\(unsigned\ long\ \*\)\(\$rbp\ +\ 8\) -ex print\ \$saved_fp\ ==\ \$entry_fp -ex print\ \$return_pc\ ==\ \$entry_return -ex info\ symbol\ \$return_pc -ex info\ frame -ex bt\ 2 -ex continue
++break *leaf_probe
+Breakpoint 1 at 0x1169: file src/registers_frame.c, line 10.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, leaf_probe (token=32767) at src/registers_frame.c:10
+10	{
++set $entry_fp = $rbp
++set $entry_return = *(unsigned long *)$rsp
++break src/registers_frame.c:13
+Breakpoint 2 at 0x55555555518d: file src/registers_frame.c, line 13.
++continue
+
+Breakpoint 2, leaf_probe (token=42) at src/registers_frame.c:13
+13	    volatile int observed = local + saved;
++info registers rip rsp rbp
+rip            0x55555555518d      0x55555555518d <leaf_probe+36>
+rsp            0x7fffffffeb30      0x7fffffffeb30
+rbp            0x7fffffffeb50      0x7fffffffeb50
++print $pc == $rip
+$1 = 1
++print $sp == $rsp
+$2 = 1
++print $fp == $rbp
+$3 = 1
++x/i $pc
+=> 0x55555555518d <leaf_probe+36>:	mov    -0x8(%rbp),%edx
++x/4bx $pc
+0x55555555518d <leaf_probe+36>:	0x8b	0x55	0xf8	0x8b
++x/gx $rbp
+0x7fffffffeb50:	0x00007fffffffeb80
++x/gx $rbp+8
+0x7fffffffeb58:	0x00005555555551e4
++set $saved_fp = *(unsigned long *)$rbp
++set $return_pc = *(unsigned long *)($rbp + 8)
++print $saved_fp == $entry_fp
+$4 = 1
++print $return_pc == $entry_return
+$5 = 1
++info symbol $return_pc
+caller_probe + 34 in section .text of /work/gdb-lab/build/info-registers/registers_frame
++info frame
+Stack level 0, frame at 0x7fffffffeb60:
+ rip = 0x55555555518d in leaf_probe (src/registers_frame.c:13); saved rip = 0x5555555551e4
+ called by frame at 0x7fffffffeb90
+ source language c.
+ Arglist at 0x7fffffffeb50, args: token=42
+ Locals at 0x7fffffffeb50, Previous frame's sp is 0x7fffffffeb60
+ Saved registers:
+  rbp at 0x7fffffffeb50, rip at 0x7fffffffeb58
++bt 2
+#0  leaf_probe (token=42) at src/registers_frame.c:13
+#1  0x00005555555551e4 in caller_probe (token=42) at src/registers_frame.c:23
++continue
+LEAF token=42 local=49 saved=126 observed=175
+CALLER token=42 caller_local=47 result=175
+REGISTERS_RESULT answer=222
+[Inferior 1 (process 132) exited normally]
+[gdb_exit=0]
+ASSERT_OK frame gdb_exit=0
+ASSERT_OK frame command=info registers rip rsp rbp contains=rip[[:space:]]+0x[0-9a-f]+.*rsp[[:space:]]+0x[0-9a-f]+.*rbp[[:space:]]+0x[0-9a-f]+
+ASSERT_OK frame command=print $pc == $rip fixed== 1
+ASSERT_OK frame command=print $sp == $rsp fixed== 1
+ASSERT_OK frame command=print $fp == $rbp fixed== 1
+ASSERT_OK frame command=x/i $pc contains==> 0x[0-9a-f]+ <leaf_probe\+[0-9]+>:.*mov
+ASSERT_OK frame command=x/gx $rbp contains=0x7f[f0-9a-f]+:.*0x0*7f[f0-9a-f]+
+ASSERT_OK frame command=x/gx $rbp+8 contains=0x7f[f0-9a-f]+:.*0x[0-9a-f]+
+ASSERT_OK frame command=print $saved_fp == $entry_fp fixed== 1
+ASSERT_OK frame command=print $return_pc == $entry_return fixed== 1
+ASSERT_OK frame command=info symbol $return_pc contains=caller_probe \+ [0-9]+ in section \.text
+ASSERT_OK frame contains=Stack level 0, frame at 0x7f[f0-9a-f]+:
+ASSERT_OK frame contains=rip = 0x[0-9a-f]+ in leaf_probe
+ASSERT_OK frame contains=Saved registers:
+ASSERT_OK frame contains=leaf_probe .* at src/registers_frame.c
+ASSERT_OK frame contains=caller_probe .* at src/registers_frame.c
+ASSERT_OK frame fixed=REGISTERS_RESULT answer=222
+
+===== SCENARIO errors =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-registers/registers_frame -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/registers_frame.c:13 -ex run -ex info\ registers\ no_such_reg -ex info\ registers\ /x -ex info\ registers\ rip -ex p/x\ \$pc -ex continue
++break src/registers_frame.c:13
+Breakpoint 1 at 0x118d: file src/registers_frame.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, leaf_probe (token=42) at src/registers_frame.c:13
+13	    volatile int observed = local + saved;
++info registers no_such_reg
+Invalid register `no_such_reg'
++info registers /x
+Invalid register `/x'
++info registers rip
+rip            0x55555555518d      0x55555555518d <leaf_probe+36>
++p/x $pc
+$1 = 0x55555555518d
++continue
+LEAF token=42 local=49 saved=126 observed=175
+CALLER token=42 caller_local=47 result=175
+REGISTERS_RESULT answer=222
+[Inferior 1 (process 187) exited normally]
+[gdb_exit=0]
+ASSERT_OK errors gdb_exit=0
+ASSERT_OK errors command=info registers no_such_reg fixed=Invalid register `no_such_reg'
+ASSERT_OK errors command=info registers /x fixed=Invalid register `/x'
+ASSERT_OK errors command=info registers rip contains=rip[[:space:]]+0x[0-9a-f]+
+ASSERT_OK errors command=p/x $pc contains== 0x[0-9a-f]+
+ASSERT_OK errors fixed=REGISTERS_RESULT answer=222
+ASSERT_OK errors contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO optimized =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-registers/registers_frame_O2 -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex disassemble\ leaf_probe -ex break\ src/registers_frame.c:13 -ex run -ex info\ registers\ rip\ rsp\ rbp -ex x/i\ \$pc -ex continue
++disassemble leaf_probe
+Dump of assembler code for function leaf_probe:
+   0x00000000000011b0 <+0>:	sub    $0x18,%rsp
+   0x00000000000011b4 <+4>:	mov    $0x31,%ecx
+   0x00000000000011b9 <+9>:	mov    $0x2a,%edx
+   0x00000000000011be <+14>:	xor    %eax,%eax
+   0x00000000000011c0 <+16>:	movl   $0xaf,0xc(%rsp)
+   0x00000000000011c8 <+24>:	mov    0xc(%rsp),%r9d
+   0x00000000000011cd <+29>:	mov    $0x7e,%r8d
+   0x00000000000011d3 <+35>:	lea    0xe2e(%rip),%rsi        # 0x2008
+   0x00000000000011da <+42>:	mov    $0x2,%edi
+   0x00000000000011df <+47>:	call   0x1070 <__printf_chk@plt>
+   0x00000000000011e4 <+52>:	mov    0xc(%rsp),%eax
+   0x00000000000011e8 <+56>:	add    $0x18,%rsp
+   0x00000000000011ec <+60>:	ret
+End of assembler dump.
++break src/registers_frame.c:13
+Breakpoint 1 at 0x11b0: file src/registers_frame.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, leaf_probe (token=42) at src/registers_frame.c:13
+13	    volatile int observed = local + saved;
++info registers rip rsp rbp
+rip            0x5555555551b0      0x5555555551b0 <leaf_probe>
+rsp            0x7fffffffeb78      0x7fffffffeb78
+rbp            0x7fffffffec30      0x7fffffffec30
++x/i $pc
+=> 0x5555555551b0 <leaf_probe>:	sub    $0x18,%rsp
++continue
+LEAF token=42 local=49 saved=126 observed=175
+CALLER token=42 caller_local=47 result=175
+REGISTERS_RESULT answer=222
+[Inferior 1 (process 217) exited normally]
+[gdb_exit=0]
+ASSERT_OK optimized gdb_exit=0
+ASSERT_OK optimized contains=Dump of assembler code for function leaf_probe:
+ASSERT_OK optimized absent=push[[:space:]]+%rbp
+ASSERT_OK optimized absent=mov[[:space:]]+%rsp,%rbp
+ASSERT_OK optimized command=info registers rip rsp rbp contains=rip[[:space:]]+0x[0-9a-f]+.*rsp[[:space:]]+0x7f[f0-9a-f]+.*rbp[[:space:]]+0x[0-9a-f]+
+ASSERT_OK optimized fixed=REGISTERS_RESULT answer=222
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-18T13:15:25Z
+ALL_INFO_REGISTERS_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=49
+SUMMARY entry_rdi42_formats_hex_dec_binary pc_sp_fp_aliases x86_64_rbp_chain saved_fp_and_return_pc_match_entry invalid_register_and_info_slash_x_rejected no_process_diagnostic O2_omits_rbp_prologue
