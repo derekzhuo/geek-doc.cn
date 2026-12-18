@@ -1,0 +1,125 @@
+# likely/unlikely code-layout benchmark
+command=ROUNDS=7 N=8388608 bash run.sh
+date_utc=2026-12-18T12:33:44Z
+kernel=5.15.0-190-generic x86_64
+os=Ubuntu 22.04.5 LTS
+virt=kvm
+CPU(s):                                  2
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) Platinum 8374C CPU @ 2.70GHz
+Hypervisor vendor:                       KVM
+compiler=g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+perf=perf version 5.15.209
+perf_event_paranoid=1
+rounds=7 count_per_round=8388608
+build_flags=-O2 -std=c++20 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize
+pinning=taskset -c 0 when available
+
+mkdir -p bin
+g++ -O2 -std=c++20 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize -DHINT_MODE=0 bench.cpp -o bin/bench-none
+g++ -O2 -std=c++20 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize -DHINT_MODE=1 bench.cpp -o bin/bench-true-likely
+g++ -O2 -std=c++20 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize -DHINT_MODE=2 bench.cpp -o bin/bench-true-unlikely
+g++ -O2 -std=c++20 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize -DHINT_MODE=3 bench.cpp -o bin/bench-false-unlikely
+   text	   data	    bss	    dec	    hex	filename
+   8361	    864	    856	  10081	   2761	bin/bench-false-unlikely
+   8373	    864	    856	  10093	   276d	bin/bench-none
+   8361	    864	    856	  10081	   2761	bin/bench-true-likely
+   8417	    864	    856	  10137	   2799	bin/bench-true-unlikely
+disassembly=results/disassembly-<mode>.txt
+
+hit=50% round=1 mode=none            time_ms=162.628 icache_miss=41746 branch_misses=4195648 checksum=3363325318368389972
+hit=50% round=1 mode=true-likely     time_ms=165.523 icache_miss=44891 branch_misses=4198611 checksum=3363325318368389972
+hit=50% round=1 mode=true-unlikely   time_ms=165.115 icache_miss=36813 branch_misses=4199832 checksum=3363325318368389972
+hit=50% round=1 mode=false-unlikely  time_ms=164.938 icache_miss=39764 branch_misses=4196676 checksum=3363325318368389972
+hit=50% round=2 mode=true-likely     time_ms=166.177 icache_miss=47725 branch_misses=4198613 checksum=3363325318368389972
+hit=50% round=2 mode=true-unlikely   time_ms=165.257 icache_miss=39278 branch_misses=4199325 checksum=3363325318368389972
+hit=50% round=2 mode=false-unlikely  time_ms=165.145 icache_miss=47932 branch_misses=4196911 checksum=3363325318368389972
+hit=50% round=2 mode=none            time_ms=162.166 icache_miss=40193 branch_misses=4196604 checksum=3363325318368389972
+hit=50% round=3 mode=true-unlikely   time_ms=165.689 icache_miss=43206 branch_misses=4198680 checksum=3363325318368389972
+hit=50% round=3 mode=false-unlikely  time_ms=165.516 icache_miss=44440 branch_misses=4196713 checksum=3363325318368389972
+hit=50% round=3 mode=none            time_ms=162.576 icache_miss=42582 branch_misses=4197411 checksum=3363325318368389972
+hit=50% round=3 mode=true-likely     time_ms=165.153 icache_miss=42125 branch_misses=4196452 checksum=3363325318368389972
+hit=50% round=4 mode=false-unlikely  time_ms=167.686 icache_miss=56536 branch_misses=4197303 checksum=3363325318368389972
+hit=50% round=4 mode=none            time_ms=162.220 icache_miss=62205 branch_misses=4199542 checksum=3363325318368389972
+hit=50% round=4 mode=true-likely     time_ms=165.234 icache_miss=44300 branch_misses=4197621 checksum=3363325318368389972
+hit=50% round=4 mode=true-unlikely   time_ms=164.900 icache_miss=38819 branch_misses=4199136 checksum=3363325318368389972
+hit=50% round=5 mode=none            time_ms=163.184 icache_miss=69019 branch_misses=4198115 checksum=3363325318368389972
+hit=50% round=5 mode=true-likely     time_ms=165.226 icache_miss=41739 branch_misses=4196296 checksum=3363325318368389972
+hit=50% round=5 mode=true-unlikely   time_ms=165.191 icache_miss=40836 branch_misses=4200385 checksum=3363325318368389972
+hit=50% round=5 mode=false-unlikely  time_ms=165.068 icache_miss=40612 branch_misses=4198159 checksum=3363325318368389972
+hit=50% round=6 mode=true-likely     time_ms=165.752 icache_miss=39174 branch_misses=4198029 checksum=3363325318368389972
+hit=50% round=6 mode=true-unlikely   time_ms=166.158 icache_miss=49578 branch_misses=4199738 checksum=3363325318368389972
+hit=50% round=6 mode=false-unlikely  time_ms=165.275 icache_miss=48238 branch_misses=4197761 checksum=3363325318368389972
+hit=50% round=6 mode=none            time_ms=162.069 icache_miss=38599 branch_misses=4196934 checksum=3363325318368389972
+hit=50% round=7 mode=true-unlikely   time_ms=164.952 icache_miss=38081 branch_misses=4197034 checksum=3363325318368389972
+hit=50% round=7 mode=false-unlikely  time_ms=165.094 icache_miss=41532 branch_misses=4198506 checksum=3363325318368389972
+hit=50% round=7 mode=none            time_ms=161.873 icache_miss=40375 branch_misses=4195786 checksum=3363325318368389972
+hit=50% round=7 mode=true-likely     time_ms=165.112 icache_miss=44602 branch_misses=4197316 checksum=3363325318368389972
+hit=90% round=1 mode=none            time_ms=38.358 icache_miss=21339 branch_misses=854203 checksum=-2174103602032870587
+hit=90% round=1 mode=true-likely     time_ms=39.551 icache_miss=21036 branch_misses=867966 checksum=-2174103602032870587
+hit=90% round=1 mode=true-unlikely   time_ms=39.159 icache_miss=20619 branch_misses=847055 checksum=-2174103602032870587
+hit=90% round=1 mode=false-unlikely  time_ms=39.535 icache_miss=20320 branch_misses=866151 checksum=-2174103602032870587
+hit=90% round=2 mode=true-likely     time_ms=41.213 icache_miss=27632 branch_misses=865503 checksum=-2174103602032870587
+hit=90% round=2 mode=true-unlikely   time_ms=39.067 icache_miss=21171 branch_misses=847641 checksum=-2174103602032870587
+hit=90% round=2 mode=false-unlikely  time_ms=39.939 icache_miss=20869 branch_misses=865509 checksum=-2174103602032870587
+hit=90% round=2 mode=none            time_ms=38.319 icache_miss=18883 branch_misses=853721 checksum=-2174103602032870587
+hit=90% round=3 mode=true-unlikely   time_ms=39.419 icache_miss=20223 branch_misses=847207 checksum=-2174103602032870587
+hit=90% round=3 mode=false-unlikely  time_ms=39.562 icache_miss=19989 branch_misses=866000 checksum=-2174103602032870587
+hit=90% round=3 mode=none            time_ms=38.456 icache_miss=20174 branch_misses=855046 checksum=-2174103602032870587
+hit=90% round=3 mode=true-likely     time_ms=39.590 icache_miss=19287 branch_misses=865892 checksum=-2174103602032870587
+hit=90% round=4 mode=false-unlikely  time_ms=39.871 icache_miss=20065 branch_misses=865159 checksum=-2174103602032870587
+hit=90% round=4 mode=none            time_ms=38.338 icache_miss=19540 branch_misses=854948 checksum=-2174103602032870587
+hit=90% round=4 mode=true-likely     time_ms=39.702 icache_miss=44377 branch_misses=867769 checksum=-2174103602032870587
+hit=90% round=4 mode=true-unlikely   time_ms=39.040 icache_miss=19097 branch_misses=846921 checksum=-2174103602032870587
+hit=90% round=5 mode=none            time_ms=38.367 icache_miss=21732 branch_misses=854040 checksum=-2174103602032870587
+hit=90% round=5 mode=true-likely     time_ms=39.535 icache_miss=18524 branch_misses=866361 checksum=-2174103602032870587
+hit=90% round=5 mode=true-unlikely   time_ms=39.181 icache_miss=19153 branch_misses=847750 checksum=-2174103602032870587
+hit=90% round=5 mode=false-unlikely  time_ms=39.504 icache_miss=22924 branch_misses=868023 checksum=-2174103602032870587
+hit=90% round=6 mode=true-likely     time_ms=39.559 icache_miss=21923 branch_misses=865106 checksum=-2174103602032870587
+hit=90% round=6 mode=true-unlikely   time_ms=39.265 icache_miss=21999 branch_misses=847352 checksum=-2174103602032870587
+hit=90% round=6 mode=false-unlikely  time_ms=39.552 icache_miss=18444 branch_misses=864904 checksum=-2174103602032870587
+hit=90% round=6 mode=none            time_ms=38.398 icache_miss=21372 branch_misses=854579 checksum=-2174103602032870587
+hit=90% round=7 mode=true-unlikely   time_ms=39.108 icache_miss=21883 branch_misses=847235 checksum=-2174103602032870587
+hit=90% round=7 mode=false-unlikely  time_ms=39.575 icache_miss=18870 branch_misses=865384 checksum=-2174103602032870587
+hit=90% round=7 mode=none            time_ms=38.447 icache_miss=20067 branch_misses=853762 checksum=-2174103602032870587
+hit=90% round=7 mode=true-likely     time_ms=39.602 icache_miss=21005 branch_misses=868638 checksum=-2174103602032870587
+hit=99% round=1 mode=none            time_ms=11.627 icache_miss=16152 branch_misses=87591 checksum=8136277792963713721
+hit=99% round=1 mode=true-likely     time_ms=11.609 icache_miss=16063 branch_misses=87869 checksum=8136277792963713721
+hit=99% round=1 mode=true-unlikely   time_ms=14.594 icache_miss=16088 branch_misses=87441 checksum=8136277792963713721
+hit=99% round=1 mode=false-unlikely  time_ms=11.618 icache_miss=15839 branch_misses=87934 checksum=8136277792963713721
+hit=99% round=2 mode=true-likely     time_ms=11.615 icache_miss=17353 branch_misses=88065 checksum=8136277792963713721
+hit=99% round=2 mode=true-unlikely   time_ms=14.563 icache_miss=17648 branch_misses=87470 checksum=8136277792963713721
+hit=99% round=2 mode=false-unlikely  time_ms=11.569 icache_miss=16333 branch_misses=87886 checksum=8136277792963713721
+hit=99% round=2 mode=none            time_ms=11.474 icache_miss=14744 branch_misses=87403 checksum=8136277792963713721
+hit=99% round=3 mode=true-unlikely   time_ms=18.028 icache_miss=22849 branch_misses=88548 checksum=8136277792963713721
+hit=99% round=3 mode=false-unlikely  time_ms=12.242 icache_miss=20397 branch_misses=88730 checksum=8136277792963713721
+hit=99% round=3 mode=none            time_ms=11.799 icache_miss=18126 branch_misses=88114 checksum=8136277792963713721
+hit=99% round=3 mode=true-likely     time_ms=11.852 icache_miss=16555 branch_misses=87917 checksum=8136277792963713721
+hit=99% round=4 mode=false-unlikely  time_ms=11.613 icache_miss=13999 branch_misses=87743 checksum=8136277792963713721
+hit=99% round=4 mode=none            time_ms=11.659 icache_miss=18597 branch_misses=87925 checksum=8136277792963713721
+hit=99% round=4 mode=true-likely     time_ms=11.639 icache_miss=17309 branch_misses=87978 checksum=8136277792963713721
+hit=99% round=4 mode=true-unlikely   time_ms=14.618 icache_miss=15649 branch_misses=87155 checksum=8136277792963713721
+hit=99% round=5 mode=none            time_ms=11.526 icache_miss=18436 branch_misses=88031 checksum=8136277792963713721
+hit=99% round=5 mode=true-likely     time_ms=11.646 icache_miss=16103 branch_misses=87752 checksum=8136277792963713721
+hit=99% round=5 mode=true-unlikely   time_ms=14.627 icache_miss=14771 branch_misses=87390 checksum=8136277792963713721
+hit=99% round=5 mode=false-unlikely  time_ms=11.640 icache_miss=17419 branch_misses=88160 checksum=8136277792963713721
+hit=99% round=6 mode=true-likely     time_ms=13.807 icache_miss=19465 branch_misses=88299 checksum=8136277792963713721
+hit=99% round=6 mode=true-unlikely   time_ms=14.570 icache_miss=16437 branch_misses=87575 checksum=8136277792963713721
+hit=99% round=6 mode=false-unlikely  time_ms=11.596 icache_miss=17049 branch_misses=87950 checksum=8136277792963713721
+hit=99% round=6 mode=none            time_ms=11.474 icache_miss=16762 branch_misses=87669 checksum=8136277792963713721
+hit=99% round=7 mode=true-unlikely   time_ms=14.529 icache_miss=16703 branch_misses=87765 checksum=8136277792963713721
+hit=99% round=7 mode=false-unlikely  time_ms=11.688 icache_miss=16502 branch_misses=87609 checksum=8136277792963713721
+hit=99% round=7 mode=none            time_ms=11.503 icache_miss=18039 branch_misses=87940 checksum=8136277792963713721
+hit=99% round=7 mode=true-likely     time_ms=11.669 icache_miss=15806 branch_misses=87838 checksum=8136277792963713721
+hit=50% mode=none            time_median_ms=162.220 range=[161.873, 163.184] IQR=[162.117, 162.602] icache_misses_median=41746 range=[38599, 69019] branch_misses_median=4196934 checksum_consistent=yes
+hit=50% mode=true-likely     time_median_ms=165.234 range=[165.112, 166.177] IQR=[165.189, 165.638] icache_misses_median=44300 range=[39174, 47725] branch_misses_median=4197621 checksum_consistent=yes
+hit=50% mode=true-unlikely   time_median_ms=165.191 range=[164.900, 166.158] IQR=[165.034, 165.473] icache_misses_median=39278 range=[36813, 49578] branch_misses_median=4199325 checksum_consistent=yes
+hit=50% mode=false-unlikely  time_median_ms=165.145 range=[164.938, 167.686] IQR=[165.081, 165.395] icache_misses_median=44440 range=[39764, 56536] branch_misses_median=4197303 checksum_consistent=yes
+hit=90% mode=none            time_median_ms=38.367 range=[38.319, 38.456] IQR=[38.348, 38.423] icache_misses_median=20174 range=[18883, 21732] branch_misses_median=854203 checksum_consistent=yes
+hit=90% mode=true-likely     time_median_ms=39.590 range=[39.535, 41.213] IQR=[39.555, 39.652] icache_misses_median=21036 range=[18524, 44377] branch_misses_median=866361 checksum_consistent=yes
+hit=90% mode=true-unlikely   time_median_ms=39.159 range=[39.040, 39.419] IQR=[39.087, 39.223] icache_misses_median=20619 range=[19097, 21999] branch_misses_median=847235 checksum_consistent=yes
+hit=90% mode=false-unlikely  time_median_ms=39.562 range=[39.504, 39.939] IQR=[39.544, 39.723] icache_misses_median=20065 range=[18444, 22924] branch_misses_median=865509 checksum_consistent=yes
+hit=99% mode=none            time_median_ms=11.526 range=[11.474, 11.799] IQR=[11.488, 11.643] icache_misses_median=18039 range=[14744, 18597] branch_misses_median=87925 checksum_consistent=yes
+hit=99% mode=true-likely     time_median_ms=11.646 range=[11.609, 13.807] IQR=[11.627, 11.760] icache_misses_median=16555 range=[15806, 19465] branch_misses_median=87917 checksum_consistent=yes
+hit=99% mode=true-unlikely   time_median_ms=14.594 range=[14.529, 18.028] IQR=[14.566, 14.622] icache_misses_median=16437 range=[14771, 22849] branch_misses_median=87470 checksum_consistent=yes
+hit=99% mode=false-unlikely  time_median_ms=11.618 range=[11.569, 12.242] IQR=[11.604, 11.664] icache_misses_median=16502 range=[13999, 20397] branch_misses_median=87934 checksum_consistent=yes
