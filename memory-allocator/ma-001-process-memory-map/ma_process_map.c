@@ -536,14 +536,28 @@ int main(void)
 
     small = malloc(SMALL_BYTES);
     record_check("small", "malloc_returns", small != NULL);
+    if (small == NULL) {
+        out("FATAL stage=small malloc_failed\n");
+        return 2;
+    }
     small_addr = (uintptr_t)small;
     take_snapshot("small", small_addr, 0, (uintptr_t)&stack_anchor,
                   &stages[1]);
     record_check("small", "small_address_mapped",
                  stages[1].regions[2].found);
+    record_check("small", "small_region_is_heap",
+                 stages[1].regions[2].found &&
+                 stages[1].regions[2].kind == KIND_HEAP &&
+                 stages[1].heap_kb > 0);
+    record_check("small", "small_vmsize_growth_positive",
+                 kb_delta(stages[1].vmsize, stages[0].vmsize) > 0);
 
     large = malloc(LARGE_BYTES);
     record_check("large_untouched", "malloc_returns", large != NULL);
+    if (large == NULL) {
+        out("FATAL stage=large_untouched malloc_failed\n");
+        return 2;
+    }
     large_addr = (uintptr_t)large;
     take_snapshot("large_untouched", small_addr, large_addr,
                   (uintptr_t)&stack_anchor, &stages[2]);
@@ -551,6 +565,10 @@ int main(void)
                  stages[2].regions[3].found);
     record_check("large_untouched", "large_region_anonymous",
                  stages[2].regions[3].kind == KIND_ANONYMOUS);
+    record_check("large_untouched", "large_vma_covers_request",
+                 stages[2].regions[3].found &&
+                 stages[2].regions[3].end - stages[2].regions[3].start >=
+                     LARGE_BYTES);
     record_check("large_untouched", "vmsize_growth_covers_request",
                  kb_delta(stages[2].vmsize, stages[1].vmsize) >=
                      (long long)(LARGE_BYTES / 1024));
@@ -575,6 +593,9 @@ int main(void)
     record_check("touched", "anonymous_growth_exceeds_6mib",
                  kb_delta(stages[3].anonymous, stages[2].anonymous) >
                      6 * 1024);
+    record_check("touched", "rss_anon_growth_exceeds_6mib",
+                 kb_delta(stages[3].rss_anon, stages[2].rss_anon) >
+                     6 * 1024);
 
     free(large);
     take_snapshot("large_freed", small_addr, large_addr,
@@ -583,10 +604,16 @@ int main(void)
                  kb_delta(stages[3].vmsize, stages[4].vmsize) > 6 * 1024);
     record_check("large_freed", "large_address_no_longer_mapped",
                  !stages[4].regions[3].found);
+    record_check("large_freed", "vmrss_drop_exceeds_6mib",
+                 kb_delta(stages[3].vmrss, stages[4].vmrss) > 6 * 1024);
 
     free(small);
     take_snapshot("all_freed", small_addr, large_addr,
                   (uintptr_t)&stack_anchor, &stages[5]);
+    record_check("all_freed", "small_free_vmsize_unchanged",
+                 stages[5].vmsize == stages[4].vmsize);
+    record_check("all_freed", "small_free_heap_unchanged",
+                 stages[5].heap_kb == stages[4].heap_kb);
 
     out("\nCMP unit=kB vms=VmSize rss=VmRSS srss=rollupRss anon=rollupAnonymous\n");
     print_comparison_row("before", &stages[0]);
