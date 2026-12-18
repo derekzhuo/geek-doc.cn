@@ -1,0 +1,267 @@
+$ gdb-multiarch -q -x gdb-entry.gdb
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x80000000: file kernel/entry.S, line 12.
+
+Breakpoint 1, _entry () at kernel/entry.S:12
+12	        la sp, stack0
+
+=== CHECK 0: _entry before stack setup ===
+pc             0x80000000	0x80000000 <_entry>
+sp             0x0	0x0
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000000	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:0 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x0	0
+satp           0x0	0
+medeleg        0x0	0
+mideleg        0x1444	5188
+sie            0x0	0
+mie            0x0	0
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+=> 0x80000000 <_entry>:	auipc	sp,0x8
+   0x80000004 <_entry+4>:	addi	sp,sp,-1904
+   0x80000008 <_entry+8>:	lui	a0,0x1
+   0x8000000a <_entry+10>:	csrr	a1,mhartid
+   0x8000000e <_entry+14>:	addi	a1,a1,1
+   0x80000010 <_entry+16>:	mul	a0,a0,a1
+   0x80000014 <_entry+20>:	add	sp,sp,a0
+   0x80000016 <_entry+22>:	jal	0x80000054 <start>
+Breakpoint 2 at 0x80000054: file kernel/start.c, line 16.
+
+Breakpoint 2, start () at kernel/start.c:16
+16	{
+
+=== CHECK 1: start entry, stack established by entry.S ===
+pc             0x80000054	0x80000054 <start>
+sp             0x80008890	0x80008890 <stack0+4096>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000000	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:0 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x0	0
+satp           0x0	0
+medeleg        0x0	0
+mideleg        0x1444	5188
+sie            0x0	0
+mie            0x0	0
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+$1 = 0x80007890
+$2 = 0x8000
+Breakpoint 3 at 0x80000074: file kernel/riscv.h, line 39.
+
+Breakpoint 3, w_mepc (x=<optimized out>) at kernel/riscv.h:39
+39	  asm volatile("csrw mepc, %0" : : "r"(x));
+
+=== CHECK 2: after mstatus.MPP=S, before mepc write ===
+pc             0x80000074	0x80000074 <start+32>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x0	0
+satp           0x0	0
+medeleg        0x0	0
+mideleg        0x1444	5188
+sie            0x0	0
+mie            0x0	0
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 4 at 0x80000080: file kernel/riscv.h, line 255.
+
+Breakpoint 4, w_satp (x=0) at kernel/riscv.h:255
+255	  asm volatile("csrw satp, %0" : : "r"(x));
+
+=== CHECK 3: after mepc=main, before satp=0 ===
+pc             0x80000080	0x80000080 <start+44>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0x0	0
+mideleg        0x1444	5188
+sie            0x0	0
+mie            0x0	0
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 5 at 0x80000086: file kernel/riscv.h, line 160.
+
+Breakpoint 5, w_medeleg (x=65535) at kernel/riscv.h:160
+160	  asm volatile("csrw medeleg, %0" : : "r"(x));
+
+=== CHECK 4: after satp=0, before medeleg write ===
+pc             0x80000086	0x80000086 <start+50>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0x0	0
+mideleg        0x1444	5188
+sie            0x0	0
+mie            0x0	0
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 6 at 0x80000092: file kernel/riscv.h, line 105.
+
+Breakpoint 6, r_sie () at kernel/riscv.h:105
+105	  asm volatile("csrr %0, sie" : "=r"(x));
+
+=== CHECK 5: after medeleg/mideleg writes, before sie update ===
+pc             0x80000092	0x80000092 <start+62>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0xbfff	49151
+mideleg        0x3666	13926
+sie            0x0	0
+mie            0x0	0
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 7 at 0x8000009e: file kernel/riscv.h, line 242.
+
+Breakpoint 7, w_pmpaddr0 (x=18014398509481983) at kernel/riscv.h:242
+242	  asm volatile("csrw pmpaddr0, %0" : : "r"(x));
+
+=== CHECK 6: after sie SEIE/STIE update, before PMP writes ===
+pc             0x8000009e	0x8000009e <start+74>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0xbfff	49151
+mideleg        0x3666	13926
+sie            0x220	544
+mie            0x220	544
+pmpaddr0       0x0	0
+pmpcfg0        0x0	0
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 8 at 0x800000ac: file kernel/riscv.h, line 221.
+
+Breakpoint 8, r_menvcfg () at kernel/riscv.h:221
+221	  asm volatile("csrr %0, 0x30a" : "=r"(x));
+
+=== CHECK 7: after pmpaddr0/pmpcfg0, before menvcfg.ADUE ===
+pc             0x800000ac	0x800000ac <start+88>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0xbfff	49151
+mideleg        0x3666	13926
+sie            0x220	544
+mie            0x220	544
+pmpaddr0       0x3fffffffffffff	18014398509481983
+pmpcfg0        0xf	15
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 9 at 0x800000ba: file kernel/start.c, line 44.
+
+Breakpoint 9, start () at kernel/start.c:44
+44	  timerinit();
+
+=== CHECK 8: after menvcfg.ADUE, before timerinit ===
+pc             0x800000ba	0x800000ba <start+102>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0xbfff	49151
+mideleg        0x3666	13926
+sie            0x220	544
+mie            0x220	544
+pmpaddr0       0x3fffffffffffff	18014398509481983
+pmpcfg0        0xf	15
+menvcfg        0x2000000000000000	2305843009213693952
+mcounteren     0x0	0
+Breakpoint 10 at 0x800000c6: file kernel/start.c, line 51.
+
+Breakpoint 10, start () at kernel/start.c:51
+51	  asm volatile("mret");
+
+=== CHECK 9: after timerinit and tp=hartid, immediately before mret ===
+pc             0x800000c6	0x800000c6 <start+114>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000800	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:1 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0xbfff	49151
+mideleg        0x3666	13926
+sie            0x220	544
+mie            0x220	544
+pmpaddr0       0x3fffffffffffff	18014398509481983
+pmpcfg0        0xf	15
+menvcfg        0xa000000000000000	-6917529027641081856
+mcounteren     0x2	2
+=> 0x800000c6 <start+114>:	mret
+   0x800000ca <start+118>:	ld	ra,8(sp)
+   0x800000cc <start+120>:	ld	s0,0(sp)
+   0x800000ce <start+122>:	addi	sp,sp,16
+Breakpoint 11 at 0x80000e2e: file kernel/main.c, line 12.
+
+Breakpoint 11, main () at kernel/main.c:12
+12	{
+
+=== CHECK 10: after mret, stopped at main ===
+pc             0x80000e2e	0x80000e2e <main>
+sp             0x80008880	0x80008880 <stack0+4080>
+tp             0x0	0x0
+mhartid        0x0	0
+mstatus        0xa00000080	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:0 HPP:0 SPP:0 MPIE:1 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+sstatus        0x200000000	8589934592
+mepc           0x80000e2e	2147487278
+satp           0x0	0
+medeleg        0xbfff	49151
+mideleg        0x3666	13926
+sie            0x220	544
+mie            0x220	544
+pmpaddr0       0x3fffffffffffff	18014398509481983
+pmpcfg0        0xf	15
+menvcfg        0xa000000000000000	-6917529027641081856
+mcounteren     0x2	2
+=> 0x80000e2e <main>:	addi	sp,sp,-16
+   0x80000e30 <main+2>:	sd	ra,8(sp)
+   0x80000e32 <main+4>:	sd	s0,0(sp)
+   0x80000e34 <main+6>:	addi	s0,sp,16
+   0x80000e36 <main+8>:	jal	0x800018b8 <cpuid>
+   0x80000e3a <main+12>:	auipc	a4,0x7
+#0  main () at kernel/main.c:12
+[Inferior 1 (process 1) detached]

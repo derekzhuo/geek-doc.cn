@@ -1,0 +1,65 @@
+
+kernel/kernel:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000080000000 <_entry>:
+    80000000:	00008117          	auipc	sp,0x8
+    80000004:	89010113          	addi	sp,sp,-1904 # 80007890 <stack0>
+    80000008:	6505                	lui	a0,0x1
+    8000000a:	f14025f3          	csrr	a1,mhartid
+    8000000e:	0585                	addi	a1,a1,1
+    80000010:	02b50533          	mul	a0,a0,a1
+    80000014:	912a                	add	sp,sp,a0
+    80000016:	03e000ef          	jal	80000054 <start>
+
+kernel/kernel:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000080000054 <start>:
+    80000054:	1141                	addi	sp,sp,-16
+    80000056:	e406                	sd	ra,8(sp)
+    80000058:	e022                	sd	s0,0(sp)
+    8000005a:	0800                	addi	s0,sp,16
+    8000005c:	300027f3          	csrr	a5,mstatus
+    80000060:	7779                	lui	a4,0xffffe
+    80000062:	7ff70713          	addi	a4,a4,2047 # ffffffffffffe7ff <end+0xffffffff7ffddc67>
+    80000066:	8ff9                	and	a5,a5,a4
+    80000068:	6705                	lui	a4,0x1
+    8000006a:	80070713          	addi	a4,a4,-2048 # 800 <_entry-0x7ffff800>
+    8000006e:	8fd9                	or	a5,a5,a4
+    80000070:	30079073          	csrw	mstatus,a5
+    80000074:	00001797          	auipc	a5,0x1
+    80000078:	dba78793          	addi	a5,a5,-582 # 80000e2e <main>
+    8000007c:	34179073          	csrw	mepc,a5
+    80000080:	4781                	li	a5,0
+    80000082:	18079073          	csrw	satp,a5
+    80000086:	67c1                	lui	a5,0x10
+    80000088:	17fd                	addi	a5,a5,-1 # ffff <_entry-0x7fff0001>
+    8000008a:	30279073          	csrw	medeleg,a5
+    8000008e:	30379073          	csrw	mideleg,a5
+    80000092:	104027f3          	csrr	a5,sie
+    80000096:	2207e793          	ori	a5,a5,544
+    8000009a:	10479073          	csrw	sie,a5
+    8000009e:	57fd                	li	a5,-1
+    800000a0:	83a9                	srli	a5,a5,0xa
+    800000a2:	3b079073          	csrw	pmpaddr0,a5
+    800000a6:	47bd                	li	a5,15
+    800000a8:	3a079073          	csrw	pmpcfg0,a5
+    800000ac:	30a027f3          	csrr	a5,0x30a
+    800000b0:	4705                	li	a4,1
+    800000b2:	1776                	slli	a4,a4,0x3d
+    800000b4:	8fd9                	or	a5,a5,a4
+    800000b6:	30a79073          	csrw	0x30a,a5
+    800000ba:	f63ff0ef          	jal	8000001c <timerinit>
+    800000be:	f14027f3          	csrr	a5,mhartid
+    800000c2:	2781                	sext.w	a5,a5
+    800000c4:	823e                	mv	tp,a5
+    800000c6:	30200073          	mret
+    800000ca:	60a2                	ld	ra,8(sp)
+    800000cc:	6402                	ld	s0,0(sp)
+    800000ce:	0141                	addi	sp,sp,16
+    800000d0:	8082                	ret

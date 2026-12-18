@@ -1,0 +1,38 @@
+$ gdb-multiarch -q -x gdb-harts.gdb
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x80000054: file kernel/start.c, line 16.
+[Switching to Thread 1.2]
+
+Thread 2 hit Breakpoint 1, start () at kernel/start.c:16
+16	{
+
+=== HART STOP 1: start entry ===
+  Id   Target Id                    Frame 
+  1    Thread 1.1 (CPU#0 [running]) start () at kernel/start.c:16
+* 2    Thread 1.2 (CPU#1 [running]) start () at kernel/start.c:16
+pc             0x80000054	0x80000054 <start>
+sp             0x80009890	0x80009890 <stack0+8192>
+tp             0x0	0x0
+mhartid        0x1	1
+a0             0x2000	8192
+a1             0x2	2
+$1 = 0x80007890
+[Switching to Thread 1.1]
+
+Thread 1 hit Breakpoint 1, start () at kernel/start.c:16
+16	{
+
+=== HART STOP 2: next start entry ===
+  Id   Target Id                    Frame 
+* 1    Thread 1.1 (CPU#0 [running]) start () at kernel/start.c:16
+  2    Thread 1.2 (CPU#1 [running]) 0x000000008000005a in start ()
+    at kernel/start.c:16
+pc             0x80000054	0x80000054 <start>
+sp             0x80008890	0x80008890 <stack0+4096>
+tp             0x0	0x0
+mhartid        0x0	0
+a0             0x1000	4096
+a1             0x1	1
+$2 = 0x80007890
+[Inferior 1 (process 1) detached]
