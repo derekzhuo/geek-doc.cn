@@ -1,0 +1,69 @@
+# branch vs branchless controlled scalar benchmark
+command=ROUNDS=7 N=67108864 bash run.sh
+date_utc=2026-12-18T12:05:24Z
+kernel=5.15.0-190-generic x86_64
+os=Ubuntu 22.04.5 LTS
+virt=kvm
+CPU(s):                                  2
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) Platinum 8374C CPU @ 2.70GHz
+Hypervisor vendor:                       KVM
+compiler=g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+perf=perf version 5.15.209
+perf_event_paranoid=1
+rounds=7 count_per_round=67108864
+build_flags=-O2 -std=c++17 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize
+pinning=taskset -c 0 when available
+
+mkdir -p bin
+g++ -O2 -std=c++17 -Wall -Wextra -fno-if-conversion -fno-if-conversion2 -fno-tree-vectorize -fno-tree-slp-vectorize bench.cpp -o bin/bench
+disassembly=results/disassembly.txt
+
+round=1 pattern=random   impl=if         time_ms=287.795 branches=147521837 branch_misses=33578953 miss_pct=22.7620 checksum=-4295713698
+round=1 pattern=random   impl=branchless time_ms=70.962 branches=80349061 branch_misses=22760 miss_pct=0.0283 checksum=-4295713698
+round=1 pattern=sorted   impl=if         time_ms=33.850 branches=147449396 branch_misses=22174 miss_pct=0.0150 checksum=-4294967296
+round=1 pattern=sorted   impl=branchless time_ms=70.991 branches=80350859 branch_misses=22648 miss_pct=0.0282 checksum=-4294967296
+round=1 pattern=all-true impl=if         time_ms=33.167 branches=147446557 branch_misses=22663 miss_pct=0.0154 checksum=4294967296
+round=1 pattern=all-true impl=branchless time_ms=71.048 branches=80385490 branch_misses=23995 miss_pct=0.0298 checksum=4294967296
+round=2 pattern=random   impl=branchless time_ms=71.134 branches=80339993 branch_misses=23688 miss_pct=0.0295 checksum=-4295713698
+round=2 pattern=random   impl=if         time_ms=287.093 branches=147494332 branch_misses=33570970 miss_pct=22.7609 checksum=-4295713698
+round=2 pattern=sorted   impl=branchless time_ms=71.410 branches=80356979 branch_misses=23437 miss_pct=0.0292 checksum=-4294967296
+round=2 pattern=sorted   impl=if         time_ms=33.990 branches=147441192 branch_misses=22746 miss_pct=0.0154 checksum=-4294967296
+round=2 pattern=all-true impl=branchless time_ms=70.921 branches=80338475 branch_misses=22727 miss_pct=0.0283 checksum=4294967296
+round=2 pattern=all-true impl=if         time_ms=33.407 branches=147441193 branch_misses=22663 miss_pct=0.0154 checksum=4294967296
+round=3 pattern=random   impl=if         time_ms=287.838 branches=147504286 branch_misses=33582862 miss_pct=22.7674 checksum=-4295713698
+round=3 pattern=random   impl=branchless time_ms=70.959 branches=80338273 branch_misses=22670 miss_pct=0.0282 checksum=-4295713698
+round=3 pattern=sorted   impl=if         time_ms=34.107 branches=147439599 branch_misses=23493 miss_pct=0.0159 checksum=-4294967296
+round=3 pattern=sorted   impl=branchless time_ms=71.133 branches=80342652 branch_misses=23623 miss_pct=0.0294 checksum=-4294967296
+round=3 pattern=all-true impl=if         time_ms=33.230 branches=147437208 branch_misses=21959 miss_pct=0.0149 checksum=4294967296
+round=3 pattern=all-true impl=branchless time_ms=70.933 branches=80344312 branch_misses=22785 miss_pct=0.0284 checksum=4294967296
+round=4 pattern=random   impl=branchless time_ms=71.019 branches=80384379 branch_misses=24801 miss_pct=0.0309 checksum=-4295713698
+round=4 pattern=random   impl=if         time_ms=288.859 branches=147496656 branch_misses=33579100 miss_pct=22.7660 checksum=-4295713698
+round=4 pattern=sorted   impl=branchless time_ms=71.230 branches=80337116 branch_misses=23477 miss_pct=0.0292 checksum=-4294967296
+round=4 pattern=sorted   impl=if         time_ms=34.094 branches=147433951 branch_misses=22701 miss_pct=0.0154 checksum=-4294967296
+round=4 pattern=all-true impl=branchless time_ms=71.008 branches=80334311 branch_misses=22515 miss_pct=0.0280 checksum=4294967296
+round=4 pattern=all-true impl=if         time_ms=37.143 branches=147452834 branch_misses=24382 miss_pct=0.0165 checksum=4294967296
+round=5 pattern=random   impl=if         time_ms=287.422 branches=147493093 branch_misses=33573576 miss_pct=22.7628 checksum=-4295713698
+round=5 pattern=random   impl=branchless time_ms=71.276 branches=80328370 branch_misses=23064 miss_pct=0.0287 checksum=-4295713698
+round=5 pattern=sorted   impl=if         time_ms=34.481 branches=147437970 branch_misses=23264 miss_pct=0.0158 checksum=-4294967296
+round=5 pattern=sorted   impl=branchless time_ms=71.297 branches=80332935 branch_misses=23336 miss_pct=0.0290 checksum=-4294967296
+round=5 pattern=all-true impl=if         time_ms=33.263 branches=147431723 branch_misses=22759 miss_pct=0.0154 checksum=4294967296
+round=5 pattern=all-true impl=branchless time_ms=71.987 branches=80368773 branch_misses=26424 miss_pct=0.0329 checksum=4294967296
+round=6 pattern=random   impl=branchless time_ms=71.262 branches=80331106 branch_misses=23019 miss_pct=0.0287 checksum=-4295713698
+round=6 pattern=random   impl=if         time_ms=287.939 branches=147487291 branch_misses=33570762 miss_pct=22.7618 checksum=-4295713698
+round=6 pattern=sorted   impl=branchless time_ms=71.043 branches=80327575 branch_misses=22895 miss_pct=0.0285 checksum=-4294967296
+round=6 pattern=sorted   impl=if         time_ms=34.225 branches=147430480 branch_misses=22841 miss_pct=0.0155 checksum=-4294967296
+round=6 pattern=all-true impl=branchless time_ms=70.998 branches=80327771 branch_misses=22616 miss_pct=0.0282 checksum=4294967296
+round=6 pattern=all-true impl=if         time_ms=33.252 branches=147479610 branch_misses=25404 miss_pct=0.0172 checksum=4294967296
+round=7 pattern=random   impl=if         time_ms=287.702 branches=147494136 branch_misses=33577560 miss_pct=22.7654 checksum=-4295713698
+round=7 pattern=random   impl=branchless time_ms=71.018 branches=80329902 branch_misses=23296 miss_pct=0.0290 checksum=-4295713698
+round=7 pattern=sorted   impl=if         time_ms=34.568 branches=147428802 branch_misses=22959 miss_pct=0.0156 checksum=-4294967296
+round=7 pattern=sorted   impl=branchless time_ms=71.156 branches=80331210 branch_misses=23202 miss_pct=0.0289 checksum=-4294967296
+round=7 pattern=all-true impl=if         time_ms=33.433 branches=147427248 branch_misses=23020 miss_pct=0.0156 checksum=4294967296
+round=7 pattern=all-true impl=branchless time_ms=73.267 branches=80353309 branch_misses=23902 miss_pct=0.0297 checksum=4294967296
+random   if         time_median_ms=287.795 range=[287.093, 288.859] IQR=[287.562, 287.889] branch_misses_median=33577560 range=[33570762, 33582862] miss_pct_median=22.7628 checksum_consistent=yes
+random   branchless time_median_ms=71.019 range=[70.959, 71.276] IQR=[70.990, 71.198] branch_misses_median=23064 range=[22670, 24801] miss_pct_median=0.0287 checksum_consistent=yes
+sorted   if         time_median_ms=34.107 range=[33.850, 34.568] IQR=[34.042, 34.353] branch_misses_median=22841 range=[22174, 23493] miss_pct_median=0.0155 checksum_consistent=yes
+sorted   branchless time_median_ms=71.156 range=[70.991, 71.410] IQR=[71.088, 71.264] branch_misses_median=23336 range=[22648, 23623] miss_pct_median=0.0290 checksum_consistent=yes
+all-true if         time_median_ms=33.263 range=[33.167, 37.143] IQR=[33.241, 33.420] branch_misses_median=22759 range=[21959, 25404] miss_pct_median=0.0154 checksum_consistent=yes
+all-true branchless time_median_ms=71.008 range=[70.921, 73.267] IQR=[70.965, 71.517] branch_misses_median=22785 range=[22515, 26424] miss_pct_median=0.0284 checksum_consistent=yes
