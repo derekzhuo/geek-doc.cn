@@ -59,7 +59,7 @@ awk '
     show = ($0 ~ /PCI bridge/)
     if (show) print ""
 }
-show && (/^[0-9a-f]+:/ || /Primary bus:/ || /Secondary bus:/ || /Subordinate bus:/ || /I\/O behind bridge:/ || /Memory behind bridge:/ || /Prefetchable memory behind bridge:/ || /Kernel driver in use:/) {
+show && (/^[0-9a-f]+:/ || /Bus: primary=/ || /I\/O behind bridge:/ || /Memory behind bridge:/ || /Prefetchable memory behind bridge:/ || /Kernel driver in use:/) {
     print
 }
 ' "$LSPCI_FULL"

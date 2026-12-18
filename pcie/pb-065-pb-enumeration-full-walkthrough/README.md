@@ -50,11 +50,11 @@ QEMU_TIMEOUT=1200 ./run.sh
 - `iomem.txt`、`ioports.txt`：处理器地址空间和 I/O 端口布局。
 - `environment.txt`、`topology-args.txt`、`exit-status.txt`：工具版本、实际设备参数和运行状态。
 - `enumeration.boot.log`：第一个串口的启动记录。
-- `run1.log`：本次宿主机命令与执行输出。初次后处理遇到串口 CRLF 导致的分节匹配问题，QEMU 已正常退出；修正 `split-log.sh` 后在同一份原始日志上重跑拆分，后续输出追加在同一文件中。
+- `run1.log`：本次宿主机命令与执行输出。初次后处理遇到串口 CRLF 导致的分节匹配问题，QEMU 已正常退出，客户机采集结束标记也已通过检查，但脚本未执行到追加 `collection_marker=complete` 的步骤；修正 `split-log.sh` 后在同一份原始日志上重跑拆分，并在恢复处理中补齐完成状态，后续输出追加在同一文件中。公开副本仅把宿主用户名和绝对仓库路径规范化为 `runner`、`/work`，命令、时间、文件大小与退出码保持不变。
 
 ## 本次实际观察
 
-环境为 QEMU 8.2.2、qemu-img 8.2.2、pciutils/lspci 3.10.0、Ubuntu 24.04.5 和客户机 Linux `6.8.0-147-generic x86_64`。实验开始于 2026-12-19（本地日期；`environment.txt` 使用 UTC），客户机在启动后约 317 秒开始用户态采集，约 362 秒结束。
+环境为 QEMU 8.2.2、qemu-img 8.2.2、pciutils/lspci 3.10.0、Ubuntu 24.04.5 和客户机 Linux `6.8.0-147-generic x86_64`。实验开始于 2026-12-19（本地日期；`environment.txt` 使用 UTC），客户机在启动后约 317 秒开始用户态采集，约 362 秒结束；本文把这一区间称为 317–362 秒采集窗口。
 
 | 设备 | 本次 BDF | primary / secondary / subordinate | 最终 Memory window |
 |---|---|---|---|
@@ -74,6 +74,6 @@ QEMU_TIMEOUT=1200 ./run.sh
 
 ## 解释边界
 
-默认内核日志没有记录每一次 VID/DID 配置读，也没有逐条打印 capability 链扫描过程。最终 `lspci -vv` 中的 Express、MSI/MSI-X、AER 等能力来自采集时的配置空间，不能说成内核日志在某个时刻逐项发现了它们。用户态 `lspci`、sysfs 和 `/proc/iomem` 是启动后约 317 秒读取的最终状态，不是 3–6 秒资源分配瞬间的同步快照。
+默认内核日志没有记录每一次 VID/DID 配置读，也没有逐条打印 capability 链扫描过程。最终 `lspci -vv` 中的 Express、MSI/MSI-X、AER 等能力来自 317–362 秒采集窗口内读取的配置空间，不能说成内核日志在某个时刻逐项发现了它们。用户态 `lspci`、sysfs 和 `/proc/iomem` 是该窗口内读取的最终状态，不是 3–6 秒资源分配瞬间的同步快照。
 
 这些结果只描述 QEMU 设备模型和本次 Ubuntu 内核。它们不能证明真实主板的固件策略、LTSSM、信号完整性、物理带宽、交换转发性能或热插拔电气行为；重新运行时 BDF 和资源地址也可能变化，应以新日志为准。

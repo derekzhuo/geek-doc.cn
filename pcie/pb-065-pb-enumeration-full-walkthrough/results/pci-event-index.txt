@@ -3,7 +3,7 @@ PB-065 本次启动日志行号索引
 用途：帮助定位文章引用；时间戳和数值均为原始记录，不代表逐函数调用栈。
 
 [采集边界]
-1-9       客户机环境；启动参数为 console=tty1 console=ttyS0，无额外 pci= 参数
+1-9       客户机环境；除 BOOT_IMAGE、root、ro 外仅 console=tty1 console=ttyS0，无额外 pci= 参数
 10-14     内核日志来源与首末行；dmesg -b 返回 1，改用 journalctl -k -b
 15-707    693 条本次启动内核日志，首条时间戳 0.000000
 709-718   lspci -tv
@@ -43,5 +43,5 @@ PB-065 本次启动日志行号索引
 
 [能力发现的证据边界]
 本次内核日志没有逐次配置读或逐条 capability 扫描记录。
-capabilities.txt 是启动约 317 秒后从最终配置空间读取的 capability 链。
+capabilities.txt 是启动后 317–362 秒采集窗口内从最终配置空间读取的 capability 链。
 第 219 行的 _OSC PCIeCapability 是固件/操作系统控制协商，不是某个设备的 capability 枚举事件。
