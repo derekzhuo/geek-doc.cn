@@ -32,22 +32,22 @@ build/%/template_stack.o: src/template_stack.cpp src/template_stack_impl.hpp src
 	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) -c $< -o $@
 
 build/%/bench-macro: src/benchmark.cpp src/adapters.hpp build/%/macro_stack.o
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $< $(filter %.o,$^) -o $@
 
 build/%/bench-void: src/benchmark.cpp src/adapters.hpp build/%/void_stack.o
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $< $(filter %.o,$^) -o $@
 
 build/%/bench-template: src/benchmark.cpp src/adapters.hpp build/%/template_stack.o
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $< $(filter %.o,$^) -o $@
 
 build/%/test-macro: src/test_main.cpp src/adapters.hpp build/%/macro_stack.o
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=1 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $< $(filter %.o,$^) -o $@
 
 build/%/test-void: src/test_main.cpp src/adapters.hpp build/%/void_stack.o
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=2 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $< $(filter %.o,$^) -o $@
 
 build/%/test-template: src/test_main.cpp src/adapters.hpp build/%/template_stack.o
-	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $^ -o $@
+	$(CXX) $(CXXFLAGS) $(EXTRA_FLAGS) -DSTACK_IMPL=3 -DSTACK_TYPE_COUNT=$(STACK_TYPE_COUNT) $< $(filter %.o,$^) -o $@
 
 test: all
 	@for scenario in $(SCENARIOS); do \
