@@ -1,0 +1,58 @@
+GS-003 CPU/RAM/ROM initialization test
+[env] python=3.15.2
+$ $HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 --version
+QEMU emulator version 11.1.2
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -parallel none -monitor none -bios none -qtest unix:/tmp/gs003/qtest.sock,server=on,wait=off -qmp unix:/tmp/gs003/qmp.sock,server=on,wait=off
+[qmp] {"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+[qmp] qmp_capabilities: {}
+[qmp] query-cpus-fast: [{"cpu-index": 0, "qom-path": "/machine/cpus/harts[0]", "qom-type": "rv64-riscv-cpu", "target": "riscv64", "thread-id": 23887}]
+[qmp] CPU count=1
+[PASS] one CPU exists before memory checks
+[qtest] OK little
+[hmp] info registers (selected lines)
+CPU#0
+ priv          M
+ pc            0000000000001000
+ mstatus       0000000a00000000
+ mtvec         0000000000000000
+ mhartid       0000000000000000
+[reset] pc=0x0000000000001000
+[PASS] reset PC is 0x1000
+[qtest] OK 0x0000000000000297
+[qtest] OK 0x0000000000028067
+[qtest] OK 0x0000000080000000
+[PASS] ROM reset vector branches to 0x80000000
+[qtest] OK
+[qtest] OK 0xa5a55a5a01234567
+[qtest] OK
+[PASS] RAM at 0x80010000 is writable through qtest
+[PASS] -bios none skips firmware loading; execution not attempted
+[qmp] stop: {}
+[hmp] info registers (selected lines)
+CPU#0
+ priv          M
+ pc            0000000000001000
+ mstatus       0000000a00000000
+ mtvec         0000000000000000
+ mhartid       0000000000000000
+[qmp] quit: {}
+[exit] qemu rc=0
+[qemu stderr]
+[I 0.000000] OPENED
+[R +0.000030] endianness
+[S +0.000041] OK little
+[R +0.061385] readl 0x1000
+[S +0.061402] OK 0x0000000000000297
+[R +0.061614] readl 0x1014
+[S +0.061622] OK 0x0000000000028067
+[R +0.061804] readq 0x1018
+[S +0.061813] OK 0x0000000080000000
+[R +0.062002] writeq 0x80010000 0xa5a55a5a01234567
+[S +0.062022] OK
+[R +0.062097] readq 0x80010000
+[S +0.062104] OK 0xa5a55a5a01234567
+[R +0.062312] writeq 0x80010000 0x0
+[S +0.062320] OK
+[I +0.124598] CLOSED
+GS003_BOOT_PASS mode=none entry=0x80000000 reset_pc=0x1000 marker=0x4b4f3330305347

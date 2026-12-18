@@ -1,0 +1,116 @@
+--- a/hw/riscv/geek_soc.c
++++ b/hw/riscv/geek_soc.c
+@@ -1,40 +1,92 @@
+ /*
+- * geek-soc64 minimal machine skeleton
++ * geek-soc64 minimal machine with CPU, RAM and boot ROM
+  *
+- * This file registers only the QOM machine type. CPU, RAM, ROM and devices
+- * are added by later milestones.
+- *
+  * This program is free software; you can redistribute it and/or modify it
+  * under the terms and conditions of the GNU General Public License,
+  * version 2 or later, as published by the Free Software Foundation.
+  */
+ 
+ #include "qemu/osdep.h"
++#include "qemu/units.h"
++#include "qapi/error.h"
+ #include "hw/core/boards.h"
++#include "hw/riscv/boot.h"
+ #include "hw/riscv/machines-qom.h"
++#include "hw/riscv/riscv_hart.h"
++#include "system/address-spaces.h"
+ 
++#define TYPE_GEEK_SOC_MACHINE MACHINE_TYPE_NAME("geek_soc64")
++#define GEEK_SOC_RAM_BASE     0x80000000
++#define GEEK_SOC_RAM_SIZE     (128 * MiB)
++#define GEEK_SOC_ROM_BASE     0x1000
++#define GEEK_SOC_ROM_SIZE     0x1000
++
+ typedef struct GeekSocMachineState {
+     MachineState parent_obj;
++    RISCVHartArrayState cpus;
++    MemoryRegion rom;
+ } GeekSocMachineState;
+ 
++OBJECT_DECLARE_SIMPLE_TYPE(GeekSocMachineState, GEEK_SOC_MACHINE)
++
++static void geek_soc_machine_instance_init(Object *obj)
++{
++    GeekSocMachineState *s = GEEK_SOC_MACHINE(obj);
++
++    object_initialize_child(obj, "cpus", &s->cpus, TYPE_RISCV_HART_ARRAY);
++    object_property_set_int(OBJECT(&s->cpus), "num-harts", 1, &error_abort);
++    object_property_set_int(OBJECT(&s->cpus), "resetvec", GEEK_SOC_ROM_BASE,
++                            &error_abort);
++}
++
+ static void geek_soc_machine_init(MachineState *machine)
+ {
+-    (void)machine;
++    GeekSocMachineState *s = GEEK_SOC_MACHINE(machine);
++    MemoryRegion *system_memory = get_system_memory();
++    RISCVBootInfo boot_info;
++    hwaddr firmware_load_addr = GEEK_SOC_RAM_BASE;
++    const char *cpu_type = machine->cpu_type ?: TYPE_RISCV_CPU_BASE;
+ 
++    /* The common machine code has already created the RAM backend. */
++    memory_region_add_subregion(system_memory, GEEK_SOC_RAM_BASE,
++                                machine->ram);
++
++    /* A machine object is not a DeviceState, so the ROM owner is NULL. */
++    memory_region_init_rom(&s->rom, NULL, "geek-soc64.rom",
++                           GEEK_SOC_ROM_SIZE, &error_abort);
++    memory_region_add_subregion(system_memory, GEEK_SOC_ROM_BASE, &s->rom);
++
++    object_property_set_str(OBJECT(&s->cpus), "cpu-type", cpu_type,
++                            &error_abort);
++    sysbus_realize(SYS_BUS_DEVICE(&s->cpus), &error_abort);
++
++    riscv_boot_info_init_discontig_mem(&boot_info, &s->cpus,
++                                       GEEK_SOC_RAM_BASE,
++                                       machine->ram_size);
++
+     /*
+-     * Intentionally empty: the machine is only a registered QOM type at
+-     * this stage. CPU, RAM, ROM and device creation belong to later changes.
++     * A raw image is loaded at firmware_load_addr.  An ELF image replaces it
++     * with its entry address.  "-bios none" leaves the initial value intact.
+      */
++    riscv_find_and_load_firmware(machine, &boot_info,
++                                 riscv_default_firmware_name(&s->cpus),
++                                 &firmware_load_addr, NULL);
++
++    /* Reset PC is 0x1000; the ROM jumps to firmware_load_addr. */
++    riscv_setup_rom_reset_vec(machine, &s->cpus, firmware_load_addr,
++                              GEEK_SOC_ROM_BASE, GEEK_SOC_ROM_SIZE,
++                              0, 0);
+ }
+ 
+ static void geek_soc_machine_class_init(ObjectClass *oc, const void *data)
+ {
+     MachineClass *mc = MACHINE_CLASS(oc);
+ 
+-    mc->desc = "geek-soc64 minimal empty machine";
++    mc->desc = "geek-soc64 minimal machine with CPU, RAM and ROM";
+     mc->init = geek_soc_machine_init;
+     mc->max_cpus = 1;
+-    mc->default_ram_size = 0;
++    mc->default_cpu_type = TYPE_RISCV_CPU_BASE;
++    mc->default_ram_size = GEEK_SOC_RAM_SIZE;
+     mc->default_ram_id = "geek-soc64.ram";
+     mc->no_serial = 1;
+     mc->no_parallel = 1;
+@@ -43,9 +95,10 @@
+ }
+ 
+ static const TypeInfo geek_soc_machine_typeinfo = {
+-    .name = MACHINE_TYPE_NAME("geek_soc64"),
++    .name = TYPE_GEEK_SOC_MACHINE,
+     .parent = TYPE_MACHINE,
+     .class_init = geek_soc_machine_class_init,
++    .instance_init = geek_soc_machine_instance_init,
+     .instance_size = sizeof(GeekSocMachineState),
+     .interfaces = (const InterfaceInfo[]) {
+         { TYPE_TARGET_RISCV64_MACHINE },

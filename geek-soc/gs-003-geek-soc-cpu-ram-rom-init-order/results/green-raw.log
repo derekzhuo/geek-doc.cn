@@ -1,0 +1,78 @@
+GS-003 CPU/RAM/ROM initialization test
+[env] python=3.15.2
+$ $HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 --version
+QEMU emulator version 11.1.2
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -parallel none -monitor none -bios '$HOME/Project/geek-doc.cn/geek-soc/gs-003-geek-soc-cpu-ram-rom-init-order/build/firmware.bin' -qtest unix:/tmp/gs003/qtest.sock,server=on,wait=off -qmp unix:/tmp/gs003/qmp.sock,server=on,wait=off
+[qmp] {"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+[qmp] qmp_capabilities: {}
+[qmp] query-cpus-fast: [{"cpu-index": 0, "qom-path": "/machine/cpus/harts[0]", "qom-type": "rv64-riscv-cpu", "target": "riscv64", "thread-id": 23861}]
+[qmp] CPU count=1
+[PASS] one CPU exists before memory checks
+[qtest] OK little
+[hmp] info registers (selected lines)
+CPU#0
+ priv          M
+ pc            0000000000001000
+ mstatus       0000000a00000000
+ mtvec         0000000000000000
+ mhartid       0000000000000000
+[reset] pc=0x0000000000001000
+[PASS] reset PC is 0x1000
+[qtest] OK 0x0000000000000297
+[qtest] OK 0x0000000000028067
+[qtest] OK 0x0000000080000000
+[PASS] ROM reset vector branches to 0x80000000
+[qtest] OK 0x228562a100000e97
+[PASS] BIOS first word at 0x80000000 matches file
+[qtest] OK
+[qtest] OK 0xa5a55a5a01234567
+[qtest] OK
+[PASS] RAM at 0x80010000 is writable through qtest
+[qmp] cont: {}
+[qtest] OK 0x004b4f3330305347
+[qtest] OK 0x0000000000000000
+[qtest] OK 0x0000000080000000
+[qtest] OK 0x004b4f3330305347
+[guest] marker=0x004b4f3330305347
+[guest] mhartid=0 auipc_pc=0x0000000080000000
+[PASS] bare firmware executed its first instruction and wrote RAM
+[qmp] stop: {}
+[hmp] info registers (selected lines)
+CPU#0
+ priv          M
+ pc            000000008000002e
+ mstatus       0000000a00000000
+ mtvec         0000000000000000
+ mhartid       0000000000000000
+[PASS] stopped PC=0x8000002e remains in firmware
+[qmp] quit: {}
+[exit] qemu rc=0
+[qemu stderr]
+[I 0.000000] OPENED
+[R +0.000029] endianness
+[S +0.000037] OK little
+[R +0.057764] readl 0x1000
+[S +0.057779] OK 0x0000000000000297
+[R +0.058006] readl 0x1014
+[S +0.058015] OK 0x0000000000028067
+[R +0.058179] readq 0x1018
+[S +0.058187] OK 0x0000000080000000
+[R +0.058500] readq 0x80000000
+[S +0.058509] OK 0x228562a100000e97
+[R +0.058733] writeq 0x80010000 0xa5a55a5a01234567
+[S +0.058749] OK
+[R +0.058827] readq 0x80010000
+[S +0.058836] OK 0xa5a55a5a01234567
+[R +0.059023] writeq 0x80010000 0x0
+[S +0.059032] OK
+[R +0.060285] readq 0x80010000
+[S +0.060296] OK 0x004b4f3330305347
+[R +0.060537] readq 0x80010008
+[S +0.060547] OK 0x0000000000000000
+[R +0.060770] readq 0x80010010
+[S +0.060781] OK 0x0000000080000000
+[R +0.061008] readq 0x80010000
+[S +0.061018] OK 0x004b4f3330305347
+[I +0.125873] CLOSED
+GS003_BOOT_PASS mode=firmware entry=0x80000000 reset_pc=0x1000 marker=0x4b4f3330305347

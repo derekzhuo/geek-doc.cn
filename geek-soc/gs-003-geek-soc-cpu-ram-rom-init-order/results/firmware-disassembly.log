@@ -1,0 +1,29 @@
+riscv64-elf-objdump -d build/firmware.elf
+
+build/firmware.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000080000000 <_start>:
+    80000000:	00000e97          	auipc	t4,0x0
+    80000004:	62a1                	lui	t0,0x8
+    80000006:	2285                	addiw	t0,t0,1 # 8001 <_start-0x7fff7fff>
+    80000008:	02c2                	slli	t0,t0,0x10
+    8000000a:	04b4f337          	lui	t1,0x4b4f
+    8000000e:	3333031b          	addiw	t1,t1,819 # 4b4f333 <_start-0x7b4b0ccd>
+    80000012:	0342                	slli	t1,t1,0x10
+    80000014:	30530313          	addi	t1,t1,773
+    80000018:	0332                	slli	t1,t1,0xc
+    8000001a:	34730313          	addi	t1,t1,839
+    8000001e:	0062b023          	sd	t1,0(t0)
+    80000022:	f1402373          	csrr	t1,mhartid
+    80000026:	0062b423          	sd	t1,8(t0)
+    8000002a:	01d2b823          	sd	t4,16(t0)
+
+000000008000002e <_done>:
+    8000002e:	a001                	j	8000002e <_done>
+riscv64-elf-nm -n build/firmware.elf
+0000000080000000 T _start
+0000000080000000 A firmware_start
+000000008000002e t _done

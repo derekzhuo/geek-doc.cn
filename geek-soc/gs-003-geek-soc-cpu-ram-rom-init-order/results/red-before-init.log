@@ -1,0 +1,15 @@
+GS-003 CPU/RAM/ROM initialization test
+[env] python=3.15.2
+$ $HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64 --version
+QEMU emulator version 11.1.2
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -parallel none -monitor none -bios '$HOME/Project/geek-doc.cn/geek-soc/gs-003-geek-soc-cpu-ram-rom-init-order/build/firmware.bin' -qtest unix:/tmp/gs003/qtest.sock,server=on,wait=off -qmp unix:/tmp/gs003/qmp.sock,server=on,wait=off
+[qmp] {"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+[qmp] qmp_capabilities: {}
+[qmp] query-cpus-fast: []
+[qmp] CPU count=0
+[qmp] stop: {}
+[hmp] info registers (selected lines)
+[qmp] quit: {}
+GS003_BOOT_FAIL expected one CPU before memory checks, got 0
+red_exit_code=1
