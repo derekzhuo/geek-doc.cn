@@ -6,7 +6,7 @@
 
 ## 运行
 
-在已安装 Docker 且存在 `geek-eda:xv6` 镜像的机器上执行：
+在已安装 Docker 且存在 `geek-eda:xv6` 镜像的机器上执行。镜像、固定 xv6 源码和 `/opt/xv6` 参考树的准备与版本核对见 [xv6 实验环境](https://geek-doc.cn/xv6/beginner/xv6-lab-env-docker-setup.html)。
 
 ```bash
 ./run.sh
