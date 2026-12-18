@@ -1,0 +1,216 @@
+=== date ===
+2026-12-18T12:06:49Z
+=== versions ===
+6d7a9c4f352f0649ce8367f629e718a0fec9703be7baf996576929ac142dc26a  /opt/xv6/kernel/memlayout.h
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0
+=== machine properties ===
+virt-machine options:
+  aclint=<bool>          - (TCG only) Set on/off to enable/disable emulating ACLINT devices
+  acpi=<OnOffAuto>       - Enable ACPI
+  aia-guests=<string>    - Set number of guest MMIO pages for AIA IMSIC. Valid value should be between 0 and 7.
+  aia=<string>           - Set type of AIA interrupt controller. Valid values are none, aplic, and aplic-imsic.
+  append=<string>        - Linux kernel command line
+  boot=<BootConfiguration> - Boot configuration
+  confidential-guest-support=<link<confidential-guest-support>> - Set confidential guest scheme to support
+  dt-compatible=<string> - Overrides the "compatible" property of the dt root node
+  dtb=<string>           - Linux kernel device tree file
+  dump-guest-core=<bool> - Include guest memory in a core dump
+  dumpdtb=<string>       - Dump current dtb to a file and quit
+  firmware=<string>      - Firmware image
+  graphics=<bool>        - Set on/off to enable/disable graphics emulation
+  initrd=<string>        - Linux initial ramdisk file
+  kernel=<string>        - Linux kernel image file
+  mem-merge=<bool>       - Enable/disable memory merge support
+  memory-backend=<link<memory-backend>> - Set RAM backendValid value is ID of hostmem based backend
+  memory-encryption=<string> - Set memory encryption object to use
+  memory=<MemorySizeConfiguration> - Memory size configuration
+  phandle-start=<int>    - The first phandle ID we may generate dynamically
+  smp=<SMPConfiguration> - CPU topology
+  suppress-vmdesc=<bool> - Set on to disable self-describing migration
+  usb=<bool>             - Set on/off to enable/disable usb
+=== source: memlayout.h ===
+     1	// Physical memory layout
+     2	
+     3	// qemu -machine virt is set up like this,
+     4	// based on qemu's hw/riscv/virt.c:
+     5	//
+     6	// 00001000 -- boot ROM, provided by qemu
+     7	// 02000000 -- CLINT
+     8	// 0C000000 -- PLIC
+     9	// 10000000 -- uart0
+    10	// 10001000 -- virtio disk
+    11	// 80000000 -- qemu's boot ROM loads the kernel here,
+    12	//             then jumps here.
+    13	// unused RAM after 80000000.
+    14	
+    15	// the kernel uses physical memory thus:
+    16	// 80000000 -- entry.S, then kernel text and data
+    17	// end -- start of kernel page allocation area
+    18	// PHYSTOP -- end RAM used by the kernel
+    19	
+    20	// qemu puts UART registers here in physical memory.
+    21	#define UART0     0x10000000L
+    22	#define UART0_IRQ 10
+    23	
+    24	// virtio mmio interface
+    25	#define VIRTIO0     0x10001000
+    26	#define VIRTIO0_IRQ 1
+    27	
+    28	// core-local interrupt controller (CLINT)
+    29	#define CLINT_BASE  0x02000000L
+    30	#define CLINT(hart) (CLINT_BASE + (hart) * 4)
+    31	
+    32	// qemu puts platform-level interrupt controller (PLIC) here.
+    33	#define PLIC                 0x0c000000L
+    34	#define PLIC_PRIORITY        (PLIC + 0x0)
+    35	#define PLIC_PENDING         (PLIC + 0x1000)
+    36	#define PLIC_SENABLE(hart)   (PLIC + 0x2080 + (hart) * 0x100)
+    37	#define PLIC_SPRIORITY(hart) (PLIC + 0x201000 + (hart) * 0x2000)
+    38	#define PLIC_SCLAIM(hart)    (PLIC + 0x201004 + (hart) * 0x2000)
+    39	
+    40	// the kernel expects there to be RAM
+    41	// for use by the kernel and user pages
+    42	// from physical address 0x80000000 to PHYSTOP.
+    43	#define KERNBASE 0x80000000L
+    44	#define PHYSTOP  (KERNBASE + 128 * 1024 * 1024)
+    45	
+    46	// map the trampoline page to the highest address,
+    47	// in both user and kernel space.
+    48	#define TRAMPOLINE (MAXVA - PGSIZE)
+    49	
+    50	// map kernel stacks beneath the trampoline,
+    51	// each surrounded by invalid guard pages.
+    52	#define KSTACK(p) (TRAMPOLINE - ((p) + 1) * 2 * PGSIZE)
+    53	
+    54	// User memory layout.
+    55	// Address zero first:
+    56	//   text
+    57	//   original data and bss
+    58	//   fixed-size stack
+    59	//   expandable heap
+    60	//   ...
+    61	//   TRAPFRAME (p->trapframe, used by the trampoline)
+    62	//   TRAMPOLINE (the same page as in the kernel)
+    63	#define TRAPFRAME (TRAMPOLINE - PGSIZE)
+=== source: kernel.ld ===
+     1	OUTPUT_ARCH( "riscv" )
+     2	ENTRY( _entry )
+     3	
+     4	SECTIONS
+     5	{
+     6	  /*
+     7	   * ensure that entry.S / _entry is at 0x80000000,
+     8	   * where qemu's -kernel jumps.
+     9	   */
+    10	  . = 0x80000000;
+    11	
+    12	  .text : {
+    13	    kernel/entry.o(_entry)
+    14	    *(.text .text.*)
+    15	    . = ALIGN(0x1000);
+    16	    _trampoline = .;
+    17	    *(trampsec)
+    18	    . = ALIGN(0x1000);
+    19	    ASSERT(. - _trampoline == 0x1000, "error: trampoline larger than one page");
+    20	    PROVIDE(etext = .);
+    21	  }
+    22	
+    23	  .rodata : {
+    24	    . = ALIGN(16);
+    25	    *(.srodata .srodata.*) /* do not need to distinguish this from .rodata */
+    26	    . = ALIGN(16);
+    27	    *(.rodata .rodata.*)
+    28	  }
+    29	
+    30	  .data : {
+    31	    . = ALIGN(16);
+    32	    *(.sdata .sdata.*) /* do not need to distinguish this from .data */
+    33	    . = ALIGN(16);
+    34	    *(.data .data.*)
+    35	  }
+    36	
+    37	  .bss : {
+    38	    . = ALIGN(16);
+    39	    *(.sbss .sbss.*) /* do not need to distinguish this from .bss */
+    40	    . = ALIGN(16);
+    41	    *(.bss .bss.*)
+    42	  }
+    43	
+    44	  PROVIDE(end = .);
+    45	}
+=== source: vm.c ===
+    20	// Make a direct-map page table for the kernel.
+    21	pagetable_t
+    22	kvmmake(void)
+    23	{
+    24	  pagetable_t kpgtbl;
+    25	
+    26	  kpgtbl = (pagetable_t)kalloc();
+    27	  memset(kpgtbl, 0, PGSIZE);
+    28	
+    29	  // uart registers
+    30	  kvmmap(kpgtbl, UART0, UART0, PGSIZE, PTE_R | PTE_W);
+    31	
+    32	  // virtio mmio disk interface
+    33	  kvmmap(kpgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);
+    34	
+    35	  // PLIC
+    36	  kvmmap(kpgtbl, PLIC, PLIC, 0x4000000, PTE_R | PTE_W);
+    37	
+    38	  // map kernel text executable and read-only.
+    39	  kvmmap(kpgtbl, KERNBASE, KERNBASE, (uint64)etext - KERNBASE, PTE_R | PTE_X);
+    40	
+    41	  // map kernel data and the physical RAM we'll make use of.
+    42	  kvmmap(kpgtbl, (uint64)etext, (uint64)etext, PHYSTOP - (uint64)etext,
+    43	         PTE_R | PTE_W);
+    44	
+    45	  // map the trampoline for trap entry/exit to
+    46	  // the highest virtual address in the kernel.
+    47	  kvmmap(kpgtbl, TRAMPOLINE, (uint64)trampoline, PGSIZE, PTE_R | PTE_X);
+    48	
+    49	  // allocate and map a kernel stack for each process.
+    50	  proc_mapstacks(kpgtbl);
+=== source: start.c timer ===
+    54	// ask each hart to generate timer interrupts.
+    55	void
+    56	timerinit()
+    57	{
+    58	  // enable the sstc extension (i.e. stimecmp).
+    59	  w_menvcfg(r_menvcfg() | MENVCFG_STCE);
+    60	
+    61	  // allow supervisor to use stimecmp and time.
+    62	  w_mcounteren(r_mcounteren() | 2);
+    63	
+    64	  // ask for the very first timer interrupt.
+    65	  w_stimecmp(r_time() + 1000000);
+    66	}
+=== source: device constants and accesses ===
+/opt/xv6/kernel/uart.c:15:// at address UART0. this macro returns the
+/opt/xv6/kernel/uart.c:17:#define Reg(reg) ((volatile unsigned char *)(UART0 + (reg)))
+/opt/xv6/kernel/virtio_disk.c:20:#define R(r) ((volatile uint32 *)(VIRTIO0 + (r)))
+/opt/xv6/kernel/virtio_disk.c:152:  // plic.c and trap.c arrange for interrupts from VIRTIO0_IRQ.
+/opt/xv6/kernel/plic.c:8:// the riscv Platform Level Interrupt Controller (PLIC).
+/opt/xv6/kernel/plic.c:15:  *(volatile uint32 *)(PLIC + UART0_IRQ * 4) = 1;
+/opt/xv6/kernel/plic.c:16:  *(volatile uint32 *)(PLIC + VIRTIO0_IRQ * 4) = 1;
+/opt/xv6/kernel/plic.c:26:  *(volatile uint32 *)PLIC_SENABLE(hart) =
+/opt/xv6/kernel/plic.c:27:    (1 << UART0_IRQ) | (1 << VIRTIO0_IRQ);
+/opt/xv6/kernel/plic.c:30:  *(volatile uint32 *)PLIC_SPRIORITY(hart) = 0;
+/opt/xv6/kernel/plic.c:33:// ask the PLIC what interrupt we should serve.
+/opt/xv6/kernel/plic.c:38:  int irq = *(volatile uint32 *)PLIC_SCLAIM(hart);
+/opt/xv6/kernel/plic.c:42:// tell the PLIC we've served this IRQ.
+/opt/xv6/kernel/plic.c:47:  *(volatile uint32 *)PLIC_SCLAIM(hart) = irq;
+=== dumpdtb m=64M ===
+qemu-system-riscv64: info: dtb dumped to /out/virt-64m.dtb. Exiting.
+=== dumpdtb m=128M ===
+qemu-system-riscv64: info: dtb dumped to /out/virt-128m.dtb. Exiting.
+=== dumpdtb m=256M ===
+qemu-system-riscv64: info: dtb dumped to /out/virt-256m.dtb. Exiting.
+=== info mtree, 128M, bios none, frozen before boot ===
+=== info qtree, 128M, bios none, frozen before boot ===
+=== kernel symbols ===
+0000000080000000 T _entry
+0000000080007000 T etext
+0000000080020b98 B end
+xv6 boot timeout wrapper rc=124 (124 means the expected timeout ended the live session)
+BOOT_EVIDENCE_OK
