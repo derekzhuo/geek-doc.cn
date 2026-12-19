@@ -14,6 +14,7 @@
 - [x 命令详解：GDB 按地址检查内存的单元、长度与格式](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-010-examine-memory.html)（文章上线后生效）。
 - [GDB display 与 printf：停止时自动显示和格式化输出](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-011-display-printf.html)（文章上线后生效）。
 - [GDB info registers：寄存器格式与 PC、SP、FP 的现场含义](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-012-info-registers.html)（文章上线后生效）。
+- [GDB info locals 与 info args：当前帧变量可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-013-info-locals-args.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -271,6 +272,27 @@ docker run --rm --platform linux/amd64 \
 O0 样本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`；另用 `-g -O2 -Wall -Wextra -fomit-frame-pointer` 构建同一源码，核对该版本下函数序言没有建立 `rbp` 帧指针链。两个构建都会继续运行到 `REGISTERS_RESULT answer=222` 并正常退出。完整实测见 `results/2026-12-18-info-registers.log`，49 项断言通过时输出 `ALL_INFO_REGISTERS_ASSERTIONS_PASSED`。
 
 未运行程序时读取寄存器、拼错寄存器名和把 `/x` 当作 `info registers` 的格式选项都是独立阴性对照。结论只覆盖 Ubuntu 24.04.5、GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 原生进程及上述构建选项，不直接外推到其他架构、GDB 版本、远程 target 或所有优化代码。
+
+## info locals、info args 与当前帧可见性实验
+
+`locals_args.c` 提供 `inspect_frame`、`middle_frame` 和 `main` 三层调用。内层参数为 `token=73`、`bias=47`，调用者的同名参数为 `token=42`，用于核对切换栈帧后同名符号的不同取值。内层还有块级变量 `block_value`、未初始化的 `result` 和文件作用域变量 `module_total`，分别覆盖词法作用域、初始化顺序与全局变量边界。
+
+在本目录执行：
+
+```bash
+make info-locals-args
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-info-locals-args.sh
+```
+
+O0 构建固定为 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`，另用 `-g -O2 -Wall -Wextra -fomit-frame-pointer` 构建同一源码。脚本检查参数和局部变量、名称过滤、调用者与内层帧切换、块外 `No symbol`、无帧时的 `No frame selected`，以及 O2 中赋值前的 `result = <optimized out>` 和赋值后的 `result = 1313`。45 项断言通过时输出 `ALL_INFO_LOCALS_ARGS_ASSERTIONS_PASSED`。完整实测见 `results/2026-12-19-info-locals-args.log`，结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、x86-64 原生进程及上述构建选项。
 
 ## gdbinit 与 auto-load 实验
 

@@ -1,0 +1,304 @@
+$ bash scripts/run-info-locals-args.sh
+UTC_START=2026-12-19T03:59:14Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/info-locals-args/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/info-locals-args/locals_args src/locals_args.c
+O2_COMPILE gcc -g -O2 -Wall -Wextra -fomit-frame-pointer
+SOURCE_LINES block=20 observe=25 result=50
+     1	#include <stdio.h>
+     2	
+     3	#if defined(__GNUC__) || defined(__clang__)
+     4	#define NOINLINE __attribute__((noinline))
+     5	#else
+     6	#define NOINLINE
+     7	#endif
+     8	
+     9	static int module_total;
+    10	
+    11	static NOINLINE int inspect_frame(int token, int bias)
+    12	{
+    13	    int local_sum = token + bias;
+    14	    volatile int observed = local_sum * 2;
+    15	    int result;
+    16	
+    17	    {
+    18	        int block_value = token + 1000;
+    19	
+    20	        printf("BLOCK_ARGS token=%d bias=%d local_sum=%d observed=%d block=%d\n",
+    21	               token, bias, local_sum, observed, block_value);
+    22	        result = block_value + observed;
+    23	    }
+    24	
+    25	    printf("LOCALS_OBSERVE token=%d bias=%d local_sum=%d observed=%d result=%d\n",
+    26	           token, bias, local_sum, observed, result);
+    27	    module_total += result;
+    28	    return result;
+    29	}
+    30	
+    31	static NOINLINE int middle_frame(int token)
+    32	{
+    33	    int middle_local = token + 5;
+    34	    int result = inspect_frame(73, middle_local);
+    35	
+    36	    printf("MIDDLE token=%d middle_local=%d result=%d\n",
+    37	           token, middle_local, result);
+    38	    return result + middle_local;
+    39	}
+    40	
+    41	int main(void)
+    42	{
+    43	    int main_local = 7;
+    44	    int answer;
+    45	    int total;
+    46	
+    47	    setbuf(stdout, NULL);
+    48	    answer = middle_frame(42);
+    49	    total = answer + main_local;
+    50	    printf("LOCALS_RESULT answer=%d total=%d module_total=%d\n",
+    51	           answer, total, module_total);
+    52	    return total == 1367 && module_total == 1313 ? 0 : 1;
+    53	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-locals-args/locals_args -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ info\ locals -ex help\ info\ args
++help info locals
+All local variables of current stack frame or those matching REGEXPs.
+Usage: info locals [-q] [-t TYPEREGEXP] [NAMEREGEXP]
+Prints the local variables of the current stack frame.
+If NAMEREGEXP is provided, only prints the local variables whose name
+matches NAMEREGEXP.
+If -t TYPEREGEXP is provided, only prints the local variables whose type
+matches TYPEREGEXP.  Note that the matching is done with the type
+printed by the 'whatis' command.
+By default, the command might produce headers and/or messages indicating
+why no local variables can be printed.
+The flag -q disables the production of these headers and messages.
++help info args
+All argument variables of current stack frame or those matching REGEXPs.
+Usage: info args [-q] [-t TYPEREGEXP] [NAMEREGEXP]
+Prints the argument variables of the current stack frame.
+If NAMEREGEXP is provided, only prints the argument variables whose name
+matches NAMEREGEXP.
+If -t TYPEREGEXP is provided, only prints the argument variables whose type
+matches TYPEREGEXP.  Note that the matching is done with the type
+printed by the 'whatis' command.
+By default, the command might produce headers and/or messages indicating
+why no argument variables can be printed.
+The flag -q disables the production of these headers and messages.
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0
+ASSERT_OK help fixed=Usage: info locals [-q] [-t TYPEREGEXP] [NAMEREGEXP]
+ASSERT_OK help fixed=Usage: info args [-q] [-t TYPEREGEXP] [NAMEREGEXP]
+
+===== SCENARIO no-process =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-locals-args/locals_args -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex info\ args -ex info\ locals
++info args
+No frame selected.
++info locals
+No frame selected.
+[gdb_exit=1]
+ASSERT_OK no-process gdb_exit=1
+ASSERT_OK no-process command=info args fixed=No frame selected.
+ASSERT_OK no-process command=info locals fixed=No frame selected.
+
+===== SCENARIO current-frame =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-locals-args/locals_args -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/locals_args.c:20 -ex run -ex info\ args -ex info\ locals -ex info\ args\ b -ex info\ locals\ local_ -ex print\ module_total -ex continue
++break src/locals_args.c:20
+Breakpoint 1 at 0x1199: file src/locals_args.c, line 20.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inspect_frame (token=73, bias=47) at src/locals_args.c:20
+20	        printf("BLOCK_ARGS token=%d bias=%d local_sum=%d observed=%d block=%d\n",
++info args
+token = 73
+bias = 47
++info locals
+block_value = 1073
+local_sum = 120
+observed = 240
+result = 32767
++info args b
+bias = 47
++info locals local_
+local_sum = 120
++print module_total
+$1 = 0
++continue
+BLOCK_ARGS token=73 bias=47 local_sum=120 observed=240 block=1073
+LOCALS_OBSERVE token=73 bias=47 local_sum=120 observed=240 result=1313
+MIDDLE token=42 middle_local=47 result=1313
+LOCALS_RESULT answer=1360 total=1367 module_total=1313
+[Inferior 1 (process 92) exited normally]
+[gdb_exit=0]
+ASSERT_OK current-frame gdb_exit=0
+ASSERT_OK current-frame command=info args contains=token = 73.*bias = 47|bias = 47.*token = 73
+ASSERT_OK current-frame command=info locals contains=block_value = 1073.*local_sum = 120.*observed = 240.*result =
+ASSERT_OK current-frame command=info args b fixed=bias = 47
+ASSERT_OK current-frame command=info args b absent=token = 73
+ASSERT_OK current-frame command=info locals local_ fixed=local_sum = 120
+ASSERT_OK current-frame command=info locals local_ absent=observed = 240
+ASSERT_OK current-frame command=print module_total fixed=$1 = 0
+ASSERT_OK current-frame fixed=BLOCK_ARGS token=73 bias=47 local_sum=120 observed=240 block=1073
+ASSERT_OK current-frame fixed=LOCALS_RESULT answer=1360 total=1367 module_total=1313
+ASSERT_OK current-frame contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO caller-frame =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-locals-args/locals_args -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/locals_args.c:20 -ex run -ex bt\ 3 -ex up -ex info\ args -ex info\ locals -ex print\ token -ex print\ middle_local -ex frame\ 0 -ex printf\ \"INNER_FRAME\ token=%d\ bias=%d\\n\"\,\ token\,\ bias -ex continue
++break src/locals_args.c:20
+Breakpoint 1 at 0x1199: file src/locals_args.c, line 20.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inspect_frame (token=73, bias=47) at src/locals_args.c:20
+20	        printf("BLOCK_ARGS token=%d bias=%d local_sum=%d observed=%d block=%d\n",
++bt 3
+#0  inspect_frame (token=73, bias=47) at src/locals_args.c:20
+#1  0x0000555555555237 in middle_frame (token=42) at src/locals_args.c:34
+#2  0x0000555555555294 in main () at src/locals_args.c:48
++up
+#1  0x0000555555555237 in middle_frame (token=42) at src/locals_args.c:34
+34	    int result = inspect_frame(73, middle_local);
++info args
+token = 42
++info locals
+middle_local = 47
+result = 21845
++print token
+$1 = 42
++print middle_local
+$2 = 47
++frame 0
+#0  inspect_frame (token=73, bias=47) at src/locals_args.c:20
+20	        printf("BLOCK_ARGS token=%d bias=%d local_sum=%d observed=%d block=%d\n",
++printf "INNER_FRAME token=%d bias=%d\n", token, bias
+INNER_FRAME token=73 bias=47
++continue
+BLOCK_ARGS token=73 bias=47 local_sum=120 observed=240 block=1073
+LOCALS_OBSERVE token=73 bias=47 local_sum=120 observed=240 result=1313
+MIDDLE token=42 middle_local=47 result=1313
+LOCALS_RESULT answer=1360 total=1367 module_total=1313
+[Inferior 1 (process 135) exited normally]
+[gdb_exit=0]
+ASSERT_OK caller-frame gdb_exit=0
+ASSERT_OK caller-frame contains=#0  inspect_frame .* at src/locals_args.c
+ASSERT_OK caller-frame contains=#1  .*middle_frame .* at src/locals_args.c
+ASSERT_OK caller-frame command=info args fixed=token = 42
+ASSERT_OK caller-frame command=info locals fixed=middle_local = 47
+ASSERT_OK caller-frame command=print token fixed=$1 = 42
+ASSERT_OK caller-frame command=print middle_local fixed=$2 = 47
+ASSERT_OK caller-frame fixed=INNER_FRAME token=73 bias=47
+ASSERT_OK caller-frame fixed=LOCALS_RESULT answer=1360 total=1367 module_total=1313
+
+===== SCENARIO scope =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-locals-args/locals_args -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/locals_args.c:20 -ex break\ src/locals_args.c:25 -ex run -ex print\ block_value -ex continue -ex info\ args -ex info\ locals -ex print\ block_value -ex info\ locals\ block -ex print\ result -ex continue
++break src/locals_args.c:20
+Breakpoint 1 at 0x1199: file src/locals_args.c, line 20.
++break src/locals_args.c:25
+Breakpoint 2 at 0x11cf: file src/locals_args.c, line 25.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inspect_frame (token=73, bias=47) at src/locals_args.c:20
+20	        printf("BLOCK_ARGS token=%d bias=%d local_sum=%d observed=%d block=%d\n",
++print block_value
+$1 = 1073
++continue
+BLOCK_ARGS token=73 bias=47 local_sum=120 observed=240 block=1073
+
+Breakpoint 2, inspect_frame (token=73, bias=47) at src/locals_args.c:25
+25	    printf("LOCALS_OBSERVE token=%d bias=%d local_sum=%d observed=%d result=%d\n",
++info args
+token = 73
+bias = 47
++info locals
+local_sum = 120
+observed = 240
+result = 1313
++print block_value
+No symbol "block_value" in current context.
++info locals block
+No matching locals.
++print result
+$2 = 1313
++continue
+LOCALS_OBSERVE token=73 bias=47 local_sum=120 observed=240 result=1313
+MIDDLE token=42 middle_local=47 result=1313
+LOCALS_RESULT answer=1360 total=1367 module_total=1313
+[Inferior 1 (process 161) exited normally]
+[gdb_exit=0]
+ASSERT_OK scope gdb_exit=0
+ASSERT_OK scope command=print block_value fixed=$1 = 1073
+ASSERT_OK scope contains=No symbol "block_value" in current context\.
+ASSERT_OK scope command=info args contains=token = 73.*bias = 47|bias = 47.*token = 73
+ASSERT_OK scope command=info locals fixed=result = 1313
+ASSERT_OK scope command=info locals absent=block_value =
+ASSERT_OK scope command=info locals block absent=block_value =
+ASSERT_OK scope contains=No matching locals\.
+ASSERT_OK scope contains=\$2 = 1313
+ASSERT_OK scope fixed=LOCALS_RESULT answer=1360 total=1367 module_total=1313
+ASSERT_OK scope contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO optimized =====
+$ gdb -q -nx -batch /work/gdb-lab/build/info-locals-args/locals_args_O2 -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/locals_args.c:20 -ex break\ src/locals_args.c:25 -ex run -ex info\ args -ex info\ locals -ex print\ result -ex continue -ex info\ locals\ result -ex printf\ \"O2_AFTER\ result=%d\\n\"\,\ result -ex continue
++break src/locals_args.c:20
+Breakpoint 1 at 0x11fb: file src/locals_args.c, line 20.
++break src/locals_args.c:25
+Breakpoint 2 at 0x123f: file src/locals_args.c, line 27.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inspect_frame (bias=47, token=73) at src/locals_args.c:20
+20	        printf("BLOCK_ARGS token=%d bias=%d local_sum=%d observed=%d block=%d\n",
++info args
+bias = 47
+token = 73
++info locals
+block_value = 1073
+local_sum = 120
+observed = 240
+result = <optimized out>
++print result
+$1 = <optimized out>
++continue
+BLOCK_ARGS token=73 bias=47 local_sum=120 observed=240 block=1073
+LOCALS_OBSERVE token=73 bias=47 local_sum=120 observed=240 result=1313
+
+Breakpoint 2, inspect_frame (bias=47, token=73) at src/locals_args.c:27
+27	    module_total += result;
++info locals result
+result = 1313
++printf "O2_AFTER result=%d\n", result
+O2_AFTER result=1313
++continue
+MIDDLE token=42 middle_local=47 result=1313
+LOCALS_RESULT answer=1360 total=1367 module_total=1313
+[Inferior 1 (process 199) exited normally]
+[gdb_exit=0]
+ASSERT_OK optimized gdb_exit=0
+ASSERT_OK optimized command=info args contains=token = 73.*bias = 47|bias = 47.*token = 73
+ASSERT_OK optimized command=info locals fixed=result = <optimized out>
+ASSERT_OK optimized command=print result fixed=$1 = <optimized out>
+ASSERT_OK optimized command=info locals result fixed=result = 1313
+ASSERT_OK optimized fixed=O2_AFTER result=1313
+ASSERT_OK optimized fixed=LOCALS_RESULT answer=1360 total=1367 module_total=1313
+ASSERT_OK optimized contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-19T03:59:15Z
+ALL_INFO_LOCALS_ARGS_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=45
+SUMMARY current_frame_args_locals regex_filters caller_frame_token42 inner_frame_token73 lexical_block_visibility uninitialized_and_optimized_out_result after_assignment_result1313 no_stack_diagnostic
