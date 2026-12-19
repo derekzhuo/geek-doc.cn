@@ -1,0 +1,266 @@
+$ bash run.sh
+date_utc=2026-12-19T18:59:11Z
+kernel=Linux 6.5.11-linuxkit x86_64 GNU/Linux
+os=Ubuntu 24.04.5 LTS
+gcc_version=13.3.0
+glibc=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+page_size=4096
+gcc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE -o ma_brk_probe ma_brk_probe.c
+CHECK scenario=direct name=initial_break_valid result=PASS
+CHECK scenario=direct name=positive_sbrk_returns_old_break result=PASS
+CHECK scenario=direct name=positive_sbrk_moves_break_by_4096 result=PASS
+CHECK scenario=direct name=negative_sbrk_returns_grown_break result=PASS
+CHECK scenario=direct name=negative_sbrk_restores_initial_break result=PASS
+CHECK scenario=direct name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=direct total=6 failed=0 sbrk_queries=3 mismatch=0
+SMALL request=64 count=64
+BREAK base=93958268555264 first=93958268690432 all=93958268690432 free=93958268690432 reuse=93958268690432 second_free=93958268690432 trim=93958268559360 trim_result=1
+DELTA first_minus_base=135168 all_minus_first=0 free_minus_all=0 reuse_minus_free=0 second_free_minus_reuse=0 trim_minus_second_free=-131072
+FIRST_POINTER mapping=heap mapping_bytes=135168
+STEP index=1 break_delta_from_previous=135168
+STEP index=2 break_delta_from_previous=0
+STEP index=3 break_delta_from_previous=0
+STEP index=4 break_delta_from_previous=0
+STEP index=5 break_delta_from_previous=0
+STEP index=6 break_delta_from_previous=0
+STEP index=7 break_delta_from_previous=0
+STEP index=8 break_delta_from_previous=0
+STEP index=9 break_delta_from_previous=0
+STEP index=10 break_delta_from_previous=0
+STEP index=11 break_delta_from_previous=0
+STEP index=12 break_delta_from_previous=0
+STEP index=13 break_delta_from_previous=0
+STEP index=14 break_delta_from_previous=0
+STEP index=15 break_delta_from_previous=0
+STEP index=16 break_delta_from_previous=0
+STEP index=17 break_delta_from_previous=0
+STEP index=18 break_delta_from_previous=0
+STEP index=19 break_delta_from_previous=0
+STEP index=20 break_delta_from_previous=0
+STEP index=21 break_delta_from_previous=0
+STEP index=22 break_delta_from_previous=0
+STEP index=23 break_delta_from_previous=0
+STEP index=24 break_delta_from_previous=0
+STEP index=25 break_delta_from_previous=0
+STEP index=26 break_delta_from_previous=0
+STEP index=27 break_delta_from_previous=0
+STEP index=28 break_delta_from_previous=0
+STEP index=29 break_delta_from_previous=0
+STEP index=30 break_delta_from_previous=0
+STEP index=31 break_delta_from_previous=0
+STEP index=32 break_delta_from_previous=0
+STEP index=33 break_delta_from_previous=0
+STEP index=34 break_delta_from_previous=0
+STEP index=35 break_delta_from_previous=0
+STEP index=36 break_delta_from_previous=0
+STEP index=37 break_delta_from_previous=0
+STEP index=38 break_delta_from_previous=0
+STEP index=39 break_delta_from_previous=0
+STEP index=40 break_delta_from_previous=0
+STEP index=41 break_delta_from_previous=0
+STEP index=42 break_delta_from_previous=0
+STEP index=43 break_delta_from_previous=0
+STEP index=44 break_delta_from_previous=0
+STEP index=45 break_delta_from_previous=0
+STEP index=46 break_delta_from_previous=0
+STEP index=47 break_delta_from_previous=0
+STEP index=48 break_delta_from_previous=0
+STEP index=49 break_delta_from_previous=0
+STEP index=50 break_delta_from_previous=0
+STEP index=51 break_delta_from_previous=0
+STEP index=52 break_delta_from_previous=0
+STEP index=53 break_delta_from_previous=0
+STEP index=54 break_delta_from_previous=0
+STEP index=55 break_delta_from_previous=0
+STEP index=56 break_delta_from_previous=0
+STEP index=57 break_delta_from_previous=0
+STEP index=58 break_delta_from_previous=0
+STEP index=59 break_delta_from_previous=0
+STEP index=60 break_delta_from_previous=0
+STEP index=61 break_delta_from_previous=0
+STEP index=62 break_delta_from_previous=0
+STEP index=63 break_delta_from_previous=0
+STEP index=64 break_delta_from_previous=0
+CHECK scenario=small name=all_small_allocations_succeeded_and_written result=PASS
+CHECK scenario=small name=small_allocations_did_not_shrink_break result=PASS
+CHECK scenario=small name=remaining_63_allocations_did_not_move_break result=PASS
+CHECK scenario=small name=plain_free_did_not_move_break result=PASS
+CHECK scenario=small name=same_size_reuse_did_not_grow_break result=PASS
+CHECK scenario=small name=first_small_pointer_located_in_heap result=PASS
+CHECK scenario=small name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=small total=7 failed=0 sbrk_queries=69 mismatch=0
+PROBE request=122880 prime_delta=135168 break_delta=221184 free_delta=-122880 trim_delta=-131072 trim_result=1 mapping=heap mapping_bytes=356352 mapping_after_free=heap
+PRIMER_AFTER_TRIM request=122880 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=6 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=126976 prime_delta=135168 break_delta=225280 free_delta=-126976 trim_delta=-131072 trim_result=1 mapping=heap mapping_bytes=360448 mapping_after_free=heap
+PRIMER_AFTER_TRIM request=126976 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=6 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=128000 prime_delta=135168 break_delta=225280 free_delta=-126976 trim_delta=-131072 trim_result=1 mapping=heap mapping_bytes=360448 mapping_after_free=heap
+PRIMER_AFTER_TRIM request=128000 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=6 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=129024 prime_delta=135168 break_delta=225280 free_delta=-126976 trim_delta=-131072 trim_result=1 mapping=heap mapping_bytes=360448 mapping_after_free=heap
+PRIMER_AFTER_TRIM request=129024 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=6 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=130048 prime_delta=135168 break_delta=225280 free_delta=-126976 trim_delta=-131072 trim_result=1 mapping=heap mapping_bytes=360448 mapping_after_free=heap
+PRIMER_AFTER_TRIM request=130048 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=6 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=130560 prime_delta=135168 break_delta=229376 free_delta=-131072 trim_delta=-131072 trim_result=1 mapping=heap mapping_bytes=364544 mapping_after_free=heap
+PRIMER_AFTER_TRIM request=130560 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=6 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=131072 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=131072 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=131584 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=131584 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=132096 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=132096 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=132608 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=132608 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=133120 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=133120 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=133632 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=133632 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=134144 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=134144 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=134656 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=147456 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=134656 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=135168 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=151552 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=135168 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=262144 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=278528 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=262144 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=1048576 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=1064960 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=1048576 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+PROBE request=8388608 prime_delta=135168 break_delta=0 free_delta=0 trim_delta=-32768 trim_result=1 mapping=anon mapping_bytes=8404992 mapping_after_free=absent
+PRIMER_AFTER_TRIM request=8388608 mapping=heap heap_bytes=102400
+CHECK scenario=probe name=live_primer_succeeded result=PASS
+CHECK scenario=probe name=large_allocation_succeeded_and_boundaries_written result=PASS
+CHECK scenario=probe name=large_pointer_mapping_located result=PASS
+CHECK scenario=probe name=primer_remains_mapped_after_trim result=PASS
+CHECK scenario=probe name=anon_target_absent_from_maps_after_free result=PASS
+CHECK scenario=probe name=break_did_not_shrink_during_allocation result=PASS
+CHECK scenario=probe name=sbrk0_matches_raw_kernel_brk result=PASS
+CHECKS scenario=probe total=7 failed=0 sbrk_queries=5 mismatch=0
+ALL_MA003_SCENARIOS_PASSED checks=133 failures=0
