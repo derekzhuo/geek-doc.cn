@@ -15,6 +15,7 @@
 - [GDB display 与 printf：停止时自动显示和格式化输出](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-011-display-printf.html)（文章上线后生效）。
 - [GDB info registers：寄存器格式与 PC、SP、FP 的现场含义](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-012-info-registers.html)（文章上线后生效）。
 - [GDB info locals 与 info args：当前帧变量可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-013-info-locals-args.html)（文章上线后生效）。
+- [GDB frame、up、down 与 frame apply：调用栈切换的作用域](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-014-frame-up-down.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -293,6 +294,33 @@ docker run --rm --platform linux/amd64 \
 ```
 
 O0 构建固定为 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`，另用 `-g -O2 -Wall -Wextra -fomit-frame-pointer` 构建同一源码。脚本检查参数和局部变量、名称过滤、调用者与内层帧切换、块外 `No symbol`、无帧时的 `No frame selected`，以及 O2 中赋值前的 `result = <optimized out>` 和赋值后的 `result = 1313`。45 项断言通过时输出 `ALL_INFO_LOCALS_ARGS_ASSERTIONS_PASSED`。完整实测见 `results/2026-12-19-info-locals-args.log`，结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、x86-64 原生进程及上述构建选项。
+
+## frame、up、down 与 frame apply 实验
+
+`frame_stack.c` 提供 `main → middle_frame → inner_observe` 三层调用，三帧的同名局部值 `frame_id` 分别为 300、200、100。程序停在内层打印语句前，可直接比较帧编号、当前选中帧、调用者源码位置和表达式求值上下文；只有内层存在 `caller_id`，用于观察批量命令遇到不可解析符号时的行为。
+
+在本目录执行：
+
+```bash
+make frame-up-down
+```
+
+也可以直接运行：
+
+```bash
+bash scripts/run-frame-up-down.sh
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-frame-up-down.sh
+```
+
+构建固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`。脚本覆盖 `frame N`、无参数 `frame`、`up`、`down` 及偏移量、越界帧、失败后的选中状态、往返切换后的停止 PC，以及 `frame apply all`、`frame apply level`、按最内层帧数选择和 `-q`、`-c`、`-s` 选项；另与 `thread apply all` 对照。76 项断言通过时输出 `ALL_FRAME_UP_DOWN_ASSERTIONS_PASSED`。完整实测见 `results/2026-12-20-frame-up-down.log`，结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 原生单线程进程及上述构建选项。
 
 ## gdbinit 与 auto-load 实验
 

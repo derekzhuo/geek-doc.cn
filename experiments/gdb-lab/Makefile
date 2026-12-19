@@ -13,11 +13,12 @@ EXAMINE_MEMORY_BIN := $(BUILD_DIR)/examine-memory/examine_memory
 DISPLAY_PRINTF_BIN := $(BUILD_DIR)/display-printf/display_printf
 INFO_REGISTERS_BIN := $(BUILD_DIR)/info-registers/registers_frame
 INFO_LOCALS_ARGS_BIN := $(BUILD_DIR)/info-locals-args/locals_args
+FRAME_UP_DOWN_BIN := $(BUILD_DIR)/frame-up-down/frame_stack
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin display-printf display-printf-bin info-registers info-registers-bin info-locals-args info-locals-args-bin gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin display-printf display-printf-bin info-registers info-registers-bin info-locals-args info-locals-args-bin frame-up-down frame-up-down-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -70,6 +71,11 @@ info-locals-args:
 
 info-locals-args-bin: $(INFO_LOCALS_ARGS_BIN)
 
+frame-up-down:
+	CC="$(CC)" bash scripts/run-frame-up-down.sh
+
+frame-up-down-bin: $(FRAME_UP_DOWN_BIN)
+
 gdbinit: invocation
 
 debug-info-levels:
@@ -118,6 +124,10 @@ $(INFO_REGISTERS_BIN): src/registers_frame.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(INFO_LOCALS_ARGS_BIN): src/locals_args.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(FRAME_UP_DOWN_BIN): src/frame_stack.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $<
 

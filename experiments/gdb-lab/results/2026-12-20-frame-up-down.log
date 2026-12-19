@@ -1,0 +1,570 @@
+$ bash scripts/run-frame-up-down.sh
+UTC_START=2026-12-19T17:54:14Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/frame-up-down/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/frame-up-down/frame_stack src/frame_stack.c
+SOURCE_LINES observe=13
+     1	#include <stdio.h>
+     2	
+     3	#if defined(__GNUC__) || defined(__clang__)
+     4	#define NOINLINE __attribute__((noinline))
+     5	#else
+     6	#define NOINLINE
+     7	#endif
+     8	
+     9	static NOINLINE int inner_observe(int frame_id, int caller_id)
+    10	{
+    11	    int local_value = 1000 + frame_id;
+    12	
+    13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
+    14	           frame_id, caller_id, local_value);
+    15	    return frame_id + local_value;
+    16	}
+    17	
+    18	static NOINLINE int middle_frame(int frame_id)
+    19	{
+    20	    int local_value = 2000 + frame_id;
+    21	    int result = inner_observe(100, frame_id);
+    22	
+    23	    printf("FRAME_MIDDLE frame_id=%d local_value=%d result=%d\n",
+    24	           frame_id, local_value, result);
+    25	    return result + frame_id + local_value;
+    26	}
+    27	
+    28	int main(void)
+    29	{
+    30	    int frame_id = 300;
+    31	    int local_value = 3000 + frame_id;
+    32	    int answer = middle_frame(200);
+    33	    int total = answer + frame_id + local_value;
+    34	
+    35	    printf("FRAME_RESULT answer=%d total=%d\n", answer, total);
+    36	    return total == 7200 ? 0 : 1;
+    37	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex help\ frame\ apply -ex help\ frame\ apply\ all -ex help\ frame\ apply\ level -ex help\ frame -ex help\ up -ex help\ down
++help frame apply
+Apply a command to a number of frames.
+Usage: frame apply COUNT [OPTION]... COMMAND
+With a negative COUNT argument, applies the command on outermost -COUNT frames.
+Prints the frame location information followed by COMMAND output.
+
+By default, an error raised during the execution of COMMAND
+aborts "frame apply".
+
+Options:
+  -q
+    Disables printing the frame location information.
+
+  -c
+    Print any error raised by COMMAND and continue.
+
+  -s
+    Silently ignore any errors or empty output produced by COMMAND.
+
+  -past-main [on|off]
+    Set whether backtraces should continue past "main".
+    Normally the caller of "main" is not of interest, so GDB will terminate
+    the backtrace at "main".  Set this if you need to see the rest
+    of the stack trace.
+
+  -past-entry [on|off]
+    Set whether backtraces should continue past the entry point of a program.
+    Normally there are no callers beyond the entry point of a program, so GDB
+    will terminate the backtrace there.  Set this if you need to see
+    the rest of the stack trace.
+
+List of frame apply subcommands:
+
+frame apply all -- Apply a command to all frames.
+frame apply level -- Apply a command to a list of frames.
+
+Type "help frame apply" followed by frame apply subcommand name for full documentation.
+Type "apropos word" to search for commands related to "word".
+Type "apropos -v word" for full documentation of commands related to "word".
+Command name abbreviations are allowed if unambiguous.
++help frame apply all
+Apply a command to all frames.
+
+Usage: frame apply all [OPTION]... COMMAND
+Prints the frame location information followed by COMMAND output.
+
+By default, an error raised during the execution of COMMAND
+aborts "frame apply".
+
+Options:
+  -q
+    Disables printing the frame location information.
+
+  -c
+    Print any error raised by COMMAND and continue.
+
+  -s
+    Silently ignore any errors or empty output produced by COMMAND.
+
+  -past-main [on|off]
+    Set whether backtraces should continue past "main".
+    Normally the caller of "main" is not of interest, so GDB will terminate
+    the backtrace at "main".  Set this if you need to see the rest
+    of the stack trace.
+
+  -past-entry [on|off]
+    Set whether backtraces should continue past the entry point of a program.
+    Normally there are no callers beyond the entry point of a program, so GDB
+    will terminate the backtrace there.  Set this if you need to see
+    the rest of the stack trace.
++help frame apply level
+Apply a command to a list of frames.
+
+Usage: frame apply level LEVEL... [OPTION]... COMMAND
+LEVEL is a space-separated list of levels of frames to apply COMMAND on.
+Prints the frame location information followed by COMMAND output.
+
+By default, an error raised during the execution of COMMAND
+aborts "frame apply".
+
+Options:
+  -q
+    Disables printing the frame location information.
+
+  -c
+    Print any error raised by COMMAND and continue.
+
+  -s
+    Silently ignore any errors or empty output produced by COMMAND.
+
+  -past-main [on|off]
+    Set whether backtraces should continue past "main".
+    Normally the caller of "main" is not of interest, so GDB will terminate
+    the backtrace at "main".  Set this if you need to see the rest
+    of the stack trace.
+
+  -past-entry [on|off]
+    Set whether backtraces should continue past the entry point of a program.
+    Normally there are no callers beyond the entry point of a program, so GDB
+    will terminate the backtrace there.  Set this if you need to see
+    the rest of the stack trace.
++help frame
+frame, f
+Select and print a stack frame.
+With no argument, print the selected stack frame.  (See also "info frame").
+A single numerical argument specifies the frame to select.
+
+List of frame subcommands:
+
+frame address -- Select and print a stack frame by stack address.
+frame apply -- Apply a command to a number of frames.
+frame function -- Select and print a stack frame by function name.
+frame level -- Select and print a stack frame by level.
+frame view -- View a stack frame that might be outside the current backtrace.
+
+Type "help frame" followed by frame subcommand name for full documentation.
+Type "apropos word" to search for commands related to "word".
+Type "apropos -v word" for full documentation of commands related to "word".
+Command name abbreviations are allowed if unambiguous.
++help up
+Select and print stack frame that called this one.
+An argument says how many frames up to go.
++help down
+down, dow, do
+Select and print stack frame called by this one.
+An argument says how many frames down to go.
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0 expected=0
+ASSERT_OK help fixed=Usage: frame apply COUNT [OPTION]... COMMAND
+ASSERT_OK help fixed=frame apply all -- Apply a command to all frames.
+ASSERT_OK help fixed=Usage: frame apply level LEVEL... [OPTION]... COMMAND
+ASSERT_OK help fixed=With a negative COUNT argument, applies the command on outermost -COUNT frames.
+ASSERT_OK help fixed=frame, f
+ASSERT_OK help contains=Select and print stack frame that called this one.
+ASSERT_OK help contains=Select and print stack frame called by this one.
+
+===== SCENARIO selection =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex bt -ex frame -ex set\ \$stop_pc\ =\ \$pc -ex up\ 1 -ex frame -ex print\ frame_id -ex bt -ex up\ 1 -ex frame -ex print\ frame_id -ex up -ex printf\ \"AFTER_FAILED_UP\ selected_frame_id=%d\\n\"\,\ frame_id -ex frame\ 0 -ex up\ 2 -ex down\ 2 -ex printf\ \"AFTER_OFFSET_ROUNDTRIP\ selected_frame_id=%d\\n\"\,\ frame_id -ex down -ex printf\ \"AFTER_FAILED_DOWN\ selected_frame_id=%d\\n\"\,\ frame_id -ex frame\ 99 -ex printf\ \"AFTER_BAD_FRAME\ selected_frame_id=%d\\n\"\,\ frame_id -ex frame\ level\ 1 -ex printf\ \"AFTER_FRAME_LEVEL\ selected_frame_id=%d\\n\"\,\ frame_id -ex frame\ 0 -ex printf\ \"PC_ROUNDTRIP_EQUAL=%d\\n\"\,\ \$pc\ ==\ \$stop_pc -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++bt
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
++frame
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++set $stop_pc = $pc
++up 1
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+21	    int result = inner_observe(100, frame_id);
++frame
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+21	    int result = inner_observe(100, frame_id);
++print frame_id
+$1 = 200
++bt
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
++up 1
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
+32	    int answer = middle_frame(200);
++frame
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
+32	    int answer = middle_frame(200);
++print frame_id
+$2 = 300
++up
+Initial frame selected; you cannot go up.
++printf "AFTER_FAILED_UP selected_frame_id=%d\n", frame_id
+AFTER_FAILED_UP selected_frame_id=300
++frame 0
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++up 2
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
+32	    int answer = middle_frame(200);
++down 2
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++printf "AFTER_OFFSET_ROUNDTRIP selected_frame_id=%d\n", frame_id
+AFTER_OFFSET_ROUNDTRIP selected_frame_id=100
++down
+Bottom (innermost) frame selected; you cannot go down.
++printf "AFTER_FAILED_DOWN selected_frame_id=%d\n", frame_id
+AFTER_FAILED_DOWN selected_frame_id=100
++frame 99
+No frame at level 99.
++printf "AFTER_BAD_FRAME selected_frame_id=%d\n", frame_id
+AFTER_BAD_FRAME selected_frame_id=100
++frame level 1
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+21	    int result = inner_observe(100, frame_id);
++printf "AFTER_FRAME_LEVEL selected_frame_id=%d\n", frame_id
+AFTER_FRAME_LEVEL selected_frame_id=200
++frame 0
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++printf "PC_ROUNDTRIP_EQUAL=%d\n", $pc == $stop_pc
+PC_ROUNDTRIP_EQUAL=1
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 69) exited normally]
+[gdb_exit=0]
+ASSERT_OK selection gdb_exit=0 expected=0
+ASSERT_OK selection contains=^#0  inner_observe \(frame_id=100, caller_id=200\) at src/frame_stack.c
+ASSERT_OK selection contains=^#1  0x[0-9a-f]+ in middle_frame \(frame_id=200\) at src/frame_stack.c
+ASSERT_OK selection contains=^#2  0x[0-9a-f]+ in main \(\) at src/frame_stack.c
+ASSERT_OK selection absent=^\*[[:space:]]*#[0-9]+
+ASSERT_OK selection fixed=Initial frame selected; you cannot go up.
+ASSERT_OK selection fixed=AFTER_FAILED_UP selected_frame_id=300
+ASSERT_OK selection fixed=Bottom (innermost) frame selected; you cannot go down.
+ASSERT_OK selection fixed=AFTER_FAILED_DOWN selected_frame_id=100
+ASSERT_OK selection fixed=No frame at level 99.
+ASSERT_OK selection fixed=AFTER_BAD_FRAME selected_frame_id=100
+ASSERT_OK selection fixed=AFTER_OFFSET_ROUNDTRIP selected_frame_id=100
+ASSERT_OK selection fixed=AFTER_FRAME_LEVEL selected_frame_id=200
+ASSERT_OK selection fixed=PC_ROUNDTRIP_EQUAL=1
+ASSERT_OK selection fixed=FRAME_RESULT answer=3600 total=7200
+ASSERT_OK selection contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO oversized-counts =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex up\ 9 -ex printf\ \"AFTER_UP_9\ selected_frame_id=%d\\n\"\,\ frame_id -ex down\ 9 -ex printf\ \"AFTER_DOWN_9\ selected_frame_id=%d\\n\"\,\ frame_id -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++up 9
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
+32	    int answer = middle_frame(200);
++printf "AFTER_UP_9 selected_frame_id=%d\n", frame_id
+AFTER_UP_9 selected_frame_id=300
++down 9
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++printf "AFTER_DOWN_9 selected_frame_id=%d\n", frame_id
+AFTER_DOWN_9 selected_frame_id=100
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 98) exited normally]
+[gdb_exit=0]
+ASSERT_OK oversized-counts gdb_exit=0 expected=any
+ASSERT_OK oversized-counts fixed=AFTER_UP_9 selected_frame_id=300
+ASSERT_OK oversized-counts fixed=AFTER_DOWN_9 selected_frame_id=100
+ASSERT_OK oversized-counts fixed=FRAME_RESULT answer=3600 total=7200
+
+===== SCENARIO apply-all =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ 1 -ex frame\ apply\ all\ p\ frame_id -ex printf\ \"SELECTED_AFTER_ALL=%d\\n\"\,\ frame_id -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame 1
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+21	    int result = inner_observe(100, frame_id);
++frame apply all p frame_id
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
++p frame_id
+$1 = 100
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
++p frame_id
+$2 = 200
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
++p frame_id
+$3 = 300
++printf "SELECTED_AFTER_ALL=%d\n", frame_id
+SELECTED_AFTER_ALL=200
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 115) exited normally]
+[gdb_exit=0]
+ASSERT_OK apply-all gdb_exit=0 expected=0
+ASSERT_OK apply-all sequence=#0  inner_observe.*\$[0-9]+ = 100.*#1  0x.*\$[0-9]+ = 200.*#2  0x.*\$[0-9]+ = 300
+ASSERT_OK apply-all fixed=SELECTED_AFTER_ALL=200
+ASSERT_OK apply-all fixed=FRAME_RESULT answer=3600 total=7200
+
+===== SCENARIO apply-level-order =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ level\ 2\ 0\ p\ frame_id -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply level 2 0 p frame_id
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
++p frame_id
+$1 = 300
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
++p frame_id
+$2 = 100
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 134) exited normally]
+[gdb_exit=0]
+ASSERT_OK apply-level-order gdb_exit=0 expected=0
+ASSERT_OK apply-level-order sequence=#2  0x.*\$[0-9]+ = 300.*#0  inner_observe.*\$[0-9]+ = 100
+ASSERT_OK apply-level-order count=0 pattern=^#1[[:space:]]
+ASSERT_OK apply-level-order fixed=FRAME_RESULT answer=3600 total=7200
+
+===== SCENARIO apply-count =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ 2\ p\ frame_id -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply 2 p frame_id
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
++p frame_id
+$1 = 100
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
++p frame_id
+$2 = 200
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 157) exited normally]
+[gdb_exit=0]
+ASSERT_OK apply-count gdb_exit=0 expected=0
+ASSERT_OK apply-count sequence=#0  inner_observe.*\$[0-9]+ = 100.*#1  0x.*\$[0-9]+ = 200
+ASSERT_OK apply-count count=0 pattern=^#2[[:space:]]
+ASSERT_OK apply-count fixed=FRAME_RESULT answer=3600 total=7200
+
+===== SCENARIO apply-quiet =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ all\ -q\ p\ frame_id -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply all -q p frame_id
++p frame_id
+$1 = 100
++p frame_id
+$2 = 200
++p frame_id
+$3 = 300
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 180) exited normally]
+[gdb_exit=0]
+ASSERT_OK apply-quiet gdb_exit=0 expected=0
+ASSERT_OK apply-quiet count=1 pattern=^\$[0-9]+ = 100$
+ASSERT_OK apply-quiet count=1 pattern=^\$[0-9]+ = 200$
+ASSERT_OK apply-quiet count=1 pattern=^\$[0-9]+ = 300$
+ASSERT_OK apply-quiet count=0 pattern=^#[0-9]+[[:space:]]
+ASSERT_OK apply-quiet fixed=FRAME_RESULT answer=3600 total=7200
+
+===== SCENARIO apply-error-default =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ level\ 2\ 1\ 0\ p\ caller_id -ex printf\ \"AFTER_DEFAULT_ERROR\ selected_frame_id=%d\\n\"\,\ frame_id
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply level 2 1 0 p caller_id
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
+No symbol "caller_id" in current context.
++printf "AFTER_DEFAULT_ERROR selected_frame_id=%d\n", frame_id
+AFTER_DEFAULT_ERROR selected_frame_id=100
+[gdb_exit=0]
+ASSERT_OK apply-error-default gdb_exit=0 expected=any
+ASSERT_OK apply-error-default count=1 pattern=^No symbol "caller_id" in current context\.$
+ASSERT_OK apply-error-default count=1 pattern=^#2[[:space:]]
+ASSERT_OK apply-error-default count=0 pattern=^#1[[:space:]]
+ASSERT_OK apply-error-default count=0 pattern=^#0[[:space:]]
+ASSERT_OK apply-error-default fixed=AFTER_DEFAULT_ERROR selected_frame_id=100
+
+===== SCENARIO apply-error-continue =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ level\ 2\ 1\ 0\ -c\ p\ caller_id -ex printf\ \"AFTER_CONTINUE_ERROR\ selected_frame_id=%d\\n\"\,\ frame_id
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply level 2 1 0 -c p caller_id
+#2  0x0000555555555211 in main () at src/frame_stack.c:32
+No symbol "caller_id" in current context.
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+No symbol "caller_id" in current context.
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
++p caller_id
+$1 = 200
++printf "AFTER_CONTINUE_ERROR selected_frame_id=%d\n", frame_id
+AFTER_CONTINUE_ERROR selected_frame_id=100
+[gdb_exit=0]
+ASSERT_OK apply-error-continue gdb_exit=0 expected=any
+ASSERT_OK apply-error-continue count=2 pattern=^No symbol "caller_id" in current context\.$
+ASSERT_OK apply-error-continue count=1 pattern=^#2[[:space:]]
+ASSERT_OK apply-error-continue count=1 pattern=^#1[[:space:]]
+ASSERT_OK apply-error-continue count=1 pattern=^#0[[:space:]]
+ASSERT_OK apply-error-continue count=1 pattern=^\$[0-9]+ = 200$
+ASSERT_OK apply-error-continue fixed=AFTER_CONTINUE_ERROR selected_frame_id=100
+
+===== SCENARIO apply-error-silent =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ level\ 2\ 1\ 0\ -s\ p\ caller_id -ex printf\ \"AFTER_SILENT_ERROR\ selected_frame_id=%d\\n\"\,\ frame_id
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply level 2 1 0 -s p caller_id
+#0  inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
++p caller_id
+$1 = 200
++printf "AFTER_SILENT_ERROR selected_frame_id=%d\n", frame_id
+AFTER_SILENT_ERROR selected_frame_id=100
+[gdb_exit=0]
+ASSERT_OK apply-error-silent gdb_exit=0 expected=any
+ASSERT_OK apply-error-silent count=0 pattern=^No symbol "caller_id" in current context\.$
+ASSERT_OK apply-error-silent count=0 pattern=^#2[[:space:]]
+ASSERT_OK apply-error-silent count=0 pattern=^#1[[:space:]]
+ASSERT_OK apply-error-silent count=1 pattern=^#0[[:space:]]
+ASSERT_OK apply-error-silent count=1 pattern=^\$[0-9]+ = 200$
+ASSERT_OK apply-error-silent fixed=AFTER_SILENT_ERROR selected_frame_id=100
+
+===== SCENARIO apply-bad-level =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ apply\ level\ 99\ p\ frame_id -ex printf\ \"AFTER_BAD_APPLY_LEVEL\ selected_frame_id=%d\\n\"\,\ frame_id
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame apply level 99 p frame_id
++printf "AFTER_BAD_APPLY_LEVEL selected_frame_id=%d\n", frame_id
+AFTER_BAD_APPLY_LEVEL selected_frame_id=100
+[gdb_exit=0]
+ASSERT_OK apply-bad-level gdb_exit=0 expected=any
+ASSERT_OK apply-bad-level absent=No frame at level 99\.
+ASSERT_OK apply-bad-level count=0 pattern=^#[0-9]+[[:space:]]
+ASSERT_OK apply-bad-level fixed=AFTER_BAD_APPLY_LEVEL selected_frame_id=100
+
+===== SCENARIO thread-apply-compare =====
+$ gdb -q -nx -batch /work/gdb-lab/build/frame-up-down/frame_stack -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ trace-commands\ on -ex break\ src/frame_stack.c:13 -ex run -ex frame\ 1 -ex thread\ apply\ all\ p\ frame_id -ex continue
++break src/frame_stack.c:13
+Breakpoint 1 at 0x1166: file src/frame_stack.c, line 13.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_observe (frame_id=100, caller_id=200) at src/frame_stack.c:13
+13	    printf("FRAME_OBSERVE inner frame_id=%d caller_id=%d local_value=%d\n",
++frame 1
+#1  0x00005555555551b8 in middle_frame (frame_id=200) at src/frame_stack.c:21
+21	    int result = inner_observe(100, frame_id);
++thread apply all p frame_id
+
+Thread 1 (Thread 0x7ffff7d99740 (LWP 351) "frame_stack"):
++p frame_id
+$1 = 100
++continue
+FRAME_OBSERVE inner frame_id=100 caller_id=200 local_value=1100
+FRAME_MIDDLE frame_id=200 local_value=2200 result=1200
+FRAME_RESULT answer=3600 total=7200
+[Inferior 1 (process 351) exited normally]
+[gdb_exit=0]
+ASSERT_OK thread-apply-compare gdb_exit=0 expected=0
+ASSERT_OK thread-apply-compare contains=^Thread 1 \(
+ASSERT_OK thread-apply-compare count=1 pattern=^\$[0-9]+ = 100$
+ASSERT_OK thread-apply-compare count=0 pattern=^\$[0-9]+ = 200$
+ASSERT_OK thread-apply-compare count=0 pattern=^\$[0-9]+ = 300$
+ASSERT_OK thread-apply-compare fixed=FRAME_RESULT answer=3600 total=7200
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-19T17:54:16Z
+ALL_FRAME_UP_DOWN_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=76
+SUMMARY frame_selection no_argument_frame up_down_offsets boundary_errors_preserve_selection pc_roundtrip frame_apply_all_level_count_quiet error_abort_continue_silent thread_apply_scope final_resume
