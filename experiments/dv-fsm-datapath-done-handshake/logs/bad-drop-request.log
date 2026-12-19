@@ -1,0 +1,33 @@
+COMMAND: python3 run.py --name=bad-drop-request --hold=0 --fault=BAD_DROP_REQUEST --tests=test_completion_back_to_back
+PYTHON: 3.13.7
+COCOTB: 2.1.0
+IVERILOG: Icarus Verilog version 13.0 (stable) (v13_0)
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/.venvs/cocotb/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_mul_done.test_completion_back_to_back (1/1)
+                                                            The second start is high on the same sampling edge as the first done.
+  1010.00ns WARNING  cocotb.regression                  test_mul_done.test_completion_back_to_back failed
+                                                        Traceback (most recent call last):
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 339, in test_completion_back_to_back
+                                                            await run_scenario(
+                                                            ...<5 lines>...
+                                                            )
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 284, in run_scenario
+                                                            raise AssertionError(
+                                                            ...<7 lines>...
+                                                            )
+                                                        AssertionError: SCOREBOARD TIMEOUT completion_back_to_back cycle=100 valid_completed=1/2 pending_to_accept=1 outstanding=0 accept_cycles=[1] done_cycles=[7] errors=[]
+  1010.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                        ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************************
+                                                        ** test_mul_done.test_completion_back_to_back   FAIL        1010.00           0.01      96950.61  **
+                                                        ****************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                             1010.00           0.01      81443.71  **
+                                                        ****************************************************************************************************
+RESULT_XML tests=1 failures=1 errors=0 skipped=0 requested=1

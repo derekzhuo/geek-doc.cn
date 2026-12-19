@@ -1,0 +1,49 @@
+COMMAND: python3 run.py --name=positive-level --hold=1 --tests=test_held_start,test_early_pending,test_completion_back_to_back,test_wait_low_request,test_wait_low_drain_back_to_back,test_pending_overflow
+PYTHON: 3.13.7
+COCOTB: 2.1.0
+IVERILOG: Icarus Verilog version 13.0 (stable) (v13_0)
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/.venvs/cocotb/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_mul_done.test_held_start (1/6)
+                                                            A ten-cycle start level is one request; a later rising edge starts another.
+SCOREBOARD PASS held_start: accepted=2 offered=2 accept_pulses=2 done_pulses=2 done_high_cycles=2 overflow_cycles=[] product_checks=2 accept_cycles=[1, 20] done_cycles=[7, 26]
+   370.00ns INFO     cocotb.regression                  test_mul_done.test_held_start passed
+   370.00ns INFO     cocotb.regression                  running test_mul_done.test_early_pending (2/6)
+                                                            A request while RUN is stored once and cannot be lost at completion.
+SCOREBOARD PASS early_pending: accepted=3 offered=3 accept_pulses=3 done_pulses=3 done_high_cycles=3 overflow_cycles=[] product_checks=3 accept_cycles=[1, 9, 22] done_cycles=[7, 15, 28]
+   770.00ns INFO     cocotb.regression                  test_mul_done.test_early_pending passed
+   770.00ns INFO     cocotb.regression                  running test_mul_done.test_completion_back_to_back (3/6)
+                                                            The second start is high on the same sampling edge as the first done.
+SCOREBOARD PASS completion_back_to_back: accepted=2 offered=2 accept_pulses=2 done_pulses=2 done_high_cycles=2 overflow_cycles=[] product_checks=2 accept_cycles=[1, 9] done_cycles=[7, 15]
+  1040.00ns INFO     cocotb.regression                  test_mul_done.test_completion_back_to_back passed
+  1040.00ns INFO     cocotb.regression                  running test_mul_done.test_wait_low_request (4/6)
+                                                            A start during WAIT_LOW is accepted directly or stored in pending.
+SCOREBOARD PASS wait_low_request: accepted=2 offered=2 accept_pulses=2 done_pulses=2 done_high_cycles=2 overflow_cycles=[] product_checks=2 accept_cycles=[1, 9] done_cycles=[7, 15]
+  1310.00ns INFO     cocotb.regression                  test_mul_done.test_wait_low_request passed
+  1310.00ns INFO     cocotb.regression                  running test_mul_done.test_wait_low_drain_back_to_back (5/6)
+                                                            A new edge on the pending-drain edge refills the freed pending slot.
+SCOREBOARD PASS wait_low_drain_back_to_back: accepted=3 offered=3 accept_pulses=3 done_pulses=3 done_high_cycles=3 overflow_cycles=[] product_checks=3 accept_cycles=[1, 9, 17] done_cycles=[7, 15, 23]
+  1660.00ns INFO     cocotb.regression                  test_mul_done.test_wait_low_drain_back_to_back passed
+  1660.00ns INFO     cocotb.regression                  running test_mul_done.test_pending_overflow (6/6)
+                                                            A third offered request is rejected while the sole pending slot is full.
+SCOREBOARD PASS pending_overflow: accepted=2 offered=3 accept_pulses=2 done_pulses=2 done_high_cycles=2 overflow_cycles=[5] product_checks=2 accept_cycles=[1, 9] done_cycles=[7, 15]
+  1930.01ns INFO     cocotb.regression                  test_mul_done.test_pending_overflow passed
+  1930.01ns INFO     cocotb.regression                  ********************************************************************************************************
+                                                        ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ********************************************************************************************************
+                                                        ** test_mul_done.test_held_start                    PASS         370.00           0.01      72741.33  **
+                                                        ** test_mul_done.test_early_pending                 PASS         400.00           0.00      92242.41  **
+                                                        ** test_mul_done.test_completion_back_to_back       PASS         270.00           0.00      91732.12  **
+                                                        ** test_mul_done.test_wait_low_request              PASS         270.00           0.00      95968.98  **
+                                                        ** test_mul_done.test_wait_low_drain_back_to_back   PASS         350.00           0.00      98006.04  **
+                                                        ** test_mul_done.test_pending_overflow              PASS         270.00           0.00      96059.70  **
+                                                        ********************************************************************************************************
+                                                        ** TESTS=6 PASS=6 FAIL=0 SKIP=0                                 1930.01           0.02      82502.72  **
+                                                        ********************************************************************************************************
+RESULT_XML tests=6 failures=0 errors=0 skipped=0 requested=6

@@ -1,0 +1,38 @@
+COMMAND: python3 run.py --name=bad-level-start --hold=0 --fault=BAD_LEVEL_START --tests=test_held_start
+PYTHON: 3.13.7
+COCOTB: 2.1.0
+IVERILOG: Icarus Verilog version 13.0 (stable) (v13_0)
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/.venvs/cocotb/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_mul_done.test_held_start (1/1)
+                                                            A ten-cycle start level is one request; a later rising edge starts another.
+SCOREBOARD ERROR held_start: unexpected_accept cycle=9 queue_empty
+SCOREBOARD ERROR held_start: unexpected_done cycle=15 outstanding_empty
+SCOREBOARD ERROR held_start: accept_count observed=3 expected=2 cycles=[1, 9, 20]
+SCOREBOARD ERROR held_start: done_high_cycles observed=3 expected=2 cycles=[7, 15, 26]
+   370.00ns WARNING  cocotb.regression                  test_mul_done.test_held_start failed
+                                                        Traceback (most recent call last):
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 320, in test_held_start
+                                                            await run_scenario(dut, "held_start", stimulus, expected_requests=2)
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 308, in run_scenario
+                                                            scoreboard.finish(accepted_requests, expected_requests)
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 204, in finish
+                                                            raise AssertionError(
+                                                            ...<2 lines>...
+                                                            )
+                                                        AssertionError: SCOREBOARD FAIL held_start first_error=unexpected_accept cycle=9 queue_empty error_count=4 errors=['unexpected_accept cycle=9 queue_empty', 'unexpected_done cycle=15 outstanding_empty', 'accept_count observed=3 expected=2 cycles=[1, 9, 20]', 'done_high_cycles observed=3 expected=2 cycles=[7, 15, 26]']
+   370.00ns INFO     cocotb.regression                  ***************************************************************************************
+                                                        ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***************************************************************************************
+                                                        ** test_mul_done.test_held_start   FAIL         370.00           0.00      85889.15  **
+                                                        ***************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 370.00           0.01      56715.39  **
+                                                        ***************************************************************************************
+RESULT_XML tests=1 failures=1 errors=0 skipped=0 requested=1

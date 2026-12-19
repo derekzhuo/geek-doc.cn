@@ -1,0 +1,8 @@
+exit=0 positive-pulse
+exit=0 positive-level
+exit=1 bad-level-start
+EXPECTED_NEGATIVE bad-level-start: matched unexpected_accept
+exit=1 bad-done-repeat
+EXPECTED_NEGATIVE bad-done-repeat: matched done_not_single_cycle
+exit=1 bad-drop-request
+EXPECTED_NEGATIVE bad-drop-request: matched SCOREBOARD TIMEOUT

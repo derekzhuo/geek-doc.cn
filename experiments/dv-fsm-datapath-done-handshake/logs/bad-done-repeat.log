@@ -1,0 +1,41 @@
+COMMAND: python3 run.py --name=bad-done-repeat --hold=1 --fault=BAD_DONE_REPEAT --tests=test_completion_back_to_back
+PYTHON: 3.13.7
+COCOTB: 2.1.0
+IVERILOG: Icarus Verilog version 13.0 (stable) (v13_0)
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/local/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Python'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:234  in gpi_load_users                  Running entry func 'initialize' from loaded library '/Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb/simulator.cpython-313-darwin.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:115  in initialize                      Using Python 3.13.15 interpreter at /Users/derekzhuo/.venvs/cocotb/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /Users/derekzhuo/.venvs/cocotb/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_mul_done.test_completion_back_to_back (1/1)
+                                                            The second start is high on the same sampling edge as the first done.
+SCOREBOARD ERROR completion_back_to_back: done_not_single_cycle cycle=8 previous_cycle=7
+SCOREBOARD ERROR completion_back_to_back: unexpected_done cycle=8 outstanding_empty
+SCOREBOARD ERROR completion_back_to_back: done_not_single_cycle cycle=16 previous_cycle=15
+SCOREBOARD ERROR completion_back_to_back: unexpected_done cycle=16 outstanding_empty
+SCOREBOARD ERROR completion_back_to_back: done_high_cycles observed=4 expected=2 cycles=[7, 8, 15, 16]
+   260.00ns WARNING  cocotb.regression                  test_mul_done.test_completion_back_to_back failed
+                                                        Traceback (most recent call last):
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 339, in test_completion_back_to_back
+                                                            await run_scenario(
+                                                            ...<5 lines>...
+                                                            )
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 308, in run_scenario
+                                                            scoreboard.finish(accepted_requests, expected_requests)
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                          File "/Users/derekzhuo/Project/geek-doc.cn/experiments/dv-fsm-datapath-done-handshake/test_mul_done.py", line 204, in finish
+                                                            raise AssertionError(
+                                                            ...<2 lines>...
+                                                            )
+                                                        AssertionError: SCOREBOARD FAIL completion_back_to_back first_error=done_not_single_cycle cycle=8 previous_cycle=7 error_count=5 errors=['done_not_single_cycle cycle=8 previous_cycle=7', 'unexpected_done cycle=8 outstanding_empty', 'done_not_single_cycle cycle=16 previous_cycle=15', 'unexpected_done cycle=16 outstanding_empty', 'done_high_cycles observed=4 expected=2 cycles=[7, 8, 15, 16]']
+   260.00ns INFO     cocotb.regression                  ****************************************************************************************************
+                                                        ** TEST                                        STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************************
+                                                        ** test_mul_done.test_completion_back_to_back   FAIL         260.00           0.00      78892.99  **
+                                                        ****************************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                              260.00           0.01      47527.22  **
+                                                        ****************************************************************************************************
+RESULT_XML tests=1 failures=1 errors=0 skipped=0 requested=1
