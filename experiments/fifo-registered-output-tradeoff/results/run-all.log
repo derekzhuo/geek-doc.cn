@@ -1,0 +1,45 @@
+bash scripts/run_sim.sh results/sim.log
+# command: iverilog -g2012 -s tb_output_reg -o build/tb_output_reg.vvp rtl/fifo_output_reg_variants.v tb/tb_output_reg.v && vvp build/tb_output_reg.vvp
+# date: 2026-12-19
+# tool: Icarus Verilog 13.0 (stable)
+============================================================
+异步 FIFO 标准请求读口：DIRECT(OUT_REG=0) vs REGISTERED(OUT_REG=1)
+DEPTH=16 WIDTH=8; wclk period=10ns; rclk period=14ns
+请求沿记录 raddr；响应在 rvalid 拉高的读时钟沿被采样
+------------------------------------------------------------
+WRITE: A..H 已在 wclk 连续写入 8 项
+REQ  DIRECT     c=12 index=1
+REQ  DIRECT     c=13 index=2
+RESP DIRECT     c=13 index=0 data=A latency=1
+REQ  DIRECT     c=14 index=3
+RESP DIRECT     c=14 index=1 data=B latency=1
+RESP REGISTERED c=14 index=0 data=A latency=2
+REQ  DIRECT     c=15 index=4
+RESP DIRECT     c=15 index=2 data=C latency=1
+RESP REGISTERED c=15 index=1 data=B latency=2
+REQ  DIRECT     c=16 index=5
+RESP DIRECT     c=16 index=3 data=D latency=1
+RESP REGISTERED c=16 index=2 data=C latency=2
+REQ  DIRECT     c=17 index=6
+RESP DIRECT     c=17 index=4 data=E latency=1
+RESP REGISTERED c=17 index=3 data=D latency=2
+REQ  DIRECT     c=18 index=7
+RESP DIRECT     c=18 index=5 data=F latency=1
+RESP REGISTERED c=18 index=4 data=E latency=2
+REQ  DIRECT     c=19 index=8
+RESP DIRECT     c=19 index=6 data=G latency=1
+RESP REGISTERED c=19 index=5 data=F latency=2
+RESP DIRECT     c=20 index=7 data=H latency=1
+RESP REGISTERED c=20 index=6 data=G latency=2
+RESP REGISTERED c=21 index=7 data=H latency=2
+------------------------------------------------------------
+RESULT DIRECT: requests=8 responses=8 order_errors=0
+RESULT DIRECT: latency_rclk=1..1 first_req_cycle=12 first_resp_cycle=13 response_span=7
+RESULT REGISTERED: requests=8 responses=8 order_errors=0
+RESULT REGISTERED: latency_rclk=2..2 first_req_cycle=12 first_resp_cycle=14 response_span=7
+SUMMARY: CHECK 失败 = 0
+TEST PASS
+tb/tb_output_reg.v:121: $finish called at 288000 (1ps)
+bash scripts/run_synth.sh results
+direct: results/synth-direct.log
+registered: results/synth-registered.log
