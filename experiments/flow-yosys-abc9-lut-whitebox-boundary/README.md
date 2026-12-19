@@ -7,9 +7,9 @@
 ## 环境
 
 - Yosys 0.33；其他版本会被 `run.sh` 拒绝。
-- Python 3，仅用于读取 Yosys JSON 和汇总 CSV。
+- Python 3.9+，仅用于读取 Yosys JSON 和汇总 CSV。
 - Bash。
-- 可选 Docker：默认使用本地 `geek-eda:xv6` 镜像，也可以通过 `IMAGE` 换成已安装上述工具的镜像。
+- 可选 Docker：`make run` 默认使用本地 `geek-eda:xv6` 镜像，需事先准备；也可以通过 `IMAGE` 换成已安装上述工具的镜像。
 
 ## 复现
 
