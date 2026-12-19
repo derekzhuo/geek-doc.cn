@@ -1,0 +1,466 @@
+$ bash scripts/run-quit-detach.sh
+UTC_START=2026-12-19T18:35:34Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+mkdir -p build/quit-detach/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/quit-detach/process_lifecycle src/process_lifecycle.c
+SOURCE_LINES observe_call=54 breakpoint=lifecycle_observe
+     1	#include <stdio.h>
+     2	#include <string.h>
+     3	#include <unistd.h>
+     4	
+     5	#define TICK_COUNT 4
+     6	
+     7	static volatile int lifecycle_stop_marker;
+     8	
+     9	static void lifecycle_observe(int pid)
+    10	{
+    11	    lifecycle_stop_marker = pid;
+    12	}
+    13	
+    14	static int write_pid_file(const char *path)
+    15	{
+    16	    FILE *file = fopen(path, "w");
+    17	
+    18	    if (file == NULL) {
+    19	        perror("fopen pid file");
+    20	        return -1;
+    21	    }
+    22	    if (fprintf(file, "%d\n", (int)getpid()) < 0) {
+    23	        fclose(file);
+    24	        return -1;
+    25	    }
+    26	    if (fclose(file) != 0) {
+    27	        return -1;
+    28	    }
+    29	    return 0;
+    30	}
+    31	
+    32	int main(int argc, char **argv)
+    33	{
+    34	    const char *pid_path = NULL;
+    35	    int pid = (int)getpid();
+    36	
+    37	    setvbuf(stdout, NULL, _IONBF, 0);
+    38	
+    39	    for (int i = 1; i < argc; i++) {
+    40	        if (strcmp(argv[i], "--pid-file") == 0 && i + 1 < argc) {
+    41	            pid_path = argv[++i];
+    42	        } else {
+    43	            fprintf(stderr, "usage: %s [--pid-file PATH]\n", argv[0]);
+    44	            return 64;
+    45	        }
+    46	    }
+    47	
+    48	    if (pid_path != NULL && write_pid_file(pid_path) != 0) {
+    49	        return 65;
+    50	    }
+    51	
+    52	    printf("LIFECYCLE_START pid=%d ppid=%d ticks=%d\n",
+    53	           pid, (int)getppid(), TICK_COUNT);
+    54	    lifecycle_observe(pid);
+    55	    printf("LIFECYCLE_OBSERVE pid=%d after-stop\n", pid);
+    56	
+    57	    for (int i = 1; i <= TICK_COUNT; i++) {
+    58	        printf("LIFECYCLE_TICK pid=%d i=%d/%d\n", pid, i, TICK_COUNT);
+    59	        if (i < TICK_COUNT) {
+    60	            sleep(1);
+    61	        }
+    62	    }
+    63	
+    64	    printf("LIFECYCLE_DONE pid=%d normal_return=0\n", pid);
+    65	    return 0;
+    66	}
+
+===== SCENARIO help =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex help\ quit -ex help\ detach -ex help\ kill -ex show\ confirm
++help quit
+quit, exit, q
+Exit gdb.
+Usage: quit [EXPR] or exit [EXPR]
+The optional expression EXPR, if present, is evaluated and the result
+used as GDB's exit code.  The default is zero.
++help detach
+Detach a process or file previously attached.
+If a process, it is no longer traced, and it continues its execution.  If
+you were debugging a file, the file is closed and gdb no longer accesses it.
+
+List of detach subcommands:
+
+detach checkpoint -- Detach from a checkpoint (experimental).
+detach inferiors -- Detach from inferior ID (or list of IDS).
+
+Type "help detach" followed by detach subcommand name for full documentation.
+Type "apropos word" to search for commands related to "word".
+Type "apropos -v word" for full documentation of commands related to "word".
+Command name abbreviations are allowed if unambiguous.
++help kill
+Kill execution of program being debugged.
+
+List of kill subcommands:
+
+kill inferiors -- Kill inferior ID (or list of IDs).
+
+Type "help kill" followed by kill subcommand name for full documentation.
+Type "apropos word" to search for commands related to "word".
+Type "apropos -v word" for full documentation of commands related to "word".
+Command name abbreviations are allowed if unambiguous.
++show confirm
+Whether to confirm potentially dangerous operations is on.
+[gdb_exit=0]
+ASSERT_OK help gdb_exit=0 expected=0
+ASSERT_OK help fixed=Usage: quit [EXPR] or exit [EXPR]
+ASSERT_OK help fixed=If a process, it is no longer traced, and it continues its execution.
+ASSERT_OK help fixed=Kill execution of program being debugged.
+ASSERT_OK help fixed=Whether to confirm potentially dangerous operations is on.
+
+===== SCENARIO detach-no-inferior =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex info\ inferiors -ex detach -ex printf\ \"AFTER_DETACH_WITHOUT_INFERIOR\\n\" -ex quit
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    <null>                                 /work/gdb-lab/build/quit-detach/process_lifecycle 
++detach
+The program is not being run.
++printf "AFTER_DETACH_WITHOUT_INFERIOR\n"
+AFTER_DETACH_WITHOUT_INFERIOR
++quit
+[gdb_exit=0]
+ASSERT_OK detach-no-inferior gdb_exit=0 expected=0
+ASSERT_OK detach-no-inferior fixed=AFTER_DETACH_WITHOUT_INFERIOR
+ASSERT_OK detach-no-inferior contains=The program is not being run\.
+
+===== SCENARIO kill-no-inferior =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex info\ inferiors -ex kill -ex printf\ \"AFTER_KILL_WITHOUT_INFERIOR\\n\" -ex quit
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    <null>                                 /work/gdb-lab/build/quit-detach/process_lifecycle 
++kill
+The program is not being run.
++printf "AFTER_KILL_WITHOUT_INFERIOR\n"
+AFTER_KILL_WITHOUT_INFERIOR
++quit
+[gdb_exit=0]
+ASSERT_OK kill-no-inferior gdb_exit=0 expected=0
+ASSERT_OK kill-no-inferior fixed=AFTER_KILL_WITHOUT_INFERIOR
+ASSERT_OK kill-no-inferior contains=The program is not being run\.
+
+===== SCENARIO quit-no-inferior =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex quit -ex printf\ \"QUIT_NO_INFERIOR_SHOULD_NOT_PRINT\\n\"
++quit
+[gdb_exit=0]
+ASSERT_OK quit-no-inferior gdb_exit=0 expected=0
+ASSERT_OK quit-no-inferior absent=Quit anyway
+ASSERT_OK quit-no-inferior absent=QUIT_NO_INFERIOR_SHOULD_NOT_PRINT
+
+===== SCENARIO quit-exit-code =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex quit\ 7
++quit 7
+[gdb_exit=7]
+ASSERT_OK quit-exit-code gdb_exit=7 expected=7
+
+===== SCENARIO detach-active =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex break\ lifecycle_observe -ex run\ --pid-file\ build/quit-detach/scenarios/detach-active.pid\ \>\ build/quit-detach/scenarios/detach-active.inferior.out -ex info\ inferiors -ex detach -ex info\ inferiors -ex quit
++break lifecycle_observe
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
++run --pid-file build/quit-detach/scenarios/detach-active.pid > build/quit-detach/scenarios/detach-active.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=118) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    process 118       1 (native)           /work/gdb-lab/build/quit-detach/process_lifecycle 
++detach
+[Inferior 1 (process 118) detached]
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    <null>                                 /work/gdb-lab/build/quit-detach/process_lifecycle 
++quit
+[gdb_exit=0]
+ASSERT_OK detach-active gdb_exit=0 expected=0
+PID_OBSERVE scenario=detach-active pid=118 state=GONE
+ASSERT_OK detach-active pid_already_terminated pid=118
+ASSERT_OK detach-active process_exited pid=118 state=GONE
+
+===== INFERIOR OUTPUT detach-active (separate stdout) =====
+LIFECYCLE_START pid=118 ppid=107 ticks=4
+LIFECYCLE_OBSERVE pid=118 after-stop
+LIFECYCLE_TICK pid=118 i=1/4
+LIFECYCLE_TICK pid=118 i=2/4
+LIFECYCLE_TICK pid=118 i=3/4
+LIFECYCLE_TICK pid=118 i=4/4
+LIFECYCLE_DONE pid=118 normal_return=0
+ASSERT_OK detach-active contains=\[Inferior 1 \(process [0-9]+\) detached\]
+ASSERT_OK detach-active absent=Quit anyway
+ASSERT_OK detach-active sequence=Breakpoint 1, lifecycle_observe.*\+detach.*\[Inferior 1 \(process [0-9]+\) detached\].*\+info inferiors
+ASSERT_OK detach-active count=1 pattern=^LIFECYCLE_START 
+ASSERT_OK detach-active count=1 pattern=^LIFECYCLE_OBSERVE 
+ASSERT_OK detach-active count=4 pattern=^LIFECYCLE_TICK 
+ASSERT_OK detach-active count=1 pattern=^LIFECYCLE_DONE pid=[0-9]+ normal_return=0$
+
+===== SCENARIO kill-then-rerun =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex break\ lifecycle_observe -ex run\ --pid-file\ build/quit-detach/scenarios/kill-then-rerun-first.pid\ \>\ build/quit-detach/scenarios/kill-then-rerun-first.inferior.out -ex info\ inferiors -ex kill -ex info\ inferiors -ex run\ --pid-file\ build/quit-detach/scenarios/kill-then-rerun-second.pid\ \>\ build/quit-detach/scenarios/kill-then-rerun-second.inferior.out -ex continue -ex info\ inferiors -ex quit
++break lifecycle_observe
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
++run --pid-file build/quit-detach/scenarios/kill-then-rerun-first.pid > build/quit-detach/scenarios/kill-then-rerun-first.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=179) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    process 179       1 (native)           /work/gdb-lab/build/quit-detach/process_lifecycle 
++kill
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 179) killed]
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    <null>                                 /work/gdb-lab/build/quit-detach/process_lifecycle 
++run --pid-file build/quit-detach/scenarios/kill-then-rerun-second.pid > build/quit-detach/scenarios/kill-then-rerun-second.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=182) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
++continue
+[Inferior 1 (process 182) exited normally]
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    <null>                                 /work/gdb-lab/build/quit-detach/process_lifecycle 
++quit
+[gdb_exit=0]
+ASSERT_OK kill-then-rerun gdb_exit=0 expected=0
+PID_OBSERVE scenario=kill-then-rerun-first pid=179 state=GONE
+ASSERT_OK kill-then-rerun-first pid_already_terminated pid=179
+PID_OBSERVE scenario=kill-then-rerun-second pid=182 state=GONE
+ASSERT_OK kill-then-rerun-second pid_already_terminated pid=182
+ASSERT_OK kill-then-rerun-first process_exited pid=179 state=GONE
+ASSERT_OK kill-then-rerun-second process_exited pid=182 state=GONE
+
+===== INFERIOR OUTPUT kill-then-rerun-first (separate stdout) =====
+LIFECYCLE_START pid=179 ppid=168 ticks=4
+
+===== INFERIOR OUTPUT kill-then-rerun-second (separate stdout) =====
+LIFECYCLE_START pid=182 ppid=168 ticks=4
+LIFECYCLE_OBSERVE pid=182 after-stop
+LIFECYCLE_TICK pid=182 i=1/4
+LIFECYCLE_TICK pid=182 i=2/4
+LIFECYCLE_TICK pid=182 i=3/4
+LIFECYCLE_TICK pid=182 i=4/4
+LIFECYCLE_DONE pid=182 normal_return=0
+ASSERT_OK kill-then-rerun contains=Kill the program being debugged\? \(y or n\)
+ASSERT_OK kill-then-rerun contains=\[answered Y; input not from terminal\]
+ASSERT_OK kill-then-rerun contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK kill-then-rerun sequence=\+kill.*\[Inferior 1 \(process [0-9]+\) killed\].*\+run --pid-file .*kill-then-rerun-second.pid.*\+continue.*\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK kill-then-rerun count=2 pattern=^LIFECYCLE_START 
+ASSERT_OK kill-then-rerun count=1 pattern=^LIFECYCLE_OBSERVE 
+ASSERT_OK kill-then-rerun count=4 pattern=^LIFECYCLE_TICK 
+ASSERT_OK kill-then-rerun count=1 pattern=^LIFECYCLE_DONE pid=[0-9]+ normal_return=0$
+
+===== SCENARIO quit-active-batch =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex break\ lifecycle_observe -ex run\ --pid-file\ build/quit-detach/scenarios/quit-active-batch.pid\ \>\ build/quit-detach/scenarios/quit-active-batch.inferior.out -ex quit -ex printf\ \"QUIT_ACTIVE_SHOULD_NOT_PRINT\\n\"
++break lifecycle_observe
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
++run --pid-file build/quit-detach/scenarios/quit-active-batch.pid > build/quit-detach/scenarios/quit-active-batch.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=254) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
++quit
+A debugging session is active.
+
+	Inferior 1 [process 254] will be killed.
+
+Quit anyway? (y or n) [answered Y; input not from terminal]
+[gdb_exit=0]
+ASSERT_OK quit-active-batch gdb_exit=0 expected=0
+PID_OBSERVE scenario=quit-active-batch pid=254 state=GONE
+ASSERT_OK quit-active-batch pid_already_terminated pid=254
+ASSERT_OK quit-active-batch process_exited pid=254 state=GONE
+
+===== INFERIOR OUTPUT quit-active-batch (separate stdout) =====
+LIFECYCLE_START pid=254 ppid=243 ticks=4
+ASSERT_OK quit-active-batch contains=A debugging session is active\.
+ASSERT_OK quit-active-batch contains=Inferior 1 \[process [0-9]+\] will be killed\.
+ASSERT_OK quit-active-batch contains=Quit anyway\? \(y or n\)
+ASSERT_OK quit-active-batch contains=\[answered Y; input not from terminal\]
+ASSERT_OK quit-active-batch absent=QUIT_ACTIVE_SHOULD_NOT_PRINT
+ASSERT_OK quit-active-batch count=1 pattern=^LIFECYCLE_START 
+ASSERT_OK quit-active-batch count=0 pattern=^LIFECYCLE_OBSERVE 
+ASSERT_OK quit-active-batch count=0 pattern=^LIFECYCLE_TICK 
+ASSERT_OK quit-active-batch count=0 pattern=^LIFECYCLE_DONE 
+
+===== SCENARIO quit-active-confirm-off =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex set\ confirm\ off -ex break\ lifecycle_observe -ex run\ --pid-file\ build/quit-detach/scenarios/quit-active-confirm-off.pid\ \>\ build/quit-detach/scenarios/quit-active-confirm-off.inferior.out -ex quit
++set confirm off
++break lifecycle_observe
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
++run --pid-file build/quit-detach/scenarios/quit-active-confirm-off.pid > build/quit-detach/scenarios/quit-active-confirm-off.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=313) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
++quit
+[gdb_exit=0]
+ASSERT_OK quit-active-confirm-off gdb_exit=0 expected=0
+PID_OBSERVE scenario=quit-active-confirm-off pid=313 state=GONE
+ASSERT_OK quit-active-confirm-off pid_already_terminated pid=313
+ASSERT_OK quit-active-confirm-off process_exited pid=313 state=GONE
+
+===== INFERIOR OUTPUT quit-active-confirm-off (separate stdout) =====
+LIFECYCLE_START pid=313 ppid=302 ticks=4
+ASSERT_OK quit-active-confirm-off absent=Quit anyway
+ASSERT_OK quit-active-confirm-off count=0 pattern=^LIFECYCLE_DONE 
+
+===== SCENARIO quit-active-expr =====
+$ gdb -q -nx -batch /work/gdb-lab/build/quit-detach/process_lifecycle -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ on -ex set\ trace-commands\ on -ex break\ lifecycle_observe -ex run\ --pid-file\ build/quit-detach/scenarios/quit-active-expr.pid\ \>\ build/quit-detach/scenarios/quit-active-expr.inferior.out -ex quit\ 7
++break lifecycle_observe
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
++run --pid-file build/quit-detach/scenarios/quit-active-expr.pid > build/quit-detach/scenarios/quit-active-expr.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=350) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
++quit 7
+A debugging session is active.
+
+	Inferior 1 [process 350] will be killed.
+
+Quit anyway? (y or n) [answered Y; input not from terminal]
+[gdb_exit=7]
+ASSERT_OK quit-active-expr gdb_exit=7 expected=7
+PID_OBSERVE scenario=quit-active-expr pid=350 state=GONE
+ASSERT_OK quit-active-expr pid_already_terminated pid=350
+ASSERT_OK quit-active-expr process_exited pid=350 state=GONE
+
+===== INFERIOR OUTPUT quit-active-expr (separate stdout) =====
+LIFECYCLE_START pid=350 ppid=339 ticks=4
+ASSERT_OK quit-active-expr contains=Quit anyway\? \(y or n\)
+ASSERT_OK quit-active-expr count=0 pattern=^LIFECYCLE_DONE 
+
+===== SCENARIO pty-quit-decline (real PTY via script) =====
+$ printf input | script -q -e -c gdb\ -q\ -nx\ /work/gdb-lab/build/quit-detach/process_lifecycle\ -ex\ set\\\ pagination\\\ off\ -ex\ set\\\ debuginfod\\\ enabled\\\ off\ -ex\ set\\\ confirm\\\ on\ -ex\ set\\\ trace-commands\\\ on\ -ex\ break\\\ lifecycle_observe\ -ex\ run\\\ --pid-file\\\ build/quit-detach/scenarios/pty-quit-decline.pid\\\ \\\>\\\ build/quit-detach/scenarios/pty-quit-decline.inferior.out\  /dev/null
+PTY_INPUT_BEGIN
+quit\nn\ninfo inferiors\ndetach\nshell sleep 4\nquit\nPTY_INPUT_END
+quit
+n
+info inferiors
+detach
+shell sleep 4
+quit
+Reading symbols from /work/gdb-lab/build/quit-detach/process_lifecycle...
++break lifecycle_observe
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
++run --pid-file build/quit-detach/scenarios/pty-quit-decline.pid > build/quit-detach/scenarios/pty-quit-decline.inferior.out
+Starting program: /work/gdb-lab/build/quit-detach/process_lifecycle --pid-file build/quit-detach/scenarios/pty-quit-decline.pid > build/quit-detach/scenarios/pty-quit-decline.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=390) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
+(gdb) quit
++quit
+A debugging session is active.
+
+	Inferior 1 [process 390] will be killed.
+
+Quit anyway? (y or n) n
+Not confirmed.
+(gdb) info inferiors
++info inferiors
+  Num  Description       Connection           Executable        
+* 1    process 390       1 (native)           /work/gdb-lab/build/quit-detach/process_lifecycle 
+(gdb) detach
++detach
+Detaching from program: /work/gdb-lab/build/quit-detach/process_lifecycle, process 390
+[Inferior 1 (process 390) detached]
+(gdb) shell sleep 4
++shell sleep 4
+(gdb) quit
++quit
+[gdb_exit=0]
+ASSERT_OK pty-quit-decline gdb_exit=0
+PID_OBSERVE scenario=pty-quit-decline pid=390 state=GONE
+ASSERT_OK pty-quit-decline pid_already_terminated pid=390
+ASSERT_OK pty-quit-decline process_exited pid=390 state=GONE
+
+===== INFERIOR OUTPUT pty-quit-decline (separate stdout) =====
+LIFECYCLE_START pid=390 ppid=380 ticks=4
+LIFECYCLE_OBSERVE pid=390 after-stop
+LIFECYCLE_TICK pid=390 i=1/4
+LIFECYCLE_TICK pid=390 i=2/4
+LIFECYCLE_TICK pid=390 i=3/4
+LIFECYCLE_TICK pid=390 i=4/4
+LIFECYCLE_DONE pid=390 normal_return=0
+ASSERT_OK pty-quit-decline contains=Quit anyway\? \(y or n\)
+ASSERT_OK pty-quit-decline absent=answered Y; input not from terminal
+ASSERT_OK pty-quit-decline fixed=Not confirmed.
+ASSERT_OK pty-quit-decline contains=\[Inferior 1 \(process [0-9]+\) detached\]
+ASSERT_OK pty-quit-decline count=1 pattern=^LIFECYCLE_START 
+ASSERT_OK pty-quit-decline count=1 pattern=^LIFECYCLE_OBSERVE 
+ASSERT_OK pty-quit-decline count=4 pattern=^LIFECYCLE_TICK 
+ASSERT_OK pty-quit-decline count=1 pattern=^LIFECYCLE_DONE pid=[0-9]+ normal_return=0$
+
+===== SCENARIO pty-quit-accept (real PTY via script) =====
+$ printf input | script -q -e -c gdb\ -q\ -nx\ /work/gdb-lab/build/quit-detach/process_lifecycle\ -ex\ set\\\ pagination\\\ off\ -ex\ set\\\ debuginfod\\\ enabled\\\ off\ -ex\ set\\\ confirm\\\ on\ -ex\ break\\\ lifecycle_observe\ -ex\ run\\\ --pid-file\\\ build/quit-detach/scenarios/pty-quit-accept.pid\\\ \\\>\\\ build/quit-detach/scenarios/pty-quit-accept.inferior.out\  /dev/null
+PTY_INPUT_BEGIN
+quit\ny\nPTY_INPUT_END
+quit
+y
+Reading symbols from /work/gdb-lab/build/quit-detach/process_lifecycle...
+Breakpoint 1 at 0x1274: file src/process_lifecycle.c, line 11.
+Starting program: /work/gdb-lab/build/quit-detach/process_lifecycle --pid-file build/quit-detach/scenarios/pty-quit-accept.pid > build/quit-detach/scenarios/pty-quit-accept.inferior.out
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, lifecycle_observe (pid=453) at src/process_lifecycle.c:11
+11	    lifecycle_stop_marker = pid;
+(gdb) quit
+A debugging session is active.
+
+	Inferior 1 [process 453] will be killed.
+
+Quit anyway? (y or n) y
+[gdb_exit=0]
+ASSERT_OK pty-quit-accept gdb_exit=0
+PID_OBSERVE scenario=pty-quit-accept pid=453 state=GONE
+ASSERT_OK pty-quit-accept pid_already_terminated pid=453
+ASSERT_OK pty-quit-accept process_exited pid=453 state=GONE
+
+===== INFERIOR OUTPUT pty-quit-accept (separate stdout) =====
+LIFECYCLE_START pid=453 ppid=443 ticks=4
+ASSERT_OK pty-quit-accept contains=Quit anyway\? \(y or n\)
+ASSERT_OK pty-quit-accept absent=answered Y; input not from terminal
+ASSERT_OK pty-quit-accept count=0 pattern=^LIFECYCLE_DONE 
+
+===== GDB EXIT CODE SUMMARY =====
+EXIT_CODE detach-no-inferior=0
+EXIT_CODE kill-no-inferior=0
+EXIT_CODE quit-no-inferior=0
+EXIT_CODE quit-exit-code=7
+EXIT_CODE detach-active=0
+EXIT_CODE kill-then-rerun=0
+EXIT_CODE quit-active-batch=0
+EXIT_CODE quit-active-confirm-off=0
+EXIT_CODE quit-active-expr=7
+EXIT_CODE pty-quit-decline=0
+EXIT_CODE pty-quit-accept=0
+
+===== FINAL SUMMARY =====
+UTC_END=2026-12-19T18:35:45Z
+ALL_QUIT_DETACH_ASSERTIONS_PASSED
+FAILURE_COUNT=0 CHECK_COUNT=77
+SUMMARY no_inferior_detach_kill quit_without_inferior quit_exit_expression detach_resumes kill_rerun quit_active_batch confirm_off quit_exit_expression_active pty_decline_continue_detach pty_accept_kill

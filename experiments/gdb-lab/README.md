@@ -16,6 +16,7 @@
 - [GDB info registers：寄存器格式与 PC、SP、FP 的现场含义](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-012-info-registers.html)（文章上线后生效）。
 - [GDB info locals 与 info args：当前帧变量可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-013-info-locals-args.html)（文章上线后生效）。
 - [GDB frame、up、down 与 frame apply：调用栈切换的作用域](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-014-frame-up-down.html)（文章上线后生效）。
+- [GDB quit、detach 与 kill：退出后进程是否继续](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-015-quit-detach.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -321,6 +322,29 @@ docker run --rm --platform linux/amd64 \
 ```
 
 构建固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer`。脚本覆盖 `frame N`、无参数 `frame`、`up`、`down` 及偏移量、越界帧、失败后的选中状态、往返切换后的停止 PC，以及 `frame apply all`、`frame apply level`、按最内层帧数选择和 `-q`、`-c`、`-s` 选项；另与 `thread apply all` 对照。76 项断言通过时输出 `ALL_FRAME_UP_DOWN_ASSERTIONS_PASSED`。完整实测见 `results/2026-12-20-frame-up-down.log`，结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 原生单线程进程及上述构建选项。
+
+## quit、detach 与 kill 实验
+
+`process_lifecycle.c` 启动后写入本次进程的 PID，在 `lifecycle_observe` 入口停下；继续执行后会依次打印观察行、4 次生命周期 tick 和 `LIFECYCLE_DONE`，最后从 `main` 返回 0。每个场景使用独立 PID 文件，脚本只检查这些由本次样本写出的 PID，并在清理前核对 argv0 与首次观察时记录的 `/proc` 启动时间；缺少启动时间基线时拒绝发送清理信号，不按进程名清理其他进程。
+
+在本目录执行：
+
+```bash
+make quit-detach
+```
+
+也可以直接运行 `bash scripts/run-quit-detach.sh`。使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-quit-detach.sh
+```
+
+构建固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`。脚本覆盖没有活动 inferior 时的 `detach`、`kill` 和 `quit`，`quit 7` 的退出码，`detach` 后进程继续并走完正常返回路径，`kill` 后在同一 GDB 会话重新 `run` 并 `continue`，以及活动 inferior 下默认确认、`set confirm off` 和 `quit 7` 的处理。除 `-batch` 外，脚本还用 `script` 分配真实伪终端，分别记录交互模式下 `quit` 回答 `n` 后继续执行 `detach`，以及回答 `y` 后结束会话。
+
+完整实测见 `results/2026-12-20-quit-detach.log`。结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 本地原生单进程和上述构建选项，不直接外推到多线程、远程 target、core、其他 GDB 版本或容器外进程。
 
 ## gdbinit 与 auto-load 实验
 
