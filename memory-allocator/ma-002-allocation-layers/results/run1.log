@@ -1,0 +1,34 @@
+date_utc=2026-12-19T04:07:34Z
+system=Linux 6.5.11-linuxkit x86_64
+os=Ubuntu 24.04.5 LTS
+cc=cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cxx=c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+make=GNU Make 4.3
+mkdir -p build
+cc -O2 -g -Wall -Wextra -Werror -std=c11 01_malloc_free.c -o build/01_malloc_free
+g++ -O2 -g -Wall -Wextra -Werror -std=c++17 02_new_delete.cpp -o build/02_new_delete
+g++ -O2 -g -Wall -Wextra -Werror -std=c++17 03_pmr_upstream.cpp -o build/03_pmr_upstream
+===== build/01_malloc_free =====
+malloc: requested=64 first_byte=0xA5
+before free: raw storage is usable, no object constructor ran
+after free: ownership returned to the allocator
+===== build/02_new_delete =====
+new Widget(7):
+  constructor: value=7
+delete widget:
+  destructor: value=7
+===== build/03_pmr_upstream =====
+    upstream allocate: bytes=1600 alignment=64
+pool allocate: slot=1 upstream_allocate_calls=1
+pool allocate: slot=2 upstream_allocate_calls=1
+pool allocate: slot=3 upstream_allocate_calls=1
+pool allocate: slot=4 upstream_allocate_calls=1
+pool allocate: slot=5 upstream_allocate_calls=1
+pool allocate: slot=6 upstream_allocate_calls=1
+pool allocate: slot=7 upstream_allocate_calls=1
+pool allocate: slot=8 upstream_allocate_calls=1
+pool deallocate: all eight blocks returned to pool
+pool allocate after releases: upstream_allocate_calls=1
+pool.release: upstream_deallocate_calls=0
+    upstream deallocate: bytes=1600 alignment=64
+monotonic.release: upstream_allocate_calls=1 upstream_deallocate_calls=1
