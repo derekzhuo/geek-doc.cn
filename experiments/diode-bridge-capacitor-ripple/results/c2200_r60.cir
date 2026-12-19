@@ -1,0 +1,30 @@
+* Diode bridge with capacitor filter; generic teaching diode, not a specific part model.
+* Fixed source: 12 Vrms, 50 Hz; steady-state data are saved after 1.08 s.
+.options reltol=1e-5 abstol=1e-12 vntol=1e-6 chgtol=1e-15
+.temp 27
+.param cval=2200u
+.param rload=60
+
+Vac ac1 ac2 SIN(0 16.9705627485 50 0 0)
+D1 ac1 out DGENERIC
+D2 ac2 out DGENERIC
+D3 0 ac1 DGENERIC
+D4 0 ac2 DGENERIC
+C1 out 0 {cval}
+Rload out 0 {rload}
+
+* Public teaching model: silicon-like static curve only. It has no reverse
+* recovery, no self-heating, no package parasitics, and is not 1N400x/1N540x data.
+.model DGENERIC D(Is=1e-9 N=1.7 Rs=0.05 Cjo=50p Vj=0.7 M=0.333 tt=0)
+
+.save all @d1[id] @d2[id] @d3[id] @d4[id]
+.tran 20u 1.2 1.08 20u
+
+.control
+run
+set filetype=ascii
+display
+write results/c2200_r60.raw
+quit
+.endc
+.end
