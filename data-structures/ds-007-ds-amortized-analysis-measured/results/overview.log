@@ -1,0 +1,32 @@
+COMMAND bash scripts/run-all.sh
+START_UTC 2026-12-19T04:32:24Z
+SYSTEM Ubuntu 24.04
+KERNEL 6.5.11-linuxkit
+ARCH x86_64
+CPU_MODEL Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+COMPILER gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+CPU_VISIBLE 12
+LOAD_BEFORE 1.00 1.00 1.00 2/601 23
+PASS dynamic_array cases=empty,first_push,boundary,expand,values,total_moved n=1000
+PASS dynamic_array cases=empty,first_push,boundary,expand,values,total_moved n=1000
+SANITIZE_ALL_PASS address,undefined
+CLOCK_RESOLUTION_NS 1
+TIMER round=1 ns_per_empty_interval=26.560
+TIMER round=2 ns_per_empty_interval=26.456
+TIMER round=3 ns_per_empty_interval=25.501
+TIMER round=4 ns_per_empty_interval=25.074
+TIMER round=5 ns_per_empty_interval=25.386
+TIMER round=6 ns_per_empty_interval=25.403
+TIMER round=7 ns_per_empty_interval=25.253
+RESULT mode=batch n=1000 rounds=7 median_total_ns=3750 median_ns_push=3.750
+RESULT mode=batch n=4000 rounds=7 median_total_ns=14236 median_ns_push=3.559
+RESULT mode=batch n=16000 rounds=7 median_total_ns=89319 median_ns_push=5.582
+RESULT mode=batch n=64000 rounds=7 median_total_ns=481564 median_ns_push=7.524
+RESULT mode=batch n=256000 rounds=7 median_total_ns=1936156 median_ns_push=7.563
+RESULT mode=batch n=1000000 rounds=7 median_total_ns=6825250 median_ns_push=6.825
+RESULT mode=timeline n=50000 rounds=7 median_total_ns=1748212 median_ns_push=34.964
+TIMELINE_BASELINE n=50000 ordinary_op_median_ns=29.000
+TIMELINE_MAX_EXPANSION op=32769 moved=32768 median_op_ns=86887 ratio_to_baseline=2996.10
+CUMULATIVE_FINAL op=50000 moved=65528 moved_per_push=1.310560000
+CHECKSUMS 11 files
+END_UTC 2026-12-19T04:32:25Z
