@@ -1,0 +1,7 @@
+[command] make clean && make test
+rm -rf build
+iverilog -g2012 -s prereq_good_tb -o build/prereq_good.vvp src/prereq_adder.v src/prereq_mem.v src/prereq_mux32.v src/prereq_pair.v src/prereq_reg.v src/prereq_sext.v tests/prereq_good_tb.v
+vvp build/prereq_good.vvp
+prereq_good_tb: ALL TESTS PASSED
+
+[exit] make_test=0

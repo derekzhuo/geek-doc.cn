@@ -1,0 +1,10 @@
+[command] make probe
+bash scripts/run_negative.sh
+PASS lint_latch             expected failure exit=1, matched LATCH
+PASS lint_multidriver       expected failure exit=1, matched MULTIDRIVEN
+PASS lint_blocking          expected failure exit=1, matched BLKSEQ
+PASS sim_blocking           expected failure exit=1, matched bad blocking behavior detected
+PASS sim_width_sign         expected failure exit=1, matched bad width/sign behavior detected
+negative probe: all five cases produced the expected failure
+
+[exit] make_probe=0

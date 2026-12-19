@@ -1,0 +1,26 @@
+[command] verilator --lint-only --Wall --top-module bad_blocking bad/bad_blocking.v
+%Warning-BLKSEQ: bad/bad_blocking.v:13:16: Blocking assignment '=' in sequential logic process
+                                         : ... note: In instance 'bad_blocking'
+                                         : ... Suggest using delayed assignment '<='
+   13 |             q1 = 8'h00;
+      |                ^
+                 ... For warning description see https://verilator.org/warn/BLKSEQ?v=5.054
+                 ... Use "/* verilator lint_off BLKSEQ */" and lint_on around source to disable this message.
+%Warning-BLKSEQ: bad/bad_blocking.v:14:16: Blocking assignment '=' in sequential logic process
+                                         : ... note: In instance 'bad_blocking'
+                                         : ... Suggest using delayed assignment '<='
+   14 |             q2 = 8'h00;
+      |                ^
+%Warning-BLKSEQ: bad/bad_blocking.v:16:16: Blocking assignment '=' in sequential logic process
+                                         : ... note: In instance 'bad_blocking'
+                                         : ... Suggest using delayed assignment '<='
+   16 |             q1 = d;
+      |                ^
+%Warning-BLKSEQ: bad/bad_blocking.v:17:16: Blocking assignment '=' in sequential logic process
+                                         : ... note: In instance 'bad_blocking'
+                                         : ... Suggest using delayed assignment '<='
+   17 |             q2 = q1;
+      |                ^
+%Error: Exiting due to 4 warning(s)
+
+[exit] lint_blocking=1

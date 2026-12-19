@@ -2,7 +2,7 @@
 
 **对应教程**：https://geek-doc.cn/chip-design/kits/mini-rv-cpu.html
 
-这个目录保存 mini-rv 系列逐步增量的可复现工程。当前只有验证工具链的 4 位加法 smoke 模块和测试平台，尚不包含寄存器堆、ALU、译码器、PC 或 CPU 顶层；后续部件随对应教程加入。
+这个目录保存 mini-rv 系列逐步增量的可复现工程。根目录仍是验证工具链的 4 位加法 smoke 模块和测试平台；`prereq/` 提供数据通路开发前的可综合写法正反例。尚不包含 RISC-V 寄存器堆、ALU、译码器、PC 或 CPU 顶层，后续部件随对应教程加入。
 
 ## 环境
 
@@ -29,6 +29,19 @@ smoke_tb: ALL TESTS PASSED
 ```
 
 测试平台用统一的 `check_sum` 任务比较预期值与实际值；错误计数非零时调用 `$fatal(1, ...)`，使仿真和 `make test` 返回失败。`results/failure-injection.log` 记录了一次受控负例：只在临时副本中把 `3 + 5` 的预期值从 8 改为 9，实际输出 `expected 9 got 8`，`vvp` 返回 1，`make test` 返回 2。负例修改没有留在正式测试平台中。
+
+## 可综合 Verilog 预备实验
+
+进入 `prereq/`，或在仓库根目录执行：
+
+```bash
+make -C mini-rv/prereq clean
+make -C mini-rv/prereq test
+make -C mini-rv/prereq lint
+make -C mini-rv/prereq probe
+```
+
+正常测试覆盖组合默认赋值、进位保留、符号扩展、复位、寄存器保持、非阻塞更新和数组存储器；`probe` 运行五个预期失败的锁存器、多驱动、阻塞赋值、位宽和零扩展反例。详见 [prereq/README.md](prereq/README.md)。
 
 ## 结果文件
 
