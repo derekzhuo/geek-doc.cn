@@ -1,0 +1,18 @@
+* Body-effect threshold sweep: sky130_fd_pr__nfet_01v8, TT corner, 27 C.
+* Fixed geometry W=10 um, L=1 um; Vds=0.1 V; reverse body bias Vsb=1.0 V (Vb=-Vsb).
+* run_experiments.py fills 1.0 and vsb_1p0 to generate results/vsb_<tag>.cir.
+* Model source: skywater-pdk 7198cf647113f56041e02abf3eb623692820c5e1 (fixed in geek-eda:analog lock).
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-6 abstol=1e-14 vntol=1e-7
+.temp 27
+Vd d 0 0.1
+Vg g 0 0
+Vb b 0 -1.0
+X1 d g 0 b sky130_fd_pr__nfet_01v8 L=1 W=10
+.control
+set filetype=ascii
+dc Vg 0 1.2 0.001
+wrdata results/vsb_1p0.dat i(Vd)
+quit
+.endc
+.end
