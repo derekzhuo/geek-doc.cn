@@ -33,7 +33,7 @@ def load_csv(name: str) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default=str(ROOT / "results" / "output-conductance-dibl.svg"))
+    parser.add_argument("--output", default=str(ROOT / "output-conductance-dibl.svg"))
     args = parser.parse_args()
 
     vth_rows = load_csv("vth_vds.csv")

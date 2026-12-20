@@ -1,4 +1,4 @@
-# MOS 输出电导与 DIBL（Sky130 ngspice 实测）
+# MOS 输出电导与 DIBL（Sky130 ngspice 仿真）
 
 **对应教程**：https://geek-doc.cn/chip-design/intermediate/mos-output-conductance-dibl-separation.html
 
@@ -51,7 +51,7 @@ python3 plot_results.py --output output-conductance-dibl.svg
 
 `run_experiments.py` 从 `vt-sweep.cir`（转移扫描模板）与 `output-sweep.cir`（输出扫描模板）生成 32 份具体网表：26 份 `results/vt_l*_vds*.cir` 与 6 份 `results/out_l*_vgs*.cir`，逐份调用 ngspice，并写出同名 `.log` 与 `results/*.dat`（ngspice `wrdata` 文本输出，可由网表重建，不纳入版本控制）。
 
-## 实测结果
+## 仿真结果
 
 ### 1. 两个沟道长度的 Vth 随 Vds 变化
 

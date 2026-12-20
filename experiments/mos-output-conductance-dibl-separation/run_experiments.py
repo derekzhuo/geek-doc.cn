@@ -150,11 +150,12 @@ def main() -> None:
     for l_um, _tag in CASES:
         print(f"L={l_um:g} um: threshold criterion Id = {vth_target_for(l_um) * 1e6:.2f} uA (100 nA x W/L)")
     print(
-        f"Threshold sweeps: Vgs 0..{VGS_SWEEP_MAX:g} V step 1 mV at {len(DIBL_CASES)} Vds points; "
-        f"output sweeps: Vds 0..{VDS_SWEEP_MAX:g} V step 1 mV at Vgs {', '.join(f'{v:g}' for v, _ in OUTPUT_CASES)} V"
+        f"Sweeps: Vgs 0..{VGS_SWEEP_MAX:g} V at {len(DIBL_CASES)} Vds points; "
+        f"output Vds 0..{VDS_SWEEP_MAX:g} V at Vgs {', '.join(f'{v:.1f}' for v, _ in OUTPUT_CASES)} V"
     )
 
     cases_out = []
+    bias_report = []
     vth_rows_csv = []
     decomp_rows_csv = []
     for l_um, l_tag in CASES:
@@ -192,13 +193,16 @@ def main() -> None:
         dibl_sat = -sat_fit["slope"] * 1000.0
 
         print(
-            f"L={l_um:g} um: Vth {vth_lin:.4f} V at Vds={pts[0][0]:g} V -> {vth_sat:.4f} V at Vds={pts[-1][0]:g} V, "
-            f"dVth={delta_vth_mv:.1f} mV, avg DIBL={avg_dibl:.1f} mV/V"
+            f"L={l_um:g} um: Vth {vth_lin:.4f} V at Vds={pts[0][0]:g} V -> {vth_sat:.4f} V at Vds={pts[-1][0]:g} V"
+        )
+        print(f"L={l_um:g} um: dVth={delta_vth_mv:.1f} mV, avg DIBL={avg_dibl:.1f} mV/V")
+        print(
+            f"L={l_um:g} um: DIBL local({LOCAL_WINDOW[0]:g}-{LOCAL_WINDOW[1]:g} V)={dibl_local:.2f} mV/V, "
+            f"window({SAT_WINDOW[0]:.1f}-{SAT_WINDOW[1]:g} V)={dibl_sat:.2f} mV/V"
         )
         print(
-            f"L={l_um:g} um: saturation DIBL local({LOCAL_WINDOW[0]:g}-{LOCAL_WINDOW[1]:g} V)={dibl_local:.2f} mV/V, "
-            f"window({SAT_WINDOW[0]:g}-{SAT_WINDOW[1]:g} V)={dibl_sat:.2f} mV/V "
-            f"(OLS R2={sat_fit['r2']:.6f}, max|res|={sat_fit['max_abs_resid'] * 1000:.3f} mV)"
+            f"L={l_um:g} um: DIBL fit R2={sat_fit['r2']:.6f}, "
+            f"max|res|={sat_fit['max_abs_resid'] * 1000:.3f} mV"
         )
 
         vgs_axis_x, ids_bias = load_sweep(RESULTS / f"vt_{l_tag}_vds1p4.dat")
@@ -267,14 +271,13 @@ def main() -> None:
                     f"{clm_residual:.4e}",
                 ]
             )
-            print(
-                f"bias L={l_um:g} um Vgs={vgs_bias:.2f} V Vds={BIAS_VDS:g} V: Id={id_bias:.3e} A, gm={gm * 1e3:.3f} mS, "
-                f"gds_local={gds_local * 1e6:.2f} uS (ro={ro_local / 1e3:.1f} kOhm), gm/gds={gain:.1f}, "
-                f"gm*DIBL={gm_x_dibl * 1e6:.2f} uS ({fraction * 100:.1f}%), CLM_residual={clm_residual * 1e6:+.2f} uS"
+            bias_report.append(
+                f"L={l_um:g} um Vgs={vgs_bias:.2f} V: Id={id_bias:.3e} A, gm={gm * 1e3:.3f} mS, "
+                f"gds={gds_local * 1e6:.2f} uS, ro={ro_local / 1e3:.1f} kOhm"
             )
-            print(
-                f"  window {SAT_WINDOW[0]:g}-{SAT_WINDOW[1]:g} V: gds={gds_sat * 1e6:.2f} uS, "
-                f"gm*DIBL={gm_x_dibl_sat * 1e6:.2f} uS ({fraction_sat * 100:.1f}%)"
+            bias_report.append(
+                f"  gm/gds={gain:.1f}, gm*DIBL={gm_x_dibl * 1e6:.2f} uS ({fraction * 100:.1f}%), "
+                f"CLM={clm_residual * 1e6:+.2f} uS, window share={fraction_sat * 100:.1f}%"
             )
 
         cases_out.append(
@@ -294,6 +297,13 @@ def main() -> None:
                 "decomposition": decomp,
             }
         )
+
+    print(
+        f"Decomposition at Vds={BIAS_VDS:g} V (local {LOCAL_WINDOW[0]:g}-{LOCAL_WINDOW[1]:g} V; "
+        f"window share from {SAT_WINDOW[0]:.1f}-{SAT_WINDOW[1]:g} V):"
+    )
+    for line in bias_report:
+        print(line)
 
     metrics = {
         "python": sys.version.split()[0],
