@@ -417,7 +417,7 @@ def main() -> None:
     pair_min = analytic_window(VZ_MIN)
     pair_max = analytic_window(VZ_MAX)
 
-    e12 = [82, 91, 100, 120, 150, 180, 220, 240, 270]
+    e12 = [82, 100, 120, 150, 180, 220, 270]
     in_conservative = [r for r in e12 if pair_max[0] <= r <= pair_max[1]]
 
     # Simulated windows per Vz unit (1 ohm resolution on the sweep grid)
@@ -610,7 +610,7 @@ def main() -> None:
         )
     print(
         f"tolerance corners: {tolerance_corners['regulated_points']}/{len(work)} regulated "
-        f"(3 Vz units x Rs {RS_VALUES[0]}/{RS_VALUES[1]}/{RS_VALUES[2]} x 4 corners)"
+        f"(3 Vz units x Rs {RS_VALUES[0]}/{RS_VALUES[1]}/{RS_VALUES[2]} x 3 Vin x 2 loads)"
     )
     print(
         f"worst Iz={tolerance_corners['worst_iz']['iz_mA']:.1f}mA ({tolerance_corners['worst_iz']['unit']} unit, Rs={tolerance_corners['worst_iz']['rs_Ohm']:.1f}); "
