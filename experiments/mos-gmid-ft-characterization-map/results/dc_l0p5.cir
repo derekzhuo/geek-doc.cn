@@ -1,0 +1,17 @@
+* gm/Id and fT characterization: DC transfer sweep of sky130_fd_pr__nfet_01v8 (TT, 27 C).
+* Fixed width W=10 um; channel length L and drain voltage Vds are set per generated file.
+* run_experiments.py fills 0.5, 1 and id_l0p5 to generate results/dc_<tag>.cir.
+* Model source: skywater-pdk 7198cf647113f56041e02abf3eb623692820c5e1 (fixed in geek-eda:analog lock).
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-6 abstol=1e-14 vntol=1e-7
+.temp 27
+Vd d 0 1
+Vg g 0 0
+X1 d g 0 0 sky130_fd_pr__nfet_01v8 L=0.5 W=10
+.control
+set filetype=ascii
+dc Vg 0 1.4 0.001
+wrdata results/id_l0p5.dat i(Vd)
+quit
+.endc
+.end

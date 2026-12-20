@@ -1,0 +1,848 @@
+* gm/Id and fT characterization: total gate capacitance from AC gate admittance.
+* AC source on the gate (1 V), AC-shorted drain; at f=1 MHz Cgg = -Im(i(Vg))/(2*pi*f).
+* run_experiments.py fills 1 and 1, and inserts one alter/op/ac block per Vgs point.
+* Model source: skywater-pdk 7198cf647113f56041e02abf3eb623692820c5e1 (fixed in geek-eda:analog lock).
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-6 abstol=1e-14 vntol=1e-7
+.temp 27
+Vd d 0 dc 1 ac 0
+Vg g 0 dc 0.01 ac 1
+X1 d g 0 0 sky130_fd_pr__nfet_01v8 L=1 W=10
+.control
+set filetype=ascii
+alter Vg dc = 0.01
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.01"
+print cgg
+alter Vg dc = 0.02
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.02"
+print cgg
+alter Vg dc = 0.03
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.03"
+print cgg
+alter Vg dc = 0.04
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.04"
+print cgg
+alter Vg dc = 0.05
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.05"
+print cgg
+alter Vg dc = 0.06
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.06"
+print cgg
+alter Vg dc = 0.07
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.07"
+print cgg
+alter Vg dc = 0.08
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.08"
+print cgg
+alter Vg dc = 0.09
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.09"
+print cgg
+alter Vg dc = 0.10
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.10"
+print cgg
+alter Vg dc = 0.11
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.11"
+print cgg
+alter Vg dc = 0.12
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.12"
+print cgg
+alter Vg dc = 0.13
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.13"
+print cgg
+alter Vg dc = 0.14
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.14"
+print cgg
+alter Vg dc = 0.15
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.15"
+print cgg
+alter Vg dc = 0.16
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.16"
+print cgg
+alter Vg dc = 0.17
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.17"
+print cgg
+alter Vg dc = 0.18
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.18"
+print cgg
+alter Vg dc = 0.19
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.19"
+print cgg
+alter Vg dc = 0.20
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.20"
+print cgg
+alter Vg dc = 0.21
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.21"
+print cgg
+alter Vg dc = 0.22
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.22"
+print cgg
+alter Vg dc = 0.23
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.23"
+print cgg
+alter Vg dc = 0.24
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.24"
+print cgg
+alter Vg dc = 0.25
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.25"
+print cgg
+alter Vg dc = 0.26
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.26"
+print cgg
+alter Vg dc = 0.27
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.27"
+print cgg
+alter Vg dc = 0.28
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.28"
+print cgg
+alter Vg dc = 0.29
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.29"
+print cgg
+alter Vg dc = 0.30
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.30"
+print cgg
+alter Vg dc = 0.31
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.31"
+print cgg
+alter Vg dc = 0.32
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.32"
+print cgg
+alter Vg dc = 0.33
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.33"
+print cgg
+alter Vg dc = 0.34
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.34"
+print cgg
+alter Vg dc = 0.35
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.35"
+print cgg
+alter Vg dc = 0.36
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.36"
+print cgg
+alter Vg dc = 0.37
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.37"
+print cgg
+alter Vg dc = 0.38
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.38"
+print cgg
+alter Vg dc = 0.39
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.39"
+print cgg
+alter Vg dc = 0.40
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.40"
+print cgg
+alter Vg dc = 0.41
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.41"
+print cgg
+alter Vg dc = 0.42
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.42"
+print cgg
+alter Vg dc = 0.43
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.43"
+print cgg
+alter Vg dc = 0.44
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.44"
+print cgg
+alter Vg dc = 0.45
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.45"
+print cgg
+alter Vg dc = 0.46
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.46"
+print cgg
+alter Vg dc = 0.47
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.47"
+print cgg
+alter Vg dc = 0.48
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.48"
+print cgg
+alter Vg dc = 0.49
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.49"
+print cgg
+alter Vg dc = 0.50
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.50"
+print cgg
+alter Vg dc = 0.51
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.51"
+print cgg
+alter Vg dc = 0.52
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.52"
+print cgg
+alter Vg dc = 0.53
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.53"
+print cgg
+alter Vg dc = 0.54
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.54"
+print cgg
+alter Vg dc = 0.55
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.55"
+print cgg
+alter Vg dc = 0.56
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.56"
+print cgg
+alter Vg dc = 0.57
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.57"
+print cgg
+alter Vg dc = 0.58
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.58"
+print cgg
+alter Vg dc = 0.59
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.59"
+print cgg
+alter Vg dc = 0.60
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.60"
+print cgg
+alter Vg dc = 0.61
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.61"
+print cgg
+alter Vg dc = 0.62
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.62"
+print cgg
+alter Vg dc = 0.63
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.63"
+print cgg
+alter Vg dc = 0.64
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.64"
+print cgg
+alter Vg dc = 0.65
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.65"
+print cgg
+alter Vg dc = 0.66
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.66"
+print cgg
+alter Vg dc = 0.67
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.67"
+print cgg
+alter Vg dc = 0.68
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.68"
+print cgg
+alter Vg dc = 0.69
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.69"
+print cgg
+alter Vg dc = 0.70
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.70"
+print cgg
+alter Vg dc = 0.71
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.71"
+print cgg
+alter Vg dc = 0.72
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.72"
+print cgg
+alter Vg dc = 0.73
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.73"
+print cgg
+alter Vg dc = 0.74
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.74"
+print cgg
+alter Vg dc = 0.75
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.75"
+print cgg
+alter Vg dc = 0.76
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.76"
+print cgg
+alter Vg dc = 0.77
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.77"
+print cgg
+alter Vg dc = 0.78
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.78"
+print cgg
+alter Vg dc = 0.79
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.79"
+print cgg
+alter Vg dc = 0.80
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.80"
+print cgg
+alter Vg dc = 0.81
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.81"
+print cgg
+alter Vg dc = 0.82
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.82"
+print cgg
+alter Vg dc = 0.83
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.83"
+print cgg
+alter Vg dc = 0.84
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.84"
+print cgg
+alter Vg dc = 0.85
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.85"
+print cgg
+alter Vg dc = 0.86
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.86"
+print cgg
+alter Vg dc = 0.87
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.87"
+print cgg
+alter Vg dc = 0.88
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.88"
+print cgg
+alter Vg dc = 0.89
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.89"
+print cgg
+alter Vg dc = 0.90
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.90"
+print cgg
+alter Vg dc = 0.91
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.91"
+print cgg
+alter Vg dc = 0.92
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.92"
+print cgg
+alter Vg dc = 0.93
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.93"
+print cgg
+alter Vg dc = 0.94
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.94"
+print cgg
+alter Vg dc = 0.95
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.95"
+print cgg
+alter Vg dc = 0.96
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.96"
+print cgg
+alter Vg dc = 0.97
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.97"
+print cgg
+alter Vg dc = 0.98
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.98"
+print cgg
+alter Vg dc = 0.99
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 0.99"
+print cgg
+alter Vg dc = 1.00
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.00"
+print cgg
+alter Vg dc = 1.01
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.01"
+print cgg
+alter Vg dc = 1.02
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.02"
+print cgg
+alter Vg dc = 1.03
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.03"
+print cgg
+alter Vg dc = 1.04
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.04"
+print cgg
+alter Vg dc = 1.05
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.05"
+print cgg
+alter Vg dc = 1.06
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.06"
+print cgg
+alter Vg dc = 1.07
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.07"
+print cgg
+alter Vg dc = 1.08
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.08"
+print cgg
+alter Vg dc = 1.09
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.09"
+print cgg
+alter Vg dc = 1.10
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.10"
+print cgg
+alter Vg dc = 1.11
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.11"
+print cgg
+alter Vg dc = 1.12
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.12"
+print cgg
+alter Vg dc = 1.13
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.13"
+print cgg
+alter Vg dc = 1.14
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.14"
+print cgg
+alter Vg dc = 1.15
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.15"
+print cgg
+alter Vg dc = 1.16
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.16"
+print cgg
+alter Vg dc = 1.17
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.17"
+print cgg
+alter Vg dc = 1.18
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.18"
+print cgg
+alter Vg dc = 1.19
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.19"
+print cgg
+alter Vg dc = 1.20
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.20"
+print cgg
+alter Vg dc = 1.21
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.21"
+print cgg
+alter Vg dc = 1.22
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.22"
+print cgg
+alter Vg dc = 1.23
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.23"
+print cgg
+alter Vg dc = 1.24
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.24"
+print cgg
+alter Vg dc = 1.25
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.25"
+print cgg
+alter Vg dc = 1.26
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.26"
+print cgg
+alter Vg dc = 1.27
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.27"
+print cgg
+alter Vg dc = 1.28
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.28"
+print cgg
+alter Vg dc = 1.29
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.29"
+print cgg
+alter Vg dc = 1.30
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.30"
+print cgg
+alter Vg dc = 1.31
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.31"
+print cgg
+alter Vg dc = 1.32
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.32"
+print cgg
+alter Vg dc = 1.33
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.33"
+print cgg
+alter Vg dc = 1.34
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.34"
+print cgg
+alter Vg dc = 1.35
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.35"
+print cgg
+alter Vg dc = 1.36
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.36"
+print cgg
+alter Vg dc = 1.37
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.37"
+print cgg
+alter Vg dc = 1.38
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.38"
+print cgg
+alter Vg dc = 1.39
+op
+ac lin 1 1e+06 1e+06
+let cgg = -imag(i(Vg))/(2*pi*1e+06)
+echo "PT 1.39"
+print cgg
+.endc
+.end

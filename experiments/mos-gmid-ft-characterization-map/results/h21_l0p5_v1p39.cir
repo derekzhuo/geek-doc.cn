@@ -1,0 +1,19 @@
+* gm/Id and fT characterization: small-signal AC current-gain sweep at one bias point.
+* Gate driven with 1 V AC, drain AC-shorted; h21 = |i(Vd)/i(Vg)| across frequency.
+* run_experiments.py fills 0.5, 1, 1.39 and h21_l0p5_v1p39 for selected bias points.
+* Model source: skywater-pdk 7198cf647113f56041e02abf3eb623692820c5e1 (fixed in geek-eda:analog lock).
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-6 abstol=1e-14 vntol=1e-7
+.temp 27
+Vd d 0 dc 1 ac 0
+Vg g 0 dc 1.39 ac 1
+X1 d g 0 0 sky130_fd_pr__nfet_01v8 L=0.5 W=10
+.control
+set filetype=ascii
+op
+ac dec 20 1e6 1e11
+let h21 = mag(i(Vd)/i(Vg))
+wrdata results/h21_l0p5_v1p39.dat h21
+quit
+.endc
+.end
