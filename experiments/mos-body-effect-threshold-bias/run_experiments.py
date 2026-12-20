@@ -151,7 +151,7 @@ def fit_body_law(points: list[tuple[float, float]]) -> dict:
 
 
 def chord_slope(points: list[tuple[float, float]]) -> float:
-    """斜率 of the straight line joining the first and last interval endpoints."""
+    """Slope of the straight line joining the first and last interval endpoints."""
     return (points[-1][1] - points[0][1]) / (points[-1][0] - points[0][0])
 
 
