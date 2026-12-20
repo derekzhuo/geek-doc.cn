@@ -1,0 +1,19 @@
+$ python3 run_experiments.py
+BZX55C5V1 zener shunt regulator: analytic window + ngspice-47 DC sweep
+model: BV=5.08V IBV=5mA N=6 RS=4 -> Vz(5mA)=5.1000V, Zzt(4-6mA delta)=35.5ohm
+analytic window (Vz=5.1V): Rs = 82.6 ~ 228.0 ohm
+conservative window (Vz=5.4V): Rs = 84.2 ~ 216.0 ohm; E12 inside: [91, 100, 120, 150, 180]
+picked Rs = 150 ohm, +/-5% -> 142.5 ~ 157.5 ohm; 54 simulated points
+spice window [ low Vz unit]: Rs = 86 ~ 240 ohm
+spice window [ nom Vz unit]: Rs = 87 ~ 228 ohm
+spice window [high Vz unit]: Rs = 87 ~ 216 ohm
+worst_reg 10.8V 20mA: Vz=5.331V Ir=36.5mA Iz=16.5mA Pz= 87.8mW Pr=199.4mW
+worst_pwr 13.2V  0mA: Vz=5.640V Ir=50.4mA Iz=50.4mA Pz=284.3mW Pr=381.0mW
+nom_load  12.0V 20mA: Vz=5.418V Ir=43.9mA Iz=23.9mA Pz=129.4mW Pr=288.8mW
+nom_open  12.0V  0mA: Vz=5.584V Ir=42.8mA Iz=42.8mA Pz=238.8mW Pr=274.4mW
+tolerance corners: 54/54 regulated (3 Vz units x Rs 142.5/150.0/157.5 x 4 corners)
+worst Iz=13.1mA (high unit, Rs=157.5); worst Pz=302.7mW (high unit, Rs=142.5)
+worst Pr=445.8mW (low unit, Rs=142.5); Vz range 5.033 ~ 5.944V
+load regulation @12V: 166 mV (open -> 20mA); line regulation @20mA: 160 mV (10.8 -> 13.2V)
+dIz*(Zzt||Rs) upper bound = 568 mV; simulated load delta at 12V = 166 mV
+Wrote results/metrics.json and CSV summaries (54 work points, 1446 Rs sweep rows)

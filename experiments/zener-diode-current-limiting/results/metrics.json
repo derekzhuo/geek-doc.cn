@@ -1,0 +1,292 @@
+{
+  "source": "Vishay BZX55 series datasheet, Document 85604 Rev.2.0 (07-Nov-2024)",
+  "model": {
+    "description": "single reverse diode calibrated to Vz(5mA)=5.1V and Zzt(5mA)=35 ohm; BV shifted +/-0.30V for Vz tolerance",
+    "bv_units_V": {
+      "low": 4.78,
+      "nom": 5.08,
+      "high": 5.38
+    },
+    "args": "IBV=5m N=6 RS=4 IS=1e-12",
+    "calibration": {
+      "low": {
+        "vz_1mA": 4.53423,
+        "vz_5mA": 4.8,
+        "vz_100mA": 5.64491,
+        "zzt_5mA_Ohm": 35.46000000000004
+      },
+      "nom": {
+        "vz_1mA": 4.83423,
+        "vz_5mA": 5.1,
+        "vz_100mA": 5.94491,
+        "zzt_5mA_Ohm": 35.46000000000004
+      },
+      "high": {
+        "vz_1mA": 5.13423,
+        "vz_5mA": 5.4,
+        "vz_100mA": 6.24491,
+        "zzt_5mA_Ohm": 35.46000000000004
+      }
+    }
+  },
+  "constraints": {
+    "vinMin_V": 10.8,
+    "vinMax_V": 13.2,
+    "ilMax_mA": 20.0,
+    "vzNom_V": 5.1,
+    "vzMin_V": 4.8,
+    "vzMax_V": 5.4,
+    "izt_mA": 5.0,
+    "pzMax_mW": 500.0,
+    "zzt_Ohm": 35.0
+  },
+  "analyticWindow": {
+    "nominal_Vz_5.1": {
+      "lower_Ohm": 82.6,
+      "upper_Ohm": 228.0
+    },
+    "low_Vz_4.8": {
+      "lower_Ohm": 80.6,
+      "upper_Ohm": 240.0
+    },
+    "high_Vz_5.4": {
+      "lower_Ohm": 84.2,
+      "upper_Ohm": 216.0
+    },
+    "conservative_window_Ohm": "84.2 ~ 216.0",
+    "e12_candidates": [
+      91,
+      100,
+      120,
+      150,
+      180
+    ],
+    "rs_picked_Ohm": 150.0,
+    "rs_picked_tolerance_Ohm": [
+      142.5,
+      150.0,
+      157.5
+    ]
+  },
+  "simulatedWindows": [
+    {
+      "unit": "low",
+      "bv_V": 4.78,
+      "rs_lower_pwr_Ohm": 86.0,
+      "rs_upper_reg_Ohm": 240.0,
+      "window_Ohm": "86 ~ 240"
+    },
+    {
+      "unit": "nom",
+      "bv_V": 5.08,
+      "rs_lower_pwr_Ohm": 87.0,
+      "rs_upper_reg_Ohm": 228.0,
+      "window_Ohm": "87 ~ 228"
+    },
+    {
+      "unit": "high",
+      "bv_V": 5.38,
+      "rs_lower_pwr_Ohm": 87.0,
+      "rs_upper_reg_Ohm": 216.0,
+      "window_Ohm": "87 ~ 216"
+    }
+  ],
+  "workPoints": [
+    {
+      "name": "worst_reg",
+      "vin_V": 10.8,
+      "il_mA": 20.0,
+      "analytic": {
+        "ir_mA": 38.00000000000001,
+        "iz_mA": 18.000000000000007,
+        "pz_mW": 91.80000000000003,
+        "pr_mW": 216.60000000000008,
+        "regulated": true
+      },
+      "spice": {
+        "vz_V": 5.33077,
+        "ir_mA": 36.461533333333335,
+        "iz_mA": 16.461533333333335,
+        "pz_mW": 87.75264804733337,
+        "pr_mW": 199.41651195266672,
+        "regulated": true
+      }
+    },
+    {
+      "name": "worst_pwr",
+      "vin_V": 13.2,
+      "il_mA": 0.0,
+      "analytic": {
+        "ir_mA": 54.0,
+        "iz_mA": 54.0,
+        "pz_mW": 275.4,
+        "pr_mW": 437.4,
+        "regulated": true
+      },
+      "spice": {
+        "vz_V": 5.64017,
+        "ir_mA": 50.39886666666666,
+        "iz_mA": 50.39886666666666,
+        "pz_mW": 284.2581758073333,
+        "pr_mW": 381.00686419266657,
+        "regulated": true
+      }
+    },
+    {
+      "name": "nom_load",
+      "vin_V": 12.0,
+      "il_mA": 20.0,
+      "analytic": {
+        "ir_mA": 46.0,
+        "iz_mA": 26.0,
+        "pz_mW": 132.6,
+        "pr_mW": 317.40000000000003,
+        "regulated": true
+      },
+      "spice": {
+        "vz_V": 5.41816,
+        "ir_mA": 43.87893333333333,
+        "iz_mA": 23.87893333333333,
+        "pz_mW": 129.37988142933332,
+        "pr_mW": 288.8041185706666,
+        "regulated": true
+      }
+    },
+    {
+      "name": "nom_open",
+      "vin_V": 12.0,
+      "il_mA": 0.0,
+      "analytic": {
+        "ir_mA": 46.0,
+        "iz_mA": 46.0,
+        "pz_mW": 234.59999999999997,
+        "pr_mW": 317.40000000000003,
+        "regulated": true
+      },
+      "spice": {
+        "vz_V": 5.58419,
+        "ir_mA": 42.77206666666666,
+        "iz_mA": 42.77206666666666,
+        "pz_mW": 238.84734695933332,
+        "pr_mW": 274.4174530406666,
+        "regulated": true
+      }
+    }
+  ],
+  "toleranceCorners": {
+    "rs_values_Ohm": [
+      142.5,
+      150.0,
+      157.5
+    ],
+    "total_points": 54,
+    "regulated_points": 54,
+    "worst_iz": {
+      "unit": "high",
+      "rs_Ohm": 157.5,
+      "il_mA": 20.0,
+      "vin_V": 10.8,
+      "vz_V": 5.58232,
+      "iz_mA": 13.128126984126988,
+      "pz_mW": 73.28540582603176,
+      "pr_mW": 172.85196560253974
+    },
+    "worst_pz": {
+      "unit": "high",
+      "rs_Ohm": 142.5,
+      "il_mA": 0.0,
+      "vin_V": 13.2,
+      "vz_V": 5.94385,
+      "iz_mA": 50.92035087719297,
+      "pz_mW": 302.6629275614034,
+      "pr_mW": 369.48570401754375
+    },
+    "worst_pr": {
+      "unit": "low",
+      "rs_Ohm": 142.5,
+      "il_mA": 20.0,
+      "vin_V": 13.2,
+      "vz_V": 5.22979,
+      "iz_mA": 35.93129824561403,
+      "pz_mW": 187.91314425192982,
+      "pr_mW": 445.78419259017534
+    },
+    "vz_max": {
+      "unit": "high",
+      "rs_Ohm": 142.5,
+      "il_mA": 0.0,
+      "vin_V": 13.2,
+      "vz_V": 5.94385,
+      "iz_mA": 50.92035087719297,
+      "pz_mW": 302.6629275614034,
+      "pr_mW": 369.48570401754375
+    },
+    "vz_min": {
+      "unit": "low",
+      "rs_Ohm": 157.5,
+      "il_mA": 20.0,
+      "vin_V": 10.8,
+      "vz_V": 5.03285,
+      "iz_mA": 16.616825396825405,
+      "pz_mW": 83.62998969841273,
+      "pr_mW": 211.17472458730165
+    }
+  },
+  "regulation": {
+    "curves": {
+      "load@10.8V": {
+        "vz_open_V": 5.52347,
+        "vz_20mA_V": 5.33077,
+        "delta_mV": 192.69999999999942,
+        "iz_open_mA": 35.1768,
+        "iz_20mA_mA": 16.4615
+      },
+      "load@12.0V": {
+        "vz_open_V": 5.58419,
+        "vz_20mA_V": 5.41816,
+        "delta_mV": 166.03000000000011,
+        "iz_open_mA": 42.772,
+        "iz_20mA_mA": 23.8789
+      },
+      "load@13.2V": {
+        "vz_open_V": 5.64017,
+        "vz_20mA_V": 5.4907,
+        "delta_mV": 149.47,
+        "iz_open_mA": 50.398900000000005,
+        "iz_20mA_mA": 31.395300000000002
+      },
+      "line@0mA": {
+        "vz_10.8V_V": 5.52347,
+        "vz_13.2V_V": 5.64017,
+        "delta_mV": 116.7000000000007,
+        "iz_10.8V_mA": 35.1768,
+        "iz_13.2V_mA": 50.398900000000005
+      },
+      "line@20mA": {
+        "vz_10.8V_V": 5.33077,
+        "vz_13.2V_V": 5.4907,
+        "delta_mV": 159.93000000000012,
+        "iz_10.8V_mA": 16.4615,
+        "iz_13.2V_mA": 31.395300000000002
+      }
+    },
+    "theoretical": {
+      "deltaIz_mA": 20.0,
+      "zzt_Ohm": 35.0,
+      "deltaVz_upper_mV": 700.0000000000001,
+      "deltaVz_with_rs_mV": 567.5675675675675
+    }
+  },
+  "comparison_1N4733A": {
+    "izt_mA": 49.0,
+    "ptot_W": 1.0,
+    "lower_Ohm": 41.309999999999995,
+    "upper_Ohm": 82.60869565217392
+  },
+  "counts": {
+    "iv_points": 300,
+    "workpoint_rows": 54,
+    "rs_sweep_rows": 1446,
+    "regulation_points": 221
+  }
+}
