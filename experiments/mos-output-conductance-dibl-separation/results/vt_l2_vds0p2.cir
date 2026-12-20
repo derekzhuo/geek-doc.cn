@@ -1,0 +1,17 @@
+* Threshold sweep vs drain bias: sky130_fd_pr__nfet_01v8, TT corner, 27 C.
+* Fixed width W=10 um; channel length L and drain voltage Vds set per file.
+* run_experiments.py fills 2, 0.2 and vt_l2_vds0p2 to generate results/vt_<tag>.cir.
+* Model source: skywater-pdk 7198cf647113f56041e02abf3eb623692820c5e1 (fixed in geek-eda:analog lock).
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-6 abstol=1e-14 vntol=1e-7
+.temp 27
+Vd d 0 0.2
+Vg g 0 0
+X1 d g 0 0 sky130_fd_pr__nfet_01v8 L=2 W=10
+.control
+set filetype=ascii
+dc Vg 0 1.4 0.001
+wrdata results/vt_l2_vds0p2.dat i(Vd)
+quit
+.endc
+.end
