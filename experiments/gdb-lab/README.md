@@ -17,6 +17,7 @@
 - [GDB info locals 与 info args：当前帧变量可见性](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-013-info-locals-args.html)（文章上线后生效）。
 - [GDB frame、up、down 与 frame apply：调用栈切换的作用域](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-014-frame-up-down.html)（文章上线后生效）。
 - [GDB quit、detach 与 kill：退出后进程是否继续](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-015-quit-detach.html)（文章上线后生效）。
+- [GDB attach 附加运行中进程：权限、暂停、detach 与生产风险](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-016-attach-running-process.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -345,6 +346,30 @@ docker run --rm --platform linux/amd64 \
 构建固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`。脚本覆盖没有活动 inferior 时的 `detach`、`kill` 和 `quit`，`quit 7` 的退出码，`detach` 后进程继续并走完正常返回路径，`kill` 后在同一 GDB 会话重新 `run` 并 `continue`，以及活动 inferior 下默认确认、`set confirm off` 和 `quit 7` 的处理。除 `-batch` 外，脚本还用 `script` 分配真实伪终端，分别记录交互模式下 `quit` 回答 `n` 后继续执行 `detach`，以及回答 `y` 后结束会话。
 
 完整实测见 `results/2026-12-20-quit-detach.log`。结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 本地原生单进程和上述构建选项，不直接外推到多线程、远程 target、core、其他 GDB 版本或容器外进程。
+
+## attach 附加运行中进程实验
+
+`attach_target.c` 是独立的单线程心跳样本：打印 `START`、`READY` 后按固定间隔输出带单调时钟毫秒数的 `TICK` 行，最后输出 `DONE` 与信号计数；注册 `SIGUSR1` handler，在 `nanosleep` 被信号打断后打印 `SIGNAL=SIGUSR1`。每个场景通过 `--pid-file` 写出自己的 PID，脚本核对 argv0 与首次观察时记录的 `/proc` 启动时间后才发信号或清理，不按进程名清理。
+
+在本目录执行：
+
+```bash
+make attach-target
+```
+
+也可以直接运行 `bash scripts/run-gdb-attach.sh`。附加非子进程需要容器允许 ptrace，使用本地预构的 `geek-eda:xv6` 镜像时，可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb-attach.sh
+```
+
+构建固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，脚本关闭 debuginfod。场景覆盖：`-p PID` 附加后的 `info inferiors`、调用栈与全局变量；附加期间 `/proc` 状态为 `t`、目标心跳暂停并在 `detach` 后出现明显的时间缺口；先加载可执行文件再用 `attach PID` 子命令；附加后 `quit`、`quit 7` 默认自动确认并 **detach** 而不是 kill，以及 `kill` 终止目标；不存在 PID 时 `ptrace: No such process.` 但 batch 退出码仍为 0；目标与 GDB 不同 uid、以及去掉 `CAP_SYS_PTRACE` 后在 `ptrace_scope=1` 下的拒绝与目标不受影响；同一进程已有 tracer 时第二个 GDB 附加失败；暂停期间发送 `SIGUSR1` 直到 `detach` 恢复后才进入 handler；非 batch 模式下的 `Attaching to process`/`Detaching from program` 文本。112 项断言全部通过时输出 `ALL_GDB_ATTACH_ASSERTIONS_PASSED`。
+
+完整实测见 `results/2026-12-21-attach-running-process.log`。结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 单线程本地进程、`geek-eda:xv6` 容器与 `ptrace_scope=1`，不直接外推到容器外宿主机、多线程、远程 target 或其他 GDB 版本。
 
 ## gdbinit 与 auto-load 实验
 
