@@ -1,0 +1,457 @@
+===== 0. 环境与版本（2026-12-20 20:10:45 +0800）=====
+QEMU emulator version 11.1.2
+Host: Darwin <host-redacted> kernel=25.5.0 arch=x86_64
+
+===== 检查点 1：漏 -device 网卡（后端在、前端缺，客户机无 eth0）=====
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp1 -netdev user,id=net0
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "net0: index=0,type=user,net=10.0.2.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    3.144760] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    3.905755] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+lo        Link encap:Local Loopback
+=== SCENARIO: cp1 ===
+--- 尝试在不存在的 eth0 上发起 DHCP ---
+udhcpc: ioctl 0x8933 failed: No such device
+RESULT cp1: 无网卡接口，DHCP 无从发起
+=== MARKER cp1 DONE ===
+
+===== 检查点 2：DNS 配置（DHCP 下发 10.0.2.3 阳性，写错 10.0.2.99 阴性，再恢复）=====
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp2 -netdev user,id=net0 -device virtio-net-device,netdev=net0
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n  UDP[7 sec]         25       10.0.2.15 56316        10.0.2.3    53     0     0\r\n  UDP[1 sec]         24       10.0.2.15 58062        10.0.2.3    53     0     0\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    2.486501] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    3.055824] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+lo        Link encap:Local Loopback
+=== SCENARIO: cp2 ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- ifconfig eth0 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:fe12:3456/64 Scope:Link
+--- 路由表 route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- /etc/resolv.conf ---
+nameserver 10.0.2.3
+--- 阳性：经 SLIRP DNS 代理 10.0.2.3 解析 example.com（只留 Server/Name 行）---
+Server:		10.0.2.3
+Name:	example.com
+Name:	example.com
+Name:	example.com
+Name:	example.com
+--- 破坏 resolv.conf，写入不存在的 10.0.2.99 ---
+nameserver 10.0.2.99
+--- 阴性：错误 DNS 下解析域名（预期失败/超时）---
+;; connection timed out; no servers could be reached
+
+--- 同刻 IP 连通性仍在：ping 网关 10.0.2.2 ---
+PING 10.0.2.2 (10.0.2.2): 56 data bytes
+64 bytes from 10.0.2.2: seq=0 ttl=255 time=5.651 ms
+64 bytes from 10.0.2.2: seq=1 ttl=255 time=2.337 ms
+
+--- 10.0.2.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 2.337/3.994/5.651 ms
+--- 恢复 DHCP 下发的 nameserver ---
+Server:		10.0.2.3
+Name:	example.com
+Name:	example.com
+Name:	example.com
+Name:	example.com
+RESULT cp2: DNS 坏时域名解析失败但 IP 连通，恢复 nameserver 即愈合
+=== MARKER cp2 DONE ===
+
+===== 检查点 3：客户机默认路由（删除后 Network unreachable，补回网关即恢复）=====
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp3 -netdev user,id=net0 -device virtio-net-device,netdev=net0
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    2.497072] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    3.570641] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+lo        Link encap:Local Loopback
+=== SCENARIO: cp3 ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- ifconfig eth0 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:fe12:3456/64 Scope:Link
+--- 路由表 route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- /etc/resolv.conf ---
+nameserver 10.0.2.3
+--- 删除默认路由 ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- 阴性：无默认路由访问跨网段地址 10.88.0.7（预期 Network unreachable）---
+PING 10.88.0.7 (10.88.0.7): 56 data bytes
+ping: sendto: Network unreachable
+wget: can't connect to remote host (10.88.0.7): Network unreachable
+wget 失败（预期）
+--- 恢复默认路由：route add default gw 10.0.2.2 ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- 阳性：恢复后 ping 网关 10.0.2.2 重新可达 ---
+PING 10.0.2.2 (10.0.2.2): 56 data bytes
+64 bytes from 10.0.2.2: seq=0 ttl=255 time=28.549 ms
+64 bytes from 10.0.2.2: seq=1 ttl=255 time=2.422 ms
+
+--- 10.0.2.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 2.422/15.485/28.549 ms
+RESULT cp3: 默认路由是出网段的唯一出口，删了立刻 Network unreachable
+=== MARKER cp3 DONE ===
+
+===== 检查点 4：主机侧可达性（10.0.2.2 监听开关对照 + restrict=on 等价隔离）=====
+--- 4a 主机监听开启：python3 http.server 127.0.0.1:18080 ---
+COMMAND TYPE NAME
+Python IPv4 127.0.0.1:18080
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp4 -netdev user,id=net0 -device virtio-net-device,netdev=net0
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n  TCP[TIME_WAIT]     24       10.0.2.15 34336        10.0.2.2 18080     0     0\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    3.037098] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    3.757723] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+lo        Link encap:Local Loopback
+=== SCENARIO: cp4 ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- ifconfig eth0 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:fe12:3456/64 Scope:Link
+--- 路由表 route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- /etc/resolv.conf ---
+nameserver 10.0.2.3
+--- 访问宿主服务 10.0.2.2:18080（宿主监听开启时预期成功）---
+slirp-checkpoint4 host listener ok
+RESULT cp4: 10.0.2.2 是客户机视角的宿主，连通与否取决于宿主侧放行
+=== MARKER cp4 DONE ===
+
+--- 4b 关闭主机监听：同一客户机访问应被拒绝 ---
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp4 -netdev user,id=net0 -device virtio-net-device,netdev=net0
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    2.880203] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    3.548644] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+lo        Link encap:Local Loopback
+=== SCENARIO: cp4 ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- ifconfig eth0 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:fe12:3456/64 Scope:Link
+--- 路由表 route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- /etc/resolv.conf ---
+nameserver 10.0.2.3
+--- 访问宿主服务 10.0.2.2:18080（宿主监听开启时预期成功）---
+wget: can't connect to remote host (10.0.2.2): Connection refused
+RESULT cp4: 10.0.2.2 是客户机视角的宿主，连通与否取决于宿主侧放行
+=== MARKER cp4 DONE ===
+
+--- 4c 等价隔离实验：restrict=on 不再下发默认路由/DNS，切断到宿主与外网的路径（无需 root）---
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp4restrict -netdev user,id=net0,restrict=on -device virtio-net-device,netdev=net0
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=on\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    2.897408] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    3.519148] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+lo        Link encap:Local Loopback
+=== SCENARIO: cp4restrict ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- ifconfig eth0 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:fe12:3456/64 Scope:Link
+--- 路由表 route -n ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- /etc/resolv.conf ---
+cat: can't open '/etc/resolv.conf': No such file or directory
+--- restrict=on 下路由表复核：不应再出现 0.0.0.0/0 ---
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+--- restrict=on 下尝试访问宿主 10.0.2.2:18080（预期不可达）---
+wget: can't connect to remote host (10.0.2.2): Connection refused
+--- restrict=on 下尝试跨网段 TCP 10.88.0.7:80（预期 Network unreachable）---
+wget: can't connect to remote host (10.88.0.7): Network unreachable
+wget 失败（预期）
+RESULT cp4restrict: restrict=on 下仍可拿到 10.0.2.15，但不再下发默认路由与 resolv.conf；宿主与外部均不可达
+=== MARKER cp4restrict DONE ===
+
+===== 检查点 5：网段冲突（两块网卡同 10.0.2.0/24 -> 第二块改 10.88.0.0/24）=====
+--- 5a 故障构造：两个 user 后端都用默认网段 ---
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp5conflict -netdev user,id=net0 -device virtio-net-device,netdev=net0 -netdev user,id=net1 -device virtio-net-device,netdev=net1,mac=52:54:00:10:88:01
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=off\r\nvirtio-net-device.1: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:10:88:01\r\n \\ net1: index=0,type=user,net=10.0.2.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\nHub -1 (net1):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    4.015135] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    4.859772] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+eth1      Link encap:Ethernet  HWaddr 52:54:00:10:88:01
+lo        Link encap:Local Loopback
+=== SCENARIO: cp5conflict ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- udhcpc 请求租约：eth1 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- 双网卡同网段状态 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+eth1      Link encap:Ethernet  HWaddr 52:54:00:10:88:01
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth1
+--- 同网段下分别指定出口 ping 宿主网关 10.0.2.2 ---
+ping via eth0
+PING 10.0.2.2 (10.0.2.2): 56 data bytes
+64 bytes from 10.0.2.2: seq=0 ttl=255 time=25.617 ms
+64 bytes from 10.0.2.2: seq=1 ttl=255 time=2.326 ms
+
+--- 10.0.2.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 2.326/13.971/25.617 ms
+ping via eth1
+PING 10.0.2.2 (10.0.2.2): 56 data bytes
+64 bytes from 10.0.2.2: seq=0 ttl=255 time=2.084 ms
+64 bytes from 10.0.2.2: seq=1 ttl=255 time=0.972 ms
+
+--- 10.0.2.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 0.972/1.528/2.084 ms
+--- 默认路由决策（busybox ip 不支持 route get 时如实记录）---
+10.0.2.2 dev eth0  src 10.0.2.15
+RESULT cp5conflict: 两网卡同 IP 10.0.2.15、重复 /24 路由；指定出口能通但默认路由只剩 eth0，歧义未被修复
+=== MARKER cp5conflict DONE ===
+
+--- 5b 修复：第二个后端用 net=10.88.0.0/24 错开网段 ---
++ qemu-system-riscv64 -kernel Image -initrd initramfs.cpio.gz case=cp5split -netdev user,id=net0 -device virtio-net-device,netdev=net0 -netdev user,id=net1,net=10.88.0.0/24 -device virtio-net-device,netdev=net1,mac=52:54:00:10:88:01
+--- QMP 取证：info network / info usernet ---
+{"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+{"return": {}}
+{"return": "virtio-net-device.0: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:12:34:56\r\n \\ net0: index=0,type=user,net=10.0.2.0,restrict=off\r\nvirtio-net-device.1: index=0,type=nic,model=virtio-net-device,macaddr=52:54:00:10:88:01\r\n \\ net1: index=0,type=user,net=10.88.0.0,restrict=off\r\n"}
+{"return": "Hub -1 (net0):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\nHub -1 (net1):\r\n  Protocol[State]    FD  Source Address  Port   Dest. Address  Port RecvQ SendQ\r\n"}
+--- 客户机串口证据（自 init 起）---
+[    3.623118] Run /init as init process
+=== GUEST BOOT: Linux (none) 6.12.115-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 riscv64 Linux
+  insmod virtio_ring: ok
+  insmod virtio: ok
+  insmod virtio_mmio: ok
+  insmod virtio_pci_legacy_dev: ok
+  insmod virtio_pci_modern_dev: ok
+  insmod virtio_pci: ok
+  insmod failover: ok
+  insmod net_failover: ok
+  insmod virtio_net: ok
+[    4.410264] NET: Registered PF_PACKET protocol family
+  insmod af_packet: ok
+--- 客户机可见网卡（ifconfig -a 摘要）---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+eth1      Link encap:Ethernet  HWaddr 52:54:00:10:88:01
+lo        Link encap:Local Loopback
+=== SCENARIO: cp5split ===
+--- udhcpc 请求租约：eth0 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.0.2.15, server 10.0.2.2
+udhcpc: lease of 10.0.2.15 obtained from 10.0.2.2, lease time 86400
+--- udhcpc 请求租约：eth1 ---
+udhcpc: started, v1.37.0
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.88.0.15, server 10.88.0.2
+udhcpc: lease of 10.88.0.15 obtained from 10.88.0.2, lease time 86400
+--- 双网卡分网段状态 ---
+eth0      Link encap:Ethernet  HWaddr 52:54:00:12:34:56
+          inet addr:10.0.2.15  Bcast:10.0.2.255  Mask:255.255.255.0
+eth1      Link encap:Ethernet  HWaddr 52:54:00:10:88:01
+          inet addr:10.88.0.15  Bcast:10.88.0.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.88.0.2       0.0.0.0         UG    0      0        0 eth1
+0.0.0.0         10.0.2.2        0.0.0.0         UG    0      0        0 eth0
+10.0.2.0        0.0.0.0         255.255.255.0   U     0      0        0 eth0
+10.88.0.0       0.0.0.0         255.255.255.0   U     0      0        0 eth1
+--- 分网段后按目的网关分别验证出口 ---
+ip route get 10.0.2.2
+10.0.2.2 dev eth0  src 10.0.2.15
+ip route get 10.88.0.2
+10.88.0.2 dev eth1  src 10.88.0.15
+--- 指定出口 ping 各自网关 ---
+PING 10.0.2.2 (10.0.2.2): 56 data bytes
+64 bytes from 10.0.2.2: seq=0 ttl=255 time=21.223 ms
+64 bytes from 10.0.2.2: seq=1 ttl=255 time=2.240 ms
+
+--- 10.0.2.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 2.240/11.731/21.223 ms
+PING 10.88.0.2 (10.88.0.2): 56 data bytes
+64 bytes from 10.88.0.2: seq=0 ttl=255 time=2.956 ms
+64 bytes from 10.88.0.2: seq=1 ttl=255 time=0.603 ms
+
+--- 10.88.0.2 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = 0.603/1.779/2.956 ms
+RESULT cp5split: split 后默认路由按目的网关分流，10.0.2.2 走 eth0、10.88.0.2 走 eth1，歧义消失
+=== MARKER cp5split DONE ===
+
+===== 全部检查点完成且证据自检通过；串口与 QMP 原始证据在 output/（已 gitignore）=====

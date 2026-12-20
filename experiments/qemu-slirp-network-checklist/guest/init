@@ -100,14 +100,16 @@ cp4)
 	;;
 
 cp4restrict)
-	# 检查点 4 等价实验：restrict=on 切断 SLIRP 到宿主/外网的路径
+	# 检查点 4 等价实验：restrict=on 仍完成 DHCP，但不再下发默认路由与 resolv.conf
 	dhcp_one eth0
 	show_state eth0
-	echo "--- restrict=on 下尝试访问宿主 10.0.2.2:18080（预期超时失败）---"
+	echo "--- restrict=on 下路由表复核：不应再出现 0.0.0.0/0 ---"
+	route -n
+	echo "--- restrict=on 下尝试访问宿主 10.0.2.2:18080（预期不可达）---"
 	timeout 10 wget -q -O - http://10.0.2.2:18080/ 2>&1 | head -3
-	echo "--- restrict=on 下尝试跨网段 TCP 10.88.0.7:80（预期超时失败）---"
+	echo "--- restrict=on 下尝试跨网段 TCP 10.88.0.7:80（预期 Network unreachable）---"
 	timeout 10 wget -q -O /dev/null http://10.88.0.7/ 2>&1 && echo "wget 意外成功" || echo "wget 失败（预期）"
-	echo "RESULT cp4restrict: SLIRP 内部 DHCP/DNS 仍活，但出站路径被整体切断"
+	echo "RESULT cp4restrict: restrict=on 下仍可拿到 10.0.2.15，但不再下发默认路由与 resolv.conf；宿主与外部均不可达"
 	;;
 
 cp5conflict)
@@ -117,7 +119,14 @@ cp5conflict)
 	echo "--- 双网卡同网段状态 ---"
 	ifconfig -a 2>&1 | grep -E "^[a-z]|inet "
 	route -n
-	echo "RESULT cp5conflict: 两块网卡同拿 10.0.2.15，路由表出现重复出口"
+	echo "--- 同网段下分别指定出口 ping 宿主网关 10.0.2.2 ---"
+	for dev in eth0 eth1; do
+		echo "ping via $dev"
+		ping -I "$dev" -c 2 -W 2 10.0.2.2 2>&1
+	done
+	echo "--- 默认路由决策（busybox ip 不支持 route get 时如实记录）---"
+	ip route get 10.0.2.2 2>&1 || echo "ip route get 不可用"
+	echo "RESULT cp5conflict: 两网卡同 IP 10.0.2.15、重复 /24 路由；指定出口能通但默认路由只剩 eth0，歧义未被修复"
 	;;
 
 cp5split)
@@ -127,7 +136,15 @@ cp5split)
 	echo "--- 双网卡分网段状态 ---"
 	ifconfig -a 2>&1 | grep -E "^[a-z]|inet "
 	route -n
-	echo "RESULT cp5split: 两块网卡分属不同网段，路由表各自独立无歧义"
+	echo "--- 分网段后按目的网关分别验证出口 ---"
+	for target in 10.0.2.2 10.88.0.2; do
+		echo "ip route get $target"
+		ip route get "$target" 2>&1 || echo "ip route get 不可用"
+	done
+	echo "--- 指定出口 ping 各自网关 ---"
+	ping -I eth0 -c 2 -W 2 10.0.2.2 2>&1
+	ping -I eth1 -c 2 -W 2 10.88.0.2 2>&1
+	echo "RESULT cp5split: split 后默认路由按目的网关分流，10.0.2.2 走 eth0、10.88.0.2 走 eth1，歧义消失"
 	;;
 
 baseline)

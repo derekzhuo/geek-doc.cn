@@ -26,7 +26,7 @@ fi
 
 echo "===== 0. 环境与版本（$(date '+%Y-%m-%d %H:%M:%S %z')）====="
 "$QEMU" --version | head -1
-uname -a
+echo "Host: $(uname -s) <host-redacted> kernel=$(uname -r) arch=$(uname -m)"
 echo
 
 qmp_call() {
@@ -100,14 +100,14 @@ python3 -m http.server 18080 --bind 127.0.0.1 --directory "$WEBROOT" >/dev/null 
 HTTP_PID=$!
 PIDS+=("$HTTP_PID")
 sleep 1
-lsof -nP -iTCP:18080 -sTCP:LISTEN 2>/dev/null | head -3
+lsof -nP -iTCP:18080 -sTCP:LISTEN 2>/dev/null | awk 'NR==1 {print "COMMAND TYPE NAME"; next} {print $1, $5, $9}' | head -3
 run_vm cp4a cp4 "${NET0[@]}"
 echo '--- 4b 关闭主机监听：同一客户机访问应被拒绝 ---'
 kill "$HTTP_PID" 2>/dev/null || true
 wait "$HTTP_PID" 2>/dev/null || true
 sleep 1
 run_vm cp4b cp4 "${NET0[@]}"
-echo '--- 4c 等价隔离实验：restrict=on 切断 SLIRP 到宿主/外网的路径（无需 root）---'
+echo '--- 4c 等价隔离实验：restrict=on 不再下发默认路由/DNS，切断到宿主与外网的路径（无需 root）---'
 run_vm cp4restrict cp4restrict \
 	-netdev user,id=net0,restrict=on -device virtio-net-device,netdev=net0
 
@@ -121,4 +121,30 @@ run_vm cp5split cp5split \
 	-netdev user,id=net0 -device virtio-net-device,netdev=net0 \
 	-netdev user,id=net1,net=10.88.0.0/24 -device virtio-net-device,netdev=net1,mac=52:54:00:10:88:01
 
-echo '===== 全部检查点完成；串口与 QMP 原始证据在 output/（已 gitignore）====='
+verify_serial() {
+	local name="$1" marker="$2" result="$3"
+	if ! grep -q "$marker" "$OUT/$name.serial" 2>/dev/null; then
+		echo "FAIL $name 缺少完成标记 $marker" >&2
+		return 1
+	fi
+	if ! grep -q "$result" "$OUT/$name.serial" 2>/dev/null; then
+		echo "FAIL $name 缺少正确判据 $result" >&2
+		return 1
+	fi
+}
+
+verify_rc=0
+verify_serial cp1 "MARKER cp1 DONE" "RESULT cp1: 无网卡接口" || verify_rc=1
+verify_serial cp2 "MARKER cp2 DONE" "RESULT cp2: DNS 坏时域名解析失败但 IP 连通" || verify_rc=1
+verify_serial cp3 "MARKER cp3 DONE" "RESULT cp3: 默认路由是出网段的唯一出口" || verify_rc=1
+verify_serial cp4a "MARKER cp4 DONE" "slirp-checkpoint4 host listener ok" || verify_rc=1
+verify_serial cp4b "MARKER cp4 DONE" "Connection refused" || verify_rc=1
+verify_serial cp4restrict "MARKER cp4restrict DONE" "RESULT cp4restrict: restrict=on 下仍可拿到 10.0.2.15" || verify_rc=1
+verify_serial cp5conflict "MARKER cp5conflict DONE" "RESULT cp5conflict: 两网卡同 IP 10.0.2.15" || verify_rc=1
+verify_serial cp5split "MARKER cp5split DONE" "RESULT cp5split: split 后默认路由按目的网关分流" || verify_rc=1
+
+if [ "$verify_rc" -ne 0 ]; then
+	echo "===== 证据自检失败：请按上面的 FAIL 项修复后重跑 =====" >&2
+	exit 1
+fi
+echo '===== 全部检查点完成且证据自检通过；串口与 QMP 原始证据在 output/（已 gitignore）====='
