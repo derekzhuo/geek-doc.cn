@@ -150,13 +150,9 @@ def fit_body_law(points: list[tuple[float, float]]) -> dict:
     }
 
 
-def linear_slope(points: list[tuple[float, float]]) -> float:
-    n = len(points)
-    sx = sum(p[0] for p in points)
-    sy = sum(p[1] for p in points)
-    sxx = sum(p[0] ** 2 for p in points)
-    sxy = sum(p[0] * p[1] for p in points)
-    return (n * sxy - sx * sy) / (n * sxx - sx * sx)
+def chord_slope(points: list[tuple[float, float]]) -> float:
+    """斜率 of the straight line joining the first and last interval endpoints."""
+    return (points[-1][1] - points[0][1]) / (points[-1][0] - points[0][0])
 
 
 def main() -> None:
@@ -204,10 +200,10 @@ def main() -> None:
     )
 
     slopes = {
-        "0_to_0.2_v": linear_slope([p for p in points if p[0] <= 0.2]),
-        "0_to_0.4_v": linear_slope([p for p in points if p[0] <= 0.4]),
-        "0_to_1.0_v": linear_slope(points),
-        "0.6_to_1.0_v": linear_slope([p for p in points if p[0] >= 0.6]),
+        "0_to_0.2_v": chord_slope([p for p in points if p[0] <= 0.2]),
+        "0_to_0.4_v": chord_slope([p for p in points if p[0] <= 0.4]),
+        "0_to_1.0_v": chord_slope(points),
+        "0.6_to_1.0_v": chord_slope([p for p in points if p[0] >= 0.6]),
     }
     for key, val in slopes.items():
         print(f"linear chord slope {key}: {val * 1000:.1f} mV/V")
