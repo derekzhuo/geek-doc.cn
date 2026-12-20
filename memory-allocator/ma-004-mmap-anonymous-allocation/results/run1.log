@@ -1,0 +1,162 @@
+$ bash scripts/run.sh
+date_utc=2026-12-20T18:33:10Z
+kernel=Linux 6.5.11-linuxkit x86_64 GNU/Linux
+os=Ubuntu 24.04.5 LTS
+gcc_version=13.3.0
+glibc_version=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+page_size_bytes=4096
+gcc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE  -o mmap_probe src/mmap_probe.c 
+
+== 1: cold start (no warmup) big request
+BASELINE scenario=cold stage=before_alloc vmsize_kb=3084 heap_kb=0
+CHECK name=cold_alloc_nonnull result=PASS
+ALLOC scenario=cold stage=alloc req=204800 ptr=0x7f0cbd5d8010 usable=208880 region=anon vma_start=0x7f0cbd5d8000 vma_end=0x7f0cbd60e000 vma_kb=216 offset=0x10 heap_kb=132 vmsize_kb=3420
+CHECK name=cold_is_anon result=PASS
+CHECK name=cold_anon_offset_16 result=PASS
+AFTER_FREE scenario=cold stage=freed req=204800 ptr=0x7f0cbd5d8010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=cold_unmapped_on_free result=PASS
+SUMMARY checks=4 failures=0
+
+== 2: one-shot scan, each size in a fresh process after 16 B warmup
+-- req=64KiB (65536 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=65536 ptr=0x5636f41002c0 usable=65544 region=heap vma_start=0x5636f4100000 vma_end=0x5636f4121000 vma_kb=132 offset=0x2c0 heap_kb=132 vmsize_kb=3216
+CHECK name=one_region_heap_or_anon result=PASS
+AFTER_FREE scenario=one stage=freed req=65536 ptr=0x5636f41002c0 still_mapped=1 region_after=heap heap_kb=132 vmsize_kb=3216
+CHECK name=one_heap_still_mapped result=PASS
+SUMMARY checks=3 failures=0
+-- req=128KiB (131072 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=131072 ptr=0x55c6451bb2c0 usable=131080 region=heap vma_start=0x55c6451bb000 vma_end=0x55c6451dc000 vma_kb=132 offset=0x2c0 heap_kb=132 vmsize_kb=3216
+CHECK name=one_region_heap_or_anon result=PASS
+AFTER_FREE scenario=one stage=freed req=131072 ptr=0x55c6451bb2c0 still_mapped=1 region_after=heap heap_kb=132 vmsize_kb=3216
+CHECK name=one_heap_still_mapped result=PASS
+SUMMARY checks=3 failures=0
+-- req=131KiB (134144 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=134144 ptr=0x5580e8be12c0 usable=134152 region=heap vma_start=0x5580e8be1000 vma_end=0x5580e8c02000 vma_kb=132 offset=0x2c0 heap_kb=132 vmsize_kb=3216
+CHECK name=one_region_heap_or_anon result=PASS
+AFTER_FREE scenario=one stage=freed req=134144 ptr=0x5580e8be12c0 still_mapped=1 region_after=heap heap_kb=132 vmsize_kb=3216
+CHECK name=one_heap_still_mapped result=PASS
+SUMMARY checks=3 failures=0
+-- req=135144B (135144 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=135144 ptr=0x7f7395304010 usable=135152 region=anon vma_start=0x7f7395304000 vma_end=0x7f7395328000 vma_kb=144 offset=0x10 heap_kb=132 vmsize_kb=3348
+CHECK name=one_region_heap_or_anon result=PASS
+CHECK name=one_anon_offset_16 result=PASS
+CHECK name=one_anon_vmsize_grew result=PASS
+CHECK name=one_anon_heap_unchanged result=PASS
+AFTER_FREE scenario=one stage=freed req=135144 ptr=0x7f7395304010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=one_anon_unmapped_on_free result=PASS
+CHECK name=one_anon_vmsize_returned result=PASS
+SUMMARY checks=7 failures=0
+-- req=135152B (135152 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=135152 ptr=0x7f19ec2d7010 usable=139248 region=anon vma_start=0x7f19ec2d7000 vma_end=0x7f19ec2fc000 vma_kb=148 offset=0x10 heap_kb=132 vmsize_kb=3352
+CHECK name=one_region_heap_or_anon result=PASS
+CHECK name=one_anon_offset_16 result=PASS
+CHECK name=one_anon_vmsize_grew result=PASS
+CHECK name=one_anon_heap_unchanged result=PASS
+AFTER_FREE scenario=one stage=freed req=135152 ptr=0x7f19ec2d7010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=one_anon_unmapped_on_free result=PASS
+CHECK name=one_anon_vmsize_returned result=PASS
+SUMMARY checks=7 failures=0
+-- req=200KiB (204800 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=204800 ptr=0x7f7ec946a010 usable=208880 region=anon vma_start=0x7f7ec946a000 vma_end=0x7f7ec94a0000 vma_kb=216 offset=0x10 heap_kb=132 vmsize_kb=3420
+CHECK name=one_region_heap_or_anon result=PASS
+CHECK name=one_anon_offset_16 result=PASS
+CHECK name=one_anon_vmsize_grew result=PASS
+CHECK name=one_anon_heap_unchanged result=PASS
+AFTER_FREE scenario=one stage=freed req=204800 ptr=0x7f7ec946a010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=one_anon_unmapped_on_free result=PASS
+CHECK name=one_anon_vmsize_returned result=PASS
+SUMMARY checks=7 failures=0
+-- req=256KiB (262144 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=262144 ptr=0x7f369347b010 usable=266224 region=anon vma_start=0x7f369347b000 vma_end=0x7f36934bf000 vma_kb=272 offset=0x10 heap_kb=132 vmsize_kb=3476
+CHECK name=one_region_heap_or_anon result=PASS
+CHECK name=one_anon_offset_16 result=PASS
+CHECK name=one_anon_vmsize_grew result=PASS
+CHECK name=one_anon_heap_unchanged result=PASS
+AFTER_FREE scenario=one stage=freed req=262144 ptr=0x7f369347b010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=one_anon_unmapped_on_free result=PASS
+CHECK name=one_anon_vmsize_returned result=PASS
+SUMMARY checks=7 failures=0
+-- req=1MiB (1048576 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=1048576 ptr=0x7f12cbb6d010 usable=1052656 region=anon vma_start=0x7f12cbb6d000 vma_end=0x7f12cbc71000 vma_kb=1040 offset=0x10 heap_kb=132 vmsize_kb=4244
+CHECK name=one_region_heap_or_anon result=PASS
+CHECK name=one_anon_offset_16 result=PASS
+CHECK name=one_anon_vmsize_grew result=PASS
+CHECK name=one_anon_heap_unchanged result=PASS
+AFTER_FREE scenario=one stage=freed req=1048576 ptr=0x7f12cbb6d010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=one_anon_unmapped_on_free result=PASS
+CHECK name=one_anon_vmsize_returned result=PASS
+SUMMARY checks=7 failures=0
+-- req=8MiB (8388608 bytes)
+BASELINE scenario=one stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=one_alloc_nonnull result=PASS
+ALLOC scenario=one stage=alloc req=8388608 ptr=0x7f95bd65f010 usable=8392688 region=anon vma_start=0x7f95bd65f000 vma_end=0x7f95bde63000 vma_kb=8208 offset=0x10 heap_kb=132 vmsize_kb=11412
+CHECK name=one_region_heap_or_anon result=PASS
+CHECK name=one_anon_offset_16 result=PASS
+CHECK name=one_anon_vmsize_grew result=PASS
+CHECK name=one_anon_heap_unchanged result=PASS
+AFTER_FREE scenario=one stage=freed req=8388608 ptr=0x7f95bd65f010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=one_anon_unmapped_on_free result=PASS
+CHECK name=one_anon_vmsize_returned result=PASS
+SUMMARY checks=7 failures=0
+
+== 3: default dynamic threshold after freeing an mmapped chunk
+BASELINE scenario=dynamic stage=before_alloc vmsize_kb=3216 heap_kb=132
+CHECK name=dynamic_stage1_nonnull result=PASS
+ALLOC scenario=dynamic stage=1_first_alloc req=204800 ptr=0x7fe7751d6010 usable=208880 region=anon vma_start=0x7fe7751d6000 vma_end=0x7fe77520c000 vma_kb=216 offset=0x10 heap_kb=132 vmsize_kb=3420
+CHECK name=dynamic_stage1_is_anon result=PASS
+AFTER_FREE scenario=dynamic stage=1_after_free req=204800 ptr=0x7fe7751d6010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=dynamic_stage1_unmapped result=PASS
+CHECK name=dynamic_stage2_nonnull result=PASS
+ALLOC scenario=dynamic stage=2_same_size_again req=204800 ptr=0x5642ecbd22c0 usable=204808 region=heap vma_start=0x5642ecbd2000 vma_end=0x5642ecc25000 vma_kb=332 offset=0x2c0 heap_kb=332 vmsize_kb=3416
+CHECK name=dynamic_stage2_is_heap result=PASS
+CHECK name=dynamic_stage3_nonnull result=PASS
+ALLOC scenario=dynamic stage=3_larger_alloc req=262144 ptr=0x7fe7751c8010 usable=266224 region=anon vma_start=0x7fe7751c8000 vma_end=0x7fe77520c000 vma_kb=272 offset=0x10 heap_kb=332 vmsize_kb=3676
+CHECK name=dynamic_stage3_is_anon result=PASS
+AFTER_FREE scenario=dynamic stage=3_after_free req=262144 ptr=0x7fe7751c8010 still_mapped=0 region_after=none heap_kb=332 vmsize_kb=3416
+CHECK name=dynamic_stage3_unmapped result=PASS
+CHECK name=dynamic_stage4_nonnull result=PASS
+ALLOC scenario=dynamic stage=4_larger_again req=262144 ptr=0x5642ecc042d0 usable=262152 region=heap vma_start=0x5642ecbd2000 vma_end=0x5642ecc65000 vma_kb=588 offset=0x322d0 heap_kb=588 vmsize_kb=3672
+CHECK name=dynamic_stage4_is_heap result=PASS
+SUMMARY checks=10 failures=0
+
+== 4: mallopt(M_MMAP_THRESHOLD, 307200) pinned threshold
+-- req=204800 (below pinned threshold)
+BASELINE scenario=pinned stage=before_mallopt vmsize_kb=3216 heap_kb=132
+CHECK name=pinned_mallopt_ok result=PASS
+CHECK name=pinned_pass1_nonnull result=PASS
+ALLOC scenario=pinned stage=1_first_alloc req=204800 ptr=0x55a4e47f32c0 usable=204808 region=heap vma_start=0x55a4e47f3000 vma_end=0x55a4e4846000 vma_kb=332 offset=0x2c0 heap_kb=332 vmsize_kb=3416
+AFTER_FREE scenario=pinned stage=1_after_free req=204800 ptr=0x55a4e47f32c0 still_mapped=1 region_after=heap heap_kb=132 vmsize_kb=3216
+CHECK name=pinned_pass2_nonnull result=PASS
+ALLOC scenario=pinned stage=2_same_size_again req=204800 ptr=0x55a4e47f32c0 usable=204808 region=heap vma_start=0x55a4e47f3000 vma_end=0x55a4e4846000 vma_kb=332 offset=0x2c0 heap_kb=332 vmsize_kb=3416
+CHECK name=pinned_region_stable result=PASS
+CHECK name=pinned_heap_stays_heap result=PASS
+SUMMARY checks=5 failures=0
+-- req=327680 (above pinned threshold)
+BASELINE scenario=pinned stage=before_mallopt vmsize_kb=3216 heap_kb=132
+CHECK name=pinned_mallopt_ok result=PASS
+CHECK name=pinned_pass1_nonnull result=PASS
+ALLOC scenario=pinned stage=1_first_alloc req=327680 ptr=0x7fa33bdfa010 usable=331760 region=anon vma_start=0x7fa33bdfa000 vma_end=0x7fa33be4e000 vma_kb=336 offset=0x10 heap_kb=132 vmsize_kb=3540
+AFTER_FREE scenario=pinned stage=1_after_free req=327680 ptr=0x7fa33bdfa010 still_mapped=0 region_after=none heap_kb=132 vmsize_kb=3216
+CHECK name=pinned_pass2_nonnull result=PASS
+ALLOC scenario=pinned stage=2_same_size_again req=327680 ptr=0x7fa33bdfa010 usable=331760 region=anon vma_start=0x7fa33bdfa000 vma_end=0x7fa33be4e000 vma_kb=336 offset=0x10 heap_kb=132 vmsize_kb=3540
+CHECK name=pinned_region_stable result=PASS
+CHECK name=pinned_anon_stays_anon result=PASS
+SUMMARY checks=5 failures=0
+
+ALL_MMAP_PROBE_RUNS_PASSED
