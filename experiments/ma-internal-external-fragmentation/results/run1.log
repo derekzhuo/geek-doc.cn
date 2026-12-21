@@ -1,0 +1,81 @@
+$ bash scripts/run.sh
+date_utc=2026-12-21T14:22:02Z
+kernel=Linux 6.5.11-linuxkit x86_64 GNU/Linux
+os=Ubuntu 24.04.5 LTS
+gcc_version=13.3.0
+glibc_version=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+page_size_bytes=4096
+gcc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE -o fragmentation_probe src/fragmentation_probe.c
+
+== 1: internal size-class tail, 20000 x 41 B ==
+malloc fragmentation probe: glibc malloc, single thread
+  warm         live=0     req=0         usable=0         tail=0       
+    arena=294912 uord=160672 ford=134240 top=134240 chunks=1 fastblocks=0 fastbytes=0
+    rss_kb=1408 vmsize_kb=2908 mmap_blocks=0 mmap_bytes=0
+  allocated    live=20000 req=820000    usable=1120000   tail=300000  
+    arena=1511424 uord=1440672 ford=70752 top=70752 chunks=1 fastblocks=0 fastbytes=0
+    rss_kb=2816 vmsize_kb=4096 mmap_blocks=0 mmap_bytes=0
+  per_block request=41 usable=56 tail=15 waste_ratio=26.79%
+CHECK internal_usable_gt_request PASS
+CHECK internal_tail_sum_matches_blocks PASS
+CHECK internal_rss_readable PASS
+  after_free   live=0     req=0         usable=0         tail=0       
+    arena=1511424 uord=161120 ford=1350304 top=70752 chunks=1 fastblocks=19993 fastbytes=1279552
+    rss_kb=2816 vmsize_kb=4096 mmap_blocks=0 mmap_bytes=0
+ALL_internal_CHECKS_PASSED
+
+== 2: external holes, alternating free ==
+malloc fragmentation probe: glibc malloc, single thread
+  warm         live=0     req=0         usable=0         tail=0       
+    arena=135168 uord=17056 ford=118112 hole=0 top=118112 chunks=1
+    rss_kb=1536 vmsize_kb=2752 mmap_blocks=0 mmap_bytes=0
+  all_live     live=2048  req=4194304   usable=4210688   tail=16384   
+    arena=4325376 uord=4244128 ford=81248 hole=0 top=81248 chunks=1
+    rss_kb=5760 vmsize_kb=6844 mmap_blocks=0 mmap_bytes=0
+  after_release live=1024  req=2097152   usable=2105344   tail=8192    
+    arena=4325376 uord=2130592 ford=2194784 hole=2113536 top=81248 chunks=1025
+    rss_kb=5760 vmsize_kb=6844 mmap_blocks=0 mmap_bytes=0
+CHECK released_total_holes_exceed_big_request PASS
+  after_big    live=1024  req=2097152   usable=2105344   tail=8192    
+    arena=4640768 uord=2392752 ford=2248016 hole=2113536 top=134480 chunks=1025
+    rss_kb=6016 vmsize_kb=7152 mmap_blocks=0 mmap_bytes=0
+  big_usable=262152 arena_delta=315392 hole_delta=0 chunks_before=1025 chunks_after=1025
+CHECK big_request_stays_on_heap PASS
+CHECK interleaved_big_extends_arena PASS
+CHECK interleaved_holes_untouched_by_big PASS
+CHECK interleaved_many_free_chunks PASS
+ALL_interleaved_CHECKS_PASSED
+
+== 3: external holes, contiguous free ==
+malloc fragmentation probe: glibc malloc, single thread
+  warm         live=0     req=0         usable=0         tail=0       
+    arena=135168 uord=17056 ford=118112 hole=0 top=118112 chunks=1
+    rss_kb=1408 vmsize_kb=2752 mmap_blocks=0 mmap_bytes=0
+  all_live     live=2048  req=4194304   usable=4210688   tail=16384   
+    arena=4325376 uord=4244128 ford=81248 hole=0 top=81248 chunks=1
+    rss_kb=5632 vmsize_kb=6844 mmap_blocks=0 mmap_bytes=0
+  after_release live=1024  req=2097152   usable=2105344   tail=8192    
+    arena=4325376 uord=2130592 ford=2194784 hole=2113536 top=81248 chunks=2
+    rss_kb=5632 vmsize_kb=6844 mmap_blocks=0 mmap_bytes=0
+CHECK released_total_holes_exceed_big_request PASS
+  after_big    live=1024  req=2097152   usable=2105344   tail=8192    
+    arena=4325376 uord=2392752 ford=1932624 hole=1851376 top=81248 chunks=2
+    rss_kb=5632 vmsize_kb=6844 mmap_blocks=0 mmap_bytes=0
+  big_usable=262152 arena_delta=0 hole_delta=-262160 chunks_before=2 chunks_after=2
+CHECK big_request_stays_on_heap PASS
+CHECK grouped_big_reuses_coalesced_hole PASS
+CHECK grouped_hole_shrinks_after_big PASS
+CHECK grouped_few_free_chunks PASS
+ALL_grouped_CHECKS_PASSED
+
+== 4: malloc_info free-chunk sizes immediately after release ==
+-- interleaved
+  <unsorted from="2065" to="2065" total="2114560" count="1024"/>
+free_hole_bytes=2113536 largest_free_chunk_bytes=2064 free_chunk_count=1024 fragmentation_index_pct=99.9023
+-- grouped
+  <unsorted from="2113537" to="2113537" total="2113537" count="1"/>
+free_hole_bytes=2113536 largest_free_chunk_bytes=2113536 free_chunk_count=1 fragmentation_index_pct=0.0000
+
+metrics_csv=results/metrics.csv
+free_chunks_csv=results/free-chunks.csv
+ALL_FRAGMENTATION_RUNS_PASSED
