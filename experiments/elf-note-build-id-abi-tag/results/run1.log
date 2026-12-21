@@ -1,0 +1,1236 @@
+$ bash scripts/run.sh
+UTC date: 2026-12-21T19:31:19Z
+System: ubuntu 24.04
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+
+== Parser regression tests ==
+
+$ python3 scripts/test_note_walk.py
+ok - legal namesz=10, descsz=3 note with total size 28 accepted
+ok - descsz=0 note accepted
+ok - truncated header rejected
+ok - truncated name rejected
+ok - truncated descriptor rejected
+
+== Same source, same path, repeated and one-byte changed builds ==
+
+$ cp scripts/sample.c work/variant.c
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-default
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-rep1 -Wl\,--build-id=sha1
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-rep2 -Wl\,--build-id=sha1
+ok - rep1 and rep2 are byte-identical
+
+$ ./work/app-rep1
+note-sample marker=A
+
+$ ./work/app-rep2
+note-sample marker=A
+
+$ cp work/variant.c work/sample-before.c
+ 49 101 102
+changed byte count: 1
+ok - variant source differs in exactly one byte
+
+$ diff -u work/sample-before.c work/variant.c
+--- work/sample-before.c	2026-12-21 19:31:20.167847465 +0000
++++ work/variant.c	2026-12-21 19:31:20.171964621 +0000
+@@ -1,6 +1,6 @@
+ #include <stdio.h>
+ 
+-static const char marker = 'A';
++static const char marker = 'B';
+ 
+ int main(void)
+ {
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-changed -Wl\,--build-id=sha1
+
+$ ./work/app-changed
+note-sample marker=B
+
+== Linker build-id styles and disabled build-id ==
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-md5 -Wl\,--build-id=md5
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-uuid -Wl\,--build-id=uuid
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-none -Wl\,--build-id=none
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-uuid2 -Wl\,--build-id=uuid
+
+== Explicit IDs do not have to be content hashes ==
+
+$ cp work/variant.c work/sample-after.c
+
+$ cp work/sample-before.c work/variant.c
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-fixed-a -Wl\,--build-id=0x0102030405060708090a0b0c0d0e0f1011121314
+
+$ cp work/sample-after.c work/variant.c
+
+$ gcc -O0 -g -Wall -Wextra work/variant.c -o work/app-fixed-b -Wl\,--build-id=0x0102030405060708090a0b0c0d0e0f1011121314
+
+== Main sample: notes, note sections, segment view and raw bytes ==
+
+$ readelf -nW work/app-rep1
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 65acb0e34b9d4ea6f32353323fb42e8823843eca
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -SW work/app-rep1
+There are 37 section headers, starting at offset 0x3a08:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000000318 000318 00001c 00   A  0   0  1
+  [ 2] .note.gnu.property NOTE            0000000000000338 000338 000030 00   A  0   0  8
+  [ 3] .note.gnu.build-id NOTE            0000000000000368 000368 000024 00   A  0   0  4
+  [ 4] .note.ABI-tag     NOTE            000000000000038c 00038c 000020 00   A  0   0  4
+  [ 5] .gnu.hash         GNU_HASH        00000000000003b0 0003b0 000024 00   A  6   0  8
+  [ 6] .dynsym           DYNSYM          00000000000003d8 0003d8 0000a8 18   A  7   1  8
+  [ 7] .dynstr           STRTAB          0000000000000480 000480 00008f 00   A  0   0  1
+  [ 8] .gnu.version      VERSYM          0000000000000510 000510 00000e 02   A  6   0  2
+  [ 9] .gnu.version_r    VERNEED         0000000000000520 000520 000030 00   A  7   1  8
+  [10] .rela.dyn         RELA            0000000000000550 000550 0000c0 18   A  6   0  8
+  [11] .rela.plt         RELA            0000000000000610 000610 000018 18  AI  6  24  8
+  [12] .init             PROGBITS        0000000000001000 001000 00001b 00  AX  0   0  4
+  [13] .plt              PROGBITS        0000000000001020 001020 000020 10  AX  0   0 16
+  [14] .plt.got          PROGBITS        0000000000001040 001040 000010 10  AX  0   0 16
+  [15] .plt.sec          PROGBITS        0000000000001050 001050 000010 10  AX  0   0 16
+  [16] .text             PROGBITS        0000000000001060 001060 000116 00  AX  0   0 16
+  [17] .fini             PROGBITS        0000000000001178 001178 00000d 00  AX  0   0  4
+  [18] .rodata           PROGBITS        0000000000002000 002000 00001c 00   A  0   0  4
+  [19] .eh_frame_hdr     PROGBITS        000000000000201c 00201c 000034 00   A  0   0  4
+  [20] .eh_frame         PROGBITS        0000000000002050 002050 0000ac 00   A  0   0  8
+  [21] .init_array       INIT_ARRAY      0000000000003db8 002db8 000008 08  WA  0   0  8
+  [22] .fini_array       FINI_ARRAY      0000000000003dc0 002dc0 000008 08  WA  0   0  8
+  [23] .dynamic          DYNAMIC         0000000000003dc8 002dc8 0001f0 10  WA  7   0  8
+  [24] .got              PROGBITS        0000000000003fb8 002fb8 000048 08  WA  0   0  8
+  [25] .data             PROGBITS        0000000000004000 003000 000010 00  WA  0   0  8
+  [26] .bss              NOBITS          0000000000004010 003010 000008 00  WA  0   0  1
+  [27] .comment          PROGBITS        0000000000000000 003010 00002d 01  MS  0   0  1
+  [28] .debug_aranges    PROGBITS        0000000000000000 00303d 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 00306d 0000c5 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 003132 000089 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 0031bb 000060 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 00321b 0000eb 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 003306 000035 01  MS  0   0  1
+  [34] .symtab           SYMTAB          0000000000000000 003340 000378 18     35  19  8
+  [35] .strtab           STRTAB          0000000000000000 0036b8 0001e6 00      0   0  1
+  [36] .shstrtab         STRTAB          0000000000000000 00389e 00016a 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+$ readelf -lW work/app-rep1
+
+Elf file type is DYN (Position-Independent Executable file)
+Entry point 0x1060
+There are 13 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x0002d8 0x0002d8 R   0x8
+  INTERP         0x000318 0x0000000000000318 0x0000000000000318 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000628 0x000628 R   0x1000
+  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x000185 0x000185 R E 0x1000
+  LOAD           0x002000 0x0000000000002000 0x0000000000002000 0x0000fc 0x0000fc R   0x1000
+  LOAD           0x002db8 0x0000000000003db8 0x0000000000003db8 0x000258 0x000260 RW  0x1000
+  DYNAMIC        0x002dc8 0x0000000000003dc8 0x0000000000003dc8 0x0001f0 0x0001f0 RW  0x8
+  NOTE           0x000338 0x0000000000000338 0x0000000000000338 0x000030 0x000030 R   0x8
+  NOTE           0x000368 0x0000000000000368 0x0000000000000368 0x000044 0x000044 R   0x4
+  GNU_PROPERTY   0x000338 0x0000000000000338 0x0000000000000338 0x000030 0x000030 R   0x8
+  GNU_EH_FRAME   0x00201c 0x000000000000201c 0x000000000000201c 0x000034 0x000034 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002db8 0x0000000000003db8 0x0000000000003db8 0x000248 0x000248 R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.gnu.property .note.gnu.build-id .note.ABI-tag .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt 
+   03     .init .plt .plt.got .plt.sec .text .fini 
+   04     .rodata .eh_frame_hdr .eh_frame 
+   05     .init_array .fini_array .dynamic .got .data .bss 
+   06     .dynamic 
+   07     .note.gnu.property 
+   08     .note.gnu.build-id .note.ABI-tag 
+   09     .note.gnu.property 
+   10     .eh_frame_hdr 
+   11     
+   12     .init_array .fini_array .dynamic .got 
+
+$ readelf -x .note.gnu.build-id work/app-rep1
+
+Hex dump of section '.note.gnu.build-id':
+  0x00000368 04000000 14000000 03000000 474e5500 ............GNU.
+  0x00000378 65acb0e3 4b9d4ea6 f3235332 3fb42e88 e...K.N..#S2?...
+  0x00000388 23843eca                            #.>.
+
+
+$ readelf -x .note.ABI-tag work/app-rep1
+
+Hex dump of section '.note.ABI-tag':
+  0x0000038c 04000000 10000000 01000000 474e5500 ............GNU.
+  0x0000039c 00000000 03000000 02000000 00000000 ................
+
+
+file(1) is not installed; its optional cross-check is omitted.
+
+$ python3 scripts/note_walk.py --segments work/app-rep1
+FILE work/app-rep1
+  SECTION .note.gnu.property index=2 offset=0x338 size=48 align=8
+  .note.gnu.property[0] fileoff=0x338 namesz=4 descsz=32 type=5 name=b'GNU\x00' next=0x368
+    desc_hex=020000c0040000000300000000000000028000c0040000000100000000000000
+    name_padding=- desc_padding=-
+  SECTION .note.gnu.build-id index=3 offset=0x368 size=36 align=4
+  .note.gnu.build-id[0] fileoff=0x368 namesz=4 descsz=20 type=3 name=b'GNU\x00' next=0x38c
+    build_id=65acb0e34b9d4ea6f32353323fb42e8823843eca
+    desc_hex=65acb0e34b9d4ea6f32353323fb42e8823843eca
+    name_padding=- desc_padding=-
+  SECTION .note.ABI-tag index=4 offset=0x38c size=32 align=4
+  .note.ABI-tag[0] fileoff=0x38c namesz=4 descsz=16 type=1 name=b'GNU\x00' next=0x3ac
+    ABI-tag os=Linux(0) version=3.2.0
+    desc_hex=00000000030000000200000000000000
+    name_padding=- desc_padding=-
+  PT_NOTE[7] offset=0x338 filesz=48 align=8
+  PT_NOTE[7][0] fileoff=0x338 namesz=4 descsz=32 type=5 name=b'GNU\x00' next=0x368
+  PT_NOTE[8] offset=0x368 filesz=68 align=4
+  PT_NOTE[8][0] fileoff=0x368 namesz=4 descsz=20 type=3 name=b'GNU\x00' next=0x38c
+    build_id=65acb0e34b9d4ea6f32353323fb42e8823843eca
+  PT_NOTE[8][1] fileoff=0x38c namesz=4 descsz=16 type=1 name=b'GNU\x00' next=0x3ac
+    ABI-tag os=Linux(0) version=3.2.0
+
+== readelf -nW for build-id variants ==
+
+$ readelf -nW work/app-default
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 65acb0e34b9d4ea6f32353323fb42e8823843eca
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-rep2
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 65acb0e34b9d4ea6f32353323fb42e8823843eca
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-changed
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 5da3cbcdb5f274906c4776e69e7bf29abe6e5ee3
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-md5
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 048d8eb45d8f6fb17f81a97ba1a3a9cb
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-uuid
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 52419f12da16db7f28bab7a394082b44
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-uuid2
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 0c21210f3d3266dd27f3362db2a22502
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-none
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-fixed-a
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 0102030405060708090a0b0c0d0e0f1011121314
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-fixed-b
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 0102030405060708090a0b0c0d0e0f1011121314
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+== ABI-tag in real system ELF files ==
+
+$ readelf -hW /bin/true
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x19f0
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          25016 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         30
+  Section header string table index: 29
+
+$ readelf -nW /bin/true
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: ea23a64e77cde743fdd579039ee9c4704d4f8398
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ python3 scripts/note_walk.py /bin/true
+FILE /bin/true
+  SECTION .note.gnu.property index=2 offset=0x338 size=48 align=8
+  .note.gnu.property[0] fileoff=0x338 namesz=4 descsz=32 type=5 name=b'GNU\x00' next=0x368
+    desc_hex=020000c0040000000300000000000000028000c0040000000100000000000000
+    name_padding=- desc_padding=-
+  SECTION .note.gnu.build-id index=3 offset=0x368 size=36 align=4
+  .note.gnu.build-id[0] fileoff=0x368 namesz=4 descsz=20 type=3 name=b'GNU\x00' next=0x38c
+    build_id=ea23a64e77cde743fdd579039ee9c4704d4f8398
+    desc_hex=ea23a64e77cde743fdd579039ee9c4704d4f8398
+    name_padding=- desc_padding=-
+  SECTION .note.ABI-tag index=4 offset=0x38c size=32 align=4
+  .note.ABI-tag[0] fileoff=0x38c namesz=4 descsz=16 type=1 name=b'GNU\x00' next=0x3ac
+    ABI-tag os=Linux(0) version=3.2.0
+    desc_hex=00000000030000000200000000000000
+    name_padding=- desc_padding=-
+
+$ readelf -hW /bin/ls
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x6d30
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          140328 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         31
+  Section header string table index: 30
+
+$ readelf -nW /bin/ls
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 44900829b39271d878615772bb2a6ffa422f0891
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ python3 scripts/note_walk.py /bin/ls
+FILE /bin/ls
+  SECTION .note.gnu.property index=2 offset=0x338 size=48 align=8
+  .note.gnu.property[0] fileoff=0x338 namesz=4 descsz=32 type=5 name=b'GNU\x00' next=0x368
+    desc_hex=020000c0040000000300000000000000028000c0040000000100000000000000
+    name_padding=- desc_padding=-
+  SECTION .note.gnu.build-id index=3 offset=0x368 size=36 align=4
+  .note.gnu.build-id[0] fileoff=0x368 namesz=4 descsz=20 type=3 name=b'GNU\x00' next=0x38c
+    build_id=44900829b39271d878615772bb2a6ffa422f0891
+    desc_hex=44900829b39271d878615772bb2a6ffa422f0891
+    name_padding=- desc_padding=-
+  SECTION .note.ABI-tag index=4 offset=0x38c size=32 align=4
+  .note.ABI-tag[0] fileoff=0x38c namesz=4 descsz=16 type=1 name=b'GNU\x00' next=0x3ac
+    ABI-tag os=Linux(0) version=3.2.0
+    desc_hex=00000000030000000200000000000000
+    name_padding=- desc_padding=-
+
+$ readelf -hW /lib/x86_64-linux-gnu/libc.so.6
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 03 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - GNU
+  ABI Version:                       0
+  Type:                              DYN (Shared object file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x2a390
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          2125328 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         14
+  Size of section headers:           64 (bytes)
+  Number of section headers:         64
+  Section header string table index: 63
+
+$ readelf -nW /lib/x86_64-linux-gnu/libc.so.6
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+Displaying notes found in: .note.stapsdt
+  Owner                Data size 	Description
+  stapsdt              0x0000003a	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: setjmp
+    Location: 0x0000000000044f15, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%esi 8@%rax
+  stapsdt              0x0000003b	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: longjmp
+    Location: 0x00000000000450f3, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%esi 8@%rdx
+  stapsdt              0x00000042	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: longjmp_target
+    Location: 0x000000000004510f, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%eax 8@%rdx
+  stapsdt              0x0000003b	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: longjmp
+    Location: 0x0000000000045177, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%esi 8@%rdx
+  stapsdt              0x00000042	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: longjmp_target
+    Location: 0x0000000000045193, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%eax 8@%rdx
+  stapsdt              0x0000003a	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: lll_lock_wait_private
+    Location: 0x0000000000098fd6, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000032	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: lll_lock_wait
+    Location: 0x0000000000099039, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000033	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_broadcast
+    Location: 0x000000000009ac55, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000031	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_destroy
+    Location: 0x000000000009afd4, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000035	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_init
+    Location: 0x000000000009b08a, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi 8@%rsi
+  stapsdt              0x00000030	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_signal
+    Location: 0x000000000009b0b5, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000035	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_wait
+    Location: 0x000000000009b6ed, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi 8@%rsi
+  stapsdt              0x00000035	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_wait
+    Location: 0x000000000009bb84, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi 8@%rsi
+  stapsdt              0x00000035	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: cond_wait
+    Location: 0x000000000009c031, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi 8@%rsi
+  stapsdt              0x00000049	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: pthread_start
+    Location: 0x000000000009c93e, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r9 8@1592(%r9) 8@1600(%r9)
+  stapsdt              0x0000005a	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: pthread_create
+    Location: 0x000000000009d1fa, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@-232(%rbp) 8@-248(%rbp) 8@-256(%rbp)
+  stapsdt              0x00000031	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: pthread_join
+    Location: 0x000000000009e7ac, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000044	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: pthread_join_ret
+    Location: 0x000000000009e7fc, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r15 -4@%eax 8@%rbx
+  stapsdt              0x00000033	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_acquired
+    Location: 0x000000000009ed53, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x00000030	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_entry
+    Location: 0x000000000009f35f, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000033	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_acquired
+    Location: 0x000000000009f3a6, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000032	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_destroy
+    Location: 0x000000000009f7a4, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x0000002f	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_init
+    Location: 0x000000000009f88c, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12
+  stapsdt              0x00000033	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_acquired
+    Location: 0x000000000009fadd, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x00000030	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_entry
+    Location: 0x00000000000a00df, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000033	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_acquired
+    Location: 0x00000000000a0145, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x0000003d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_timedlock_acquired
+    Location: 0x00000000000a0653, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x0000003d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_timedlock_acquired
+    Location: 0x00000000000a0b3e, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x00000049	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_clocklock_entry
+    Location: 0x00000000000a0fa9, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%esi 8@%rdx
+  stapsdt              0x00000041	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_timedlock_entry
+    Location: 0x00000000000a0fc7, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi 8@%rsi
+  stapsdt              0x00000031	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_release
+    Location: 0x00000000000a1716, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r8
+  stapsdt              0x00000031	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_release
+    Location: 0x00000000000a1781, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r8
+  stapsdt              0x00000032	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_release
+    Location: 0x00000000000a1a74, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000032	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: mutex_release
+    Location: 0x00000000000a1b94, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000033	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: rwlock_destroy
+    Location: 0x00000000000a2764, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000031	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: rdlock_entry
+    Location: 0x00000000000a27c4, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000038	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: rdlock_acquire_read
+    Location: 0x00000000000a27f8, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x00000032	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: rwlock_unlock
+    Location: 0x00000000000a314e, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000031	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: wrlock_entry
+    Location: 0x00000000000a3328, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi
+  stapsdt              0x00000039	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: wrlock_acquire_write
+    Location: 0x00000000000a3393, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x0000004c	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_arena_max
+    Location: 0x00000000000a9037, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@32+mp_(%rip)
+  stapsdt              0x0000004d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_arena_test
+    Location: 0x00000000000a9047, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@24+mp_(%rip)
+  stapsdt              0x00000054	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_tunable_tcache_max_bytes
+    Location: 0x00000000000a9060, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@112+mp_(%rip)
+  stapsdt              0x00000050	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_tunable_tcache_count
+    Location: 0x00000000000a90a0, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@120+mp_(%rip)
+  stapsdt              0x00000059	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_tunable_tcache_unsorted_limit
+    Location: 0x00000000000a90b7, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@128+mp_(%rip)
+  stapsdt              0x00000041	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mxfast
+    Location: 0x00000000000a9217, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@%rdx
+  stapsdt              0x0000005e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_trim_threshold
+    Location: 0x00000000000a9247, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x00000059	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_top_pad
+    Location: 0x00000000000a9267, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@8+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x00000061	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mmap_threshold
+    Location: 0x00000000000a9287, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@16+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x0000005d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mmap_max
+    Location: 0x00000000000a92a7, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: -4@%eax -4@64+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x00000052	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_perturb
+    Location: 0x00000000000a92c7, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: -4@%eax -4@perturb_byte(%rip)
+  stapsdt              0x00000041	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_arena_reuse_free_list
+    Location: 0x00000000000a941e, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x00000061	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mmap_threshold
+    Location: 0x00000000000aa069, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@16+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x0000003b	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_heap_new
+    Location: 0x00000000000aa182, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r14 8@%rbx
+  stapsdt              0x0000003e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_arena_reuse
+    Location: 0x00000000000aa4f5, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx 8@%r12
+  stapsdt              0x0000004a	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_arena_reuse_wait
+    Location: 0x00000000000aa588, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx 8@%rbx 8@%r12
+  stapsdt              0x0000003c	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_arena_new
+    Location: 0x00000000000aa71c, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@%r13
+  stapsdt              0x0000003e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_arena_retry
+    Location: 0x00000000000aa8e7, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rsi 8@%rdi
+  stapsdt              0x0000003d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_sbrk_less
+    Location: 0x00000000000aabab, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax -8@%rbx
+  stapsdt              0x0000003c	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_heap_free
+    Location: 0x00000000000aad69, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi 8@%rax
+  stapsdt              0x0000003c	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_heap_less
+    Location: 0x00000000000aae65, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@%r10
+  stapsdt              0x00000045	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_tcache_double_free
+    Location: 0x00000000000ab580, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r10 8@%rax
+  stapsdt              0x0000003a	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_heap_more
+    Location: 0x00000000000ac7cd, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r8 8@%r9
+  stapsdt              0x0000003c	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_sbrk_more
+    Location: 0x00000000000accf6, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rcx -8@%r8
+  stapsdt              0x00000038	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_malloc_retry
+    Location: 0x00000000000ad9c8, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x00000041	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_memalign_retry
+    Location: 0x00000000000add40, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@%rbx
+  stapsdt              0x0000004e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_free_dyn_thresholds
+    Location: 0x00000000000adef1, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@%rdx
+  stapsdt              0x0000004e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_free_dyn_thresholds
+    Location: 0x00000000000ae006, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdx 8@%rax
+  stapsdt              0x00000040	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_realloc_retry
+    Location: 0x00000000000ae674, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@%rbx
+  stapsdt              0x00000038	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_calloc_retry
+    Location: 0x00000000000aea50, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rbx
+  stapsdt              0x0000003d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt
+    Location: 0x00000000000af3db, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: -4@%ebx -4@%r12d
+  stapsdt              0x0000004c	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_arena_max
+    Location: 0x00000000000af445, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@32+mp_(%rip)
+  stapsdt              0x0000005e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mmap_max
+    Location: 0x00000000000af460, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: -4@%r12d -4@64+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x00000061	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mmap_threshold
+    Location: 0x00000000000af478, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@16+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x0000004d	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_arena_test
+    Location: 0x00000000000af495, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@24+mp_(%rip)
+  stapsdt              0x00000053	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_perturb
+    Location: 0x00000000000af4a0, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: -4@%r12d -4@perturb_byte(%rip)
+  stapsdt              0x00000059	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_top_pad
+    Location: 0x00000000000af4b0, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@8+mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x0000005e	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_trim_threshold
+    Location: 0x00000000000af4c8, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%r12 8@mp_(%rip) -4@72+mp_(%rip)
+  stapsdt              0x00000041	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: memory_mallopt_mxfast
+    Location: 0x00000000000af50f, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rax 8@%rdx
+  stapsdt              0x0000003b	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: longjmp
+    Location: 0x0000000000135f29, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%esi 8@%rdx
+  stapsdt              0x00000042	NT_STAPSDT (SystemTap probe descriptors)	    Provider: libc
+    Name: longjmp_target
+    Location: 0x0000000000135f45, Base: 0x00000000001d7760, Semaphore: 0x0000000000000000
+    Arguments: 8@%rdi -4@%eax 8@%rdx
+
+$ python3 scripts/note_walk.py /lib/x86_64-linux-gnu/libc.so.6
+FILE /lib/x86_64-linux-gnu/libc.so.6
+  SECTION .note.gnu.property index=1 offset=0x350 size=48 align=8
+  .note.gnu.property[0] fileoff=0x350 namesz=4 descsz=32 type=5 name=b'GNU\x00' next=0x380
+    desc_hex=020000c0040000000300000000000000028000c0040000000100000000000000
+    name_padding=- desc_padding=-
+  SECTION .note.gnu.build-id index=2 offset=0x380 size=36 align=4
+  .note.gnu.build-id[0] fileoff=0x380 namesz=4 descsz=20 type=3 name=b'GNU\x00' next=0x3a4
+    build_id=a4a7992a8e66555c8141ab2a08a8465ff6e0ea65
+    desc_hex=a4a7992a8e66555c8141ab2a08a8465ff6e0ea65
+    name_padding=- desc_padding=-
+  SECTION .note.ABI-tag index=3 offset=0x3a4 size=32 align=4
+  .note.ABI-tag[0] fileoff=0x3a4 namesz=4 descsz=16 type=1 name=b'GNU\x00' next=0x3c4
+    ABI-tag os=Linux(0) version=3.2.0
+    desc_hex=00000000030000000200000000000000
+    name_padding=- desc_padding=-
+  SECTION .note.stapsdt index=33 offset=0x2046c8 size=7024 align=4
+  .note.stapsdt[0] fileoff=0x2046c8 namesz=8 descsz=58 type=3 name=b'stapsdt\x00' next=0x204718
+    desc_hex=154f04000000000060771d000000000000000000000000006c696263007365746a6d7000384025726469202d3440256573692038402572617800
+    name_padding=- desc_padding=0000
+  .note.stapsdt[1] fileoff=0x204718 namesz=8 descsz=59 type=3 name=b'stapsdt\x00' next=0x204768
+    desc_hex=f35004000000000060771d000000000000000000000000006c696263006c6f6e676a6d7000384025726469202d3440256573692038402572647800
+    name_padding=- desc_padding=00
+  .note.stapsdt[2] fileoff=0x204768 namesz=8 descsz=66 type=3 name=b'stapsdt\x00' next=0x2047c0
+    desc_hex=0f5104000000000060771d000000000000000000000000006c696263006c6f6e676a6d705f74617267657400384025726469202d3440256561782038402572647800
+    name_padding=- desc_padding=0000
+  .note.stapsdt[3] fileoff=0x2047c0 namesz=8 descsz=59 type=3 name=b'stapsdt\x00' next=0x204810
+    desc_hex=775104000000000060771d000000000000000000000000006c696263006c6f6e676a6d7000384025726469202d3440256573692038402572647800
+    name_padding=- desc_padding=00
+  .note.stapsdt[4] fileoff=0x204810 namesz=8 descsz=66 type=3 name=b'stapsdt\x00' next=0x204868
+    desc_hex=935104000000000060771d000000000000000000000000006c696263006c6f6e676a6d705f74617267657400384025726469202d3440256561782038402572647800
+    name_padding=- desc_padding=0000
+  .note.stapsdt[5] fileoff=0x204868 namesz=8 descsz=58 type=3 name=b'stapsdt\x00' next=0x2048b8
+    desc_hex=d68f09000000000060771d000000000000000000000000006c696263006c6c6c5f6c6f636b5f776169745f707269766174650038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[6] fileoff=0x2048b8 namesz=8 descsz=50 type=3 name=b'stapsdt\x00' next=0x204900
+    desc_hex=399009000000000060771d000000000000000000000000006c696263006c6c6c5f6c6f636b5f776169740038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[7] fileoff=0x204900 namesz=8 descsz=51 type=3 name=b'stapsdt\x00' next=0x204948
+    desc_hex=55ac09000000000060771d000000000000000000000000006c69626300636f6e645f62726f6164636173740038402572646900
+    name_padding=- desc_padding=00
+  .note.stapsdt[8] fileoff=0x204948 namesz=8 descsz=49 type=3 name=b'stapsdt\x00' next=0x204990
+    desc_hex=d4af09000000000060771d000000000000000000000000006c69626300636f6e645f64657374726f790038402572646900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[9] fileoff=0x204990 namesz=8 descsz=53 type=3 name=b'stapsdt\x00' next=0x2049dc
+    desc_hex=8ab009000000000060771d000000000000000000000000006c69626300636f6e645f696e6974003840257264692038402572736900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[10] fileoff=0x2049dc namesz=8 descsz=48 type=3 name=b'stapsdt\x00' next=0x204a20
+    desc_hex=b5b009000000000060771d000000000000000000000000006c69626300636f6e645f7369676e616c0038402572646900
+    name_padding=- desc_padding=-
+  .note.stapsdt[11] fileoff=0x204a20 namesz=8 descsz=53 type=3 name=b'stapsdt\x00' next=0x204a6c
+    desc_hex=edb609000000000060771d000000000000000000000000006c69626300636f6e645f77616974003840257264692038402572736900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[12] fileoff=0x204a6c namesz=8 descsz=53 type=3 name=b'stapsdt\x00' next=0x204ab8
+    desc_hex=84bb09000000000060771d000000000000000000000000006c69626300636f6e645f77616974003840257264692038402572736900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[13] fileoff=0x204ab8 namesz=8 descsz=53 type=3 name=b'stapsdt\x00' next=0x204b04
+    desc_hex=31c009000000000060771d000000000000000000000000006c69626300636f6e645f77616974003840257264692038402572736900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[14] fileoff=0x204b04 namesz=8 descsz=73 type=3 name=b'stapsdt\x00' next=0x204b64
+    desc_hex=3ec909000000000060771d000000000000000000000000006c69626300707468726561645f737461727400384025723920384031353932282572392920384031363030282572392900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[15] fileoff=0x204b64 namesz=8 descsz=90 type=3 name=b'stapsdt\x00' next=0x204bd4
+    desc_hex=fad109000000000060771d000000000000000000000000006c69626300707468726561645f637265617465003840257261782038402d3233322825726270292038402d3234382825726270292038402d32353628257262702900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[16] fileoff=0x204bd4 namesz=8 descsz=49 type=3 name=b'stapsdt\x00' next=0x204c1c
+    desc_hex=ace709000000000060771d000000000000000000000000006c69626300707468726561645f6a6f696e0038402572646900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[17] fileoff=0x204c1c namesz=8 descsz=68 type=3 name=b'stapsdt\x00' next=0x204c74
+    desc_hex=fce709000000000060771d000000000000000000000000006c69626300707468726561645f6a6f696e5f72657400384025723135202d3440256561782038402572627800
+    name_padding=- desc_padding=-
+  .note.stapsdt[18] fileoff=0x204c74 namesz=8 descsz=51 type=3 name=b'stapsdt\x00' next=0x204cbc
+    desc_hex=53ed09000000000060771d000000000000000000000000006c696263006d757465785f61637175697265640038402572627800
+    name_padding=- desc_padding=00
+  .note.stapsdt[19] fileoff=0x204cbc namesz=8 descsz=48 type=3 name=b'stapsdt\x00' next=0x204d00
+    desc_hex=5ff309000000000060771d000000000000000000000000006c696263006d757465785f656e7472790038402572646900
+    name_padding=- desc_padding=-
+  .note.stapsdt[20] fileoff=0x204d00 namesz=8 descsz=51 type=3 name=b'stapsdt\x00' next=0x204d48
+    desc_hex=a6f309000000000060771d000000000000000000000000006c696263006d757465785f61637175697265640038402572646900
+    name_padding=- desc_padding=00
+  .note.stapsdt[21] fileoff=0x204d48 namesz=8 descsz=50 type=3 name=b'stapsdt\x00' next=0x204d90
+    desc_hex=a4f709000000000060771d000000000000000000000000006c696263006d757465785f64657374726f790038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[22] fileoff=0x204d90 namesz=8 descsz=47 type=3 name=b'stapsdt\x00' next=0x204dd4
+    desc_hex=8cf809000000000060771d000000000000000000000000006c696263006d757465785f696e69740038402572313200
+    name_padding=- desc_padding=00
+  .note.stapsdt[23] fileoff=0x204dd4 namesz=8 descsz=51 type=3 name=b'stapsdt\x00' next=0x204e1c
+    desc_hex=ddfa09000000000060771d000000000000000000000000006c696263006d757465785f61637175697265640038402572627800
+    name_padding=- desc_padding=00
+  .note.stapsdt[24] fileoff=0x204e1c namesz=8 descsz=48 type=3 name=b'stapsdt\x00' next=0x204e60
+    desc_hex=df000a000000000060771d000000000000000000000000006c696263006d757465785f656e7472790038402572646900
+    name_padding=- desc_padding=-
+  .note.stapsdt[25] fileoff=0x204e60 namesz=8 descsz=51 type=3 name=b'stapsdt\x00' next=0x204ea8
+    desc_hex=45010a000000000060771d000000000000000000000000006c696263006d757465785f61637175697265640038402572646900
+    name_padding=- desc_padding=00
+  .note.stapsdt[26] fileoff=0x204ea8 namesz=8 descsz=61 type=3 name=b'stapsdt\x00' next=0x204efc
+    desc_hex=53060a000000000060771d000000000000000000000000006c696263006d757465785f74696d65646c6f636b5f61637175697265640038402572627800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[27] fileoff=0x204efc namesz=8 descsz=61 type=3 name=b'stapsdt\x00' next=0x204f50
+    desc_hex=3e0b0a000000000060771d000000000000000000000000006c696263006d757465785f74696d65646c6f636b5f61637175697265640038402572627800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[28] fileoff=0x204f50 namesz=8 descsz=73 type=3 name=b'stapsdt\x00' next=0x204fb0
+    desc_hex=a90f0a000000000060771d000000000000000000000000006c696263006d757465785f636c6f636b6c6f636b5f656e74727900384025726469202d3440256573692038402572647800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[29] fileoff=0x204fb0 namesz=8 descsz=65 type=3 name=b'stapsdt\x00' next=0x205008
+    desc_hex=c70f0a000000000060771d000000000000000000000000006c696263006d757465785f74696d65646c6f636b5f656e747279003840257264692038402572736900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[30] fileoff=0x205008 namesz=8 descsz=49 type=3 name=b'stapsdt\x00' next=0x205050
+    desc_hex=16170a000000000060771d000000000000000000000000006c696263006d757465785f72656c6561736500384025723800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[31] fileoff=0x205050 namesz=8 descsz=49 type=3 name=b'stapsdt\x00' next=0x205098
+    desc_hex=81170a000000000060771d000000000000000000000000006c696263006d757465785f72656c6561736500384025723800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[32] fileoff=0x205098 namesz=8 descsz=50 type=3 name=b'stapsdt\x00' next=0x2050e0
+    desc_hex=741a0a000000000060771d000000000000000000000000006c696263006d757465785f72656c656173650038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[33] fileoff=0x2050e0 namesz=8 descsz=50 type=3 name=b'stapsdt\x00' next=0x205128
+    desc_hex=941b0a000000000060771d000000000000000000000000006c696263006d757465785f72656c656173650038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[34] fileoff=0x205128 namesz=8 descsz=51 type=3 name=b'stapsdt\x00' next=0x205170
+    desc_hex=64270a000000000060771d000000000000000000000000006c6962630072776c6f636b5f64657374726f790038402572646900
+    name_padding=- desc_padding=00
+  .note.stapsdt[35] fileoff=0x205170 namesz=8 descsz=49 type=3 name=b'stapsdt\x00' next=0x2051b8
+    desc_hex=c4270a000000000060771d000000000000000000000000006c6962630072646c6f636b5f656e7472790038402572646900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[36] fileoff=0x2051b8 namesz=8 descsz=56 type=3 name=b'stapsdt\x00' next=0x205204
+    desc_hex=f8270a000000000060771d000000000000000000000000006c6962630072646c6f636b5f616371756972655f726561640038402572627800
+    name_padding=- desc_padding=-
+  .note.stapsdt[37] fileoff=0x205204 namesz=8 descsz=50 type=3 name=b'stapsdt\x00' next=0x20524c
+    desc_hex=4e310a000000000060771d000000000000000000000000006c6962630072776c6f636b5f756e6c6f636b0038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[38] fileoff=0x20524c namesz=8 descsz=49 type=3 name=b'stapsdt\x00' next=0x205294
+    desc_hex=28330a000000000060771d000000000000000000000000006c6962630077726c6f636b5f656e7472790038402572646900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[39] fileoff=0x205294 namesz=8 descsz=57 type=3 name=b'stapsdt\x00' next=0x2052e4
+    desc_hex=93330a000000000060771d000000000000000000000000006c6962630077726c6f636b5f616371756972655f77726974650038402572627800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[40] fileoff=0x2052e4 namesz=8 descsz=76 type=3 name=b'stapsdt\x00' next=0x205344
+    desc_hex=37900a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6172656e615f6d61780038402572617820384033322b6d705f28257269702900
+    name_padding=- desc_padding=-
+  .note.stapsdt[41] fileoff=0x205344 namesz=8 descsz=77 type=3 name=b'stapsdt\x00' next=0x2053a8
+    desc_hex=47900a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6172656e615f746573740038402572617820384032342b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[42] fileoff=0x2053a8 namesz=8 descsz=84 type=3 name=b'stapsdt\x00' next=0x205410
+    desc_hex=60900a000000000060771d000000000000000000000000006c696263006d656d6f72795f74756e61626c655f7463616368655f6d61785f6279746573003840257261782038403131322b6d705f28257269702900
+    name_padding=- desc_padding=-
+  .note.stapsdt[43] fileoff=0x205410 namesz=8 descsz=80 type=3 name=b'stapsdt\x00' next=0x205474
+    desc_hex=a0900a000000000060771d000000000000000000000000006c696263006d656d6f72795f74756e61626c655f7463616368655f636f756e74003840257261782038403132302b6d705f28257269702900
+    name_padding=- desc_padding=-
+  .note.stapsdt[44] fileoff=0x205474 namesz=8 descsz=89 type=3 name=b'stapsdt\x00' next=0x2054e4
+    desc_hex=b7900a000000000060771d000000000000000000000000006c696263006d656d6f72795f74756e61626c655f7463616368655f756e736f727465645f6c696d6974003840257261782038403132382b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[45] fileoff=0x2054e4 namesz=8 descsz=65 type=3 name=b'stapsdt\x00' next=0x20553c
+    desc_hex=17920a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d7866617374003840257261782038402572647800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[46] fileoff=0x20553c namesz=8 descsz=94 type=3 name=b'stapsdt\x00' next=0x2055b0
+    desc_hex=47920a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f7472696d5f7468726573686f6c64003840257261782038406d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[47] fileoff=0x2055b0 namesz=8 descsz=89 type=3 name=b'stapsdt\x00' next=0x205620
+    desc_hex=67920a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f746f705f70616400384025726178203840382b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[48] fileoff=0x205620 namesz=8 descsz=97 type=3 name=b'stapsdt\x00' next=0x205698
+    desc_hex=87920a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d6d61705f7468726573686f6c640038402572617820384031362b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[49] fileoff=0x205698 namesz=8 descsz=93 type=3 name=b'stapsdt\x00' next=0x20570c
+    desc_hex=a7920a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d6d61705f6d6178002d344025656178202d344036342b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[50] fileoff=0x20570c namesz=8 descsz=82 type=3 name=b'stapsdt\x00' next=0x205774
+    desc_hex=c7920a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f70657274757262002d344025656178202d3440706572747572625f6279746528257269702900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[51] fileoff=0x205774 namesz=8 descsz=65 type=3 name=b'stapsdt\x00' next=0x2057cc
+    desc_hex=1e940a000000000060771d000000000000000000000000006c696263006d656d6f72795f6172656e615f72657573655f667265655f6c6973740038402572627800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[52] fileoff=0x2057cc namesz=8 descsz=97 type=3 name=b'stapsdt\x00' next=0x205844
+    desc_hex=69a00a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d6d61705f7468726573686f6c640038402572617820384031362b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[53] fileoff=0x205844 namesz=8 descsz=59 type=3 name=b'stapsdt\x00' next=0x205894
+    desc_hex=82a10a000000000060771d000000000000000000000000006c696263006d656d6f72795f686561705f6e6577003840257231342038402572627800
+    name_padding=- desc_padding=00
+  .note.stapsdt[54] fileoff=0x205894 namesz=8 descsz=62 type=3 name=b'stapsdt\x00' next=0x2058e8
+    desc_hex=f5a40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6172656e615f7265757365003840257262782038402572313200
+    name_padding=- desc_padding=0000
+  .note.stapsdt[55] fileoff=0x2058e8 namesz=8 descsz=74 type=3 name=b'stapsdt\x00' next=0x205948
+    desc_hex=88a50a000000000060771d000000000000000000000000006c696263006d656d6f72795f6172656e615f72657573655f7761697400384025726278203840257262782038402572313200
+    name_padding=- desc_padding=0000
+  .note.stapsdt[56] fileoff=0x205948 namesz=8 descsz=60 type=3 name=b'stapsdt\x00' next=0x205998
+    desc_hex=1ca70a000000000060771d000000000000000000000000006c696263006d656d6f72795f6172656e615f6e6577003840257231322038402572313300
+    name_padding=- desc_padding=-
+  .note.stapsdt[57] fileoff=0x205998 namesz=8 descsz=62 type=3 name=b'stapsdt\x00' next=0x2059ec
+    desc_hex=e7a80a000000000060771d000000000000000000000000006c696263006d656d6f72795f6172656e615f7265747279003840257273692038402572646900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[58] fileoff=0x2059ec namesz=8 descsz=61 type=3 name=b'stapsdt\x00' next=0x205a40
+    desc_hex=abab0a000000000060771d000000000000000000000000006c696263006d656d6f72795f7362726b5f6c65737300384025726178202d38402572627800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[59] fileoff=0x205a40 namesz=8 descsz=60 type=3 name=b'stapsdt\x00' next=0x205a90
+    desc_hex=69ad0a000000000060771d000000000000000000000000006c696263006d656d6f72795f686561705f66726565003840257264692038402572617800
+    name_padding=- desc_padding=-
+  .note.stapsdt[60] fileoff=0x205a90 namesz=8 descsz=60 type=3 name=b'stapsdt\x00' next=0x205ae0
+    desc_hex=65ae0a000000000060771d000000000000000000000000006c696263006d656d6f72795f686561705f6c657373003840257231322038402572313000
+    name_padding=- desc_padding=-
+  .note.stapsdt[61] fileoff=0x205ae0 namesz=8 descsz=69 type=3 name=b'stapsdt\x00' next=0x205b3c
+    desc_hex=80b50a000000000060771d000000000000000000000000006c696263006d656d6f72795f7463616368655f646f75626c655f66726565003840257231302038402572617800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[62] fileoff=0x205b3c namesz=8 descsz=58 type=3 name=b'stapsdt\x00' next=0x205b8c
+    desc_hex=cdc70a000000000060771d000000000000000000000000006c696263006d656d6f72795f686561705f6d6f726500384025723820384025723900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[63] fileoff=0x205b8c namesz=8 descsz=60 type=3 name=b'stapsdt\x00' next=0x205bdc
+    desc_hex=f6cc0a000000000060771d000000000000000000000000006c696263006d656d6f72795f7362726b5f6d6f726500384025726378202d384025723800
+    name_padding=- desc_padding=-
+  .note.stapsdt[64] fileoff=0x205bdc namesz=8 descsz=56 type=3 name=b'stapsdt\x00' next=0x205c28
+    desc_hex=c8d90a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f635f72657472790038402572627800
+    name_padding=- desc_padding=-
+  .note.stapsdt[65] fileoff=0x205c28 namesz=8 descsz=65 type=3 name=b'stapsdt\x00' next=0x205c80
+    desc_hex=40dd0a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d656d616c69676e5f7265747279003840257231322038402572627800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[66] fileoff=0x205c80 namesz=8 descsz=78 type=3 name=b'stapsdt\x00' next=0x205ce4
+    desc_hex=f1de0a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f667265655f64796e5f7468726573686f6c6473003840257261782038402572647800
+    name_padding=- desc_padding=0000
+  .note.stapsdt[67] fileoff=0x205ce4 namesz=8 descsz=78 type=3 name=b'stapsdt\x00' next=0x205d48
+    desc_hex=06e00a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f667265655f64796e5f7468726573686f6c6473003840257264782038402572617800
+    name_padding=- desc_padding=0000
+  .note.stapsdt[68] fileoff=0x205d48 namesz=8 descsz=64 type=3 name=b'stapsdt\x00' next=0x205d9c
+    desc_hex=74e60a000000000060771d000000000000000000000000006c696263006d656d6f72795f7265616c6c6f635f7265747279003840257231322038402572627800
+    name_padding=- desc_padding=-
+  .note.stapsdt[69] fileoff=0x205d9c namesz=8 descsz=56 type=3 name=b'stapsdt\x00' next=0x205de8
+    desc_hex=50ea0a000000000060771d000000000000000000000000006c696263006d656d6f72795f63616c6c6f635f72657472790038402572627800
+    name_padding=- desc_padding=-
+  .note.stapsdt[70] fileoff=0x205de8 namesz=8 descsz=61 type=3 name=b'stapsdt\x00' next=0x205e3c
+    desc_hex=dbf30a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f7074002d344025656278202d3440257231326400
+    name_padding=- desc_padding=000000
+  .note.stapsdt[71] fileoff=0x205e3c namesz=8 descsz=76 type=3 name=b'stapsdt\x00' next=0x205e9c
+    desc_hex=45f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6172656e615f6d61780038402572313220384033322b6d705f28257269702900
+    name_padding=- desc_padding=-
+  .note.stapsdt[72] fileoff=0x205e9c namesz=8 descsz=94 type=3 name=b'stapsdt\x00' next=0x205f10
+    desc_hex=60f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d6d61705f6d6178002d34402572313264202d344036342b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[73] fileoff=0x205f10 namesz=8 descsz=97 type=3 name=b'stapsdt\x00' next=0x205f88
+    desc_hex=78f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d6d61705f7468726573686f6c640038402572313220384031362b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[74] fileoff=0x205f88 namesz=8 descsz=77 type=3 name=b'stapsdt\x00' next=0x205fec
+    desc_hex=95f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6172656e615f746573740038402572313220384032342b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[75] fileoff=0x205fec namesz=8 descsz=83 type=3 name=b'stapsdt\x00' next=0x206054
+    desc_hex=a0f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f70657274757262002d34402572313264202d3440706572747572625f6279746528257269702900
+    name_padding=- desc_padding=00
+  .note.stapsdt[76] fileoff=0x206054 namesz=8 descsz=89 type=3 name=b'stapsdt\x00' next=0x2060c4
+    desc_hex=b0f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f746f705f70616400384025723132203840382b6d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=000000
+  .note.stapsdt[77] fileoff=0x2060c4 namesz=8 descsz=94 type=3 name=b'stapsdt\x00' next=0x206138
+    desc_hex=c8f40a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f7472696d5f7468726573686f6c64003840257231322038406d705f282572697029202d344037322b6d705f28257269702900
+    name_padding=- desc_padding=0000
+  .note.stapsdt[78] fileoff=0x206138 namesz=8 descsz=65 type=3 name=b'stapsdt\x00' next=0x206190
+    desc_hex=0ff50a000000000060771d000000000000000000000000006c696263006d656d6f72795f6d616c6c6f70745f6d7866617374003840257261782038402572647800
+    name_padding=- desc_padding=000000
+  .note.stapsdt[79] fileoff=0x206190 namesz=8 descsz=59 type=3 name=b'stapsdt\x00' next=0x2061e0
+    desc_hex=295f13000000000060771d000000000000000000000000006c696263006c6f6e676a6d7000384025726469202d3440256573692038402572647800
+    name_padding=- desc_padding=00
+  .note.stapsdt[80] fileoff=0x2061e0 namesz=8 descsz=66 type=3 name=b'stapsdt\x00' next=0x206238
+    desc_hex=455f13000000000060771d000000000000000000000000006c696263006c6f6e676a6d705f74617267657400384025726469202d3440256561782038402572647800
+    name_padding=- desc_padding=0000
+
+== Private notes with 3-byte and 1-byte descriptors ==
+
+$ gcc -c scripts/alignment-note.s -o work/alignment-note.o
+
+$ readelf -nW work/alignment-note.o
+
+Displaying notes found in: .note.demo
+  Owner                Data size 	Description
+  XYZ                  0x00000003	Unknown note type: (0x00004242)	   description data: 01 02 03 
+  XYZ                  0x00000001	Unknown note type: (0x00004243)	   description data: aa 
+
+$ readelf -SW work/alignment-note.o
+There are 6 section headers, starting at offset 0x90:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000000 00  AX  0   0  1
+  [ 2] .data             PROGBITS        0000000000000000 000040 000000 00  WA  0   0  1
+  [ 3] .bss              NOBITS          0000000000000000 000040 000000 00  WA  0   0  1
+  [ 4] .note.demo        NOTE            0000000000000000 000040 000028 00   A  0   0  4
+  [ 5] .shstrtab         STRTAB          0000000000000000 000068 000027 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+$ readelf -x .note.demo work/alignment-note.o
+
+Hex dump of section '.note.demo':
+  0x00000000 04000000 03000000 42420000 58595a00 ........BB..XYZ.
+  0x00000010 01020300 04000000 01000000 43420000 ............CB..
+  0x00000020 58595a00 aa000000                   XYZ.....
+
+
+$ python3 scripts/note_walk.py work/alignment-note.o
+FILE work/alignment-note.o
+  SECTION .note.demo index=4 offset=0x40 size=40 align=4
+  .note.demo[0] fileoff=0x40 namesz=4 descsz=3 type=16962 name=b'XYZ\x00' next=0x54
+    desc_hex=010203
+    name_padding=- desc_padding=00
+  .note.demo[1] fileoff=0x54 namesz=4 descsz=1 type=16963 name=b'XYZ\x00' next=0x68
+    desc_hex=aa
+    name_padding=- desc_padding=000000
+
+== Debug file and stripped executable keep the link-time build ID ==
+
+$ objcopy --only-keep-debug work/app-rep1 work/app-rep1.debug
+
+$ cp work/app-rep1 work/app-stripped
+
+$ strip --strip-all work/app-stripped
+
+$ objcopy --add-gnu-debuglink=work/app-rep1.debug work/app-stripped
+
+$ readelf -nW work/app-rep1.debug
+readelf: Error: Unable to find program interpreter name
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 65acb0e34b9d4ea6f32353323fb42e8823843eca
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -nW work/app-stripped
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 65acb0e34b9d4ea6f32353323fb42e8823843eca
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+
+$ readelf -x .gnu_debuglink work/app-stripped
+
+Hex dump of section '.gnu_debuglink':
+  0x00000000 6170702d 72657031 2e646562 75670000 app-rep1.debug..
+  0x00000010 100e7f81                            ....
+
+
+$ sha256sum work/app-rep1 work/app-rep1.debug work/app-stripped
+760fcd26dcfe3b44ea413375727a80168970a87254bb8800b5e3524124b0a92c  work/app-rep1
+69293313b09f685fd95d5581959765eb3216da8dc40f6162f035bb51b68fa981  work/app-rep1.debug
+070051790ee890be732d14fa8598ce97b0187f54290d7bceb8b3d01dd854d151  work/app-stripped
+
+$ gdb -q -batch -ex file\ work/app-stripped -ex info\ files
+Symbols from "/experiment/work/app-stripped".
+Local exec file:
+	`/experiment/work/app-stripped', file type elf64-x86-64.
+	Entry point: 0x1060
+	0x0000000000000318 - 0x0000000000000334 is .interp
+	0x0000000000000338 - 0x0000000000000368 is .note.gnu.property
+	0x0000000000000368 - 0x000000000000038c is .note.gnu.build-id
+	0x000000000000038c - 0x00000000000003ac is .note.ABI-tag
+	0x00000000000003b0 - 0x00000000000003d4 is .gnu.hash
+	0x00000000000003d8 - 0x0000000000000480 is .dynsym
+	0x0000000000000480 - 0x000000000000050f is .dynstr
+	0x0000000000000510 - 0x000000000000051e is .gnu.version
+	0x0000000000000520 - 0x0000000000000550 is .gnu.version_r
+	0x0000000000000550 - 0x0000000000000610 is .rela.dyn
+	0x0000000000000610 - 0x0000000000000628 is .rela.plt
+	0x0000000000001000 - 0x000000000000101b is .init
+	0x0000000000001020 - 0x0000000000001040 is .plt
+	0x0000000000001040 - 0x0000000000001050 is .plt.got
+	0x0000000000001050 - 0x0000000000001060 is .plt.sec
+	0x0000000000001060 - 0x0000000000001176 is .text
+	0x0000000000001178 - 0x0000000000001185 is .fini
+	0x0000000000002000 - 0x000000000000201c is .rodata
+	0x000000000000201c - 0x0000000000002050 is .eh_frame_hdr
+	0x0000000000002050 - 0x00000000000020fc is .eh_frame
+	0x0000000000003db8 - 0x0000000000003dc0 is .init_array
+	0x0000000000003dc0 - 0x0000000000003dc8 is .fini_array
+	0x0000000000003dc8 - 0x0000000000003fb8 is .dynamic
+	0x0000000000003fb8 - 0x0000000000004000 is .got
+	0x0000000000004000 - 0x0000000000004010 is .data
+	0x0000000000004010 - 0x0000000000004018 is .bss
+
+== Build relationship assertions ==
+ok - rep1 and rep2 Build IDs match
+ok - app-changed has a different Build ID
+ok - app-fixed-a uses the explicit ID
+ok - app-fixed-a and app-fixed-b IDs match
+ok - app-rep1.debug keeps the original Build ID
+ok - app-stripped keeps the original Build ID
+ok - app-none has no ID in .note.gnu.build-id
+
+== Build metadata summary ==
+file	bytes	build_id
+app-default	17224	65acb0e34b9d4ea6f32353323fb42e8823843eca
+app-rep1	17224	65acb0e34b9d4ea6f32353323fb42e8823843eca
+app-rep2	17224	65acb0e34b9d4ea6f32353323fb42e8823843eca
+app-changed	17224	5da3cbcdb5f274906c4776e69e7bf29abe6e5ee3
+app-md5	17224	048d8eb45d8f6fb17f81a97ba1a3a9cb
+app-uuid	17224	52419f12da16db7f28bab7a394082b44
+app-uuid2	17224	0c21210f3d3266dd27f3362db2a22502
+app-none	17144	-
+app-fixed-a	17224	0102030405060708090a0b0c0d0e0f1011121314
+app-fixed-b	17224	0102030405060708090a0b0c0d0e0f1011121314
+app-rep1.debug	5856	65acb0e34b9d4ea6f32353323fb42e8823843eca
+app-stripped	14576	65acb0e34b9d4ea6f32353323fb42e8823843eca
+
+Build-ID cache path convention for app-rep1:
+/usr/lib/debug/.build-id/65/acb0e34b9d4ea6f32353323fb42e8823843eca.debug
+
+ELF samples remain in work for inspection; they are not part of the results metadata.
