@@ -1,0 +1,43 @@
++ python3 run_experiments.py
+BJT divider bias | ngspice DC operating points
+VCC=12 V; nominal R1/R2/RC/RE=39k/10k/2k/1k; resistor tolerance=+/-5%
+Teaching NPN: IS=1e-15, NF=1, VAF=80, RB=10, RC=1; T=27 C; hand Vbe=0.70 V
+Active-region check: Vbc<0 and Vce>0.3 V for every reported point
+
+== nominal resistor values, beta comparison ==
+k=1  BF=100 Ib= 14.728 uA Ic= 1.5922 mA hFE= 108.1 Vbe=0.7247 V Vb=2.3317 Ve=1.6069 Vc=8.8156 Vce=7.2087 V Pq=11.488 mW
+k=1  BF=200 Ib=  7.668 uA Ic= 1.6545 mA hFE= 215.8 Vbe=0.7257 V Vb=2.3880 Ve=1.6621 Vc=8.6911 Vce=7.0289 V Pq=11.635 mW
+k=1  BF=300 Ib=  5.184 uA Ic= 1.6764 mA hFE= 323.4 Vbe=0.7261 V Vb=2.4077 Ve=1.6816 Vc=8.6472 Vce=6.9657 V Pq=11.681 mW
+k=10 BF=100 Ib=  9.096 uA Ic= 1.0036 mA hFE= 110.3 Vbe=0.7122 V Vb=1.7250 Ve=1.0127 Vc=9.9928 Vce=8.9801 V Pq=9.019 mW
+k=10 BF=200 Ib=  5.782 uA Ic= 1.2645 mA hFE= 218.7 Vbe=0.7184 V Vb=1.9888 Ve=1.2703 Vc=9.4710 Vce=8.2007 V Pq=10.374 mW
+k=10 BF=300 Ib=  4.243 uA Ic= 1.3861 mA hFE= 326.7 Vbe=0.7209 V Vb=2.1113 Ve=1.3903 Vc=9.2278 Vce=7.8375 V Pq=10.866 mW
+
+== base-current loading and hand estimates ==
+k  BF  Vth(V) Rth(k) | Ic sim(mA) stiff(mA) err(%) exact(mA) err(%) | Vce sim/stiff/exact(V)
+1  100 2.4490   7.959 |   1.5922     1.7490    +9.85     1.6052    +0.82 | 7.2087 6.7531 7.1684
+1  200 2.4490   7.959 |   1.6545     1.7490    +5.71     1.6740    +1.18 | 7.0289 6.7531 6.9697
+1  300 2.4490   7.959 |   1.6764     1.7490    +4.33     1.6983    +1.30 | 6.9657 6.7531 6.8996
+10 100 2.4490  79.592 |   1.0036     1.7490   +74.27     0.9685    -3.50 | 8.9801 6.7531 9.0849
+10 200 2.4490  79.592 |   1.2645     1.7490   +38.31     1.2466    -1.41 | 8.2007 6.7531 8.2539
+10 300 2.4490  79.592 |   1.3861     1.7490   +26.18     1.3786    -0.54 | 7.8375 6.7531 7.8595
+
+== 16 independent R1/R2/RC/RE +/-5% corners at each BF ==
+BF=100
+  Ic  min=  1.3613 [R1+5% R2-5% RC+5% RE+5%] max=  1.8559 [R1-5% R2+5% RC-5% RE-5%]
+  Vce min=  6.3252 [R1-5% R2+5% RC+5% RE-5%] max=  7.9700 [R1+5% R2-5% RC-5% RE+5%]
+  Pq  min= 10.4893 [R1+5% R2-5% RC+5% RE+5%] max= 12.4365 [R1-5% R2+5% RC-5% RE-5%]
+BF=200
+  Ic  min=  1.4107 [R1+5% R2-5% RC+5% RE+5%] max=  1.9341 [R1-5% R2+5% RC-5% RE-5%]
+  Vce min=  6.0938 [R1-5% R2+5% RC+5% RE-5%] max=  7.8310 [R1+5% R2-5% RC-5% RE+5%]
+  Pq  min= 10.6546 [R1+5% R2-5% RC+5% RE+5%] max= 12.5381 [R1-5% R2+5% RC-5% RE-5%]
+BF=300
+  Ic  min=  1.4280 [R1+5% R2-5% RC+5% RE+5%] max=  1.9618 [R1-5% R2+5% RC-5% RE-5%]
+  Vce min=  6.0119 [R1-5% R2+5% RC+5% RE-5%] max=  7.7823 [R1+5% R2-5% RC-5% RE+5%]
+  Pq  min= 10.7092 [R1+5% R2-5% RC+5% RE+5%] max= 12.5660 [R1-5% R2+5% RC-5% RE-5%]
+
+== nominal branch currents and resistor power, BF=200 ==
+R1: I=0.2465 mA P=2.3690 mW; R2: I=0.2388 mA P=0.5702 mW
+RC: I=1.6545 mA P=5.4745 mW; RE: I=1.6621 mA P=2.7627 mW; Q1: P=11.6347 mW
+KCL at base: I1 = I2 + Ib (checked numerically for all 54 workpoints)
+
+Wrote 54 workpoints and 30 beta-sweep rows to results/
