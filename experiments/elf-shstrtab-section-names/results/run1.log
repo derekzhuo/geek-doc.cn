@@ -1,0 +1,397 @@
+===== environment =====
+Linux x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+UTC 2026-12-21 18:25:41
+===== build original sample =====
+COMMAND: gcc -O0 -Wall -Wextra -fno-pie -c section-names.c -o section-names.o
+92b5a8c6c9c33fa461adc9b2a7a266982dcde8a09ce3608d6e6e0a525862db83  section-names.o
+size_bytes=1520
+===== readelf -hW section-names.o =====
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          688 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         13
+  Section header string table index: 12
+===== readelf -SW section-names.o =====
+There are 13 section headers, starting at offset 0x2b0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000033 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 0001e0 000030 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000074 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 000078 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 000078 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 0000a6 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 0000a8 000020 00   A  0   0  8
+  [ 8] .eh_frame         PROGBITS        0000000000000000 0000c8 000058 00   A  0   0  8
+  [ 9] .rela.eh_frame    RELA            0000000000000000 000210 000030 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 000120 000090 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 0001b0 00002b 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 000240 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+===== readelf -x .shstrtab section-names.o =====
+
+Hex dump of section '.shstrtab':
+  0x00000000 002e7379 6d746162 002e7374 72746162 ..symtab..strtab
+  0x00000010 002e7368 73747274 6162002e 72656c61 ..shstrtab..rela
+  0x00000020 2e746578 74002e64 61746100 2e627373 .text..data..bss
+  0x00000030 002e636f 6d6d656e 74002e6e 6f74652e ..comment..note.
+  0x00000040 474e552d 73746163 6b002e6e 6f74652e GNU-stack..note.
+  0x00000050 676e752e 70726f70 65727479 002e7265 gnu.property..re
+  0x00000060 6c612e65 685f6672 616d6500          la.eh_frame.
+
+===== readelf -sW section-names.o =====
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-names.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 sample_value
+     4: 0000000000000000    19 FUNC    GLOBAL DEFAULT    1 add_one
+     5: 0000000000000013    32 FUNC    GLOBAL DEFAULT    1 main
+===== direct Python ELF64 sh_name decode =====
+file=section-names.o size=1520 sha256=92b5a8c6c9c33fa461adc9b2a7a266982dcde8a09ce3608d6e6e0a525862db83
+ehdr: e_shoff=688 e_shentsize=64 e_shnum=13 e_shstrndx=12
+resolved e_shstrndx=12
+shstrtab: index=12 sh_type=SHT_STRTAB sh_offset=576 sh_size=108 range=[576,684)
+shstrtab boundary: first_byte=0 last_byte=0
+index sh_name nul_at status       name       sh_offset sh_size type
+[ 0]       0      0 ok           ''                 0       0 SHT_NULL
+[ 1]      32     37 ok           '.text'           64      51 SHT_PROGBITS
+[ 2]      27     37 ok           '.rela.text'       480      48 SHT_RELA
+[ 3]      38     43 ok           '.data'          116       4 SHT_PROGBITS
+[ 4]      44     48 ok           '.bss'           120       0 SHT_NOBITS
+[ 5]      49     57 ok           '.comment'       120      46 SHT_PROGBITS
+[ 6]      58     73 ok           '.note.GNU-stack'       166       0 SHT_PROGBITS
+[ 7]      74     92 ok           '.note.gnu.property'       168      32 SHT_NOTE
+[ 8]      98    107 ok           '.eh_frame'       200      88 SHT_PROGBITS
+[ 9]      93    107 ok           '.rela.eh_frame'       528      48 SHT_RELA
+[10]       1      8 ok           '.symtab'        288     144 SHT_SYMTAB
+[11]       9     16 ok           '.strtab'        432      43 SHT_STRTAB
+[12]      17     26 ok           '.shstrtab'       576     108 SHT_STRTAB
+PASS name .shstrtab: section[12].sh_name=17 file_offset=593 bytes=2e736873747274616200 nul_at=26
+PASS name .symtab: section[10].sh_name=1 file_offset=577 bytes=2e73796d74616200 nul_at=8
+PASS name .text: section[1].sh_name=32 file_offset=608 bytes=2e7465787400 nul_at=37
+PASS: all 13 section names decoded with NUL terminators
+===== GNU readelf versus Python all-section comparison =====
+PASS e_shoff: readelf=688 python=688
+PASS e_shentsize: readelf=64 python=64
+PASS e_shnum: readelf=13 python=13
+PASS e_shstrndx: readelf=12 python=12
+PASS readelf -SW and Python agree on all 13 section names, sh_offset and sh_size
+===== corrupt case: name-oob =====
+MUTATION case=name-oob target=.text field=sh_name file_offset=752 old=32 new=140 shstrtab_size=108
+written=/exp/build/name-oob.elf size=1520 sha256=5506944db8407e5483ef9df11170cd33cd99138cfc5fbea6a3b58ca073c77bd8
+STATIC_ONLY: do not execute this mutated file
+5506944db8407e5483ef9df11170cd33cd99138cfc5fbea6a3b58ca073c77bd8  /exp/build/name-oob.elf
+readelf -hW exit=0; first 18 lines:
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          688 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+readelf -SW exit=0; complete output:
+There are 13 section headers, starting at offset 0x2b0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] <corrupt>         PROGBITS        0000000000000000 000040 000033 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 0001e0 000030 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000074 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 000078 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 000078 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 0000a6 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 0000a8 000020 00   A  0   0  8
+  [ 8] .eh_frame         PROGBITS        0000000000000000 0000c8 000058 00   A  0   0  8
+  [ 9] .rela.eh_frame    RELA            0000000000000000 000210 000030 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 000120 000090 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 0001b0 00002b 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 000240 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+readelf -sW exit=0; first 24 lines:
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-names.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT <corrupt> <corrupt>
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 sample_value
+     4: 0000000000000000    19 FUNC    GLOBAL DEFAULT <corrupt> add_one
+     5: 0000000000000013    32 FUNC    GLOBAL DEFAULT <corrupt> main
+CASE_RESULT name-oob h_rc=0 S_rc=0 sym_rc=0
+===== corrupt case: name-midstring =====
+MUTATION case=name-midstring target=.text field=sh_name file_offset=752 old=32 new=33 expected_name='text'
+written=/exp/build/name-midstring.elf size=1520 sha256=f30688eafa016495fb06df2ff3639e1a56cdf7129bfcfd8603998e514c19f4c3
+STATIC_ONLY: do not execute this mutated file
+f30688eafa016495fb06df2ff3639e1a56cdf7129bfcfd8603998e514c19f4c3  /exp/build/name-midstring.elf
+readelf -hW exit=0; first 18 lines:
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          688 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+readelf -SW exit=0; complete output:
+There are 13 section headers, starting at offset 0x2b0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] text              PROGBITS        0000000000000000 000040 000033 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 0001e0 000030 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000074 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 000078 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 000078 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 0000a6 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 0000a8 000020 00   A  0   0  8
+  [ 8] .eh_frame         PROGBITS        0000000000000000 0000c8 000058 00   A  0   0  8
+  [ 9] .rela.eh_frame    RELA            0000000000000000 000210 000030 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 000120 000090 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 0001b0 00002b 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 000240 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+readelf -sW exit=0; first 24 lines:
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-names.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 text
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 sample_value
+     4: 0000000000000000    19 FUNC    GLOBAL DEFAULT    1 add_one
+     5: 0000000000000013    32 FUNC    GLOBAL DEFAULT    1 main
+CASE_RESULT name-midstring h_rc=0 S_rc=0 sym_rc=0
+===== corrupt case: unterminated-last =====
+MUTATION case=unterminated-last target=.shstrtab last byte file_offset=683 old=0 new=88 names_losing_terminator=['.eh_frame', '.rela.eh_frame']
+written=/exp/build/unterminated-last.elf size=1520 sha256=182692d12bef3089386d35be1498946bbd73949a3d250d3c8b234060d32836e7
+STATIC_ONLY: do not execute this mutated file
+182692d12bef3089386d35be1498946bbd73949a3d250d3c8b234060d32836e7  /exp/build/unterminated-last.elf
+readelf -hW exit=0; first 18 lines:
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          688 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+readelf -SW exit=0; complete output:
+There are 13 section headers, starting at offset 0x2b0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000033 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 0001e0 000030 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000074 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 000078 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 000078 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 0000a6 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 0000a8 000020 00   A  0   0  8
+  [ 8] .eh_frameX        PROGBITS        0000000000000000 0000c8 000058 00   A  0   0  8
+  [ 9] .rela.eh_frameX   RELA            0000000000000000 000210 000030 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 000120 000090 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 0001b0 00002b 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 000240 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+readelf -sW exit=0; first 24 lines:
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-names.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 sample_value
+     4: 0000000000000000    19 FUNC    GLOBAL DEFAULT    1 add_one
+     5: 0000000000000013    32 FUNC    GLOBAL DEFAULT    1 main
+CASE_RESULT unterminated-last h_rc=0 S_rc=0 sym_rc=0
+===== corrupt case: shstrndx-not-strtab =====
+MUTATION case=shstrndx-not-strtab field=e_shstrndx file_offset=62 old=12 new=10 target=.symtab target_sh_type=2
+written=/exp/build/shstrndx-not-strtab.elf size=1520 sha256=f8cd3ccde826a981e19ea551c0786c419ff283ccce4736ecb797ea6ad47308a5
+STATIC_ONLY: do not execute this mutated file
+f8cd3ccde826a981e19ea551c0786c419ff283ccce4736ecb797ea6ad47308a5  /exp/build/shstrndx-not-strtab.elf
+readelf -hW exit=0; first 18 lines:
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          688 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+readelf -SW exit=0; complete output:
+There are 13 section headers, starting at offset 0x2b0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1]                   PROGBITS        0000000000000000 000040 000033 00  AX  0   0  1
+  [ 2]                   RELA            0000000000000000 0001e0 000030 18   I 10   1  8
+  [ 3]                   PROGBITS        0000000000000000 000074 000004 00  WA  0   0  4
+  [ 4]                   NOBITS          0000000000000000 000078 000000 00  WA  0   0  1
+  [ 5]                   PROGBITS        0000000000000000 000078 00002e 01  MS  0   0  1
+  [ 6]                   PROGBITS        0000000000000000 0000a6 000000 00      0   0  1
+  [ 7]                   NOTE            0000000000000000 0000a8 000020 00   A  0   0  8
+  [ 8]                   PROGBITS        0000000000000000 0000c8 000058 00   A  0   0  8
+  [ 9]                   RELA            0000000000000000 000210 000030 18   I 10   8  8
+  [10]                   SYMTAB          0000000000000000 000120 000090 18     11   3  8
+  [11]                   STRTAB          0000000000000000 0001b0 00002b 00      0   0  1
+  [12]                   STRTAB          0000000000000000 000240 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+readelf -sW exit=0; first 24 lines:
+
+Symbol table '' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-names.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 sample_value
+     4: 0000000000000000    19 FUNC    GLOBAL DEFAULT    1 add_one
+     5: 0000000000000013    32 FUNC    GLOBAL DEFAULT    1 main
+CASE_RESULT shstrndx-not-strtab h_rc=0 S_rc=0 sym_rc=0
+===== corrupt case: shstrndx-oob =====
+MUTATION case=shstrndx-oob field=e_shstrndx file_offset=62 old=12 new=21 e_shnum=13
+written=/exp/build/shstrndx-oob.elf size=1520 sha256=ed17dbd91e9c9a30d4d76ea33010441d3104d37abd216fc5d6b1f48b4c78468d
+STATIC_ONLY: do not execute this mutated file
+ed17dbd91e9c9a30d4d76ea33010441d3104d37abd216fc5d6b1f48b4c78468d  /exp/build/shstrndx-oob.elf
+readelf -hW exit=0; first 18 lines:
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          688 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+readelf -SW exit=0; complete output:
+There are 13 section headers, starting at offset 0x2b0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0] <no-strings>      NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] <no-strings>      PROGBITS        0000000000000000 000040 000033 00  AX  0   0  1
+  [ 2] <no-strings>      RELA            0000000000000000 0001e0 000030 18   I 10   1  8
+  [ 3] <no-strings>      PROGBITS        0000000000000000 000074 000004 00  WA  0   0  4
+  [ 4] <no-strings>      NOBITS          0000000000000000 000078 000000 00  WA  0   0  1
+  [ 5] <no-strings>      PROGBITS        0000000000000000 000078 00002e 01  MS  0   0  1
+  [ 6] <no-strings>      PROGBITS        0000000000000000 0000a6 000000 00      0   0  1
+  [ 7] <no-strings>      NOTE            0000000000000000 0000a8 000020 00   A  0   0  8
+  [ 8] <no-strings>      PROGBITS        0000000000000000 0000c8 000058 00   A  0   0  8
+  [ 9] <no-strings>      RELA            0000000000000000 000210 000030 18   I 10   8  8
+  [10] <no-strings>      SYMTAB          0000000000000000 000120 000090 18     11   3  8
+  [11] <no-strings>      STRTAB          0000000000000000 0001b0 00002b 00      0   0  1
+  [12] <no-strings>      STRTAB          0000000000000000 000240 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+readelf -sW exit=0; first 24 lines:
+
+Symbol table '<no-strings>' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-names.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT <no-strings> <no-strings>
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT <no-strings> sample_value
+     4: 0000000000000000    19 FUNC    GLOBAL DEFAULT <no-strings> add_one
+     5: 0000000000000013    32 FUNC    GLOBAL DEFAULT <no-strings> main
+CASE_RESULT shstrndx-oob h_rc=0 S_rc=0 sym_rc=0
+===== all requested checks finished; mutated files were only read by readelf =====
