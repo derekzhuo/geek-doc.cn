@@ -1,0 +1,243 @@
+===== environment =====
+date=2026-12-21
+Linux x86_64
+gcc                               gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+readelf                           GNU readelf (GNU Binutils for Ubuntu) 2.42
+aarch64-linux-gnu-gcc             aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+aarch64-linux-gnu-readelf         GNU readelf (GNU Binutils for Ubuntu) 2.42
+arm-linux-gnueabihf-gcc           arm-linux-gnueabihf-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+arm-linux-gnueabihf-readelf       GNU readelf (GNU Binutils for Ubuntu) 2.42
+riscv64-linux-gnu-gcc             riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+riscv64-linux-gnu-readelf         GNU readelf (GNU Binutils for Ubuntu) 2.42
+
+===== build x86_64 =====
+$ gcc -O0 -g0 -fPIC -c reloc-demo.c -o x86_64.o
+959e87222b48522aac993dc537664f3a0cfd995005d544d03830ef2f9c128032  x86_64.o
+--- x86_64: ELF header summary (host readelf) ---
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Flags:                             0x0
+  Number of section headers:         16
+--- x86_64: relocations (host readelf) ---
+
+Relocation section '.rela.text' at offset 0x288 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000015  0000000600000004 R_X86_64_PLT32         0000000000000000 external_call - 4
+000000000000001c  000000090000002a R_X86_64_REX_GOTPCRELX 0000000000000000 external_value - 4
+0000000000000027  000000030000002a R_X86_64_REX_GOTPCRELX 0000000000000000 initialized_value - 4
+
+Relocation section '.rela.data.rel' at offset 0x2d0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000600000001 R_X86_64_64            0000000000000000 external_call + 0
+
+Relocation section '.rela.eh_frame' at offset 0x2e8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text + 0
+--- x86_64: architecture attributes / notes (host readelf -A) ---
+compare -h: host and readelf output IDENTICAL
+compare -r: host and readelf output IDENTICAL
+compare -A: host and readelf output IDENTICAL
+--- x86_64: numeric e_flags and relocation types ---
+x86_64.o: class=2 machine=X86-64 e_machine=62 e_flags=0x0
+  .rela.text: entries=3 symtab_index=13
+    [0] offset=0x15 sym=6 type=4 addend=-4
+    [1] offset=0x1c sym=9 type=42 addend=-4
+    [2] offset=0x27 sym=3 type=42 addend=-4
+  .rela.data.rel: entries=1 symtab_index=13
+    [0] offset=0x0 sym=6 type=1 addend=0
+  .rela.eh_frame: entries=1 symtab_index=13
+    [0] offset=0x20 sym=2 type=2 addend=0
+
+===== build aarch64 =====
+$ aarch64-linux-gnu-gcc -O0 -g0 -fPIC -c reloc-demo.c -o aarch64.o
+f6a7fe05512160da70caea22c020e95b5db100582377f4e1d496bf486c467b22  aarch64.o
+--- aarch64: ELF header summary (host readelf) ---
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Type:                              REL (Relocatable file)
+  Machine:                           AArch64
+  Flags:                             0x0
+  Number of section headers:         15
+--- aarch64: relocations (host readelf) ---
+
+Relocation section '.rela.text' at offset 0x370 contains 5 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000010  000000120000011b R_AARCH64_CALL26       0000000000000000 external_call + 0
+0000000000000018  0000001400000137 R_AARCH64_ADR_GOT_PAGE 0000000000000000 external_value + 0
+000000000000001c  0000001400000138 R_AARCH64_LD64_GOT_LO12_NC 0000000000000000 external_value + 0
+0000000000000028  0000000f00000137 R_AARCH64_ADR_GOT_PAGE 0000000000000000 initialized_value + 0
+000000000000002c  0000000f00000138 R_AARCH64_LD64_GOT_LO12_NC 0000000000000000 initialized_value + 0
+
+Relocation section '.rela.data.rel' at offset 0x3e8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000001200000101 R_AARCH64_ABS64        0000000000000000 external_call + 0
+
+Relocation section '.rela.eh_frame' at offset 0x400 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000001c  0000000200000105 R_AARCH64_PREL32       0000000000000000 .text + 0
+--- aarch64: architecture attributes / notes (host readelf -A) ---
+compare -h: host and aarch64-linux-gnu-readelf output IDENTICAL
+compare -r: host and aarch64-linux-gnu-readelf output IDENTICAL
+compare -A: host and aarch64-linux-gnu-readelf output IDENTICAL
+--- aarch64: numeric e_flags and relocation types ---
+aarch64.o: class=2 machine=AArch64 e_machine=183 e_flags=0x0
+  .rela.text: entries=5 symtab_index=12
+    [0] offset=0x10 sym=18 type=283 addend=0
+    [1] offset=0x18 sym=20 type=311 addend=0
+    [2] offset=0x1c sym=20 type=312 addend=0
+    [3] offset=0x28 sym=15 type=311 addend=0
+    [4] offset=0x2c sym=15 type=312 addend=0
+  .rela.data.rel: entries=1 symtab_index=12
+    [0] offset=0x0 sym=18 type=257 addend=0
+  .rela.eh_frame: entries=1 symtab_index=12
+    [0] offset=0x1c sym=2 type=261 addend=0
+
+===== build arm =====
+$ arm-linux-gnueabihf-gcc -O0 -g0 -fPIC -c reloc-demo.c -o arm.o
+8c28058a7f78e7980905ee682e01efcceb2cdca2753e987a15cb57c559f08603  arm.o
+--- arm: ELF header summary (host readelf) ---
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Type:                              REL (Relocatable file)
+  Machine:                           ARM
+  Flags:                             0x5000000, Version5 EABI
+  Number of section headers:         14
+--- arm: relocations (host readelf) ---
+
+Relocation section '.rel.text' at offset 0x2c8 contains 4 entries:
+ Offset     Info    Type                Sym. Value  Symbol's Name
+0000000e  0000120a R_ARM_THM_CALL         00000000   external_call
+00000030  00001419 R_ARM_BASE_PREL        00000000   _GLOBAL_OFFSET_TABLE_
+00000034  0000151a R_ARM_GOT_BREL         00000000   external_value
+00000038  00000f1a R_ARM_GOT_BREL         00000000   initialized_value
+
+Relocation section '.rel.data.rel' at offset 0x2e8 contains 1 entry:
+ Offset     Info    Type                Sym. Value  Symbol's Name
+00000000  00001202 R_ARM_ABS32            00000000   external_call
+--- arm: architecture attributes / notes (host readelf -A) ---
+Attribute Section: aeabi
+File Attributes
+  Tag_CPU_name: "7-A"
+  Tag_CPU_arch: v7
+  Tag_CPU_arch_profile: Application
+  Tag_ARM_ISA_use: Yes
+  Tag_THUMB_ISA_use: Thumb-2
+  Tag_FP_arch: VFPv3-D16
+  Tag_ABI_PCS_wchar_t: 4
+  Tag_ABI_FP_denormal: Needed
+  Tag_ABI_FP_exceptions: Needed
+  Tag_ABI_FP_number_model: IEEE 754
+  Tag_ABI_align_needed: 8-byte
+  Tag_ABI_align_preserved: 8-byte, except leaf SP
+  Tag_ABI_enum_size: int
+  Tag_ABI_VFP_args: VFP registers
+  Tag_ABI_optimization_goals: Aggressive Debug
+  Tag_CPU_unaligned_access: v6
+compare -h: host and arm-linux-gnueabihf-readelf output IDENTICAL
+compare -r: host and arm-linux-gnueabihf-readelf output IDENTICAL
+compare -A: host and arm-linux-gnueabihf-readelf output IDENTICAL
+--- arm: numeric e_flags and relocation types ---
+arm.o: class=1 machine=ARM e_machine=40 e_flags=0x5000000
+  .rel.text: entries=4 symtab_index=11
+    [0] offset=0xe sym=18 type=10
+    [1] offset=0x30 sym=20 type=25
+    [2] offset=0x34 sym=21 type=26
+    [3] offset=0x38 sym=15 type=26
+  .rel.data.rel: entries=1 symtab_index=11
+    [0] offset=0x0 sym=18 type=2
+  arch-specific section [10] .ARM.attributes type=0x70000003 size=51
+
+===== build riscv64 =====
+$ riscv64-linux-gnu-gcc -O0 -g0 -fPIC -c reloc-demo.c -o riscv64.o
+eb19ed544f2e279c7aa336f822dec5ba6b6b71f1108e3220131408c18736ea09  riscv64.o
+--- riscv64: ELF header summary (host readelf) ---
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Type:                              REL (Relocatable file)
+  Machine:                           RISC-V
+  Flags:                             0x5, RVC, double-float ABI
+  Number of section headers:         16
+--- riscv64: relocations (host readelf) ---
+
+Relocation section '.rela.text' at offset 0x460 contains 10 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000014  0000001500000013 R_RISCV_CALL_PLT       0000000000000000 external_call + 0
+0000000000000014  0000000000000033 R_RISCV_RELAX                             0
+0000000000000020  0000001700000014 R_RISCV_GOT_HI20       0000000000000000 external_value + 0
+0000000000000020  0000000000000033 R_RISCV_RELAX                             0
+0000000000000024  0000000d00000018 R_RISCV_PCREL_LO12_I   0000000000000020 .L0  + 0
+0000000000000024  0000000000000033 R_RISCV_RELAX                             0
+0000000000000030  0000001200000014 R_RISCV_GOT_HI20       0000000000000000 initialized_value + 0
+0000000000000030  0000000000000033 R_RISCV_RELAX                             0
+0000000000000034  0000000e00000018 R_RISCV_PCREL_LO12_I   0000000000000030 .L0  + 0
+0000000000000034  0000000000000033 R_RISCV_RELAX                             0
+
+Relocation section '.rela.data.rel' at offset 0x550 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000001500000002 R_RISCV_64             0000000000000000 external_call + 0
+
+Relocation section '.rela.eh_frame' at offset 0x568 contains 5 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000001c  0000000700000039 R_RISCV_32_PCREL       0000000000000000 .L0  + 0
+0000000000000020  0000000b00000023 R_RISCV_ADD32          0000000000000054 .L0  + 0
+0000000000000020  0000000700000027 R_RISCV_SUB32          0000000000000000 .L0  + 0
+0000000000000032  0000000a00000036 R_RISCV_SET8           000000000000004e .L0  + 0
+0000000000000032  0000000900000025 R_RISCV_SUB8           0000000000000008 .L0  + 0
+--- riscv64: architecture attributes / notes (host readelf -A) ---
+Attribute Section: riscv
+File Attributes
+  Tag_RISCV_stack_align: 16-bytes
+  Tag_RISCV_arch: "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0"
+compare -h: host and riscv64-linux-gnu-readelf output IDENTICAL
+compare -r: host and riscv64-linux-gnu-readelf output IDENTICAL
+compare -A: host and riscv64-linux-gnu-readelf output IDENTICAL
+--- riscv64: numeric e_flags and relocation types ---
+riscv64.o: class=2 machine=RISC-V e_machine=243 e_flags=0x5
+  .rela.text: entries=10 symtab_index=13
+    [0] offset=0x14 sym=21 type=19 addend=0
+    [1] offset=0x14 sym=0 type=51 addend=0
+    [2] offset=0x20 sym=23 type=20 addend=0
+    [3] offset=0x20 sym=0 type=51 addend=0
+    [4] offset=0x24 sym=13 type=24 addend=0
+    [5] offset=0x24 sym=0 type=51 addend=0
+    [6] offset=0x30 sym=18 type=20 addend=0
+    [7] offset=0x30 sym=0 type=51 addend=0
+    [8] offset=0x34 sym=14 type=24 addend=0
+    [9] offset=0x34 sym=0 type=51 addend=0
+  .rela.data.rel: entries=1 symtab_index=13
+    [0] offset=0x0 sym=21 type=2 addend=0
+  .rela.eh_frame: entries=5 symtab_index=13
+    [0] offset=0x1c sym=7 type=57 addend=0
+    [1] offset=0x20 sym=11 type=35 addend=0
+    [2] offset=0x20 sym=7 type=39 addend=0
+    [3] offset=0x32 sym=10 type=54 addend=0
+    [4] offset=0x32 sym=9 type=37 addend=0
+  arch-specific section [12] .riscv.attributes type=0x70000003 size=83
+
+===== AArch64 BTI GNU property sample =====
+$ aarch64-linux-gnu-gcc -O0 -g0 -fPIC -mbranch-protection=bti -c reloc-demo.c -o aarch64-bti.o
+  Machine:                           AArch64
+  Flags:                             0x0
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_PROPERTY_TYPE_0	      Properties: AArch64 feature: BTI
+
+===== RISC-V soft-float ABI variant =====
+$ riscv64-linux-gnu-gcc -O0 -g0 -fPIC -march=rv64imac -mabi=lp64 -c reloc-demo.c -o riscv64-lp64.o
+  Machine:                           RISC-V
+  Flags:                             0x1, RVC, soft-float ABI
+Attribute Section: riscv
+File Attributes
+  Tag_RISCV_stack_align: 16-bytes
+  Tag_RISCV_arch: "rv64i2p1_m2p0_a2p1_c2p0_zmmul1p0"
+riscv64-lp64.o: class=2 machine=RISC-V e_machine=243 e_flags=0x1
+  .rela.text: entries=10 symtab_index=13
+    [0] offset=0x14 sym=21 type=19 addend=0
+
+===== file identification =====
+
+===== boundary =====
+All samples were only compiled and read with readelf/python; none was executed on a target machine.
