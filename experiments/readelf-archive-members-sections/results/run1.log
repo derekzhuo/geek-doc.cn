@@ -1,0 +1,486 @@
+===== environment =====
+
+$ bash -c .\ /etc/os-release\;\ printf\ \"%s\\n\"\ \"\$PRETTY_NAME\"
+Ubuntu 24.04.5 LTS
+
+$ uname -s -m
+Linux x86_64
+
+$ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+$ readelf --version
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+
+$ ar --version
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+
+$ python3 --version
+Python 3.12.3
+
+$ date -u +UTC\ %Y-%m-%d\ %H:%M:%S
+UTC 2026-12-21 19:12:20
+===== build ordinary archive =====
+
+$ gcc -O0 -Wall -Wextra -c alpha.c -o alpha.o
+
+$ gcc -O0 -Wall -Wextra -c beta_long_name.c -o beta-long-name.o
+
+$ ar rcs libdemo.a alpha.o beta-long-name.o
+
+$ sha256sum alpha.o beta-long-name.o libdemo.a
+d4881291ed5c8826253829581f5e655fac752b5a3b46125ff8b5bf0b6f524734  alpha.o
+a5eefea86574e30d5447d388a7ae65af4c1ed2846f978de8c165b5669239b5ac  beta-long-name.o
+71c6f3c1f86e548c95d349a941e10bfdeb24c386de71faaa2820076e95ce9e1f  libdemo.a
+
+$ stat -c %n\ size=%s\ bytes alpha.o beta-long-name.o libdemo.a
+alpha.o size=1376 bytes
+beta-long-name.o size=1280 bytes
+libdemo.a size=2986 bytes
+
+$ ar t libdemo.a
+alpha.o
+beta-long-name.o
+
+$ ar tv libdemo.a
+rw-r--r-- 0/0   1376 Jan  1 00:00 1970 alpha.o
+rw-r--r-- 0/0   1280 Jan  1 00:00 1970 beta-long-name.o
+
+$ readelf -c libdemo.a
+Index of archive libdemo.a: (4 entries, 0x2c bytes in the symbol table)
+Contents of binary libdemo.a(alpha.o) at offset 0xd2
+	alpha_value
+	alpha_add
+Contents of binary libdemo.a(beta-long-name.o) at offset 0x66e
+	beta_value
+	beta_scale
+
+$ readelf -hSW libdemo.a
+
+File: libdemo.a(alpha.o)
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          544 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         13
+  Section header string table index: 12
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000018 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 000180 000018 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000058 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 00005c 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 00005c 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 00008a 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 000090 000020 00   A  0   0  8
+  [ 8] .eh_frame         PROGBITS        0000000000000000 0000b0 000038 00   A  0   0  8
+  [ 9] .rela.eh_frame    RELA            0000000000000000 000198 000018 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 0000e8 000078 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 000160 00001f 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 0001b0 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+File: libdemo.a(beta-long-name.o)
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          512 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         12
+  Section header string table index: 11
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000012 00  AX  0   0  1
+  [ 2] .data             PROGBITS        0000000000000000 000054 000004 00  WA  0   0  4
+  [ 3] .bss              NOBITS          0000000000000000 000058 000000 00  WA  0   0  1
+  [ 4] .comment          PROGBITS        0000000000000000 000058 00002e 01  MS  0   0  1
+  [ 5] .note.GNU-stack   PROGBITS        0000000000000000 000086 000000 00      0   0  1
+  [ 6] .note.gnu.property NOTE            0000000000000000 000088 000020 00   A  0   0  8
+  [ 7] .eh_frame         PROGBITS        0000000000000000 0000a8 000038 00   A  0   0  8
+  [ 8] .rela.eh_frame    RELA            0000000000000000 000180 000018 18   I  9   7  8
+  [ 9] .symtab           SYMTAB          0000000000000000 0000e0 000078 18     10   3  8
+  [10] .strtab           STRTAB          0000000000000000 000158 000028 00      0   0  1
+  [11] .shstrtab         STRTAB          0000000000000000 000198 000067 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+$ readelf -hSW libdemo.a | grep -E '^File:|Start of section headers:|Number of section headers:|Section header string table index:'
+File: libdemo.a(alpha.o)
+  Start of section headers:          544 (bytes into file)
+  Number of section headers:         13
+  Section header string table index: 12
+File: libdemo.a(beta-long-name.o)
+  Start of section headers:          512 (bytes into file)
+  Number of section headers:         12
+  Section header string table index: 11
+
+$ readelf -sW libdemo.a
+
+File: libdemo.a(alpha.o)
+
+Symbol table '.symtab' contains 5 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS alpha.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 alpha_value
+     4: 0000000000000000    24 FUNC    GLOBAL DEFAULT    1 alpha_add
+
+File: libdemo.a(beta-long-name.o)
+
+Symbol table '.symtab' contains 5 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS beta_long_name.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    2 beta_value
+     4: 0000000000000000    18 FUNC    GLOBAL DEFAULT    1 beta_scale
+
+$ readelf -x .comment libdemo.a
+
+File: libdemo.a(alpha.o)
+
+Hex dump of section '.comment':
+  0x00000000 00474343 3a202855 62756e74 75203133 .GCC: (Ubuntu 13
+  0x00000010 2e332e30 2d367562 756e7475 327e3234 .3.0-6ubuntu2~24
+  0x00000020 2e30342e 31292031 332e332e 3000     .04.1) 13.3.0.
+
+
+File: libdemo.a(beta-long-name.o)
+
+Hex dump of section '.comment':
+  0x00000000 00474343 3a202855 62756e74 75203133 .GCC: (Ubuntu 13
+  0x00000010 2e332e30 2d367562 756e7475 327e3234 .3.0-6ubuntu2~24
+  0x00000020 2e30342e 31292031 332e332e 3000     .04.1) 13.3.0.
+
+
+$ python3 /exp/scripts/inspect_archive.py libdemo.a
+archive=libdemo.a
+magic=!<arch>
+file_size=2986 thin=false
+idx header_off name_field size_field mode stored_bytes resolved_name
+0 8 / 64 0 64 /
+1 132 // 18  18 //
+2 210 alpha.o/ 1376 644 1376 alpha.o
+3 1646 /0 1280 644 1280 beta-long-name.o
+===== compare one member before and after extraction =====
+
+$ ar p libdemo.a alpha.o > alpha.from-ar-p.o
+
+$ cmp alpha.o alpha.from-ar-p.o
+cmp ar_p exit=0
+d4881291ed5c8826253829581f5e655fac752b5a3b46125ff8b5bf0b6f524734  alpha.o
+d4881291ed5c8826253829581f5e655fac752b5a3b46125ff8b5bf0b6f524734  alpha.from-ar-p.o
+
+$ (cd extracted && ar x ../libdemo.a)
+d4881291ed5c8826253829581f5e655fac752b5a3b46125ff8b5bf0b6f524734  extracted/alpha.o
+a5eefea86574e30d5447d388a7ae65af4c1ed2846f978de8c165b5669239b5ac  extracted/beta-long-name.o
+===== probe archive(member) spelling as a readelf input =====
+
+$ readelf -hW libdemo.a\(alpha.o\)
+readelf: Error: 'libdemo.a(alpha.o)': No such file
+archive_member_spelling_exit=1
+===== two distinct members with the same basename =====
+
+$ ar t libdups.a
+same.o
+same.o
+
+$ ar tv libdups.a
+rw-r--r-- 0/0   1376 Jan  1 00:00 1970 same.o
+rw-r--r-- 0/0   1272 Jan  1 00:00 1970 same.o
+
+$ readelf -hSW libdups.a
+
+File: libdups.a(same.o)
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          544 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         13
+  Section header string table index: 12
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000018 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 000180 000018 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000058 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 00005c 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 00005c 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 00008a 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 000090 000020 00   A  0   0  8
+  [ 8] .eh_frame         PROGBITS        0000000000000000 0000b0 000038 00   A  0   0  8
+  [ 9] .rela.eh_frame    RELA            0000000000000000 000198 000018 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 0000e8 000078 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 000160 00001e 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 0001b0 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+File: libdups.a(same.o)
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          504 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         12
+  Section header string table index: 11
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000012 00  AX  0   0  1
+  [ 2] .data             PROGBITS        0000000000000000 000054 000004 00  WA  0   0  4
+  [ 3] .bss              NOBITS          0000000000000000 000058 000000 00  WA  0   0  1
+  [ 4] .comment          PROGBITS        0000000000000000 000058 00002e 01  MS  0   0  1
+  [ 5] .note.GNU-stack   PROGBITS        0000000000000000 000086 000000 00      0   0  1
+  [ 6] .note.gnu.property NOTE            0000000000000000 000088 000020 00   A  0   0  8
+  [ 7] .eh_frame         PROGBITS        0000000000000000 0000a8 000038 00   A  0   0  8
+  [ 8] .rela.eh_frame    RELA            0000000000000000 000178 000018 18   I  9   7  8
+  [ 9] .symtab           SYMTAB          0000000000000000 0000e0 000078 18     10   3  8
+  [10] .strtab           STRTAB          0000000000000000 000158 00001e 00      0   0  1
+  [11] .shstrtab         STRTAB          0000000000000000 000190 000067 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+$ readelf -hSW libdups.a | grep -E '^File:|Start of section headers:|Number of section headers:|Section header string table index:'
+File: libdups.a(same.o)
+  Start of section headers:          544 (bytes into file)
+  Number of section headers:         13
+  Section header string table index: 12
+File: libdups.a(same.o)
+  Start of section headers:          504 (bytes into file)
+  Number of section headers:         12
+  Section header string table index: 11
+
+$ python3 /exp/scripts/inspect_archive.py libdups.a
+archive=libdups.a
+magic=!<arch>
+file_size=2900 thin=false
+idx header_off name_field size_field mode stored_bytes resolved_name
+0 8 / 64 0 64 /
+1 132 same.o/ 1376 644 1376 same.o
+2 1568 same.o/ 1272 644 1272 same.o
+
+$ (cd first && ar xN 1 ../libdups.a same.o)
+
+$ (cd second && ar xN 2 ../libdups.a same.o)
+1a608bb33c3437235969a476d47ff63f31cd334b90c87a222180150e902a92d1  v1/same.o
+e3396545dc9afe7bf1cee113ccffd4502b8ce8aa3ab95a45686e20030a480b26  v2/same.o
+1a608bb33c3437235969a476d47ff63f31cd334b90c87a222180150e902a92d1  first/same.o
+e3396545dc9afe7bf1cee113ccffd4502b8ce8aa3ab95a45686e20030a480b26  second/same.o
+ordinal_cmp exit=0 for both members
+
+$ readelf -sW first/same.o | grep -E 'alpha_(value|add)|beta_(value|scale)'
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 alpha_value
+     4: 0000000000000000    24 FUNC    GLOBAL DEFAULT    1 alpha_add
+
+$ readelf -sW second/same.o | grep -E 'alpha_(value|add)|beta_(value|scale)'
+     3: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    2 beta_value
+     4: 0000000000000000    18 FUNC    GLOBAL DEFAULT    1 beta_scale
+
+$ (cd duplicate-extract && ar x ../libdups.a)
+e3396545dc9afe7bf1cee113ccffd4502b8ce8aa3ab95a45686e20030a480b26  duplicate-extract/same.o
+1a608bb33c3437235969a476d47ff63f31cd334b90c87a222180150e902a92d1  first/same.o
+e3396545dc9afe7bf1cee113ccffd4502b8ce8aa3ab95a45686e20030a480b26  second/same.o
+===== GNU thin archive and external member dependency =====
+
+$ ar rcsT libthin.a thin-obj/alpha.o thin-obj/beta-long-name.o
+
+$ stat -c %n\ size=%s\ bytes libdemo.a libthin.a
+libdemo.a size=2986 bytes
+libthin.a size=358 bytes
+
+$ ar t libthin.a
+thin-obj/alpha.o
+thin-obj/beta-long-name.o
+
+$ ar tv libthin.a
+rw-r--r-- 0/0   1376 Jan  1 00:00 1970 thin-obj/alpha.o
+rw-r--r-- 0/0   1280 Jan  1 00:00 1970 thin-obj/beta-long-name.o
+
+$ readelf -hSW libthin.a
+
+File: libthin.a[thin-obj/alpha.o]
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          544 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         13
+  Section header string table index: 12
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000018 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 000180 000018 18   I 10   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000058 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 00005c 000000 00  WA  0   0  1
+  [ 5] .comment          PROGBITS        0000000000000000 00005c 00002e 01  MS  0   0  1
+  [ 6] .note.GNU-stack   PROGBITS        0000000000000000 00008a 000000 00      0   0  1
+  [ 7] .note.gnu.property NOTE            0000000000000000 000090 000020 00   A  0   0  8
+  [ 8] .eh_frame         PROGBITS        0000000000000000 0000b0 000038 00   A  0   0  8
+  [ 9] .rela.eh_frame    RELA            0000000000000000 000198 000018 18   I 10   8  8
+  [10] .symtab           SYMTAB          0000000000000000 0000e8 000078 18     11   3  8
+  [11] .strtab           STRTAB          0000000000000000 000160 00001f 00      0   0  1
+  [12] .shstrtab         STRTAB          0000000000000000 0001b0 00006c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+File: libthin.a[thin-obj/beta-long-name.o]
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          512 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         12
+  Section header string table index: 11
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000012 00  AX  0   0  1
+  [ 2] .data             PROGBITS        0000000000000000 000054 000004 00  WA  0   0  4
+  [ 3] .bss              NOBITS          0000000000000000 000058 000000 00  WA  0   0  1
+  [ 4] .comment          PROGBITS        0000000000000000 000058 00002e 01  MS  0   0  1
+  [ 5] .note.GNU-stack   PROGBITS        0000000000000000 000086 000000 00      0   0  1
+  [ 6] .note.gnu.property NOTE            0000000000000000 000088 000020 00   A  0   0  8
+  [ 7] .eh_frame         PROGBITS        0000000000000000 0000a8 000038 00   A  0   0  8
+  [ 8] .rela.eh_frame    RELA            0000000000000000 000180 000018 18   I  9   7  8
+  [ 9] .symtab           SYMTAB          0000000000000000 0000e0 000078 18     10   3  8
+  [10] .strtab           STRTAB          0000000000000000 000158 000028 00      0   0  1
+  [11] .shstrtab         STRTAB          0000000000000000 000198 000067 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+$ python3 /exp/scripts/inspect_archive.py libthin.a
+archive=libthin.a
+magic=!<thin>
+file_size=358 thin=true
+idx header_off name_field size_field mode stored_bytes resolved_name
+0 8 / 64 0 64 /
+1 132 // 46  46 //
+2 238 /0 1376 644 0 thin-obj/alpha.o
+3 298 /18 1280 644 0 thin-obj/beta-long-name.o
+
+$ readelf -hSW libthin.a
+readelf: Error: Input file 'thin-obj/alpha.o' is not readable.
+thin_missing_member_exit=1
+===== all requested experiments finished =====
