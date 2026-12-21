@@ -1,0 +1,255 @@
+* Nominal resistors; BF sweep for 1x and 10x divider impedance
+.options reltol=1e-6 abstol=1e-14 vntol=1e-9
+.param BFVAL=50
+VCC vcc 0 DC 12
+R1 vcc b 39k
+R2 b 0 10k
+RC vcc c 2k
+RE e 0 1k
+Q1 c b e NBJT
+.model NBJT NPN(BF={BFVAL} IS=1e-15 NF=1 VAF=80 RB=10 RC=1)
+.control
+set noaskquit
+alterparam BFVAL=50
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 50 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=75
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 75 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=100
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 100 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=125
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 125 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=150
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 150 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=175
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 175 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=200
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 200 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=225
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 225 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=250
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 250 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=275
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 275 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=300
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 300 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=325
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 325 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=350
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 350 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=375
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 375 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=400
+reset
+alter R1 = 39000
+alter R2 = 10000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 1 400 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=50
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 50 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=75
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 75 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=100
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 100 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=125
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 125 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=150
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 150 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=175
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 175 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=200
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 200 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=225
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 225 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=250
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 250 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=275
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 275 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=300
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 300 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=325
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 325 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=350
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 350 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=375
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 375 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+alterparam BFVAL=400
+reset
+alter R1 = 390000
+alter R2 = 100000
+alter RC = 2000
+alter RE = 1000
+op
+echo "DATA 10 400 $&v(b) $&v(e) $&v(c) $&@q1[ib] $&@q1[ic] $&@q1[vbe] $&@q1[vbc]"
+quit
+.endc
+.end

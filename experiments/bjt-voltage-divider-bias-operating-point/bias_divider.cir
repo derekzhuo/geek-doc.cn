@@ -1,0 +1,22 @@
+* Voltage-divider biased NPN common-emitter DC stage; teaching model only.
+* Nominal: VCC=12 V, R1=39k, R2=10k, RC=2k, RE=1k, BF=200.
+* This is the DC equivalent: no input source, coupling capacitors or DC load.
+.options reltol=1e-6 abstol=1e-14 vntol=1e-9
+.param BFVAL=200
+VCC vcc 0 DC 12
+R1 vcc b 39k
+R2 b 0 10k
+RC vcc c 2k
+RE e 0 1k
+Q1 c b e NBJT
+.model NBJT NPN(IS=1e-15 BF={BFVAL} NF=1 VAF=80 RB=10 RC=1)
+.op
+.control
+set noaskquit
+run
+echo "NOMINAL BF=200"
+print v(vcc) v(b) v(e) v(c)
+print @q1[ib] @q1[ic] @q1[ie] @q1[vbe] @q1[vbc]
+quit
+.endc
+.end
