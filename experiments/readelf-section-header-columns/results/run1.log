@@ -1,0 +1,215 @@
+===== environment =====
+UTC 2026-12-21 17:32:05
+Linux x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+
+===== build and sample execution =====
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl,--build-id=none section-columns.c -o section-columns
+gcc_exit_code=0
+$ ./section-columns
+sample_value=41
+sample_exit_code=0
+file_size=15872 bytes
+0998629d10a16ff6bc6ec0ea7936d879da93d8ee40197d31315bc1f848f38704  section-columns
+
+===== readelf -hW section table location =====
+$ readelf -hW section-columns
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x401050
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          13952 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         30
+  Section header string table index: 29
+readelf_h_exit_code=0
+
+===== readelf -SW complete section table =====
+$ readelf -SW section-columns
+There are 30 section headers, starting at offset 0x3680:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000400318 000318 00001c 00   A  0   0  1
+  [ 2] .note.gnu.property NOTE            0000000000400338 000338 000030 00   A  0   0  8
+  [ 3] .note.ABI-tag     NOTE            0000000000400368 000368 000020 00   A  0   0  4
+  [ 4] .gnu.hash         GNU_HASH        0000000000400388 000388 00001c 00   A  5   0  8
+  [ 5] .dynsym           DYNSYM          00000000004003a8 0003a8 000060 18   A  6   1  8
+  [ 6] .dynstr           STRTAB          0000000000400408 000408 00004a 00   A  0   0  1
+  [ 7] .gnu.version      VERSYM          0000000000400452 000452 000008 02   A  5   0  2
+  [ 8] .gnu.version_r    VERNEED         0000000000400460 000460 000030 00   A  6   1  8
+  [ 9] .rela.dyn         RELA            0000000000400490 000490 000030 18   A  5   0  8
+  [10] .rela.plt         RELA            00000000004004c0 0004c0 000018 18  AI  5  23  8
+  [11] .init             PROGBITS        0000000000401000 001000 00001b 00  AX  0   0  4
+  [12] .plt              PROGBITS        0000000000401020 001020 000020 10  AX  0   0 16
+  [13] .plt.sec          PROGBITS        0000000000401040 001040 000010 10  AX  0   0 16
+  [14] .text             PROGBITS        0000000000401050 001050 000132 00  AX  0   0 16
+  [15] .fini             PROGBITS        0000000000401184 001184 00000d 00  AX  0   0  4
+  [16] .rodata           PROGBITS        0000000000402000 002000 000015 00   A  0   0  4
+  [17] .eh_frame_hdr     PROGBITS        0000000000402018 002018 00003c 00   A  0   0  4
+  [18] .eh_frame         PROGBITS        0000000000402058 002058 0000c4 00   A  0   0  8
+  [19] .init_array       INIT_ARRAY      0000000000403df8 002df8 000008 08  WA  0   0  8
+  [20] .fini_array       FINI_ARRAY      0000000000403e00 002e00 000008 08  WA  0   0  8
+  [21] .dynamic          DYNAMIC         0000000000403e08 002e08 0001d0 10  WA  6   0  8
+  [22] .got              PROGBITS        0000000000403fd8 002fd8 000010 08  WA  0   0  8
+  [23] .got.plt          PROGBITS        0000000000403fe8 002fe8 000020 08  WA  0   0  8
+  [24] .data             PROGBITS        0000000000404008 003008 000014 00  WA  0   0  8
+  [25] .bss              NOBITS          000000000040401c 00301c 000004 00  WA  0   0  1
+  [26] .comment          PROGBITS        0000000000000000 00301c 00002d 01  MS  0   0  1
+  [27] .symtab           SYMTAB          0000000000000000 003050 000360 18     28  18  8
+  [28] .strtab           STRTAB          0000000000000000 0033b0 0001c2 00      0   0  1
+  [29] .shstrtab         STRTAB          0000000000000000 003572 00010c 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+readelf_S_exit_code=0
+
+===== selected raw section rows =====
+$ readelf -SW section-columns | grep -E "\.text |\.symtab |\.rela\.plt "
+  [10] .rela.plt         RELA            00000000004004c0 0004c0 000018 18  AI  5  23  8
+  [14] .text             PROGBITS        0000000000401050 001050 000132 00  AX  0   0 16
+  [27] .symtab           SYMTAB          0000000000000000 003050 000360 18     28  18  8
+readelf_rc=0 grep_rc=0
+
+===== readelf -sW symbol tables =====
+$ readelf -sW section-columns
+
+Symbol table '.dynsym' contains 4 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __libc_start_main@GLIBC_2.34 (2)
+     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND printf@GLIBC_2.2.5 (3)
+     3: 0000000000000000     0 NOTYPE  WEAK   DEFAULT  UND __gmon_start__
+
+Symbol table '.symtab' contains 36 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS crt1.o
+     2: 0000000000400368    32 OBJECT  LOCAL  DEFAULT    3 __abi_tag
+     3: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS crtstuff.c
+     4: 0000000000401090     0 FUNC    LOCAL  DEFAULT   14 deregister_tm_clones
+     5: 00000000004010c0     0 FUNC    LOCAL  DEFAULT   14 register_tm_clones
+     6: 0000000000401100     0 FUNC    LOCAL  DEFAULT   14 __do_global_dtors_aux
+     7: 000000000040401c     1 OBJECT  LOCAL  DEFAULT   25 completed.0
+     8: 0000000000403e00     0 OBJECT  LOCAL  DEFAULT   20 __do_global_dtors_aux_fini_array_entry
+     9: 0000000000401130     0 FUNC    LOCAL  DEFAULT   14 frame_dummy
+    10: 0000000000403df8     0 OBJECT  LOCAL  DEFAULT   19 __frame_dummy_init_array_entry
+    11: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS section-columns.c
+    12: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS crtstuff.c
+    13: 0000000000402118     0 OBJECT  LOCAL  DEFAULT   18 __FRAME_END__
+    14: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS 
+    15: 0000000000403e08     0 OBJECT  LOCAL  DEFAULT   21 _DYNAMIC
+    16: 0000000000402018     0 NOTYPE  LOCAL  DEFAULT   17 __GNU_EH_FRAME_HDR
+    17: 0000000000403fe8     0 OBJECT  LOCAL  DEFAULT   23 _GLOBAL_OFFSET_TABLE_
+    18: 0000000000401136    19 FUNC    GLOBAL DEFAULT   14 add_one
+    19: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __libc_start_main@GLIBC_2.34
+    20: 0000000000404008     0 NOTYPE  WEAK   DEFAULT   24 data_start
+    21: 000000000040401c     0 NOTYPE  GLOBAL DEFAULT   24 _edata
+    22: 0000000000401184     0 FUNC    GLOBAL HIDDEN    15 _fini
+    23: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND printf@GLIBC_2.2.5
+    24: 0000000000404008     0 NOTYPE  GLOBAL DEFAULT   24 __data_start
+    25: 0000000000000000     0 NOTYPE  WEAK   DEFAULT  UND __gmon_start__
+    26: 0000000000404010     0 OBJECT  GLOBAL HIDDEN    24 __dso_handle
+    27: 0000000000402000     4 OBJECT  GLOBAL DEFAULT   16 _IO_stdin_used
+    28: 0000000000404020     0 NOTYPE  GLOBAL DEFAULT   25 _end
+    29: 0000000000401080     5 FUNC    GLOBAL HIDDEN    14 _dl_relocate_static_pie
+    30: 0000000000401050    38 FUNC    GLOBAL DEFAULT   14 _start
+    31: 000000000040401c     0 NOTYPE  GLOBAL DEFAULT   25 __bss_start
+    32: 0000000000401149    57 FUNC    GLOBAL DEFAULT   14 main
+    33: 0000000000404018     4 OBJECT  GLOBAL DEFAULT   24 sample_value
+    34: 0000000000404020     0 OBJECT  GLOBAL HIDDEN    24 __TMC_END__
+    35: 0000000000401000     0 FUNC    GLOBAL HIDDEN    11 _init
+readelf_s_exit_code=0
+
+===== readelf -rW relocations =====
+$ readelf -rW section-columns
+
+Relocation section '.rela.dyn' at offset 0x490 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000403fd8  0000000100000006 R_X86_64_GLOB_DAT      0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0000000000403fe0  0000000300000006 R_X86_64_GLOB_DAT      0000000000000000 __gmon_start__ + 0
+
+Relocation section '.rela.plt' at offset 0x4c0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000404000  0000000200000007 R_X86_64_JUMP_SLOT     0000000000000000 printf@GLIBC_2.2.5 + 0
+readelf_r_exit_code=0
+
+===== readelf -lW program headers for boundary comparison =====
+$ readelf -lW section-columns
+
+Elf file type is EXEC (Executable file)
+Entry point 0x401050
+There are 13 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000400040 0x0000000000400040 0x0002d8 0x0002d8 R   0x8
+  INTERP         0x000318 0x0000000000400318 0x0000000000400318 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x0004d8 0x0004d8 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x000191 0x000191 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x00011c 0x00011c R   0x1000
+  LOAD           0x002df8 0x0000000000403df8 0x0000000000403df8 0x000224 0x000228 RW  0x1000
+  DYNAMIC        0x002e08 0x0000000000403e08 0x0000000000403e08 0x0001d0 0x0001d0 RW  0x8
+  NOTE           0x000338 0x0000000000400338 0x0000000000400338 0x000030 0x000030 R   0x8
+  NOTE           0x000368 0x0000000000400368 0x0000000000400368 0x000020 0x000020 R   0x4
+  GNU_PROPERTY   0x000338 0x0000000000400338 0x0000000000400338 0x000030 0x000030 R   0x8
+  GNU_EH_FRAME   0x002018 0x0000000000402018 0x0000000000402018 0x00003c 0x00003c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002df8 0x0000000000403df8 0x0000000000403df8 0x000208 0x000208 R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.gnu.property .note.ABI-tag .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt 
+   03     .init .plt .plt.sec .text .fini 
+   04     .rodata .eh_frame_hdr .eh_frame 
+   05     .init_array .fini_array .dynamic .got .got.plt .data .bss 
+   06     .dynamic 
+   07     .note.gnu.property 
+   08     .note.ABI-tag 
+   09     .note.gnu.property 
+   10     .eh_frame_hdr 
+   11     
+   12     .init_array .fini_array .dynamic .got 
+readelf_l_exit_code=0
+
+===== independent ELF64 section-field reconciliation =====
+$ python3 inspect_sections.py section-columns
+file_size=15872 e_shoff=0x3680 e_shentsize=64 e_shnum=30 e_shstrndx=29
+name	nr	type	flags	addr	off	size	ES	size/ES	Lk	Inf	Al
+.text	14	1	0x6	0x401050	0x1050	0x132	0x0	-	0	0	16
+.symtab	27	2	0x0	0x0	0x3050	0x360	0x18	36	28	18	8
+.rela.plt	10	4	0x42	0x4004c0	0x4c0	0x18	0x18	1	5	23	8
+.text file_prefix=f30f1efa31ed4989d15e4889e24883e4 addr_minus_off=0x400000
+note: addr_minus_off is a property of this layout, not a universal formula
+.symtab Lk=28 -> .strtab; symbol_count=36; Inf=18 = first index after the local-symbol run
+  symbol[17] name='_GLOBAL_OFFSET_TABLE_' bind=0 (0 means LOCAL)
+  symbol[18] name='add_one' bind=1 value=0x401136 size=19
+.rela.plt Lk=5 -> .dynsym; Inf=23 -> .got.plt; relocation_count=1
+  rela[0] offset=0x404000 sym=2:printf type=R_X86_64_JUMP_SLOT addend=0
+misread_check: .symtab Address=0 but Off=0x3050; address zero does not locate its bytes at file offset zero
+misread_check: .text Address=0x401050 used as Off would exceed file_size=15872; use Off=0x1050
+section_range_checks=PASS
+inspect_sections_exit_code=0
+
+===== all requested inspections finished =====
