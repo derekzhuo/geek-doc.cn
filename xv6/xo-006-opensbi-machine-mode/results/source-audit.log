@@ -1,0 +1,34 @@
+$ grep -RIn --include="*.c" --include="*.h" --include="*.S" "sbi" kernel
+no SBI references in kernel/
+
+$ grep -RIn --include="*.c" --include="*.h" --include="*.S" --include="*.pl" -E "ecall|mret|sret" kernel user
+kernel/kernelvec.S:64:        sret
+kernel/trap.c:60:    // sepc points to the ecall instruction,
+kernel/trap.c:121:  // set up the registers that trampoline.S's sret will use
+kernel/trampoline.S:152:        sret
+kernel/start.c:17:  // set M Previous Privilege mode to Supervisor, for mret.
+kernel/start.c:23:  // set M Exception Program Counter to main, for mret.
+kernel/start.c:51:  asm volatile("mret");
+user/usys.pl:20:    print " ecall\n";
+user/usys.S:6: ecall
+user/usys.S:11: ecall
+user/usys.S:16: ecall
+user/usys.S:21: ecall
+user/usys.S:26: ecall
+user/usys.S:31: ecall
+user/usys.S:36: ecall
+user/usys.S:41: ecall
+user/usys.S:46: ecall
+user/usys.S:51: ecall
+user/usys.S:56: ecall
+user/usys.S:61: ecall
+user/usys.S:66: ecall
+user/usys.S:71: ecall
+user/usys.S:76: ecall
+user/usys.S:81: ecall
+user/usys.S:86: ecall
+user/usys.S:91: ecall
+user/usys.S:96: ecall
+user/usys.S:101: ecall
+user/usys.S:106: ecall
+user/usys.S:111: ecall

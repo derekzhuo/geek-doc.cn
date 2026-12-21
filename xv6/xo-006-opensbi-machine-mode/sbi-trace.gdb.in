@@ -1,0 +1,34 @@
+set pagination off
+set confirm off
+target remote :33446
+set $base_hits = 0
+set $timer_hits = 0
+
+break *@BASE_ECALL@
+commands
+  silent
+  set $base_hits = $base_hits + 1
+  printf "SBI_BASE ecall hit=%d EID=0x%lx FID=%lu arg0=0x%lx ra=0x%lx\n", $base_hits, $a7, $a6, $a0, $ra
+  if $base_hits == 9 && $timer_hits >= 2
+    detach
+    quit
+  end
+  continue
+end
+
+break *@TIMER_ECALL@
+commands
+  silent
+  set $timer_hits = $timer_hits + 1
+  if $timer_hits <= 4
+    printf "SBI_TIME ecall hit=%d EID=0x%lx FID=%lu deadline=%lu ra=0x%lx\n", $timer_hits, $a7, $a6, $a0, $ra
+    info symbol $ra
+  end
+  if $base_hits == 9 && $timer_hits >= 2
+    detach
+    quit
+  end
+  continue
+end
+
+continue

@@ -1,0 +1,239 @@
+diff --git a/kernel/entry.S b/kernel/entry.S
+index 6e26fbe..ca341d4 100644
+--- a/kernel/entry.S
++++ b/kernel/entry.S
+@@ -1,19 +1,17 @@
+-        # qemu -kernel loads the kernel at 0x80000000
+-        # and causes each hart (i.e. CPU) to jump there.
+-        # kernel.ld causes the following code to
+-        # be placed at 0x80000000.
++        # OpenSBI enters the payload in S mode at 0x80200000.
++        # a0 contains the current hart ID.
+ .section .text
+ .global _entry
+ _entry:
++        mv tp, a0
+         # set up a stack for C.
+         # stack0 is declared in start.c,
+         # with a 4096-byte stack per CPU.
+         # sp = stack0 + ((hartid + 1) * 4096)
+         la sp, stack0
+-        li a0, 1024*4
+-        csrr a1, mhartid
+-        addi a1, a1, 1
+-        mul a0, a0, a1
++        li a2, 1024*4
++        addi a1, a0, 1
++        mul a0, a2, a1
+         add sp, sp, a0
+         # jump to start() in start.c
+         call start
+diff --git a/kernel/kernel.ld b/kernel/kernel.ld
+index c72aaac..996a102 100644
+--- a/kernel/kernel.ld
++++ b/kernel/kernel.ld
+@@ -4,10 +4,9 @@ ENTRY( _entry )
+ SECTIONS
+ {
+   /*
+-   * ensure that entry.S / _entry is at 0x80000000,
+-   * where qemu's -kernel jumps.
++   * OpenSBI is loaded at 0x80000000; place the S-mode payload at 0x80200000.
+    */
+-  . = 0x80000000;
++  . = 0x80200000;
+ 
+   .text : {
+     kernel/entry.o(_entry)
+diff --git a/kernel/main.c b/kernel/main.c
+index df58e32..7b1d6d0 100644
+--- a/kernel/main.c
++++ b/kernel/main.c
+@@ -5,6 +5,7 @@
+ #include "defs.h"
+ 
+ volatile static int started = 0;
++void sbi_report(void);
+ 
+ // start() jumps here in supervisor mode on all CPUs.
+ void
+@@ -15,6 +16,7 @@ main()
+     printkinit();
+     printk("\n");
+     printk("xv6 kernel is booting\n");
++    sbi_report();
+     printk("\n");
+     kinit();            // physical page allocator
+     kvminit();          // create kernel page table
+diff --git a/kernel/memlayout.h b/kernel/memlayout.h
+index 4f026ed..9a2c4c1 100644
+--- a/kernel/memlayout.h
++++ b/kernel/memlayout.h
+@@ -37,10 +37,9 @@
+ #define PLIC_SPRIORITY(hart) (PLIC + 0x201000 + (hart) * 0x2000)
+ #define PLIC_SCLAIM(hart)    (PLIC + 0x201004 + (hart) * 0x2000)
+ 
+-// the kernel expects there to be RAM
+-// for use by the kernel and user pages
+-// from physical address 0x80000000 to PHYSTOP.
+-#define KERNBASE 0x80000000L
++// OpenSBI occupies the low part of RAM; this payload is linked at 0x80200000.
++// The kernel uses physical memory from KERNBASE to PHYSTOP.
++#define KERNBASE 0x80200000L
+ #define PHYSTOP  (KERNBASE + 128 * 1024 * 1024)
+ 
+ // map the trampoline page to the highest address,
+diff --git a/kernel/start.c b/kernel/start.c
+index 62cce19..a85af93 100644
+--- a/kernel/start.c
++++ b/kernel/start.c
+@@ -6,61 +6,90 @@
+ 
+ void main();
+ void timerinit();
++void sbi_set_timer(uint64);
++
++struct sbiret {
++  uint64 error;
++  uint64 value;
++};
++
++struct sbiret sbi_base(uint64 fid, uint64 arg0);
++
++// BASE extension: fid in a6, first argument in a0.
++asm(
++".globl sbi_base\n"
++".type sbi_base, @function\n"
++"sbi_base:\n"
++"  mv a6, a0\n"
++"  mv a0, a1\n"
++"  li a7, 0x10\n"
++"  ecall\n"
++"  ret\n"
++);
+ 
+ // entry.S needs one stack per CPU.
+ __attribute__((aligned(16))) char stack0[4096 * NCPU];
+ 
+-// entry.S jumps here in machine mode on stack0.
++// SBI TIME extension: set_timer(stime_value).
++// a0 already holds stime_value; a6 is FID 0, a7 is EID "TIME".
++asm(
++".globl sbi_set_timer\n"
++".type sbi_set_timer, @function\n"
++"sbi_set_timer:\n"
++"  li a7, 0x54494d45\n"
++"  li a6, 0\n"
++"  ecall\n"
++"  ret\n"
++);
++
++// OpenSBI has already delegated traps and configured PMP.
++// entry.S entered here in S mode with tp = hartid.
+ void
+ start()
+ {
+-  // set M Previous Privilege mode to Supervisor, for mret.
+-  unsigned long x = r_mstatus();
+-  x &= ~MSTATUS_MPP_MASK;
+-  x |= MSTATUS_MPP_S;
+-  w_mstatus(x);
+-
+-  // set M Exception Program Counter to main, for mret.
+-  // requires gcc -mcmodel=medany
+-  w_mepc((uint64)main);
+-
+   // disable paging for now.
+   w_satp(0);
+ 
+-  // delegate all interrupts and exceptions to supervisor mode.
+-  w_medeleg(0xffff);
+-  w_mideleg(0xffff);
+   w_sie(r_sie() | SIE_SEIE | SIE_STIE);
+ 
+-  // configure Physical Memory Protection to give supervisor mode
+-  // access to all of physical memory.
+-  w_pmpaddr0(0x3fffffffffffffull);
+-  w_pmpcfg0(0xf);
+-
+-  // enable hardware updates of page table A and D bits
+-  w_menvcfg(r_menvcfg() | MENVCFG_ADUE);
+-
+-  // ask for clock interrupts.
++  // ask for clock interrupts through OpenSBI.
+   timerinit();
+ 
+-  // keep each CPU's hartid in its tp register, for cpuid().
+-  int id = r_mhartid();
+-  w_tp(id);
++  main();
+ 
+-  // switch to supervisor mode and jump to main().
+-  asm volatile("mret");
++  for (;;)
++    ;
+ }
+ 
+ // ask each hart to generate timer interrupts.
+ void
+ timerinit()
+ {
+-  // enable the sstc extension (i.e. stimecmp).
+-  w_menvcfg(r_menvcfg() | MENVCFG_STCE);
++  sbi_set_timer(r_time() + 1000000);
++}
++
++void
++sbi_report(void)
++{
++  struct sbiret r;
+ 
+-  // allow supervisor to use stimecmp and time.
+-  w_mcounteren(r_mcounteren() | 2);
++  r = sbi_base(0, 0);
++  printk("sbi base: spec error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(1, 0);
++  printk("sbi base: impl error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(2, 0);
++  printk("sbi base: version error=0x%lx value=0x%lx\n", r.error, r.value);
+ 
+-  // ask for the very first timer interrupt.
+-  w_stimecmp(r_time() + 1000000);
++  r = sbi_base(3, 0x54494d45);
++  printk("sbi probe TIME: error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(3, 0x735049);
++  printk("sbi probe IPI: error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(3, 0x52464e43);
++  printk("sbi probe RFENCE: error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(3, 0x48534d);
++  printk("sbi probe HSM: error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(3, 0x53525354);
++  printk("sbi probe SRST: error=0x%lx value=0x%lx\n", r.error, r.value);
++  r = sbi_base(3, 0x4442434e);
++  printk("sbi probe DBCN: error=0x%lx value=0x%lx\n", r.error, r.value);
+ }
+diff --git a/kernel/trap.c b/kernel/trap.c
+index 00e99bc..fcf24a0 100644
+--- a/kernel/trap.c
++++ b/kernel/trap.c
+@@ -15,6 +15,7 @@ extern char trampoline[], uservec[];
+ void kernelvec();
+ 
+ extern int devintr();
++void sbi_set_timer(uint64);
+ 
+ void
+ trapinit(void)
+@@ -173,10 +174,10 @@ clockintr()
+     release(&tickslock);
+   }
+ 
+-  // ask for the next timer interrupt. this also clears
++  // ask OpenSBI for the next timer interrupt. this also clears
+   // the interrupt request. 1000000 is about a tenth
+   // of a second.
+-  w_stimecmp(r_time() + 1000000);
++  sbi_set_timer(r_time() + 1000000);
+ }
+ 
+ // check if it's an external interrupt or software interrupt,
