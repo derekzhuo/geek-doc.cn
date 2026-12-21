@@ -1,0 +1,8 @@
+machine=q35,accel=tcg
+boot=direct Linux kernel + minimal initramfs; no root disk and no cloud-init
+kernel_cmdline=console=ttyS0 loglevel=4
+-device
+pcie-root-port,id=rp0,bus=pcie.0,addr=0x2,chassis=1,slot=1
+-device
+edu,bus=rp0,addr=0x0
+trace_events=memory_region_ops_read,memory_region_ops_write (enabled via QMP before probe, disabled after probe)
