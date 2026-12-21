@@ -1,0 +1,64 @@
+$ bash scripts/run-all.sh
+RUN_UTC 2026-12-21T14:15:09Z
+UNAME Linux 6.5.11-linuxkit x86_64
+GCC gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+MAKE GNU Make 4.3
+NPROC 12
+model name	: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+CGROUP_CPU_MAX max 100000
+CGROUP_CPUSET 0-11
+CGROUP_MEMORY_MAX max
+CFLAGS -std=c17 -O2 -Wall -Wextra -Werror -Wpedantic
+gcc -std=c17 -O2 -Wall -Wextra -Werror -Wpedantic -o bench bench.c -pthread
+--- emitted benchmark functions (sum_dead absent means removed) ---
+0000000000001580 000000000000001c t sum_blackbox
+0000000000001990 0000000000000026 t sum_volatile.constprop.0
+--- disassembly of array_sum / sum_blackbox (identical code folded) ---
+0000000000001580 <array_sum>:
+    1580:	31 d2                	xor    %edx,%edx
+    1582:	31 c0                	xor    %eax,%eax
+    1584:	0f 1f 40 00          	nopl   0x0(%rax)
+    1588:	48 8b 0c d7          	mov    (%rdi,%rdx,8),%rcx
+    158c:	48 31 d1             	xor    %rdx,%rcx
+    158f:	48 83 c2 01          	add    $0x1,%rdx
+    1593:	48 01 c8             	add    %rcx,%rax
+    1596:	48 39 d6             	cmp    %rdx,%rsi
+    1599:	75 ed                	jne    1588 <array_sum+0x8>
+    159b:	c3                   	ret
+    159c:	0f 1f 40 00          	nopl   0x0(%rax)
+
+00000000000015a0 <short_work>:
+    15a0:	48 89 f8             	mov    %rdi,%rax
+    15a3:	ba 40 00 00 00       	mov    $0x40,%edx
+    15a8:	48 bf 2d 7f 95 4c 2d 	movabs $0x5851f42d4c957f2d,%rdi
+    15af:	f4 51 58 
+    15b2:	48 be 4f 81 67 f7 7e 	movabs $0x14057b7ef767814f,%rsi
+    15b9:	7b 05 14 
+    15bc:	0f 1f 40 00          	nopl   0x0(%rax)
+--
+    205a:	e8 21 f5 ff ff       	call   1580 <array_sum>
+    205f:	48 8d 74 24 40       	lea    0x40(%rsp),%rsi
+BENCH iterations opt=1000000 warm_n=8000000 clock_trials=20000 clock_batch_sizes=1000,20000,200000 noise_n=4000000
+OPT dead     median_ns_per_iter=0.000039 min=0.000037 max=0.000056 median_total_ns=39
+OPT volatile median_ns_per_iter=0.960045 min=0.806525 max=1.117008 median_total_ns=960045
+OPT blackbox median_ns_per_iter=0.886760 min=0.653417 max=1.169467 median_total_ns=886760
+OPT blackbox_checksum=17373125563186013504 (same in all rounds)
+WARM fresh_mmap_bytes=64000000 page_size=4096
+WARM first_ns=6387698 first_ns_per_element=0.798462 first_minor_faults=806
+WARM steady_median_ns=4209611 steady_ns_per_element=0.526201 min_ns=3737552 max_ns=5044378
+WARM all_rounds_median_ns=4254804 first_over_steady=1.517 steady_minor_faults=0
+CLOCK highres   res_ns=1 single_median_ns=107 p95_ns=108 max_ns=68475 zero_reads=0/20000 (0.00%)
+CLOCK coarse    res_ns=1000000 single_median_ns=0 p95_ns=0 max_ns=1000000 zero_reads=19998/20000 (99.99%)
+CLOCK highres   batch_ops=  1000 median_total_ns=96290 median_ns_per_op=96.290000
+CLOCK highres   batch_ops= 20000 median_total_ns=1994601 median_ns_per_op=99.730050
+CLOCK highres   batch_ops=200000 median_total_ns=20476081 median_ns_per_op=102.380405
+CLOCK coarse    batch_ops=  1000 median_total_ns=0 median_ns_per_op=0.000000
+CLOCK coarse    batch_ops= 20000 median_total_ns=3000000 median_ns_per_op=150.000000
+CLOCK coarse    batch_ops=200000 median_total_ns=21000001 median_ns_per_op=105.000005
+NOISE allowed_cpu=0,1,2,3,4,5,6,7,8,9,10,11
+NOISE pinned_cpu=0
+NOISE baseline rounds=12 median_ns_per_element=0.826055 min=0.755733 max=1.057642 voluntary_csw=0 involuntary_csw=3
+NOISE neighbor rounds=10 median_ns_per_element=0.861458 min=0.808581 max=4.241228 voluntary_csw=0 involuntary_csw=4
+NOISE recovery rounds=8 median_ns_per_element=0.941511 min=0.838390 max=1.051087 voluntary_csw=0 involuntary_csw=0
+BENCH complete sink=2029318156689799431 volatile=17373125563186013504
+RUN_COMPLETE
