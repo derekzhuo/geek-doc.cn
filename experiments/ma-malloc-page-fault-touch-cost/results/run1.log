@@ -1,0 +1,184 @@
+CMD bash run.sh 
+ENV date=2026-12-21
+ENV os=ubuntu-24.04
+ENV arch=x86_64
+ENV kernel=6.5.11-linuxkit
+ENV gcc=13.3.0
+ENV glibc=2.39
+ENV page_bytes=4096
+ENV thp_enabled=[always] madvise never
+ENV buffer_mib=64 reps_per_group=9 compile_cflags="-O2 -std=c11 -Wall -Wextra -Wpedantic"
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.014536 touch_ms=0.000141 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008753 touch_ms=0.000086 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.012944 touch_ms=0.000209 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.010334 touch_ms=0.000095 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.014097 touch_ms=0.000088 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009678 touch_ms=0.000191 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.010037 touch_ms=0.000114 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=0 rss_delta_pages=0 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007983 touch_ms=0.000085 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.014021 touch_ms=0.000158 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=0 rss_delta_pages=0 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=448 baseline_rss_pages=416
+CHECK scenario=malloc result=PASS
+MEDIAN scenario=malloc thp=default reps=9 malloc_ms=0.010334 touch_ms=0.000114 alloc_minor=3.0 touch_minor=0.0 total_minor=3.0 total_major=0.0 size_delta_pages=16385.0 alloc_rss_delta_pages=32.0 touch_rss_delta_pages=0.0 rss_delta_pages=32.0 anon_huge_kb=0.0
+SUMMARY scenario=malloc thp=default pass=9 fail=0
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007760 touch_ms=14.159342 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16399 rss_delta_pages=16399 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=431 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008055 touch_ms=9.774404 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16383 rss_delta_pages=16383 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.020848 touch_ms=12.001011 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16406 rss_delta_pages=16438 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007108 touch_ms=12.975627 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16410 rss_delta_pages=16442 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009188 touch_ms=9.415579 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16409 rss_delta_pages=16441 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=442 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.006862 touch_ms=7.685991 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16396 rss_delta_pages=16428 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.012228 touch_ms=10.753646 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16411 rss_delta_pages=16411 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008173 touch_ms=11.104679 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16390 rss_delta_pages=16422 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.010308 touch_ms=9.632659 alloc_minor=3 touch_minor=543 total_minor=546 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16397 rss_delta_pages=16429 anon_huge_kb=63488 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=444 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+MEDIAN scenario=memset thp=default reps=9 malloc_ms=0.008173 touch_ms=10.753646 alloc_minor=3.0 touch_minor=543.0 total_minor=546.0 total_major=0.0 size_delta_pages=16385.0 alloc_rss_delta_pages=32.0 touch_rss_delta_pages=16399.0 rss_delta_pages=16428.0 anon_huge_kb=63488.0
+SUMMARY scenario=memset thp=default pass=9 fail=0
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007142 touch_ms=10.344225 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16409 rss_delta_pages=16441 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=444 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.011869 touch_ms=10.234968 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16385 rss_delta_pages=16417 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008470 touch_ms=5.512720 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16380 rss_delta_pages=16412 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.011174 touch_ms=7.053304 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16397 rss_delta_pages=16429 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=442 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009513 touch_ms=5.704176 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16389 rss_delta_pages=16421 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007561 touch_ms=6.266050 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16380 rss_delta_pages=16412 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.006875 touch_ms=8.223307 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16391 rss_delta_pages=16423 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=442 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008930 touch_ms=6.287285 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16405 rss_delta_pages=16437 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=442 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=default buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.010957 touch_ms=6.965717 alloc_minor=3 touch_minor=542 total_minor=545 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16394 rss_delta_pages=16426 anon_huge_kb=63488 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+MEDIAN scenario=page thp=default reps=9 malloc_ms=0.008930 touch_ms=6.965717 alloc_minor=3.0 touch_minor=542.0 total_minor=545.0 total_major=0.0 size_delta_pages=16385.0 alloc_rss_delta_pages=32.0 touch_rss_delta_pages=16391.0 rss_delta_pages=16423.0 anon_huge_kb=63488.0
+SUMMARY scenario=page thp=default pass=9 fail=0
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.011377 touch_ms=0.000095 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007551 touch_ms=0.000089 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.013103 touch_ms=0.000135 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.012805 touch_ms=0.000195 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=0 rss_delta_pages=0 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=448 baseline_rss_pages=416
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.012712 touch_ms=0.000259 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009444 touch_ms=0.000079 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=0 rss_delta_pages=0 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008389 touch_ms=0.000112 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=0 rss_delta_pages=0 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=448 baseline_rss_pages=416
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009673 touch_ms=0.000196 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=352
+CHECK scenario=malloc result=PASS
+RESULT scenario=malloc thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.010505 touch_ms=0.000126 alloc_minor=3 touch_minor=0 total_minor=3 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=0 rss_delta_pages=32 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=malloc size_pages=671 baseline_size_pages=671 rss_pages=416 baseline_rss_pages=384
+CHECK scenario=malloc result=PASS
+MEDIAN scenario=malloc thp=nohuge reps=9 malloc_ms=0.010505 touch_ms=0.000126 alloc_minor=3.0 touch_minor=0.0 total_minor=3.0 total_major=0.0 size_delta_pages=16385.0 alloc_rss_delta_pages=32.0 touch_rss_delta_pages=0.0 rss_delta_pages=32.0 anon_huge_kb=0.0
+SUMMARY scenario=malloc thp=nohuge pass=9 fail=0
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008283 touch_ms=33.898841 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008084 touch_ms=31.928163 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007851 touch_ms=29.996353 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16384 rss_delta_pages=16384 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009183 touch_ms=28.888177 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=442 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007442 touch_ms=29.665106 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.055246 touch_ms=32.458565 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16384 rss_delta_pages=16384 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007154 touch_ms=29.608945 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=444 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007655 touch_ms=32.591421 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=444 baseline_rss_pages=352
+CHECK scenario=memset result=PASS
+RESULT scenario=memset thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009312 touch_ms=28.338887 alloc_minor=3 touch_minor=16384 total_minor=16387 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=0
+AFTER_FREE scenario=memset size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=memset result=PASS
+MEDIAN scenario=memset thp=nohuge reps=9 malloc_ms=0.008084 touch_ms=29.996353 alloc_minor=3.0 touch_minor=16384.0 total_minor=16387.0 total_major=0.0 size_delta_pages=16385.0 alloc_rss_delta_pages=32.0 touch_rss_delta_pages=16384.0 rss_delta_pages=16416.0 anon_huge_kb=0.0
+SUMMARY scenario=memset thp=nohuge pass=9 fail=0
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007527 touch_ms=23.700860 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007994 touch_ms=22.669486 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007354 touch_ms=29.926346 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=444 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.008299 touch_ms=28.876656 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16384 rss_delta_pages=16384 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=475 baseline_rss_pages=416
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.024233 touch_ms=27.337933 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=352
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009193 touch_ms=27.232025 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16384 rss_delta_pages=16384 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=474 baseline_rss_pages=416
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.011243 touch_ms=24.531451 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=32 touch_rss_delta_pages=16384 rss_delta_pages=16416 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.009721 touch_ms=26.418157 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16384 rss_delta_pages=16384 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+RESULT scenario=page thp=nohuge buffer_mib=64 page_bytes=4096 usable_bytes=67112944 malloc_ms=0.007333 touch_ms=27.532490 alloc_minor=3 touch_minor=16383 total_minor=16386 total_major=0 size_delta_pages=16385 alloc_rss_delta_pages=0 touch_rss_delta_pages=16384 rss_delta_pages=16384 anon_huge_kb=0 checksum=57344
+AFTER_FREE scenario=page size_pages=671 baseline_size_pages=671 rss_pages=443 baseline_rss_pages=384
+CHECK scenario=page result=PASS
+MEDIAN scenario=page thp=nohuge reps=9 malloc_ms=0.008299 touch_ms=27.232025 alloc_minor=3.0 touch_minor=16383.0 total_minor=16386.0 total_major=0.0 size_delta_pages=16385.0 alloc_rss_delta_pages=32.0 touch_rss_delta_pages=16384.0 rss_delta_pages=16416.0 anon_huge_kb=0.0
+SUMMARY scenario=page thp=nohuge pass=9 fail=0
