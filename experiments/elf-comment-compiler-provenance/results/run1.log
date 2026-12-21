@@ -1,0 +1,417 @@
+ELF .comment experiment: Clang object plus GNU link and readelf analysis
+Orchestration date (UTC): 2026-12-21 19:48:16
+
+$ docker run --rm -v "$PWD":/exp -w /exp openroad/ubuntu22.04:latest bash clang-build.sh
+Clang object build phase
+Date (UTC): 2026-12-21 19:48:16
+System: Linux 6.5.11-linuxkit x86_64
+Userland: ubuntu 22.04
+Ubuntu clang version 14.0.0-1ubuntu1.1
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+
+$ clang -fno-pic -fno-pie -O0 -g2 -fdebug-prefix-map=$PWD=/virtual/clang-build -c provenance.c -o .clang-input/clang-prebuilt.o
+
+$ docker run --rm -v "$PWD":/exp -w /exp -e EXTERNAL_LOG=1 -e LINUX_IN_CONTAINER=1 geek-eda:ccache bash run.sh --clang-object /exp/.clang-input/clang-prebuilt.o
+ELF .comment and DW_AT_producer provenance experiment
+Date (UTC): 2026-12-21 19:48:17
+System: Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+Clang object supplied by the host phase: /exp/.build/provenance-clang-prebuilt.o
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O0 -c provenance.c -o /exp/.build/gcc-O0.o
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O2 -c provenance.c -o /exp/.build/gcc-O2.o
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O0 -g2 -c provenance.c -o /exp/.build/gcc-O0-g.o
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O2 -g2 -frecord-gcc-switches -DPROVENANCE_CHANNEL=lab -c provenance.c -o /exp/.build/gcc-O2-frecord.o
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O2 -c main.c -o /exp/.build/main.o
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O2 /exp/.build/main.o /exp/.build/gcc-O2.o -Wl\,--build-id=sha1 -o /exp/.build/app-gcc
+
+$ gcc -Wall -Wextra -fno-pie -no-pie -O0 -g2 main.c provenance.c -Wl\,--build-id=sha1 -o /exp/.build/app-gcc-g
+
+$ gcc -Wall -Wextra -fno-pie -no-pie /exp/.build/main.o /exp/.build/provenance-clang-prebuilt.o -Wl\,--build-id=sha1 -o /exp/.build/app-mixed
+
+$ /exp/.build/app-mixed
+app-mixed exit status: 0
+
+$ /exp/.build/app-gcc
+app-gcc exit status: 0
+
+$ cp /exp/.build/app-mixed /exp/.build/app-mixed-strip
+
+$ strip --strip-all /exp/.build/app-mixed-strip
+
+$ cp /exp/.build/app-mixed /exp/.build/app-mixed-no-comment
+
+$ objcopy --remove-section .comment /exp/.build/app-mixed-no-comment
+
+$ cp /exp/.build/app-mixed /exp/.build/app-mixed-patched
+
+$ python3 patch_comment.py /exp/.build/app-mixed /exp/.build/app-mixed-patched 13.3.0 12.3.0
+patched 2 occurrence(s) inside .comment; file size=16688
+
+$ readelf -SW /exp/.build/gcc-O0.o > results/readelf/gcc-O0.o.sections.txt
+
+$ readelf -SW /exp/.build/gcc-O2.o > results/readelf/gcc-O2.o.sections.txt
+
+$ readelf -SW /exp/.build/gcc-O0-g.o > results/readelf/gcc-O0-g.o.sections.txt
+
+$ readelf -SW /exp/.build/gcc-O2-frecord.o > results/readelf/gcc-O2-frecord.o.sections.txt
+
+$ readelf -SW /exp/.build/app-gcc > results/readelf/app-gcc.sections.txt
+
+$ readelf -SW /exp/.build/app-gcc-g > results/readelf/app-gcc-g.sections.txt
+
+$ readelf -SW /exp/.build/provenance-clang-prebuilt.o > results/readelf/provenance-clang-prebuilt.o.sections.txt
+
+$ readelf -SW /exp/.build/app-mixed > results/readelf/app-mixed.sections.txt
+
+$ readelf -SW /exp/.build/app-mixed-strip > results/readelf/app-mixed-strip.sections.txt
+
+$ readelf -SW /exp/.build/app-mixed-no-comment > results/readelf/app-mixed-no-comment.sections.txt
+
+$ readelf -SW /exp/.build/app-mixed-patched > results/readelf/app-mixed-patched.sections.txt
+
+===== .comment: gcc-O0.o =====
+
+$ readelf -x .comment /exp/.build/gcc-O0.o
+
+Hex dump of section '.comment':
+  0x00000000 00474343 3a202855 62756e74 75203133 .GCC: (Ubuntu 13
+  0x00000010 2e332e30 2d367562 756e7475 327e3234 .3.0-6ubuntu2~24
+  0x00000020 2e30342e 31292031 332e332e 3000     .04.1) 13.3.0.
+
+
+$ readelf -p .comment /exp/.build/gcc-O0.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+===== .comment: gcc-O2.o =====
+
+$ readelf -x .comment /exp/.build/gcc-O2.o
+
+Hex dump of section '.comment':
+  0x00000000 00474343 3a202855 62756e74 75203133 .GCC: (Ubuntu 13
+  0x00000010 2e332e30 2d367562 756e7475 327e3234 .3.0-6ubuntu2~24
+  0x00000020 2e30342e 31292031 332e332e 3000     .04.1) 13.3.0.
+
+
+$ readelf -p .comment /exp/.build/gcc-O2.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+===== .comment: gcc-O0-g.o =====
+
+$ readelf -x .comment /exp/.build/gcc-O0-g.o
+
+Hex dump of section '.comment':
+  0x00000000 00474343 3a202855 62756e74 75203133 .GCC: (Ubuntu 13
+  0x00000010 2e332e30 2d367562 756e7475 327e3234 .3.0-6ubuntu2~24
+  0x00000020 2e30342e 31292031 332e332e 3000     .04.1) 13.3.0.
+
+
+$ readelf -p .comment /exp/.build/gcc-O0-g.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+===== .comment: gcc-O2-frecord.o =====
+
+$ readelf -x .comment /exp/.build/gcc-O2-frecord.o
+
+Hex dump of section '.comment':
+  0x00000000 00474343 3a202855 62756e74 75203133 .GCC: (Ubuntu 13
+  0x00000010 2e332e30 2d367562 756e7475 327e3234 .3.0-6ubuntu2~24
+  0x00000020 2e30342e 31292031 332e332e 3000     .04.1) 13.3.0.
+
+
+$ readelf -p .comment /exp/.build/gcc-O2-frecord.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+===== .comment: provenance-clang-prebuilt.o =====
+
+$ readelf -x .comment /exp/.build/provenance-clang-prebuilt.o
+
+Hex dump of section '.comment':
+  0x00000000 00556275 6e747520 636c616e 67207665 .Ubuntu clang ve
+  0x00000010 7273696f 6e203134 2e302e30 2d317562 rsion 14.0.0-1ub
+  0x00000020 756e7475 312e3100                   untu1.1.
+
+
+$ readelf -p .comment /exp/.build/provenance-clang-prebuilt.o
+
+String dump of section '.comment':
+  [     1]  Ubuntu clang version 14.0.0-1ubuntu1.1
+
+
+===== .comment: app-mixed =====
+
+$ readelf -x .comment /exp/.build/app-mixed
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00556275 04.1) 13.3.0.Ubu
+  0x00000030 6e747520 636c616e 67207665 7273696f ntu clang versio
+  0x00000040 6e203134 2e302e30 2d317562 756e7475 n 14.0.0-1ubuntu
+  0x00000050 312e3100                            1.1.
+
+
+$ readelf -p .comment /exp/.build/app-mixed
+
+String dump of section '.comment':
+  [     0]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  [    2d]  Ubuntu clang version 14.0.0-1ubuntu1.1
+
+
+===== .comment: app-mixed-strip =====
+
+$ readelf -x .comment /exp/.build/app-mixed-strip
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00556275 04.1) 13.3.0.Ubu
+  0x00000030 6e747520 636c616e 67207665 7273696f ntu clang versio
+  0x00000040 6e203134 2e302e30 2d317562 756e7475 n 14.0.0-1ubuntu
+  0x00000050 312e3100                            1.1.
+
+
+$ readelf -p .comment /exp/.build/app-mixed-strip
+
+String dump of section '.comment':
+  [     0]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  [    2d]  Ubuntu clang version 14.0.0-1ubuntu1.1
+
+
+===== .comment: app-mixed-no-comment =====
+
+$ readelf -x .comment /exp/.build/app-mixed-no-comment
+readelf: Warning: Section '.comment' was not dumped because it does not exist
+
+$ readelf -p .comment /exp/.build/app-mixed-no-comment
+readelf: Warning: Section '.comment' was not dumped because it does not exist
+
+===== .comment: app-mixed-patched =====
+
+$ readelf -x .comment /exp/.build/app-mixed-patched
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031322e GCC: (Ubuntu 12.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203132 2e332e30 00556275 04.1) 12.3.0.Ubu
+  0x00000030 6e747520 636c616e 67207665 7273696f ntu clang versio
+  0x00000040 6e203134 2e302e30 2d317562 756e7475 n 14.0.0-1ubuntu
+  0x00000050 312e3100                            1.1.
+
+
+$ readelf -p .comment /exp/.build/app-mixed-patched
+
+String dump of section '.comment':
+  [     0]  GCC: (Ubuntu 12.3.0-6ubuntu2~24.04.1) 12.3.0
+  [    2d]  Ubuntu clang version 14.0.0-1ubuntu1.1
+
+
+===== DWARF producer/location: gcc-O0-g.o =====
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/gcc-O0-g.o.info.txt
+    <d>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <12>   DW_AT_name        : (indirect line string, offset: 0): provenance.c
+    <16>   DW_AT_comp_dir    : (indirect line string, offset: 0xd): /exp
+    <2f>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <51>   DW_AT_name        : x
+    <61>   DW_AT_name        : int
+
+===== DWARF producer/location: gcc-O2-frecord.o =====
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/gcc-O2-frecord.o.info.txt
+    <d>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O2 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <12>   DW_AT_name        : (indirect line string, offset: 0): provenance.c
+    <16>   DW_AT_comp_dir    : (indirect line string, offset: 0xd): /exp
+    <2f>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <51>   DW_AT_name        : x
+    <60>   DW_AT_name        : int
+
+===== DWARF producer/location: provenance-clang-prebuilt.o =====
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/provenance-clang-prebuilt.o.info.txt
+    <d>   DW_AT_producer    : (indexed string: 0): Ubuntu clang version 14.0.0-1ubuntu1.1
+    <10>   DW_AT_name        : (indexed string: 0x1): provenance.c
+    <19>   DW_AT_comp_dir    : (indexed string: 0x2): /virtual/clang-build
+    <2b>   DW_AT_name        : (indexed string: 0x3): provenance_value
+    <36>   DW_AT_name        : (indexed string: 0x5): x
+    <3f>   DW_AT_name        : (indexed string: 0x4): int
+
+===== DWARF producer/location: app-gcc-g =====
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/app-gcc-g.info.txt
+    <d>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <12>   DW_AT_name        : (indirect line string, offset: 0x5): main.c
+    <16>   DW_AT_comp_dir    : (indirect line string, offset: 0): /exp
+    <2f>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <47>   DW_AT_name        : int
+    <4c>   DW_AT_name        : (indirect string, offset: 0xad): main
+    <77>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <7c>   DW_AT_name        : (indirect line string, offset: 0xc): provenance.c
+    <80>   DW_AT_comp_dir    : (indirect line string, offset: 0): /exp
+    <99>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <bb>   DW_AT_name        : x
+    <cb>   DW_AT_name        : int
+
+===== DWARF producer/location: app-mixed =====
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/app-mixed.info.txt
+    <d>   DW_AT_producer    : (indexed string: 0): Ubuntu clang version 14.0.0-1ubuntu1.1
+    <10>   DW_AT_name        : (indexed string: 0x1): provenance.c
+    <19>   DW_AT_comp_dir    : (indexed string: 0x2): /virtual/clang-build
+    <2b>   DW_AT_name        : (indexed string: 0x3): provenance_value
+    <36>   DW_AT_name        : (indexed string: 0x5): x
+    <3f>   DW_AT_name        : (indexed string: 0x4): int
+
+===== explicit GCC switch record =====
+
+$ readelf -p .GCC.command.line /exp/.build/gcc-O2-frecord.o
+
+String dump of section '.GCC.command.line':
+  [     0]  GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O2 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+
+
+$ cp provenance.c /exp/.build/path-a/provenance.c
+
+$ cp provenance.c /exp/.build/path-b/provenance.c
+
+$ cp provenance.c /exp/.build/path-c/provenance.c
+
+$ (cd /exp/.build/path-a && gcc -Wall\ -Wextra\ -fno-pie\ -no-pie -O0 -g2 -c provenance.c -o provenance.o)
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/path-a.info.txt
+    <d>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <12>   DW_AT_name        : (indirect line string, offset: 0): provenance.c
+    <16>   DW_AT_comp_dir    : (indirect line string, offset: 0xd): /exp/.build/path-a
+    <2f>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <51>   DW_AT_name        : x
+    <61>   DW_AT_name        : int
+
+$ readelf -p .comment /exp/.build/path-a/provenance.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+$ (cd /exp/.build/path-b && gcc -Wall\ -Wextra\ -fno-pie\ -no-pie -O0 -g2 -c provenance.c -o provenance.o)
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/path-b.info.txt
+    <d>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <12>   DW_AT_name        : (indirect line string, offset: 0): provenance.c
+    <16>   DW_AT_comp_dir    : (indirect line string, offset: 0xd): /exp/.build/path-b
+    <2f>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <51>   DW_AT_name        : x
+    <61>   DW_AT_name        : int
+
+$ readelf -p .comment /exp/.build/path-b/provenance.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+$ (cd /exp/.build/path-c && gcc ... -fdebug-prefix-map=/exp/.build/path-c=/virtual/provenance-build ...)
+
+$ grep -E DW_AT_\(producer\|name\|comp_dir\) /exp/results/readelf/path-c.info.txt
+    <d>   DW_AT_producer    : (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+    <12>   DW_AT_name        : (indirect line string, offset: 0): provenance.c
+    <16>   DW_AT_comp_dir    : (indirect line string, offset: 0xd): /virtual/provenance-build
+    <2f>   DW_AT_name        : (indirect string, offset: 0): provenance_value
+    <51>   DW_AT_name        : x
+    <61>   DW_AT_name        : int
+
+===== Build IDs after strip, section removal and byte patch =====
+app-mixed:   GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 6fba7954def025d51378058d1615abc479ee0202
+app-mixed-strip:   GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 6fba7954def025d51378058d1615abc479ee0202
+app-mixed-no-comment:   GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 6fba7954def025d51378058d1615abc479ee0202
+app-mixed-patched:   GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 6fba7954def025d51378058d1615abc479ee0202
+
+===== system ELF files =====
+
+$ readelf -p .comment /bin/true
+readelf: Warning: Section '.comment' was not dumped because it does not exist
+readelf: Warning: Section '.comment' was not dumped because it does not exist
+
+$ readelf -p .comment /bin/ls
+readelf: Warning: Section '.comment' was not dumped because it does not exist
+
+$ readelf -p .comment /bin/bash
+
+$ readelf -p .comment /usr/bin/gcc
+readelf: Warning: Section '.comment' was not dumped because it does not exist
+crtbegin.o: /usr/lib/gcc/x86_64-linux-gnu/13/crtbegin.o
+
+$ readelf -p .comment /usr/lib/gcc/x86_64-linux-gnu/13/crtbegin.o
+
+String dump of section '.comment':
+  [     1]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+
+===== SHA-256 =====
+
+$ sha256sum /exp/.build/gcc-O0.o /exp/.build/gcc-O2.o /exp/.build/gcc-O0-g.o /exp/.build/gcc-O2-frecord.o /exp/.build/app-gcc /exp/.build/app-gcc-g /exp/.build/app-mixed /exp/.build/app-mixed-strip /exp/.build/app-mixed-no-comment /exp/.build/app-mixed-patched /exp/.build/path-a/provenance.o /exp/.build/path-b/provenance.o /exp/.build/path-c/provenance.o /exp/.build/provenance-clang-prebuilt.o
+94c495ecea31d73d012301b583986e08cda18fc4ae81a88125764d00cc75d767  /exp/.build/gcc-O0.o
+99a9e166522dcb78b4e24a34e38b3713f0f903944bba0022d120f8380c4a694f  /exp/.build/gcc-O2.o
+d665f0c3aedc0f399d878e5e8ad0bad4818e577effca8114574287bf9cc8868b  /exp/.build/gcc-O0-g.o
+65fafac09ced657ad15eef417fb4b067fbbbfb0d40b6d12b28766c64d9555761  /exp/.build/gcc-O2-frecord.o
+d40c4d3088b0f81a3bcf43410ca77d8a0991a5886871133911208a630a334ed4  /exp/.build/app-gcc
+f799c05085923f5c2b7875b7c4dea897417f95e84a3ea37238a2badfdd59afa4  /exp/.build/app-gcc-g
+34f6e079d8b17052ed0bf5ea2e2294873322e6013464119be0d8030c684d28ee  /exp/.build/app-mixed
+528b3ccdab1cce3c85fc735184587eafa5a344715d559c6383ff3ecc11be4206  /exp/.build/app-mixed-strip
+b1bf0b37e693cd1f33b20e8d293160a7d60c6c88bff9d51a1215f3d6a908eeac  /exp/.build/app-mixed-no-comment
+6ee2271183effc13ec44ec256054914af89e12058cee44768dbaca97ef7a8f53  /exp/.build/app-mixed-patched
+c789b96c40ed4efde4409cf22e7616f860edb99c920897bce57d1f693aee0b4d  /exp/.build/path-a/provenance.o
+7245ff7d641a08085b62b6a349ef3201655c995ed602a1a1fdbfc4f0dd8ba0b8  /exp/.build/path-b/provenance.o
+e452e0dc25d0b93349a3ac0026e8f9f7af8434d972dcc63bdb6f1c863de16198  /exp/.build/path-c/provenance.o
+b39305cf96b16a3b8d1b5d4be3a7ed7d0b865aae56c1e2589a766991e114b312  /exp/.build/provenance-clang-prebuilt.o
+
+$ python3 verify.py --build /exp/.build --results /exp/results --require-clang
+PASS 01 .comment is PROGBITS and non-allocatable :: type=1 flags=0x30
+PASS 02 GCC O0 and O2 produce identical .comment bytes
+PASS 03 -g2 does not change GCC .comment bytes
+PASS 04 same source in path-a/path-b has identical .comment bytes
+PASS 05 GCC executable retains a GCC .comment string :: GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+PASS 06 GCC .comment contains no source filename
+PASS 07 GCC .comment contains no build directory
+PASS 08 DW_AT_producer exists with -g2 :: (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O0 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+PASS 09 O0 and O2 have different DW_AT_producer text :: (indirect string, offset: 0x11): GNU C17 13.3.0 -mtune=generic -march=x86-64 -g2 -O2 -fno-pie -fasynchronous-unwind-tables -fstack-protector-strong -fstack-clash-protection -fcf-protection
+PASS 10 GCC producer names the same compiler release in both optimization variants
+PASS 11 object compiled without -g has no .debug_info
+PASS 12 -frecord-gcc-switches records the optimization option
+PASS 13 this switch record omits the explicit -D option and source filename
+PASS 14 DW_AT_comp_dir distinguishes path-a and path-b :: /exp/.build/path-a <> /exp/.build/path-b
+PASS 15 -fdebug-prefix-map rewrites DW_AT_comp_dir :: /virtual/provenance-build
+PASS 16 strip --strip-all preserves .comment bytes :: primary=84 bytes; stripped=84
+PASS 17 objcopy can remove .comment
+PASS 18 same-length byte patch preserves file size
+PASS 19 byte patch changes .comment
+PASS 20 patched compiler text is read back from .comment :: GCC: (Ubuntu 12.3.0-6ubuntu2~24.04.1) 12.3.0 | Ubuntu clang version 14.0.0-1ubuntu1.1
+PASS 21 byte patch changes SHA-256
+PASS 22 removing .comment changes SHA-256
+PASS 23 same-length .comment patch leaves Build ID unchanged in this sample :: 6fba7954def025d51378058d1615abc479ee0202
+PASS 24 mixed GCC+Clang executable retains both toolchain strings :: GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | Ubuntu clang version 14.0.0-1ubuntu1.1
+PASS 25 mixed .comment contains at least two NUL-separated strings :: count=2
+PASS 26 mixed executable DWARF contains a producer :: (indexed string: 0): Ubuntu clang version 14.0.0-1ubuntu1.1
+ASSERTIONS total=26 failed=0
+
+Stored section tables, raw comment dumps and DWARF text under results/readelf/.
+The build directory is removed on exit unless KEEP_BUILD=1.
