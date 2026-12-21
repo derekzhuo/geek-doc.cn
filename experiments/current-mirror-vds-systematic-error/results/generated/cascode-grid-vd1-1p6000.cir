@@ -1,0 +1,22 @@
+* Cascode matched branch output sweep cascode-grid-vd1-1p6000
+* Fixed Sky130 TT model; scale=1e-6 means W/L are in micrometres.
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-8 abstol=1e-15 vntol=1e-8 itl1=500 itl2=200
+.temp 27
+
+Vb vb 0 0.766023914404
+Vt vt 0 1.68014067255
+Vd1 d1 0 1.6
+Vd2 d2 0 0
+X1 x vb 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X2 y vb 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X3 d1 vt x 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X4 d2 vt y 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+.control
+set filetype=ascii
+set numdgt=12
+dc Vd2 0 1.8 0.001
+wrdata results/data/cascode-grid-vd1-1p6000.dat i(Vd2) i(Vd1)
+quit
+.endc
+.end

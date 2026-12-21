@@ -1,0 +1,200 @@
+$ docker run --rm --name current-mirror-vds-systematic-error -e TZ=Asia/Shanghai -v "$PWD:/work" -w /work geek-eda:analog bash -lc "python3 run_experiments.py"
+ngspice version: ** ngspice-42 : Circuit level simulation program
+---- /opt/eda-golden-analog.lock ----
+image=geek-eda:analog
+base=geek-eda:0.5-asic (Ubuntu 24.04.5)
+open_pdks=1.0.99
+skywater-pdk=7198cf647113f56041e02abf3eb623692820c5e1
+ngspice=ngspice-42
+pdk_root=/opt/pdk
+sky130_ngspice_lib=/opt/pdk/share/pdk/sky130A/libs.tech/ngspice/sky130.lib.spice
+sky130_fd_pr_model_root=/opt/skywater-pdk/libraries/sky130_fd_pr/latest
+-------------------------------------
+skywater-pdk HEAD: 7198cf647113f56041e02abf3eb623692820c5e1
+Model: /opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice
+Device: sky130_fd_pr__nfet_01v8, W=10 um, L=1 um, TT, 27 C
+Iref: 50 uA; VDD: 1.8 V; output sweep 0..1.8 V step 0.001 V
++ ngspice -b results/generated/opmsimplem0p800000.cir -o results/logs/opmsimplem0p800000.log
+Diode-input simple mirror at Iref=50 uA: Vgs=Vds1=0.766023919 V
+M1: Vds=0.766023919 V, Vdsat=0.175848554 V, gds=3.166640e-06 S, gm=4.916184e-04 S
++ ngspice -b results/generated/input-vds-sweep.cir -o results/logs/input-vds-sweep.log
+Input branch gds at 1.3-1.5 V: 2.318998 uS, ro=431.221 kohm
++ ngspice -b results/generated/grid-vds1-0p4000.cir -o results/logs/grid-vds1-0p4000.log
+Vds1=0.4000 V: I1=48.460817 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-0p5000.cir -o results/logs/grid-vds1-0p5000.log
+Vds1=0.5000 V: I1=49.000439 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-0p6000.cir -o results/logs/grid-vds1-0p6000.log
+Vds1=0.6000 V: I1=49.423367 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-0p7000.cir -o results/logs/grid-vds1-0p7000.log
+Vds1=0.7000 V: I1=49.783992 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-0p7660.cir -o results/logs/grid-vds1-0p7660.log
+Vds1=0.7660 V: I1=50.000000 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-0p8000.cir -o results/logs/grid-vds1-0p8000.log
+Vds1=0.8000 V: I1=50.105970 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-0p9000.cir -o results/logs/grid-vds1-0p9000.log
+Vds1=0.9000 V: I1=50.401664 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p0000.cir -o results/logs/grid-vds1-1p0000.log
+Vds1=1.0000 V: I1=50.678336 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p1000.cir -o results/logs/grid-vds1-1p1000.log
+Vds1=1.1000 V: I1=50.940614 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p2000.cir -o results/logs/grid-vds1-1p2000.log
+Vds1=1.2000 V: I1=51.191643 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p3000.cir -o results/logs/grid-vds1-1p3000.log
+Vds1=1.3000 V: I1=51.433693 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p4000.cir -o results/logs/grid-vds1-1p4000.log
+Vds1=1.4000 V: I1=51.668531 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p5000.cir -o results/logs/grid-vds1-1p5000.log
+Vds1=1.5000 V: I1=51.897688 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p6000.cir -o results/logs/grid-vds1-1p6000.log
+Vds1=1.6000 V: I1=52.122673 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p7000.cir -o results/logs/grid-vds1-1p7000.log
+Vds1=1.7000 V: I1=52.345152 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/grid-vds1-1p8000.cir -o results/logs/grid-vds1-1p8000.log
+Vds1=1.8000 V: I1=52.567091 uA; I2(Vds2=1.4)=51.668531 uA
++ ngspice -b results/generated/simple-output-sweep.cir -o results/logs/simple-output-sweep.log
++ ngspice -b results/generated/opmsimplem0p000000.cir -o results/logs/opmsimplem0p000000.log
++ ngspice -b results/generated/opmsimplem0p050000.cir -o results/logs/opmsimplem0p050000.log
++ ngspice -b results/generated/opmsimplem0p100000.cir -o results/logs/opmsimplem0p100000.log
++ ngspice -b results/generated/opmsimplem0p150000.cir -o results/logs/opmsimplem0p150000.log
++ ngspice -b results/generated/opmsimplem0p200000.cir -o results/logs/opmsimplem0p200000.log
++ ngspice -b results/generated/opmsimplem0p250000.cir -o results/logs/opmsimplem0p250000.log
++ ngspice -b results/generated/opmsimplem0p300000.cir -o results/logs/opmsimplem0p300000.log
++ ngspice -b results/generated/opmsimplem0p350000.cir -o results/logs/opmsimplem0p350000.log
++ ngspice -b results/generated/opmsimplem0p400000.cir -o results/logs/opmsimplem0p400000.log
++ ngspice -b results/generated/opmsimplem0p450000.cir -o results/logs/opmsimplem0p450000.log
++ ngspice -b results/generated/opmsimplem0p500000.cir -o results/logs/opmsimplem0p500000.log
++ ngspice -b results/generated/opmsimplem0p550000.cir -o results/logs/opmsimplem0p550000.log
++ ngspice -b results/generated/opmsimplem0p600000.cir -o results/logs/opmsimplem0p600000.log
++ ngspice -b results/generated/opmsimplem0p650000.cir -o results/logs/opmsimplem0p650000.log
++ ngspice -b results/generated/opmsimplem0p700000.cir -o results/logs/opmsimplem0p700000.log
++ ngspice -b results/generated/opmsimplem0p750000.cir -o results/logs/opmsimplem0p750000.log
++ ngspice -b results/generated/opmsimplem0p800000.cir -o results/logs/opmsimplem0p800000.log
++ ngspice -b results/generated/opmsimplem0p850000.cir -o results/logs/opmsimplem0p850000.log
++ ngspice -b results/generated/opmsimplem0p900000.cir -o results/logs/opmsimplem0p900000.log
++ ngspice -b results/generated/opmsimplem0p950000.cir -o results/logs/opmsimplem0p950000.log
++ ngspice -b results/generated/opmsimplem1p000000.cir -o results/logs/opmsimplem1p000000.log
++ ngspice -b results/generated/opmsimplem1p050000.cir -o results/logs/opmsimplem1p050000.log
++ ngspice -b results/generated/opmsimplem1p100000.cir -o results/logs/opmsimplem1p100000.log
++ ngspice -b results/generated/opmsimplem1p150000.cir -o results/logs/opmsimplem1p150000.log
++ ngspice -b results/generated/opmsimplem1p200000.cir -o results/logs/opmsimplem1p200000.log
++ ngspice -b results/generated/opmsimplem1p250000.cir -o results/logs/opmsimplem1p250000.log
++ ngspice -b results/generated/opmsimplem1p300000.cir -o results/logs/opmsimplem1p300000.log
++ ngspice -b results/generated/opmsimplem1p350000.cir -o results/logs/opmsimplem1p350000.log
++ ngspice -b results/generated/opmsimplem1p400000.cir -o results/logs/opmsimplem1p400000.log
++ ngspice -b results/generated/opmsimplem1p450000.cir -o results/logs/opmsimplem1p450000.log
++ ngspice -b results/generated/opmsimplem1p500000.cir -o results/logs/opmsimplem1p500000.log
++ ngspice -b results/generated/opmsimplem1p550000.cir -o results/logs/opmsimplem1p550000.log
++ ngspice -b results/generated/opmsimplem1p600000.cir -o results/logs/opmsimplem1p600000.log
++ ngspice -b results/generated/opmsimplem1p650000.cir -o results/logs/opmsimplem1p650000.log
++ ngspice -b results/generated/opmsimplem1p700000.cir -o results/logs/opmsimplem1p700000.log
++ ngspice -b results/generated/opmsimplem1p750000.cir -o results/logs/opmsimplem1p750000.log
++ ngspice -b results/generated/opmsimplem1p800000.cir -o results/logs/opmsimplem1p800000.log
++ ngspice -b results/generated/opmsimplem0p175000.cir -o results/logs/opmsimplem0p175000.log
++ ngspice -b results/generated/opmsimplem0p187500.cir -o results/logs/opmsimplem0p187500.log
++ ngspice -b results/generated/opmsimplem0p181250.cir -o results/logs/opmsimplem0p181250.log
++ ngspice -b results/generated/opmsimplem0p178125.cir -o results/logs/opmsimplem0p178125.log
++ ngspice -b results/generated/opmsimplem0p176563.cir -o results/logs/opmsimplem0p176563.log
++ ngspice -b results/generated/opmsimplem0p175781.cir -o results/logs/opmsimplem0p175781.log
++ ngspice -b results/generated/opmsimplem0p176172.cir -o results/logs/opmsimplem0p176172.log
++ ngspice -b results/generated/opmsimplem0p175976.cir -o results/logs/opmsimplem0p175976.log
++ ngspice -b results/generated/opmsimplem0p175878.cir -o results/logs/opmsimplem0p175878.log
++ ngspice -b results/generated/opmsimplem0p175829.cir -o results/logs/opmsimplem0p175829.log
++ ngspice -b results/generated/opmsimplem0p175853.cir -o results/logs/opmsimplem0p175853.log
++ ngspice -b results/generated/opmsimplem0p175841.cir -o results/logs/opmsimplem0p175841.log
+simple: Rout(1.3-1.5V)=431.221 kohm, R2=0.99995952; +/-1% window [0.6201, 0.9348619118404731] V; zero at 0.7660 V; Vds=Vdsat boundary 0.1759 V
++ ngspice -b results/generated/cascode-output-sweep.cir -o results/logs/cascode-output-sweep.log
++ ngspice -b results/generated/opmcascodem0p000000.cir -o results/logs/opmcascodem0p000000.log
++ ngspice -b results/generated/opmcascodem0p050000.cir -o results/logs/opmcascodem0p050000.log
++ ngspice -b results/generated/opmcascodem0p100000.cir -o results/logs/opmcascodem0p100000.log
++ ngspice -b results/generated/opmcascodem0p150000.cir -o results/logs/opmcascodem0p150000.log
++ ngspice -b results/generated/opmcascodem0p200000.cir -o results/logs/opmcascodem0p200000.log
++ ngspice -b results/generated/opmcascodem0p250000.cir -o results/logs/opmcascodem0p250000.log
++ ngspice -b results/generated/opmcascodem0p300000.cir -o results/logs/opmcascodem0p300000.log
++ ngspice -b results/generated/opmcascodem0p350000.cir -o results/logs/opmcascodem0p350000.log
++ ngspice -b results/generated/opmcascodem0p400000.cir -o results/logs/opmcascodem0p400000.log
++ ngspice -b results/generated/opmcascodem0p450000.cir -o results/logs/opmcascodem0p450000.log
++ ngspice -b results/generated/opmcascodem0p500000.cir -o results/logs/opmcascodem0p500000.log
++ ngspice -b results/generated/opmcascodem0p550000.cir -o results/logs/opmcascodem0p550000.log
++ ngspice -b results/generated/opmcascodem0p600000.cir -o results/logs/opmcascodem0p600000.log
++ ngspice -b results/generated/opmcascodem0p650000.cir -o results/logs/opmcascodem0p650000.log
++ ngspice -b results/generated/opmcascodem0p700000.cir -o results/logs/opmcascodem0p700000.log
++ ngspice -b results/generated/opmcascodem0p750000.cir -o results/logs/opmcascodem0p750000.log
++ ngspice -b results/generated/opmcascodem0p800000.cir -o results/logs/opmcascodem0p800000.log
++ ngspice -b results/generated/opmcascodem0p850000.cir -o results/logs/opmcascodem0p850000.log
++ ngspice -b results/generated/opmcascodem0p900000.cir -o results/logs/opmcascodem0p900000.log
++ ngspice -b results/generated/opmcascodem0p950000.cir -o results/logs/opmcascodem0p950000.log
++ ngspice -b results/generated/opmcascodem1p000000.cir -o results/logs/opmcascodem1p000000.log
++ ngspice -b results/generated/opmcascodem1p050000.cir -o results/logs/opmcascodem1p050000.log
++ ngspice -b results/generated/opmcascodem1p100000.cir -o results/logs/opmcascodem1p100000.log
++ ngspice -b results/generated/opmcascodem1p150000.cir -o results/logs/opmcascodem1p150000.log
++ ngspice -b results/generated/opmcascodem1p200000.cir -o results/logs/opmcascodem1p200000.log
++ ngspice -b results/generated/opmcascodem1p250000.cir -o results/logs/opmcascodem1p250000.log
++ ngspice -b results/generated/opmcascodem1p300000.cir -o results/logs/opmcascodem1p300000.log
++ ngspice -b results/generated/opmcascodem1p350000.cir -o results/logs/opmcascodem1p350000.log
++ ngspice -b results/generated/opmcascodem1p400000.cir -o results/logs/opmcascodem1p400000.log
++ ngspice -b results/generated/opmcascodem1p450000.cir -o results/logs/opmcascodem1p450000.log
++ ngspice -b results/generated/opmcascodem1p500000.cir -o results/logs/opmcascodem1p500000.log
++ ngspice -b results/generated/opmcascodem1p550000.cir -o results/logs/opmcascodem1p550000.log
++ ngspice -b results/generated/opmcascodem1p600000.cir -o results/logs/opmcascodem1p600000.log
++ ngspice -b results/generated/opmcascodem1p650000.cir -o results/logs/opmcascodem1p650000.log
++ ngspice -b results/generated/opmcascodem1p700000.cir -o results/logs/opmcascodem1p700000.log
++ ngspice -b results/generated/opmcascodem1p750000.cir -o results/logs/opmcascodem1p750000.log
++ ngspice -b results/generated/opmcascodem1p800000.cir -o results/logs/opmcascodem1p800000.log
++ ngspice -b results/generated/opmcascodem0p925000.cir -o results/logs/opmcascodem0p925000.log
++ ngspice -b results/generated/opmcascodem0p937500.cir -o results/logs/opmcascodem0p937500.log
++ ngspice -b results/generated/opmcascodem0p943750.cir -o results/logs/opmcascodem0p943750.log
++ ngspice -b results/generated/opmcascodem0p946875.cir -o results/logs/opmcascodem0p946875.log
++ ngspice -b results/generated/opmcascodem0p948438.cir -o results/logs/opmcascodem0p948438.log
++ ngspice -b results/generated/opmcascodem0p949219.cir -o results/logs/opmcascodem0p949219.log
++ ngspice -b results/generated/opmcascodem0p949609.cir -o results/logs/opmcascodem0p949609.log
++ ngspice -b results/generated/opmcascodem0p949414.cir -o results/logs/opmcascodem0p949414.log
++ ngspice -b results/generated/opmcascodem0p949317.cir -o results/logs/opmcascodem0p949317.log
++ ngspice -b results/generated/opmcascodem0p949365.cir -o results/logs/opmcascodem0p949365.log
++ ngspice -b results/generated/opmcascodem0p949389.cir -o results/logs/opmcascodem0p949389.log
++ ngspice -b results/generated/opmcascodem0p949377.cir -o results/logs/opmcascodem0p949377.log
+cascode: Rout(1.3-1.5V)=47712.978 kohm, R2=0.99843061; +/-1% window [0.6804, >1.8] V; zero at 1.6801 V; Vds=Vdsat boundary 0.9494 V
++ ngspice -b results/generated/opmcascodem1p400000.cir -o results/logs/opmcascodem1p400000.log
+Cascode fixed-gate grid: bottom Vg=0.766023914 V, top Vg=1.680140673 V
++ ngspice -b results/generated/cascode-grid-vd1-1p2000.cir -o results/logs/cascode-grid-vd1-1p2000.log
+Cascode Vd1=1.2000 V: I1=49.989912 uA; I2(Vd2=1.6)=49.998708 uA
++ ngspice -b results/generated/cascode-grid-vd1-1p4000.cir -o results/logs/cascode-grid-vd1-1p4000.log
+Cascode Vd1=1.4000 V: I1=49.995020 uA; I2(Vd2=1.6)=49.998708 uA
++ ngspice -b results/generated/cascode-grid-vd1-1p5000.cir -o results/logs/cascode-grid-vd1-1p5000.log
+Cascode Vd1=1.5000 V: I1=49.996966 uA; I2(Vd2=1.6)=49.998708 uA
++ ngspice -b results/generated/cascode-grid-vd1-1p6000.cir -o results/logs/cascode-grid-vd1-1p6000.log
+Cascode Vd1=1.6000 V: I1=49.998708 uA; I2(Vd2=1.6)=49.998708 uA
++ ngspice -b results/generated/cascode-grid-vd1-1p6801.cir -o results/logs/cascode-grid-vd1-1p6801.log
+Cascode Vd1=1.6801 V: I1=50.000000 uA; I2(Vd2=1.6)=49.998708 uA
++ ngspice -b results/generated/cascode-grid-vd1-1p7000.cir -o results/logs/cascode-grid-vd1-1p7000.log
+Cascode Vd1=1.7000 V: I1=50.000309 uA; I2(Vd2=1.6)=49.998708 uA
++ ngspice -b results/generated/cascode-grid-vd1-1p8000.cir -o results/logs/cascode-grid-vd1-1p8000.log
+Cascode Vd1=1.8000 V: I1=50.001806 uA; I2(Vd2=1.6)=49.998708 uA
+Cascode secant sensitivity near Vd=1.6 V: d(error)/dVd2=0.033425 %/V, d(error)/dVd1=-0.033426 %/V
+
+Vout(V) | simple Iout(uA) err(%) | cascode Iout(uA) err(%)
+ 0.20 |    45.497238   -9.0055 |    44.434383  -11.1312
+ 0.40 |    48.460817   -3.0784 |    48.255916   -3.4882
+ 0.60 |    49.423367   -1.1533 |    49.233622   -1.5328
+ 0.80 |    50.105970    0.2119 |    49.797783   -0.4044
+ 1.00 |    50.678336    1.3567 |    49.976831   -0.0463
+ 1.10 |    50.940614    1.8812 |    49.985769   -0.0285
+ 1.20 |    51.191643    2.3833 |    49.989912   -0.0202
+ 1.40 |    51.668531    3.3371 |    49.995020   -0.0100
+ 1.60 |    52.122673    4.2453 |    49.998708   -0.0026
+ 1.80 |    52.567091    5.1342 |    50.001806    0.0036
+
+Independent Vds error matrix (percent), columns = Vds1
+Vds2 |   0.6 |   0.8 |   1.0 |   1.2 |   1.4
+ 0.4 | -1.948 | -3.283 | -4.376 | -5.335 | -6.208
+ 0.6 |  0.000 | -1.362 | -2.476 | -3.454 | -4.345
+ 0.8 |  1.381 |  0.000 | -1.129 | -2.121 | -3.024
+ 1.0 |  2.539 |  1.142 |  0.000 | -1.003 | -1.916
+ 1.2 |  3.578 |  2.167 |  1.013 |  0.000 | -0.923
+ 1.4 |  4.543 |  3.119 |  1.954 |  0.932 |  0.000
+ 1.6 |  5.462 |  4.025 |  2.850 |  1.819 |  0.879
+
+Secant sensitivity near Vds=1.4 V: d(error)/dVds2=4.4901 %/V, d(error)/dVds1=-4.4907 %/V
+simple swing 1.2->1.7 V: Iout 51.1916->52.3452 uA, error 2.3833%->4.6903%, delta=1.1535 uA
+cascode swing 1.2->1.7 V: Iout 49.9899->50.0003 uA, error -0.0202%->0.0006%, delta=0.0104 uA
+ASSERT: lock/version, 1:1 equal-bias points, sweep row counts, crossings and Rout signs PASS
+Wrote /work/results/metrics.json

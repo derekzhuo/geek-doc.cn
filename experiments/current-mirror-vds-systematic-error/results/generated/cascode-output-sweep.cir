@@ -1,0 +1,25 @@
+* cascode mirror at Iref=50 uA, Vout=0
+* Fixed Sky130 TT model; scale=1e-6 means W/L are in micrometres.
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-8 abstol=1e-15 vntol=1e-8 itl1=500 itl2=200
+.temp 27
+
+Vdd vdd 0 1.8
+Iref vdd in 50u
+Vout out 0 0
+
+X1 x x 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X2 y x 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X3 in in x 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X4 out in y 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+
+.control
+set filetype=ascii
+set numdgt=12
+
+dc Vout 0 1.8 0.001
+wrdata results/data/cascode-output-sweep.dat i(Vout) v(in)
+
+quit
+.endc
+.end

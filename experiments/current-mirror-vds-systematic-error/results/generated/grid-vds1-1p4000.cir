@@ -1,0 +1,19 @@
+* Simple matched pair output sweep grid-vds1-1p4000
+* Fixed Sky130 TT model; scale=1e-6 means W/L are in micrometres.
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.options scale=1e-6 reltol=1e-8 abstol=1e-15 vntol=1e-8 itl1=500 itl2=200
+.temp 27
+
+Vg g 0 0.766023919481
+Vd1 d1 0 1.4
+Vd2 d2 0 0
+X1 d1 g 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+X2 d2 g 0 0 sky130_fd_pr__nfet_01v8 W=10 L=1
+.control
+set filetype=ascii
+set numdgt=12
+dc Vd2 0 1.8 0.001
+wrdata results/data/grid-vds1-1p4000.dat i(Vd2) i(Vd1)
+quit
+.endc
+.end
