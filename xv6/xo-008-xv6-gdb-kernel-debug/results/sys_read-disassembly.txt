@@ -1,0 +1,32 @@
+
+kernel/kernel:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000080004d62 <sys_read>:
+    80004d62:	7179                	addi	sp,sp,-48
+    80004d64:	f406                	sd	ra,40(sp)
+    80004d66:	f022                	sd	s0,32(sp)
+    80004d68:	1800                	addi	s0,sp,48
+    80004d6a:	fd840593          	addi	a1,s0,-40
+    80004d6e:	4505                	li	a0,1
+    80004d70:	acbfd0ef          	jal	8000283a <argaddr>
+    80004d74:	fe440593          	addi	a1,s0,-28
+    80004d78:	4509                	li	a0,2
+    80004d7a:	aa5fd0ef          	jal	8000281e <argint>
+    80004d7e:	fe840613          	addi	a2,s0,-24
+    80004d82:	4581                	li	a1,0
+    80004d84:	4501                	li	a0,0
+    80004d86:	d61ff0ef          	jal	80004ae6 <argfd>
+    80004d8a:	87aa                	mv	a5,a0
+    80004d8c:	557d                	li	a0,-1
+    80004d8e:	0007ca63          	bltz	a5,80004da2 <sys_read+0x40>
+    80004d92:	fe442603          	lw	a2,-28(s0)
+    80004d96:	fd843583          	ld	a1,-40(s0)
+    80004d9a:	fe843503          	ld	a0,-24(s0)
+    80004d9e:	cbcff0ef          	jal	8000425a <fileread>
+    80004da2:	70a2                	ld	ra,40(sp)
+    80004da4:	7402                	ld	s0,32(sp)
+    80004da6:	6145                	addi	sp,sp,48
+    80004da8:	8082                	ret

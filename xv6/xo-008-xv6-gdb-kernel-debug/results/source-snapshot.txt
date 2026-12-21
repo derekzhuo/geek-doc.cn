@@ -1,0 +1,161 @@
+===== kernel/sysfile.c: sys_read =====
+    68	uint64
+    69	sys_read(void)
+    70	{
+    71	  struct file *f;
+    72	  int n;
+    73	  uint64 p;
+    74	
+    75	  argaddr(1, &p);
+    76	  argint(2, &n);
+    77	  if (argfd(0, 0, &f) < 0)
+    78	    return -1;
+    79	  return fileread(f, p, n);
+    80	}
+===== kernel/syscall.c: argument dispatch =====
+    34	static uint64
+    35	argraw(int n)
+    36	{
+    37	  struct proc *p = myproc();
+    38	  switch (n) {
+    39	  case 0:
+    40	    return p->trapframe->a0;
+    41	  case 1:
+    42	    return p->trapframe->a1;
+    43	  case 2:
+    44	    return p->trapframe->a2;
+    45	  case 3:
+    46	    return p->trapframe->a3;
+    47	  case 4:
+    48	    return p->trapframe->a4;
+    49	  case 5:
+    50	    return p->trapframe->a5;
+    51	  }
+    52	  panic("argraw");
+    53	  return -1;
+    54	}
+    55	
+    56	// Fetch the nth 32-bit system call argument.
+    57	void
+    58	argint(int n, int *ip)
+    59	{
+    60	  *ip = argraw(n);
+    61	}
+    62	
+    63	// Retrieve an argument as a pointer.
+    64	// Doesn't check for legality, since
+    65	// copyin/copyout will do that.
+    66	void
+    67	argaddr(int n, uint64 *ip)
+    68	{
+    69	  *ip = argraw(n);
+    70	}
+   136	void
+   137	syscall(void)
+   138	{
+   139	  int num;
+   140	  struct proc *p = myproc();
+   141	
+   142	  num = p->trapframe->a7;
+   143	  if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+   144	    // Use num to lookup the system call function for num, call it,
+   145	    // and store its return value in p->trapframe->a0
+   146	    p->trapframe->a0 = syscalls[num]();
+   147	  } else {
+   148	    printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
+   149	    p->trapframe->a0 = -1;
+   150	  }
+   151	}
+===== kernel/proc.h: trapframe and proc =====
+    40	struct trapframe {
+    41	  /*   0 */ uint64 kernel_satp;   // kernel page table
+    42	  /*   8 */ uint64 kernel_sp;     // top of process's kernel stack
+    43	  /*  16 */ uint64 kernel_trap;   // usertrap()
+    44	  /*  24 */ uint64 epc;           // saved user program counter
+    45	  /*  32 */ uint64 kernel_hartid; // saved kernel tp
+    46	  /*  40 */ uint64 ra;
+    47	  /*  48 */ uint64 sp;
+    48	  /*  56 */ uint64 gp;
+    49	  /*  64 */ uint64 tp;
+    50	  /*  72 */ uint64 t0;
+    51	  /*  80 */ uint64 t1;
+    52	  /*  88 */ uint64 t2;
+    53	  /*  96 */ uint64 s0;
+    54	  /* 104 */ uint64 s1;
+    55	  /* 112 */ uint64 a0;
+    56	  /* 120 */ uint64 a1;
+    57	  /* 128 */ uint64 a2;
+    58	  /* 136 */ uint64 a3;
+    59	  /* 144 */ uint64 a4;
+    60	  /* 152 */ uint64 a5;
+    61	  /* 160 */ uint64 a6;
+    62	  /* 168 */ uint64 a7;
+    63	  /* 176 */ uint64 s2;
+    64	  /* 184 */ uint64 s3;
+    65	  /* 192 */ uint64 s4;
+    66	  /* 200 */ uint64 s5;
+    67	  /* 208 */ uint64 s6;
+    68	  /* 216 */ uint64 s7;
+    69	  /* 224 */ uint64 s8;
+    70	  /* 232 */ uint64 s9;
+    71	  /* 240 */ uint64 s10;
+    72	  /* 248 */ uint64 s11;
+    73	  /* 256 */ uint64 t3;
+    74	  /* 264 */ uint64 t4;
+    75	  /* 272 */ uint64 t5;
+    76	  /* 280 */ uint64 t6;
+    77	};
+    78	
+    79	enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
+    80	
+    81	// Per-process state
+    82	struct proc {
+    83	  struct spinlock lock;
+    84	
+    85	  // p->lock must be held when using these:
+    86	  enum procstate state; // Process state
+    87	  void *chan;           // If non-zero, sleeping on chan
+    88	  int killed;           // If non-zero, have been killed
+    89	  int xstate;           // Exit status to be returned to parent's wait
+    90	  int pid;              // Process ID
+    91	
+    92	  // wait_lock must be held when using this:
+    93	  struct proc *parent; // Parent process
+    94	
+    95	  // these are private to the process, so p->lock need not be held.
+    96	  uint64 kstack;               // Virtual address of kernel stack
+    97	  uint64 sz;                   // Size of process memory (bytes)
+    98	  pagetable_t pagetable;       // User page table
+    99	  struct trapframe *trapframe; // data page for trampoline.S
+   100	  struct context context;      // swtch() here to run process
+   101	  struct file *ofile[NOFILE];  // Open files
+   102	  struct inode *cwd;           // Current directory
+   103	  char name[16];               // Process name (debugging)
+   104	};
+===== kernel/proc.c: myproc =====
+    65	cpuid()
+    66	{
+    67	  int id = r_tp();
+    68	  return id;
+    69	}
+    70	
+    71	// Return this CPU's cpu struct.
+    72	// Interrupts must be disabled.
+    73	struct cpu *
+    74	mycpu(void)
+    75	{
+    76	  int id = cpuid();
+    77	  struct cpu *c = &cpus[id];
+    78	  return c;
+    79	}
+    80	
+    81	// Return the current struct proc *, or zero if none.
+    82	struct proc *
+    83	myproc(void)
+    84	{
+    85	  push_off();
+    86	  struct cpu *c = mycpu();
+    87	  struct proc *p = c->proc;
+    88	  pop_off();
+    89	  return p;
+    90	}

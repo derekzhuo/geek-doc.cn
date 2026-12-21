@@ -1,0 +1,18 @@
+=== date UTC ===
+2026-12-21T17:22:53Z
+=== source commit ===
+fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+=== versions ===
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+=== QEMU machine ===
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -display none -serial file:serial.log -monitor none -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -s -S
+=== source hashes ===
+eb4db448863ecdfb882f581bd3b068f74a937590bbb9cf69333ddf9ce479c506  kernel/proc.c
+117f9994f13255bc1422857ff8bcef858ade187881f3f1391d295df237692004  kernel/proc.h
+5b8a911360bec429ff6990d8814eba53e5add3465e6bc343b92f43983774a788  kernel/syscall.c
+5e18c50913ebc5c007b06bec86511d93b46d0361fac75291c8456867a7fd0b29  kernel/sysfile.c
+6b7d192e64c49ce729dd3b597d8ba65e452e4c37d15942bab65660a032b3de60  kernel/trap.c
+=== SYS_read ===
+6:#define SYS_read   5

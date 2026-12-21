@@ -1,0 +1,172 @@
+$ gdb-multiarch -q -x gdb-kernel.gdb
+The target architecture is set to "riscv:rv64".
+0x0000000000001000 in ?? ()
+
+=== CHECK 0: connected to QEMU gdbstub ===
+pc             0x1000	0x1000
+sp             0x0	0x0
+tp             0x0	0x0
+satp           0x0	0
+mstatus        0xa00000000	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:0 HPP:0 SPP:0 MPIE:0 HPIE:0 SPIE:0 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+Breakpoint 1 at 0x80000e36: file kernel/main.c, line 13.
+
+Breakpoint 1, main () at kernel/main.c:13
+13	  if (cpuid() == 0) {
+
+=== CHECK 1: breakpoint at main ===
+pc             0x80000e36	0x80000e36 <main+8>
+sp             0x80008870	0x80008870 <stack0+4064>
+tp             0x0	0x0
+#0  main () at kernel/main.c:13
+=> 0x80000e36 <main+8>:	jal	0x800018b8 <cpuid>
+   0x80000e3a <main+12>:	auipc	a4,0x7
+   0x80000e3e <main+16>:	addi	a4,a4,-1482
+   0x80000e42 <main+20>:	beqz	a0,0x80000e70 <main+66>
+14	    consoleinit();
+
+=== CHECK 2: next source line in main ===
+pc             0x80000e70	0x80000e70 <main+66>
+=> 0x80000e70 <main+66>:	jal	0x80000434 <consoleinit>
+   0x80000e74 <main+70>:	jal	0x8000082c <printkinit>
+   0x80000e78 <main+74>:	auipc	a0,0x6
+   0x80000e7c <main+78>:	addi	a0,a0,512
+consoleinit () at kernel/console.c:194
+194	{
+
+=== CHECK 3: stepi advances exactly one instruction ===
+pc             0x80000434	0x80000434 <consoleinit>
+=> 0x80000434 <consoleinit>:	addi	sp,sp,-16
+   0x80000436 <consoleinit+2>:	sd	ra,8(sp)
+   0x80000438 <consoleinit+4>:	sd	s0,0(sp)
+   0x8000043a <consoleinit+6>:	addi	s0,sp,16
+Breakpoint 2 at 0x80002886: file kernel/syscall.c, line 138.
+
+Breakpoint 2, syscall () at kernel/syscall.c:138
+138	{
+
+=== CHECK 4: syscall() entered for SYS_read ===
+cpus[0].proc = 0x8000ff20
+$1 = 2
+$2 = "sh", '\000' <repeats 13 times>
+$3 = 0x5
+$4 = 0x0
+$5 = 0x4f1f
+$6 = 0x1
+$7 = 0xc4c
+READ_SYSCALL pid=2 name=sh a7=5 tf.a0=0 tf.a1=0x4f1f tf.a2=1 tf.epc=0xc4c
+pc             0x80002886	0x80002886 <syscall>
+ra             0x80002640	0x80002640 <usertrap+166>
+sp             0x3fffffbfe0	0x3fffffbfe0
+sepc           0xc48	3144
+scause         0x8	8
+sstatus        0x200000022	8589934626
+satp           0x8000000000087fff	-9223372036854218753
+#0  syscall () at kernel/syscall.c:138
+#1  0x0000000080002640 in usertrap () at kernel/trap.c:68
+#2  0x0000003ffffff09c in ?? ()
+Breakpoint 3 at 0x80004d62: file kernel/sysfile.c, line 70.
+
+Breakpoint 3, sys_read () at kernel/sysfile.c:70
+70	{
+
+=== CHECK 5: sys_read() C entry ===
+$8 = 2
+$9 = "sh", '\000' <repeats 13 times>
+$10 = RUNNING
+$11 = 0x3fffffb000
+$12 = 0x5000
+$13 = 0x87f41000
+$14 = 0x87f55000
+$15 = 0xc4c
+$16 = 0x5
+$17 = 0x0
+$18 = 0x4f1f
+$19 = 0x1
+$20 = 0x8001fab8
+$21 = FD_DEVICE
+SYS_READ_ENTRY pid=2 state=4 kstack=0x3fffffb000 sz=20480 pagetable=0x87f41000 trapframe=0x87f55000 epc=0xc4c fd0_type=3
+pc             0x80004d62	0x80004d62 <sys_read>
+ra             0x800028c0	0x800028c0 <syscall+58>
+sp             0x3fffffbfc0	0x3fffffbfc0
+a0             0x8000ff20	2147548960
+a1             0x4f1f	20255
+a2             0x1	1
+a7             0x5	5
+#0  sys_read () at kernel/sysfile.c:70
+#1  0x00000000800028c0 in syscall () at kernel/syscall.c:146
+#2  0x0000000080002640 in usertrap () at kernel/trap.c:68
+#3  0x0000003ffffff09c in ?? ()
+65	  return fd;
+66	}
+67	
+68	uint64
+69	sys_read(void)
+70	{
+71	  struct file *f;
+72	  int n;
+73	  uint64 p;
+74	
+75	  argaddr(1, &p);
+
+=== CHECK 6: next finishes prologue, before argaddr ===
+pc             0x80004d6a	0x80004d6a <sys_read+8>
+$22 = 0x80001908
+70	{
+71	  struct file *f;
+72	  int n;
+73	  uint64 p;
+74	
+75	  argaddr(1, &p);
+76	  argint(2, &n);
+77	  if (argfd(0, 0, &f) < 0)
+78	    return -1;
+79	  return fileread(f, p, n);
+76	  argint(2, &n);
+
+=== CHECK 7: after argaddr, before argint; p is valid ===
+pc             0x80004d74	0x80004d74 <sys_read+18>
+$23 = 0x4f1f
+$24 = 63
+71	  struct file *f;
+72	  int n;
+73	  uint64 p;
+74	
+75	  argaddr(1, &p);
+76	  argint(2, &n);
+77	  if (argfd(0, 0, &f) < 0)
+78	    return -1;
+79	  return fileread(f, p, n);
+80	}
+77	  if (argfd(0, 0, &f) < 0)
+
+=== CHECK 8: after argint, before argfd; p and n are valid ===
+pc             0x80004d7e	0x80004d7e <sys_read+28>
+$25 = 0x4f1f
+$26 = 1
+READ_ARGS_AFTER_FETCH p=0x4f1f n=1
+72	  int n;
+73	  uint64 p;
+74	
+75	  argaddr(1, &p);
+76	  argint(2, &n);
+77	  if (argfd(0, 0, &f) < 0)
+78	    return -1;
+79	  return fileread(f, p, n);
+80	}
+81	
+
+=== CHECK 9: proc array and current CPU ===
+$27 = 0x0
+$28 = 0x8000ff20
+$29 = 0x8000fdb8
+$30 = 1
+$31 = SLEEPING
+$32 = "init", '\000' <repeats 11 times>
+$33 = RUNNING
+PROC_ARRAY current=0x8000ff20 base=0x8000fdb8 init_pid=1 init_state=2 init_name=init slot1_state=4
+  Id   Target Id                    Frame 
+* 1    Thread 1.1 (CPU#0 [running]) sys_read () at kernel/sysfile.c:77
+
+=== DONE: detach and quit ===
+[Inferior 1 (process 1) detached]
+gdb_rc=0
