@@ -19,6 +19,7 @@
 - [GDB quit、detach 与 kill：退出后进程是否继续](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-015-quit-detach.html)（文章上线后生效）。
 - [GDB attach 附加运行中进程：权限、暂停、detach 与生产风险](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-016-attach-running-process.html)（文章上线后生效）。
 - [GDB batch 模式与 -ex：无人值守执行和退出码](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-018-batch-mode-ex.html)（文章上线后生效）。
+- [GDB 命令历史、日志记录与分页控制：把调试现场完整留下](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-019-logging-history.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -116,6 +117,27 @@ docker run --rm --platform linux/amd64 \
 也可在具备 GDB、gcc、make 的 Linux 环境运行 `make batch-mode-ex`，或先执行 `make batch-mode-ex-bin` 再手工组合 `-ex`。脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，覆盖多条 `-ex` 的顺序、`quit N` 截断后续命令、`-x` 与 `-ex` 的位置关系、断点后的停止与继续、命令文件错误是否继续、普通 inferior 退出码、`SIGABRT`/`SIGTERM`，以及 `-batch-silent` 下 GDB 输出、错误输出和 inferior 输出的区别。预期命令错误与非零退出码会逐项断言，不作为脚本本身的意外失败。
 
 完整记录见 `results/2026-12-22-batch-mode-ex.log`。结论只覆盖记录中的 GDB、gcc、glibc、x86-64 原生单进程与 `-O0` 构建，不直接外推到其他 GDB 版本、远程 target 或多线程程序。
+
+## 命令历史、日志与分页实验
+
+`logging_probe.c` 提供 `INFERIOR_BEGIN`、`OBSERVE`、`INFERIOR_END` 三个程序输出标记和 32 项已知全局数据。`scripts/run-gdb-logging-history.sh` 会重新编译样本，分别检查 logging 的文件路径、覆盖与追加、redirect、错误路径、命令追踪、batch/管道/真实 PTY 的历史保存差异，以及分页器的出现和关闭。`scripts/gdb_pty_probe.py` 使用真实伪终端驱动交互会话，并核验 GDB 正常退出和 PTY EOF。
+
+在本目录执行：
+
+```bash
+bash scripts/run-gdb-logging-history.sh
+```
+
+使用本地预构的 `geek-eda:xv6` 镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb-logging-history.sh
+```
+
+完整实测见 `results/2026-12-22-logging-history.log`。结论只覆盖记录中的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 本地原生单进程与 `-O0` 构建；远程 target、独立 inferior 终端、core 和多线程场景需要另行确认输出去向。
 
 ## start、run 与启动上下文实验
 

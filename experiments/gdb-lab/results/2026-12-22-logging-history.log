@@ -1,0 +1,384 @@
+$ bash scripts/run-gdb-logging-history.sh
+UTC_START=2026-12-21T18:02:03Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+EXPECTED_CFLAGS=-g -O0 -Wall -Wextra -fno-omit-frame-pointer
+
+===== SCENARIO redirect_on =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ debuginfod\ enabled\ off -ex set\ logging\ file\ /work/gdb-lab/build/logging-history/scenarios/redirect-on.log -ex set\ logging\ overwrite\ on -ex set\ logging\ redirect\ on -ex set\ logging\ enabled\ on -ex set\ trace-commands\ on -ex printf\ \"GDB_REDIRECT_MARKER\\n\" -ex run -ex printf\ \"AFTER_RUN_MARKER\\n\" -ex set\ logging\ enabled\ off
+INFERIOR_BEGIN pid=43
+OBSERVE iteration=1 marker=0x474442303139
+INFERIOR_END
+[gdb_exit=0]
+ASSERT_OK redirect_on exit=0 expected=0
+ASSERT_OK redirect_on contains=INFERIOR_BEGIN|INFERIOR_END
+ASSERT_OK redirect_on absent=GDB_REDIRECT_MARKER
+ASSERT_OK redirect_on log contains GDB marker
+ASSERT_OK trace-commands writes +printf and +run into log
+ASSERT_OK redirect_on log excludes inferior stdout
+ASSERT_OK redirect_on log contains post-run GDB output
+--- redirect-on.log begin ---
++printf "GDB_REDIRECT_MARKER\n"
+GDB_REDIRECT_MARKER
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Inferior 1 (process 43) exited normally]
++printf "AFTER_RUN_MARKER\n"
+AFTER_RUN_MARKER
++set logging enabled off
+--- redirect-on.log end ---
+
+===== SCENARIO redirect_off =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ debuginfod\ enabled\ off -ex set\ logging\ file\ /work/gdb-lab/build/logging-history/scenarios/redirect-off.log -ex set\ logging\ overwrite\ on -ex set\ logging\ redirect\ off -ex set\ logging\ enabled\ on -ex show\ logging -ex printf\ \"GDB_BOTH_MARKER\\n\" -ex run -ex set\ logging\ enabled\ off
+logging debugredirect:  off: Debug output will go to both the screen and the log file.
+logging enabled:  on: Logging is enabled.
+logging file:  The current logfile is "/work/gdb-lab/build/logging-history/scenarios/redirect-off.log".
+logging overwrite:  on: Logging overwrites the log file.
+logging redirect:  off: Output will go to both the screen and the log file.
+GDB_BOTH_MARKER
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+INFERIOR_BEGIN pid=65
+OBSERVE iteration=1 marker=0x474442303139
+INFERIOR_END
+[Inferior 1 (process 65) exited normally]
+[gdb_exit=0]
+ASSERT_OK redirect_off exit=0 expected=0
+ASSERT_OK redirect_off contains=GDB_BOTH_MARKER
+ASSERT_OK redirect_off contains=INFERIOR_BEGIN
+ASSERT_OK redirect_off absent=\+printf "GDB_BOTH_MARKER
+ASSERT_OK redirect_off log contains GDB marker
+ASSERT_OK redirect_off log excludes inferior stdout
+ASSERT_OK redirect_off records show logging state
+LOG_MODE 644 /work/gdb-lab/build/logging-history/scenarios/redirect-off.log
+ASSERT_OK new logging file mode=644 under umask 022
+
+===== SCENARIO pty_logging =====
+$ GDB019_LOG=/work/gdb-lab/build/logging-history/scenarios/pty-logging.log python3 -u scripts/gdb_pty_probe.py pty-logging
+Reading symbols from /work/gdb-lab/build/logging-history/logging_probe...
+(gdb) set debuginfod enabled off
+
+(gdb) set logging file /work/gdb-lab/build/logging-history/scenarios/pty-logging.log
+
+(gdb) set logging overwrite on
+
+(gdb) set logging redirect off
+
+(gdb) set logging enabled on
+
+Copying output to /work/gdb-lab/build/logging-history/scenarios/pty-logging.log.
+Copying debug output to /work/gdb-lab/build/logging-history/scenarios/pty-logging.log.
+(gdb) printf "PTY_LOGGED_OUTPUT\n"
+
+PTY_LOGGED_OUTPUT
+(gdb) show logging
+
+logging debugredirect:  off: Debug output will go to both the screen and the log file.
+logging enabled:  on: Logging is enabled.
+logging file:  The current logfile is "/work/gdb-lab/build/logging-history/scenarios/pty-logging.log".
+logging overwrite:  on: Logging overwrites the log file.
+logging redirect:  off: Output will go to both the screen and the log file.
+(gdb) set logging enabled off
+
+Done logging to /work/gdb-lab/build/logging-history/scenarios/pty-logging.log.
+(gdb) quit
+
+[pty_driver_exit=0]
+ASSERT_OK pty logging driver exit=0
+ASSERT_OK pty_logging contains=PTY_LOGGED_OUTPUT
+ASSERT_OK interactive log contains GDB output marker
+ASSERT_OK interactive log excludes readline-echoed command text
+--- pty-logging.log begin ---
+PTY_LOGGED_OUTPUT
+logging debugredirect:  off: Debug output will go to both the screen and the log file.
+logging enabled:  on: Logging is enabled.
+logging file:  The current logfile is "/work/gdb-lab/build/logging-history/scenarios/pty-logging.log".
+logging overwrite:  on: Logging overwrites the log file.
+logging redirect:  off: Output will go to both the screen and the log file.
+--- pty-logging.log end ---
+
+===== SCENARIO append_log =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ logging\ file\ /work/gdb-lab/build/logging-history/scenarios/append.log -ex set\ logging\ overwrite\ off -ex set\ logging\ enabled\ on -ex printf\ \"NEW_APPEND_MARKER\\n\" -ex set\ logging\ enabled\ off
+NEW_APPEND_MARKER
+[gdb_exit=0]
+ASSERT_OK append_log exit=0 expected=0
+ASSERT_OK append preserves old sentinel and adds new output
+
+===== SCENARIO overwrite_log =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ logging\ file\ /work/gdb-lab/build/logging-history/scenarios/overwrite.log -ex set\ logging\ overwrite\ on -ex set\ logging\ enabled\ on -ex printf\ \"NEW_OVERWRITE_MARKER\\n\" -ex set\ logging\ enabled\ off
+NEW_OVERWRITE_MARKER
+[gdb_exit=0]
+ASSERT_OK overwrite_log exit=0 expected=0
+ASSERT_OK overwrite removes old sentinel
+ASSERT_OK overwrite writes new output
+
+===== SCENARIO bad_log_path =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ logging\ file\ /work/gdb-lab/build/logging-history/scenarios/no-such-dir-019/session.log -ex set\ logging\ enabled\ on -ex show\ logging -ex printf\ \"AFTER_BAD_PATH\\n\"
+set logging: No such file or directory.
+logging debugredirect:  off: Debug output will go to both the screen and the log file.
+logging enabled:  on: Logging is enabled.
+logging file:  The current logfile is "/work/gdb-lab/build/logging-history/scenarios/no-such-dir-019/session.log".
+logging overwrite:  off: Logging appends to the log file.
+logging redirect:  off: Output will go to both the screen and the log file.
+AFTER_BAD_PATH
+[gdb_exit=0]
+ASSERT_OK bad_log_path exit=0 expected=0
+ASSERT_OK bad_log_path contains=No such file or directory
+ASSERT_OK bad_log_path contains=logging enabled:  on
+ASSERT_OK bad logging path leaves file absent despite enabled=on
+
+===== SCENARIO batch_history =====
+$ GDBHISTFILE=/work/gdb-lab/build/logging-history/scenarios/batch.hist gdb -q -nx -batch ...
+BATCH_HISTORY_MARKER
+[gdb_exit=0]
+ASSERT_OK batch_history contains=BATCH_HISTORY_MARKER
+ASSERT_OK batch_history absent=OLD_HISTORY_ONE
+ASSERT_OK batch history file unchanged after save-on session
+ASSERT_OK batch did not write -ex commands into history file
+
+===== SCENARIO pipe_history =====
+$ printf commands | GDBHISTFILE=/work/gdb-lab/build/logging-history/scenarios/pipe.hist gdb -q -nx ...
+Reading symbols from /work/gdb-lab/build/logging-history/logging_probe...
+(gdb)     1  OLD_HISTORY_ONE
+    2  OLD_HISTORY_TWO
+(gdb) (gdb) (gdb) PIPE_HISTORY_MARKER
+(gdb) [gdb_exit=0]
+ASSERT_OK pipe_history contains=OLD_HISTORY_ONE
+ASSERT_OK redirected-stdin session did not append new command to history file
+
+===== SCENARIO pty_history_load =====
+$ GDBHISTFILE=/work/gdb-lab/build/logging-history/scenarios/pty-load.hist python3 -u scripts/gdb_pty_probe.py history-load
+Reading symbols from /work/gdb-lab/build/logging-history/logging_probe...
+(gdb) set debuginfod enabled off
+
+(gdb) show history filename
+
+The filename in which to record the command history is "/work/gdb-lab/build/logging-history/scenarios/pty-load.hist".
+(gdb) show history save
+
+Saving of the history record on exit is off.
+(gdb) show commands
+
+    1  OLD_HISTORY_ONE
+    2  OLD_HISTORY_TWO
+    3  set debuginfod enabled off
+    4  show history filename
+    5  show history save
+    6  show commands
+(gdb) set history save on
+
+(gdb) set history size 20
+
+(gdb) set history remove-duplicates 0
+
+(gdb) printf "HISTORY_ALPHA\n"
+
+HISTORY_ALPHA
+(gdb) printf "HISTORY_BETA\n"
+
+HISTORY_BETA
+(gdb) set environment DEMO_HISTORY_VALUE history-demo-value
+
+(gdb) quit
+
+[pty_driver_exit=0]
+ASSERT_OK pty history-load driver exit=0
+ASSERT_OK pty_history_load contains=OLD_HISTORY_ONE
+ASSERT_OK pty_history_load contains=history save.*off|Saving of the history record on exit is off
+ASSERT_OK interactive history saves commands and environment assignment
+ASSERT_OK interactive history retains old entries with size 20
+--- pty-load.hist begin ---
+     1	OLD_HISTORY_ONE
+     2	OLD_HISTORY_TWO
+     3	set debuginfod enabled off
+     4	show history filename
+     5	show history save
+     6	show commands
+     7	set history save on
+     8	set history size 20
+     9	set history remove-duplicates 0
+    10	printf "HISTORY_ALPHA\n"
+    11	printf "HISTORY_BETA\n"
+    12	set environment DEMO_HISTORY_VALUE history-demo-value
+    13	quit
+--- pty-load.hist end ---
+
+===== SCENARIO pty_history_size =====
+$ GDBHISTFILE=/work/gdb-lab/build/logging-history/scenarios/pty-size.hist python3 -u scripts/gdb_pty_probe.py history-size
+Reading symbols from /work/gdb-lab/build/logging-history/logging_probe...
+(gdb) set debuginfod enabled off
+
+(gdb) set history save on
+
+(gdb) set history size 3
+
+(gdb) set history remove-duplicates 0
+
+(gdb) printf "HIST_A\n"
+
+HIST_A
+(gdb) printf "HIST_B\n"
+
+HIST_B
+(gdb) printf "HIST_C\n"
+
+HIST_C
+(gdb) printf "HIST_D\n"
+
+HIST_D
+(gdb) quit
+
+[pty_driver_exit=0]
+ASSERT_OK pty history-size driver exit=0
+HISTORY_LINE_COUNT=3
+     1	printf "HIST_C\n"
+     2	printf "HIST_D\n"
+     3	quit
+ASSERT_OK history size=3 leaves exactly 3 saved entries
+ASSERT_OK history size keeps newest entries and drops older ones
+HISTORY_FILE_MODE=600
+ASSERT_OK new history file mode=600
+
+===== SCENARIO batch_pagination =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ debuginfod\ enabled\ off -ex set\ pagination\ on -ex set\ height\ 6 -ex break\ logging_observe -ex run -ex x/24gx\ page_data
+Breakpoint 1 at 0x11b8: file src/logging_probe.c, line 11.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+INFERIOR_BEGIN pid=209
+
+Breakpoint 1, logging_observe (iteration=1) at src/logging_probe.c:11
+11	    printf("OBSERVE iteration=%d marker=0x%lx\n",
+0x555555558040 <page_data>:	0x0000000000001900	0x0000000000001901
+0x555555558050 <page_data+16>:	0x0000000000001902	0x0000000000001903
+0x555555558060 <page_data+32>:	0x0000000000001904	0x0000000000001905
+0x555555558070 <page_data+48>:	0x0000000000001906	0x0000000000001907
+0x555555558080 <page_data+64>:	0x0000000000001908	0x0000000000001909
+0x555555558090 <page_data+80>:	0x000000000000190a	0x000000000000190b
+0x5555555580a0 <page_data+96>:	0x000000000000190c	0x000000000000190d
+0x5555555580b0 <page_data+112>:	0x000000000000190e	0x000000000000190f
+0x5555555580c0 <page_data+128>:	0x0000000000001910	0x0000000000001911
+0x5555555580d0 <page_data+144>:	0x0000000000001912	0x0000000000001913
+0x5555555580e0 <page_data+160>:	0x0000000000001914	0x0000000000001915
+0x5555555580f0 <page_data+176>:	0x0000000000001916	0x0000000000001917
+[gdb_exit=0]
+ASSERT_OK batch_pagination exit=0 expected=0
+ASSERT_OK batch_pagination absent=--Type <RET> for more
+ASSERT_OK batch_pagination contains=1917
+
+===== SCENARIO pty_pagination =====
+$ python3 -u scripts/gdb_pty_probe.py pagination /work/gdb-lab/build/logging-history/logging_probe
+Reading symbols from /work/gdb-lab/build/logging-history/logging_probe...
+(gdb) set debuginfod enabled off
+
+(gdb) set confirm off
+
+(gdb) set pagination on
+
+(gdb) set height 6
+
+(gdb) break logging_observe
+
+Breakpoint 1 at 0x11b8: file src/logging_probe.c, line 11.
+(gdb) run
+
+Starting program: /work/gdb-lab/build/logging-history/logging_probe 
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+INFERIOR_BEGIN pid=226
+
+Breakpoint 1, logging_observe (iteration=1) at src/logging_probe.c:11
+11	    printf("OBSERVE iteration=%d marker=0x%lx\n",
+
+(gdb) x/24gx page_data
+
+0x555555558040 <page_data>:	0x0000000000001900	0x0000000000001901
+0x555555558050 <page_data+16>:	0x0000000000001902	0x0000000000001903
+0x555555558060 <page_data+32>:	0x0000000000001904	0x0000000000001905
+0x555555558070 <page_data+48>:	0x0000000000001906	0x0000000000001907
+0x555555558080 <page_data+64>:	0x0000000000001908	0x0000000000001909
+--Type <RET> for more, q to quit, c to continue without paging--
+PAGER_DETECTED send=q
+q
+
+Quit
+(gdb) show height
+
+Number of lines gdb thinks are in a page is 6.
+(gdb) set pagination off
+
+(gdb) show pagination
+
+State of pagination is off.
+(gdb) x/8gx page_data
+
+0x555555558040 <page_data>:	0x0000000000001900	0x0000000000001901
+0x555555558050 <page_data+16>:	0x0000000000001902	0x0000000000001903
+0x555555558060 <page_data+32>:	0x0000000000001904	0x0000000000001905
+0x555555558070 <page_data+48>:	0x0000000000001906	0x0000000000001907
+(gdb) set height 0
+
+(gdb) show height
+
+Number of lines gdb thinks are in a page is unlimited.
+(gdb) quit
+
+[pty_driver_exit=0]
+ASSERT_OK pty_pagination pty_driver_exit=0
+ASSERT_OK pty_pagination contains=--Type <RET> for more
+ASSERT_OK pty_pagination contains=PAGER_DETECTED send=q
+ASSERT_OK pty_pagination contains=pagination is off|State of GDB output pagination is off
+ASSERT_OK pty_pagination contains=1907
+ASSERT_OK pty_pagination contains=Number of lines gdb thinks are in a page is unlimited
+
+===== SCENARIO recommended_recipe =====
+$ gdb -q -nx -batch /work/gdb-lab/build/logging-history/logging_probe -ex set\ debuginfod\ enabled\ off -ex set\ logging\ file\ /work/gdb-lab/build/logging-history/scenarios/recommended-gdb.log -ex set\ logging\ overwrite\ on -ex set\ logging\ redirect\ off -ex set\ logging\ enabled\ on -ex set\ trace-commands\ on -ex set\ pagination\ off -ex break\ logging_observe -ex run -ex x/8gx\ page_data -ex continue -ex set\ logging\ enabled\ off
++set pagination off
++break logging_observe
+Breakpoint 1 at 0x11b8: file src/logging_probe.c, line 11.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+INFERIOR_BEGIN pid=245
+
+Breakpoint 1, logging_observe (iteration=1) at src/logging_probe.c:11
+11	    printf("OBSERVE iteration=%d marker=0x%lx\n",
++x/8gx page_data
+0x555555558040 <page_data>:	0x0000000000001900	0x0000000000001901
+0x555555558050 <page_data+16>:	0x0000000000001902	0x0000000000001903
+0x555555558060 <page_data+32>:	0x0000000000001904	0x0000000000001905
+0x555555558070 <page_data+48>:	0x0000000000001906	0x0000000000001907
++continue
+OBSERVE iteration=1 marker=0x474442303139
+INFERIOR_END
+[Inferior 1 (process 245) exited normally]
++set logging enabled off
+[gdb_exit=0]
+ASSERT_OK recommended_recipe exit=0 expected=0
+ASSERT_OK recommended_recipe contains=Breakpoint 1, logging_observe
+ASSERT_OK recommended_recipe contains=INFERIOR_BEGIN
+ASSERT_OK recommended_recipe contains=OBSERVE iteration=1 marker=
+ASSERT_OK recommended_recipe contains=INFERIOR_END
+ASSERT_OK recommended recipe traces x/8gx into gdb.log
+
+HISTORY_AND_LOGGING_FILES
+600 293 pty-load.hist
+600 41 pty-size.hist
+644 21 overwrite.log
+644 291 redirect-on.log
+644 32 batch.hist
+644 32 pipe.hist
+644 38 append.log
+644 383 pty-logging.log
+644 545 redirect-off.log
+644 720 recommended-gdb.log
+
+ALL_GDB_LOGGING_HISTORY_ASSERTIONS checks=58 failures=0
