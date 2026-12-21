@@ -190,10 +190,10 @@ def plot(summary, raw: Path, dest: Path):
     ax.set_xticks(list(x), [str(s) for s in sizes])
     ax.set_xlabel("每次计时区间包含的 short_work 调用数")
     ax.set_ylabel("ns / 次")
-    ax.set_ylim(0, 175)
+    ax.set_ylim(0, 215)
     ax.set_title("③ 时钟粒度：批量越大，量化误差越小", fontsize=10.5)
     ax.grid(axis="y", alpha=0.25)
-    ax.legend(fontsize=7.8, loc="upper left")
+    ax.legend(fontsize=7.8, loc="upper left", framealpha=0.95)
     for bars in (b1, b2):
         for bar in bars:
             value = bar.get_height()
