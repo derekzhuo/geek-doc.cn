@@ -1,0 +1,534 @@
+===== environment =====
+UTC 2026-12-21 18:53:18
+Linux x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+
+===== build and execute =====
+$ gcc -O0 -Wall -Wextra -fPIE -pie -Wl,--build-id=0x454c462d44554d502d3031342d52454144454c46 dump-sample.c -o dump-sample-pie
+pie_build_exit_code=0
+$ gcc -O0 -Wall -Wextra -fPIE -c dump-sample.c -o dump-sample.o
+object_build_exit_code=0
+
+$ ./dump-sample-pie
+ELF-DUMP-RODATA-014 value=42 text=-DUMP-RODATA-014
+exit_code=0
+pie_size=16288 bytes
+58076acd77098c4ce6e5fe5a7f353f4c4822da10ba50c6a9bec2c058e53d6ddc  dump-sample-pie
+object_size=2328 bytes
+9a572778e98eba74030e07afcd29eae3eee95ce8a3ce23a7ecc4e4ee196417d8  dump-sample.o
+
+===== readelf option descriptions =====
+$ readelf --help | grep -A1 -E "^  -[xpR] "
+  -x --hex-dump=<number|name>
+                         Dump the contents of section <number|name> as bytes
+  -p --string-dump=<number|name>
+                         Dump the contents of section <number|name> as strings
+  -R --relocated-dump=<number|name>
+                         Dump the relocated contents of section <number|name>
+
+===== ELF headers and section tables =====
+
+$ readelf -hW dump-sample-pie
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x1060
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          14240 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         32
+  Section header string table index: 31
+exit_code=0
+
+$ readelf -SW dump-sample-pie
+There are 32 section headers, starting at offset 0x37a0:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000000318 000318 00001c 00   A  0   0  1
+  [ 2] .note.gnu.property NOTE            0000000000000338 000338 000030 00   A  0   0  8
+  [ 3] .note.gnu.build-id NOTE            0000000000000368 000368 000024 00   A  0   0  4
+  [ 4] .note.ABI-tag     NOTE            000000000000038c 00038c 000020 00   A  0   0  4
+  [ 5] .gnu.hash         GNU_HASH        00000000000003b0 0003b0 000024 00   A  6   0  8
+  [ 6] .dynsym           DYNSYM          00000000000003d8 0003d8 0000a8 18   A  7   1  8
+  [ 7] .dynstr           STRTAB          0000000000000480 000480 00008f 00   A  0   0  1
+  [ 8] .gnu.version      VERSYM          0000000000000510 000510 00000e 02   A  6   0  2
+  [ 9] .gnu.version_r    VERNEED         0000000000000520 000520 000030 00   A  7   1  8
+  [10] .rela.dyn         RELA            0000000000000550 000550 0000f0 18   A  6   0  8
+  [11] .rela.plt         RELA            0000000000000640 000640 000018 18  AI  6  25  8
+  [12] .init             PROGBITS        0000000000001000 001000 00001b 00  AX  0   0  4
+  [13] .plt              PROGBITS        0000000000001020 001020 000020 10  AX  0   0 16
+  [14] .plt.got          PROGBITS        0000000000001040 001040 000010 10  AX  0   0 16
+  [15] .plt.sec          PROGBITS        0000000000001050 001050 000010 10  AX  0   0 16
+  [16] .text             PROGBITS        0000000000001060 001060 00013d 00  AX  0   0 16
+  [17] .fini             PROGBITS        00000000000011a0 0011a0 00000d 00  AX  0   0  4
+  [18] .rodata           PROGBITS        0000000000002000 002000 000046 00   A  0   0 16
+  [19] .eh_frame_hdr     PROGBITS        0000000000002048 002048 000034 00   A  0   0  4
+  [20] .eh_frame         PROGBITS        0000000000002080 002080 0000ac 00   A  0   0  8
+  [21] .init_array       INIT_ARRAY      0000000000003db0 002db0 000008 08  WA  0   0  8
+  [22] .fini_array       FINI_ARRAY      0000000000003db8 002db8 000008 08  WA  0   0  8
+  [23] .data.rel.ro      PROGBITS        0000000000003dc0 002dc0 000008 00  WA  0   0  8
+  [24] .dynamic          DYNAMIC         0000000000003dc8 002dc8 0001f0 10  WA  7   0  8
+  [25] .got              PROGBITS        0000000000003fb8 002fb8 000048 08  WA  0   0  8
+  [26] .data             PROGBITS        0000000000004000 003000 000020 00  WA  0   0  8
+  [27] .bss              NOBITS          0000000000004020 003020 000008 00  WA  0   0  1
+  [28] .comment          PROGBITS        0000000000000000 003020 00002d 01  MS  0   0  1
+  [29] .symtab           SYMTAB          0000000000000000 003050 0003f0 18     30  18  8
+  [30] .strtab           STRTAB          0000000000000000 003440 000235 00      0   0  1
+  [31] .shstrtab         STRTAB          0000000000000000 003675 000127 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+exit_code=0
+
+$ readelf -SW dump-sample.o
+There are 18 section headers, starting at offset 0x498:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000000000 000040 000054 00  AX  0   0  1
+  [ 2] .rela.text        RELA            0000000000000000 000300 0000a8 18   I 15   1  8
+  [ 3] .data             PROGBITS        0000000000000000 000094 000004 00  WA  0   0  4
+  [ 4] .bss              NOBITS          0000000000000000 000098 000000 00  WA  0   0  1
+  [ 5] .rodata           PROGBITS        0000000000000000 0000a0 000036 00   A  0   0 16
+  [ 6] .data.rel.local   PROGBITS        0000000000000000 0000d8 000008 00  WA  0   0  8
+  [ 7] .rela.data.rel.local RELA            0000000000000000 0003a8 000018 18   I 15   6  8
+  [ 8] .data.rel.ro.local PROGBITS        0000000000000000 0000e0 000008 00  WA  0   0  8
+  [ 9] .rela.data.rel.ro.local RELA            0000000000000000 0003c0 000018 18   I 15   8  8
+  [10] .comment          PROGBITS        0000000000000000 0000e8 00002e 01  MS  0   0  1
+  [11] .note.GNU-stack   PROGBITS        0000000000000000 000116 000000 00      0   0  1
+  [12] .note.gnu.property NOTE            0000000000000000 000118 000020 00   A  0   0  8
+  [13] .eh_frame         PROGBITS        0000000000000000 000138 000038 00   A  0   0  8
+  [14] .rela.eh_frame    RELA            0000000000000000 0003d8 000018 18   I 15  13  8
+  [15] .symtab           SYMTAB          0000000000000000 000170 000120 18     16   4  8
+  [16] .strtab           STRTAB          0000000000000000 000290 00006d 00      0   0  1
+  [17] .shstrtab         STRTAB          0000000000000000 0003f0 0000a1 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+exit_code=0
+
+$ readelf -rW dump-sample-pie
+
+Relocation section '.rela.dyn' at offset 0x550 contains 10 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000003db0  0000000000000008 R_X86_64_RELATIVE                         1140
+0000000000003db8  0000000000000008 R_X86_64_RELATIVE                         1100
+0000000000003dc0  0000000000000008 R_X86_64_RELATIVE                         2013
+0000000000004008  0000000000000008 R_X86_64_RELATIVE                         4008
+0000000000004018  0000000000000008 R_X86_64_RELATIVE                         4010
+0000000000003fd8  0000000100000006 R_X86_64_GLOB_DAT      0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0000000000003fe0  0000000200000006 R_X86_64_GLOB_DAT      0000000000000000 _ITM_deregisterTMCloneTable + 0
+0000000000003fe8  0000000400000006 R_X86_64_GLOB_DAT      0000000000000000 __gmon_start__ + 0
+0000000000003ff0  0000000500000006 R_X86_64_GLOB_DAT      0000000000000000 _ITM_registerTMCloneTable + 0
+0000000000003ff8  0000000600000006 R_X86_64_GLOB_DAT      0000000000000000 __cxa_finalize@GLIBC_2.2.5 + 0
+
+Relocation section '.rela.plt' at offset 0x640 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000003fd0  0000000300000007 R_X86_64_JUMP_SLOT     0000000000000000 printf@GLIBC_2.2.5 + 0
+exit_code=0
+
+$ readelf -rW dump-sample.o
+
+Relocation section '.rela.text' at offset 0x300 contains 7 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000000b  0000000800000002 R_X86_64_PC32          0000000000000000 relocated_pointer - 4
+0000000000000014  0000000800000002 R_X86_64_PC32          0000000000000000 relocated_pointer - 4
+0000000000000020  0000000400000002 R_X86_64_PC32          0000000000000000 ro_message - 1
+0000000000000026  0000000700000002 R_X86_64_PC32          0000000000000000 initialized_value - 4
+0000000000000032  0000000400000002 R_X86_64_PC32          0000000000000000 ro_message - 4
+000000000000003c  0000000300000002 R_X86_64_PC32          0000000000000000 .rodata + 1d
+0000000000000049  0000000b00000004 R_X86_64_PLT32         0000000000000000 printf - 4
+
+Relocation section '.rela.data.rel.local' at offset 0x3a8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000700000001 R_X86_64_64            0000000000000000 initialized_value + 0
+
+Relocation section '.rela.data.rel.ro.local' at offset 0x3c0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000400000001 R_X86_64_64            0000000000000000 ro_message + 3
+
+Relocation section '.rela.eh_frame' at offset 0x3d8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text + 0
+exit_code=0
+
+$ readelf -nW dump-sample-pie
+
+Displaying notes found in: .note.gnu.property
+  Owner                Data size 	Description
+  GNU                  0x00000020	NT_GNU_PROPERTY_TYPE_0	      Properties: x86 feature: IBT, SHSTK, x86 ISA needed: x86-64-baseline
+
+Displaying notes found in: .note.gnu.build-id
+  Owner                Data size 	Description
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)	    Build ID: 454c462d44554d502d3031342d52454144454c46
+
+Displaying notes found in: .note.ABI-tag
+  Owner                Data size 	Description
+  GNU                  0x00000010	NT_GNU_ABI_TAG (ABI version tag)	    OS: Linux, ABI: 3.2.0
+exit_code=0
+
+comment_index=28 dynstr_index=7 object_pointer_section=.data.rel.ro.local
+
+===== -x raw hexadecimal dumps =====
+
+$ readelf -x .comment dump-sample-pie
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00       04.1) 13.3.0.
+
+exit_code=0
+
+$ readelf -x .rodata dump-sample-pie
+
+Hex dump of section '.rodata':
+  0x00002000 01000200 00000000 00000000 00000000 ................
+  0x00002010 454c462d 44554d50 2d524f44 4154412d ELF-DUMP-RODATA-
+  0x00002020 30313400 68690000 01024142 00014344 014.hi....AB..CD
+  0x00002030 00257320 76616c75 653d2564 20746578 .%s value=%d tex
+  0x00002040 743d2573 0a00                       t=%s..
+
+exit_code=0
+
+$ readelf -x .dynstr dump-sample-pie
+
+Hex dump of section '.dynstr':
+  0x00000480 005f5f6c 6962635f 73746172 745f6d61 .__libc_start_ma
+  0x00000490 696e005f 5f637861 5f66696e 616c697a in.__cxa_finaliz
+  0x000004a0 65007072 696e7466 006c6962 632e736f e.printf.libc.so
+  0x000004b0 2e360047 4c494243 5f322e32 2e350047 .6.GLIBC_2.2.5.G
+  0x000004c0 4c494243 5f322e33 34005f49 544d5f64 LIBC_2.34._ITM_d
+  0x000004d0 65726567 69737465 72544d43 6c6f6e65 eregisterTMClone
+  0x000004e0 5461626c 65005f5f 676d6f6e 5f737461 Table.__gmon_sta
+  0x000004f0 72745f5f 005f4954 4d5f7265 67697374 rt__._ITM_regist
+  0x00000500 6572544d 436c6f6e 65546162 6c6500   erTMCloneTable.
+
+exit_code=0
+
+$ readelf -x .note.gnu.build-id dump-sample-pie
+
+Hex dump of section '.note.gnu.build-id':
+  0x00000368 04000000 14000000 03000000 474e5500 ............GNU.
+  0x00000378 454c462d 44554d50 2d303134 2d524541 ELF-DUMP-014-REA
+  0x00000388 44454c46                            DELF
+
+exit_code=0
+
+$ readelf -x .data dump-sample-pie
+
+Hex dump of section '.data':
+  0x00004000 00000000 00000000 08400000 00000000 .........@......
+  0x00004010 29000000 00000000 10400000 00000000 )........@......
+
+exit_code=0
+
+$ readelf -x 28 dump-sample-pie
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00       04.1) 13.3.0.
+
+exit_code=0
+
+$ readelf --hex-dump=.comment dump-sample-pie
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00       04.1) 13.3.0.
+
+exit_code=0
+
+$ readelf -x .data.rel.ro.local dump-sample.o
+
+Hex dump of section '.data.rel.ro.local':
+ NOTE: This section has relocations against it, but these have NOT been applied to this dump.
+  0x00000000 00000000 00000000                   ........
+
+exit_code=0
+
+$ readelf -x .text dump-sample.o
+
+Hex dump of section '.text':
+ NOTE: This section has relocations against it, but these have NOT been applied to this dump.
+  0x00000000 f30f1efa 554889e5 488b0500 0000008b ....UH..H.......
+  0x00000010 10488b05 00000000 83c20189 10488d15 .H...........H..
+  0x00000020 00000000 8b050000 00004889 d189c248 ..........H....H
+  0x00000030 8d050000 00004889 c6488d05 00000000 ......H..H......
+  0x00000040 4889c7b8 00000000 e8000000 00b80000 H...............
+  0x00000050 00005dc3                            ..].
+
+exit_code=0
+
+===== -p printable-string dumps =====
+
+$ readelf -p .comment dump-sample-pie
+
+String dump of section '.comment':
+  [     0]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+exit_code=0
+
+$ readelf -p .rodata dump-sample-pie
+
+String dump of section '.rodata':
+  [    10]  ELF-DUMP-RODATA-014
+  [    24]  hi
+  [    2a]  AB
+  [    2e]  CD
+  [    31]  %s value=%d text=%s\n
+
+exit_code=0
+
+$ readelf -p .dynstr dump-sample-pie
+
+String dump of section '.dynstr':
+  [     1]  __libc_start_main
+  [    13]  __cxa_finalize
+  [    22]  printf
+  [    29]  libc.so.6
+  [    33]  GLIBC_2.2.5
+  [    3f]  GLIBC_2.34
+  [    4a]  _ITM_deregisterTMCloneTable
+  [    66]  __gmon_start__
+  [    75]  _ITM_registerTMCloneTable
+
+exit_code=0
+
+$ readelf -p 7 dump-sample-pie
+
+String dump of section '.dynstr':
+  [     1]  __libc_start_main
+  [    13]  __cxa_finalize
+  [    22]  printf
+  [    29]  libc.so.6
+  [    33]  GLIBC_2.2.5
+  [    3f]  GLIBC_2.34
+  [    4a]  _ITM_deregisterTMCloneTable
+  [    66]  __gmon_start__
+  [    75]  _ITM_registerTMCloneTable
+
+exit_code=0
+
+$ readelf --string-dump=.dynstr dump-sample-pie
+
+String dump of section '.dynstr':
+  [     1]  __libc_start_main
+  [    13]  __cxa_finalize
+  [    22]  printf
+  [    29]  libc.so.6
+  [    33]  GLIBC_2.2.5
+  [    3f]  GLIBC_2.34
+  [    4a]  _ITM_deregisterTMCloneTable
+  [    66]  __gmon_start__
+  [    75]  _ITM_registerTMCloneTable
+
+exit_code=0
+
+$ readelf -p .note.gnu.build-id dump-sample-pie
+
+String dump of section '.note.gnu.build-id':
+  [     c]  GNU
+  [    10]  ELF-DUMP-014-READELF
+
+exit_code=0
+
+===== -R relocated dumps =====
+
+$ readelf -R .data dump-sample-pie
+
+Hex dump of section '.data':
+  0x00004000 00000000 00000000 08400000 00000000 .........@......
+  0x00004010 29000000 00000000 10400000 00000000 )........@......
+
+exit_code=0
+
+$ readelf -R .data.rel.ro dump-sample-pie
+
+Hex dump of section '.data.rel.ro':
+  0x00003dc0 13200000 00000000                   . ......
+
+exit_code=0
+
+$ readelf -R .data.rel.ro.local dump-sample.o
+
+Hex dump of section '.data.rel.ro.local':
+  0x00000000 03000000 00000000                   ........
+
+exit_code=0
+
+$ readelf --relocated-dump=.data.rel.ro.local dump-sample.o
+
+Hex dump of section '.data.rel.ro.local':
+  0x00000000 03000000 00000000                   ........
+
+exit_code=0
+
+$ readelf -R .text dump-sample.o
+
+Hex dump of section '.text':
+readelf: Warning: unable to apply unsupported reloc type 4 to section .text
+  0x00000000 f30f1efa 554889e5 488b05f1 ffffff8b ....UH..H.......
+  0x00000010 10488b05 e8ffffff 83c20189 10488d15 .H...........H..
+  0x00000020 dfffffff 8b05d6ff ffff4889 d189c248 ..........H....H
+  0x00000030 8d05caff ffff4889 c6488d05 e1ffffff ......H..H......
+  0x00000040 4889c7b8 00000000 e8000000 00b80000 H...............
+  0x00000050 00005dc3                            ..].
+
+exit_code=0
+
+$ readelf -R .comment dump-sample-pie
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00       04.1) 13.3.0.
+
+exit_code=0
+
+===== selector and NOBITS edge cases =====
+
+$ readelf -x .no-such-section dump-sample-pie
+readelf: Warning: Section '.no-such-section' was not dumped because it does not exist
+exit_code=0
+
+$ readelf -x 999 dump-sample-pie
+readelf: Warning: Section 999 was not dumped because it does not exist!
+exit_code=1
+
+$ readelf -x all dump-sample-pie
+readelf: Warning: Section 'all' was not dumped because it does not exist
+exit_code=0
+
+$ readelf -x .bss dump-sample-pie
+Section '.bss' has no data to dump.
+exit_code=0
+
+$ readelf -x .comment -p .comment dump-sample-pie
+
+Hex dump of section '.comment':
+  0x00000000 4743433a 20285562 756e7475 2031332e GCC: (Ubuntu 13.
+  0x00000010 332e302d 36756275 6e747532 7e32342e 3.0-6ubuntu2~24.
+  0x00000020 30342e31 29203133 2e332e30 00       04.1) 13.3.0.
+
+
+String dump of section '.comment':
+  [     0]  GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+exit_code=0
+
+===== independent byte-level verification =====
+$ python3 inspect_dumps.py dump-sample-pie dump-sample.o
+PIE selected sections:
+  [ 3] .note.gnu.build-id   type=7 addr=0x368 off=0x368 size=0x24
+  [ 7] .dynstr              type=3 addr=0x480 off=0x480 size=0x8f
+  [18] .rodata              type=1 addr=0x2000 off=0x2000 size=0x46
+  [23] .data.rel.ro         type=1 addr=0x3dc0 off=0x2dc0 size=0x8
+  [26] .data                type=1 addr=0x4000 off=0x3000 size=0x20
+  [27] .bss                 type=8 addr=0x4020 off=0x3020 size=0x8
+  [28] .comment             type=1 addr=0x0 off=0x3020 size=0x2d
+
+-- -x raw bytes and coordinates --
+PASS 01: readelf -x .comment: exit code 0
+PASS 02: .comment: at least one hex row was printed
+PASS 03: .comment: first address 0x0 equals sh_addr 0x0
+PASS 04: .comment: address column advances by each row's byte count
+PASS 05: .comment: dumped bytes match file range sh_offset=0x3020, sh_size=0x2d
+PASS 06: .comment: dump covers all 0x2d section bytes
+PASS 07: readelf -x .rodata: exit code 0
+PASS 08: .rodata: at least one hex row was printed
+PASS 09: .rodata: first address 0x2000 equals sh_addr 0x2000
+PASS 10: .rodata: address column advances by each row's byte count
+PASS 11: .rodata: dumped bytes match file range sh_offset=0x2000, sh_size=0x46
+PASS 12: .rodata: dump covers all 0x46 section bytes
+PASS 13: readelf -x .dynstr: exit code 0
+PASS 14: .dynstr: at least one hex row was printed
+PASS 15: .dynstr: first address 0x480 equals sh_addr 0x480
+PASS 16: .dynstr: address column advances by each row's byte count
+PASS 17: .dynstr: dumped bytes match file range sh_offset=0x480, sh_size=0x8f
+PASS 18: .dynstr: dump covers all 0x8f section bytes
+PASS 19: readelf -x .note.gnu.build-id: exit code 0
+PASS 20: .note.gnu.build-id: at least one hex row was printed
+PASS 21: .note.gnu.build-id: first address 0x368 equals sh_addr 0x368
+PASS 22: .note.gnu.build-id: address column advances by each row's byte count
+PASS 23: .note.gnu.build-id: dumped bytes match file range sh_offset=0x368, sh_size=0x24
+PASS 24: .note.gnu.build-id: dump covers all 0x24 section bytes
+PASS 25: readelf -x .data: exit code 0
+PASS 26: .data: at least one hex row was printed
+PASS 27: .data: first address 0x4000 equals sh_addr 0x4000
+PASS 28: .data: address column advances by each row's byte count
+PASS 29: .data: dumped bytes match file range sh_offset=0x3000, sh_size=0x20
+PASS 30: .data: dump covers all 0x20 section bytes
+PASS 31: --hex-dump=.comment matches -x .comment
+PASS 32: -x 28 selects the same section as -x .comment
+
+-- -p strings and offsets --
+PASS 33: .dynsym has SHT_DYNSYM type
+PASS 34: .dynsym sh_link=7 points to .dynstr[7]
+PASS 35: printf found in .dynsym
+PASS 36: -p .dynstr prints string entries
+PASS 37: -p .dynstr [0x22] matches printf st_name
+PASS 38: -p 7 and -p .dynstr produce the same entries
+PASS 39: --string-dump=.dynstr matches -p .dynstr
+PASS 40: rodata contains the known ASCII marker
+PASS 41: -p .rodata offset 0x10 is section-relative, not sh_addr 0x2000 or sh_offset 0x2000
+PASS 42: -p .comment reports GCC at raw section offset 0x0
+PASS 43: -p .note.gnu.build-id only scans text; -nW parses the NOTE and prints Build ID
+
+-- -R on the linked PIE --
+PASS 44: .data: .rela.dyn has R_X86_64_RELATIVE entries at 0x4008, 0x4018
+PASS 45: readelf -R .data: exit code 0
+  OBSERVATION: -R .data changed_bytes=False; stderr=''
+PASS 46: GNU readelf 2.42 leaves .data bytes unchanged in this PIE
+PASS 47: .data.rel.ro: .rela.dyn has R_X86_64_RELATIVE entries at 0x3dc0
+PASS 48: readelf -R .data.rel.ro: exit code 0
+  OBSERVATION: -R .data.rel.ro changed_bytes=False; stderr=''
+PASS 49: GNU readelf 2.42 leaves .data.rel.ro bytes unchanged in this PIE
+
+-- -R on the relocatable object --
+PASS 50: .data.rel.ro.local: one associated RELA section via sh_info
+PASS 51: readelf -R .data.rel.ro.local: exit code 0
+PASS 52: -x warns that relocations against this section were not applied
+PASS 53: -R changes the pointer bytes in the object
+PASS 54: .rela.data.rel.ro.local: r_offset=0x0 uses R_X86_64_64
+PASS 55: -R writes S+A=0x3 at section offset 0x0
+PASS 56: -x keeps the pre-link value 0x0 at the same position
+PASS 57: --relocated-dump matches -R for the object pointer section
+PASS 58: readelf -R .text: exit code 0 despite an unsupported relocation
+PASS 59: -R applies supported PC-relative relocations in .text
+PASS 60: -R reports that R_X86_64_PLT32 (type 4) could not be applied
+
+-- selector and empty-section edge cases --
+PASS 61: missing section name: warning recorded, rc=0
+PASS 62: out-of-range numeric index: warning recorded, rc=1
+PASS 63: -x .bss: NOBITS section reports that it has no data
+PASS 64: -x all is treated as a literal section name, not a dump-everything switch
+PASS 65: repeated -x and -p options dump multiple selected sections in one invocation
+
+ALL_ASSERTIONS_PASSED=65
+inspect_dumps_exit_code=0
+
+===== all requested inspections finished =====
