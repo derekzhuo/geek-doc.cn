@@ -1,0 +1,23 @@
+* XL6009 boost macro, open-loop duty sweep at 5 V input and 24 Ohm load
+* Fixed 400 kHz, L=22 uH, Cout=2x22 uF, SS34 Schottky. Shows output rise and
+* inductor peak current as duty moves away from the 12 V nominal point
+* D=1-5/12.4=0.597. Behavioral model, not closed-loop regulation.
+.param fsw=400k d=0.597
+.step param d list 0.50 0.55 0.597 0.65
+VIN INP 0 5
+VPWM PG 0 PULSE(0 5 0 1n 1n {d/fsw-2n} {1/fsw})
+L1 INP SW 22u Rser=20m
+S1 SW 0 PG 0 swmod
+D1 SW OUT sch
+C1 OUT 0 22u Rser=10m
+C2 OUT 0 22u Rser=10m
+RL OUT 0 24
+.model swmod SW(Ron=50m Roff=10Meg Vt=2.5 Vh=0)
+.model sch D(Ron=20m Vfwd=0.4 Roff=100Meg)
+.tran 0 12m 4m 20n
+.meas TRAN vavg AVG V(OUT) FROM 8m TO 11m
+.meas TRAN vpp PP V(OUT) FROM 8m TO 11m
+.meas TRAN ilmax MAX I(L1) FROM 8m TO 11m
+.meas TRAN iinavg AVG I(VIN) FROM 8m TO 11m
+.meas TRAN ioutavg AVG I(RL) FROM 8m TO 11m
+.end

@@ -1,0 +1,19 @@
+* XL6009 boost macro, output capacitor comparison at 1 A load (12 Ohm)
+* cval=22u is a single 22 uF (5 mOhm ESR approximation), cval=44u is the
+* module pair 2x22 uF in parallel. Fixed duty 0.597, 5 V input, 400 kHz.
+.param fsw=400k d=0.597 cval=44u
+.step param cval list 22u 44u
+VIN INP 0 5
+VPWM PG 0 PULSE(0 5 0 1n 1n {d/fsw-2n} {1/fsw})
+L1 INP SW 22u Rser=20m
+S1 SW 0 PG 0 swmod
+D1 SW OUT sch
+C1 OUT 0 {cval} Rser=5m
+RL OUT 0 12
+.model swmod SW(Ron=50m Roff=10Meg Vt=2.5 Vh=0)
+.model sch D(Ron=20m Vfwd=0.4 Roff=100Meg)
+.tran 0 12m 4m 20n
+.meas TRAN vavg AVG V(OUT) FROM 8m TO 11m
+.meas TRAN vpp PP V(OUT) FROM 8m TO 11m
+.meas TRAN ilmax MAX I(L1) FROM 8m TO 11m
+.end
