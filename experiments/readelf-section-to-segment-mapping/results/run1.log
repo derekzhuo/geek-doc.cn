@@ -1,0 +1,169 @@
+== environment ==
+date_utc=2026-12-21T19:31:56Z
+kernel=Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+
+== build and run ==
+$ gcc -g -O0 -Wall -Wextra -fno-pie -no-pie mapping_demo.c -o mapping_demo
+$ ./mapping_demo
+value=42 first=42 last=43 constant=454c464d41503031
+$ sha256sum mapping_demo
+6bfd76b8a64ffee836c978f21231681f8d9ce5a0d9fe15fbb6f028addb7ace4c  mapping_demo
+
+$ readelf -hW mapping_demo
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x401050
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          15240 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         13
+  Size of section headers:           64 (bytes)
+  Number of section headers:         37
+  Section header string table index: 36
+
+$ readelf -SW mapping_demo
+There are 37 section headers, starting at offset 0x3b88:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000400318 000318 00001c 00   A  0   0  1
+  [ 2] .note.gnu.property NOTE            0000000000400338 000338 000030 00   A  0   0  8
+  [ 3] .note.gnu.build-id NOTE            0000000000400368 000368 000024 00   A  0   0  4
+  [ 4] .note.ABI-tag     NOTE            000000000040038c 00038c 000020 00   A  0   0  4
+  [ 5] .gnu.hash         GNU_HASH        00000000004003b0 0003b0 00001c 00   A  6   0  8
+  [ 6] .dynsym           DYNSYM          00000000004003d0 0003d0 000060 18   A  7   1  8
+  [ 7] .dynstr           STRTAB          0000000000400430 000430 00004a 00   A  0   0  1
+  [ 8] .gnu.version      VERSYM          000000000040047a 00047a 000008 02   A  6   0  2
+  [ 9] .gnu.version_r    VERNEED         0000000000400488 000488 000030 00   A  7   1  8
+  [10] .rela.dyn         RELA            00000000004004b8 0004b8 000030 18   A  6   0  8
+  [11] .rela.plt         RELA            00000000004004e8 0004e8 000018 18  AI  6  24  8
+  [12] .init             PROGBITS        0000000000401000 001000 00001b 00  AX  0   0  4
+  [13] .plt              PROGBITS        0000000000401020 001020 000020 10  AX  0   0 16
+  [14] .plt.sec          PROGBITS        0000000000401040 001040 000010 10  AX  0   0 16
+  [15] .text             PROGBITS        0000000000401050 001050 000166 00  AX  0   0 16
+  [16] .fini             PROGBITS        00000000004011b8 0011b8 00000d 00  AX  0   0  4
+  [17] .rodata           PROGBITS        0000000000402000 002000 000038 00   A  0   0  8
+  [18] .eh_frame_hdr     PROGBITS        0000000000402038 002038 00003c 00   A  0   0  4
+  [19] .eh_frame         PROGBITS        0000000000402078 002078 0000c4 00   A  0   0  8
+  [20] .init_array       INIT_ARRAY      0000000000403df8 002df8 000008 08  WA  0   0  8
+  [21] .fini_array       FINI_ARRAY      0000000000403e00 002e00 000008 08  WA  0   0  8
+  [22] .dynamic          DYNAMIC         0000000000403e08 002e08 0001d0 10  WA  7   0  8
+  [23] .got              PROGBITS        0000000000403fd8 002fd8 000010 08  WA  0   0  8
+  [24] .got.plt          PROGBITS        0000000000403fe8 002fe8 000020 08  WA  0   0  8
+  [25] .data             PROGBITS        0000000000404008 003008 000014 00  WA  0   0  8
+  [26] .bss              NOBITS          0000000000404020 00301c 010020 00  WA  0   0 32
+  [27] .comment          PROGBITS        0000000000000000 00301c 00002d 01  MS  0   0  1
+  [28] .debug_aranges    PROGBITS        0000000000000000 003049 000030 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 003079 000146 00      0   0  1
+  [30] .debug_abbrev     PROGBITS        0000000000000000 0031bf 0000dd 00      0   0  1
+  [31] .debug_line       PROGBITS        0000000000000000 00329c 000080 00      0   0  1
+  [32] .debug_str        PROGBITS        0000000000000000 00331c 000136 01  MS  0   0  1
+  [33] .debug_line_str   PROGBITS        0000000000000000 003452 000044 01  MS  0   0  1
+  [34] .symtab           SYMTAB          0000000000000000 003498 000390 18     35  18  8
+  [35] .strtab           STRTAB          0000000000000000 003828 0001ed 00      0   0  1
+  [36] .shstrtab         STRTAB          0000000000000000 003a15 00016f 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), l (large), p (processor specific)
+
+$ readelf -lW mapping_demo
+
+Elf file type is EXEC (Executable file)
+Entry point 0x401050
+There are 13 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000400040 0x0000000000400040 0x0002d8 0x0002d8 R   0x8
+  INTERP         0x000318 0x0000000000400318 0x0000000000400318 0x00001c 0x00001c R   0x1
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x000500 0x000500 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x0001c5 0x0001c5 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x00013c 0x00013c R   0x1000
+  LOAD           0x002df8 0x0000000000403df8 0x0000000000403df8 0x000224 0x010248 RW  0x1000
+  DYNAMIC        0x002e08 0x0000000000403e08 0x0000000000403e08 0x0001d0 0x0001d0 RW  0x8
+  NOTE           0x000338 0x0000000000400338 0x0000000000400338 0x000030 0x000030 R   0x8
+  NOTE           0x000368 0x0000000000400368 0x0000000000400368 0x000044 0x000044 R   0x4
+  GNU_PROPERTY   0x000338 0x0000000000400338 0x0000000000400338 0x000030 0x000030 R   0x8
+  GNU_EH_FRAME   0x002038 0x0000000000402038 0x0000000000402038 0x00003c 0x00003c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002df8 0x0000000000403df8 0x0000000000403df8 0x000208 0x000208 R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .note.gnu.property .note.gnu.build-id .note.ABI-tag .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt 
+   03     .init .plt .plt.sec .text .fini 
+   04     .rodata .eh_frame_hdr .eh_frame 
+   05     .init_array .fini_array .dynamic .got .got.plt .data .bss 
+   06     .dynamic 
+   07     .note.gnu.property 
+   08     .note.gnu.build-id .note.ABI-tag 
+   09     .note.gnu.property 
+   10     .eh_frame_hdr 
+   11     
+   12     .init_array .fini_array .dynamic .got 
+
+$ python3 verify_mapping.py mapping_demo --readelf readelf
+== independent ELF64 parsing ==
+sections=37 program_headers=13
+ROW[00] type=6            flags=4 vaddr=0x400040 filesz=0x2d8 memsz=0x2d8
+  sections: 
+ROW[01] type=3            flags=4 vaddr=0x400318 filesz=0x1c memsz=0x1c
+  sections: .interp
+ROW[02] type=1            flags=4 vaddr=0x400000 filesz=0x500 memsz=0x500
+  sections: .interp .note.gnu.property .note.gnu.build-id .note.ABI-tag .gnu.hash .dynsym .dynstr .gnu.version .gnu.version_r .rela.dyn .rela.plt
+ROW[03] type=1            flags=5 vaddr=0x401000 filesz=0x1c5 memsz=0x1c5
+  sections: .init .plt .plt.sec .text .fini
+ROW[04] type=1            flags=4 vaddr=0x402000 filesz=0x13c memsz=0x13c
+  sections: .rodata .eh_frame_hdr .eh_frame
+ROW[05] type=1            flags=6 vaddr=0x403df8 filesz=0x224 memsz=0x10248
+  sections: .init_array .fini_array .dynamic .got .got.plt .data .bss
+ROW[06] type=2            flags=6 vaddr=0x403e08 filesz=0x1d0 memsz=0x1d0
+  sections: .dynamic
+ROW[07] type=4            flags=4 vaddr=0x400338 filesz=0x30 memsz=0x30
+  sections: .note.gnu.property
+ROW[08] type=4            flags=4 vaddr=0x400368 filesz=0x44 memsz=0x44
+  sections: .note.gnu.build-id .note.ABI-tag
+ROW[09] type=1685382483   flags=4 vaddr=0x400338 filesz=0x30 memsz=0x30
+  sections: .note.gnu.property
+ROW[10] type=1685382480   flags=4 vaddr=0x402038 filesz=0x3c memsz=0x3c
+  sections: .eh_frame_hdr
+ROW[11] type=1685382481   flags=6 vaddr=0x0 filesz=0x0 memsz=0x0
+  sections: 
+ROW[12] type=1685382482   flags=4 vaddr=0x403df8 filesz=0x208 memsz=0x208
+  sections: .init_array .fini_array .dynamic .got
+  intersecting but not contained/listed: .got.plt
+== key ownership ==
+.text                rows=[3]
+.rodata              rows=[4]
+.data                rows=[5]
+.bss                 rows=[5]
+.dynsym              rows=[2]
+.dynstr              rows=[2]
+.note.gnu.build-id   rows=[2, 8]
+.note.ABI-tag        rows=[2, 8]
+.dynamic             rows=[5, 6, 12]
+.symtab              rows=UNMAPPED
+.strtab              rows=UNMAPPED
+.shstrtab            rows=UNMAPPED
+.debug_info          rows=UNMAPPED
+.debug_line          rows=UNMAPPED
+PASS: 70 assertions; all mapping rows match address-range derivation
