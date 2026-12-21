@@ -26,6 +26,8 @@
 
 ## 零温对照如何实现
 
+`results/zero-tc-models.spice` 与 `results/zero-tc-model.diff` 含有修改后的 SkyWater PDK 模型代码，原始版权声明与 Apache License 2.0 声明均已保留，完整许可证见 `results/SKYWATER-LICENSE.txt`。
+
 `run_experiments.py` 从本地 PDK 读取以下两个源文件：
 
 - `cells/res_xhigh_po/sky130_fd_pr__res_xhigh_po_0p35.model.spice`
