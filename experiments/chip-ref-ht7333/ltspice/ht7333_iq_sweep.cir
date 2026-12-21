@@ -1,0 +1,26 @@
+* HT7333-A teaching macro model, not a Holtek SPICE model.
+* Fixed 3.5uA quiescent current; no voltage/temperature/startup dynamics.
+* RREG=0.57 ohm fits the typ 45mV load-regulation change over 1mA to 80mA.
+* The pass stage is an empirical DC behavior source, not a transistor-level circuit.
+.param VREF=3.3
+.param RREG=0.57
+.param VDO0=0.03
+.param RDO=1.5
+V1 VIN 0 4.3
+I1 VIN 0 3.5u
+B1 VIN OUT V=max(V(VIN)-(VREF-I(ILOAD)*RREG),VDO0+I(ILOAD)*RDO)
+ILOAD OUT 0 0
+.dc ILOAD 0 0.05 10u
+.meas DC IIN0 FIND -I(V1) AT=0
+.meas DC IIN10U FIND -I(V1) AT=10u
+.meas DC IIN100U FIND -I(V1) AT=100u
+.meas DC IIN1M FIND -I(V1) AT=1m
+.meas DC IIN10M FIND -I(V1) AT=10m
+.meas DC IIN40M FIND -I(V1) AT=40m
+.meas DC VOUT0 FIND V(out) AT=0
+.meas DC VOUT10U FIND V(out) AT=10u
+.meas DC VOUT100U FIND V(out) AT=100u
+.meas DC VOUT1M FIND V(out) AT=1m
+.meas DC VOUT10M FIND V(out) AT=10m
+.meas DC VOUT40M FIND V(out) AT=40m
+.end

@@ -1,0 +1,20 @@
+* HT7333-A no-load input-voltage sweep, not a Holtek SPICE model.
+* IQ is deliberately fixed at the datasheet typical 3.5uA at 4.3V.
+* The resulting flat input current is a model limitation, not a measured
+* claim that real ISS is independent of VIN. Rev.1.80 gives no ISS curve.
+.param VREF=3.3
+.param RREG=0.57
+.param VDO0=0.03
+.param RDO=1.5
+.param IQ=3.5u
+.param ILOAD=0
+V1 VIN 0 4.3
+I1 VIN 0 {IQ}
+B1 VIN OUT V=max(V(VIN)-(VREF-ILOAD*RREG),VDO0+ILOAD*RDO)
+ILOAD OUT 0 {ILOAD}
+.dc V1 4.3 12 0.05
+.meas DC VOUT43 FIND V(out) AT=4.3
+.meas DC IIN43 FIND -I(V1) AT=4.3
+.meas DC IIN80 FIND -I(V1) AT=8
+.meas DC IIN120 FIND -I(V1) AT=12
+.end

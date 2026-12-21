@@ -1,0 +1,21 @@
+* HT7333-A dropout teaching sweep, not a Holtek SPICE model.
+* Output reaches 98% of 3.3V = 3.234V at the dropout threshold.
+* VDO=VDO0+ILOAD*RDO is anchored to the datasheet typ 90mV at 40mA:
+* 0.03V + 0.040A*1.5ohm = 0.090V. Its load slope is an assumption.
+* RREG=0.57 ohm separately approximates the typ 45mV load regulation.
+* Only 1mA to 80mA is swept; no current limit or thermal foldback is modeled.
+.param VREF=3.3
+.param RREG=0.57
+.param VDO0=0.03
+.param RDO=1.5
+.param IQ=3.5u
+V1 VIN 0 4.3
+I1 VIN 0 {IQ}
+B1 VIN OUT V=max(V(VIN)-(VREF-ILOAD*RREG),VDO0+ILOAD*RDO)
+ILOAD OUT 0 {ILOAD}
+.step param ILOAD list 1m 10m 40m 80m
+.dc V1 2.5 5 0.005
+.meas DC V2PCT WHEN V(out)=3.234 RISE=1
+.meas DC VDROPOUT PARAM V2PCT-3.234
+.meas DC VOUT43 FIND V(out) AT=4.3
+.end
