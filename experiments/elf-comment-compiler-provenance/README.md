@@ -17,13 +17,13 @@
 
 ## 复现
 
-x86-64 Linux 上已安装 GCC、GNU binutils、Python 3 和 Clang 时，可以直接运行：
+文中完整结果对应 x86-64 Linux、GCC 13.3.0、GNU Binutils 2.42、Python 3.12 和 Clang 14.0。使用相同版本时，安装这些工具后可以直接运行：
 
 ```bash
 bash run.sh
 ```
 
-没有 Clang 时，GCC 相关检查仍会执行，混合工具链检查跳过。若要复现文章中的 GCC + Clang 混合样本，先编译 Clang 目标文件，再把它传给主脚本：
+其他 GCC 版本不能直接照搬补丁参数：`run.sh` 会查找并替换两处 `13.3.0`，需将它和 `verify.py` 中相关预期同步改为样本实际包含、且替换前后等长的版本字符串。没有 Clang 时，GCC 相关检查仍会执行，混合工具链检查跳过。若要复现文章中的 GCC + Clang 混合样本，先编译 Clang 目标文件，再把它传给主脚本：
 
 ```bash
 mkdir -p .clang-input
