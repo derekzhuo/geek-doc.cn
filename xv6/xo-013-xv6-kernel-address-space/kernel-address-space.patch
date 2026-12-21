@@ -1,0 +1,180 @@
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -16,7 +16,158 @@
+ extern char etext[]; // kernel.ld sets this to end of kernel code.
+ 
+ extern char trampoline[]; // trampoline.S
++
++// Read-only kernel address-space census used by the XO-013 experiment.
++static int xo013_have_run;
++static uint64 xo013_run_va;
++static uint64 xo013_run_pa;
++static uint64 xo013_run_flags;
++static uint64 xo013_run_pages;
++static uint64 xo013_last_va;
++static uint64 xo013_last_pa;
++static uint64 xo013_ranges;
++static uint64 xo013_leaves;
++
++static void
++xo013_flush_run(void)
++{
++  if (!xo013_have_run)
++    return;
++  printk("XO013 MAP va=%lx-%lx pa=%lx-%lx pages=%lx flags=%lx "
++         "V=%u R=%u W=%u X=%u U=%u\n",
++         xo013_run_va, xo013_last_va + PGSIZE,
++         xo013_run_pa, xo013_last_pa + PGSIZE,
++         xo013_run_pages, xo013_run_flags,
++         (xo013_run_flags & PTE_V) ? 1 : 0,
++         (xo013_run_flags & PTE_R) ? 1 : 0,
++         (xo013_run_flags & PTE_W) ? 1 : 0,
++         (xo013_run_flags & PTE_X) ? 1 : 0,
++         (xo013_run_flags & PTE_U) ? 1 : 0);
++  xo013_ranges++;
++  xo013_have_run = 0;
++}
++
++static void
++xo013_dump_kernel(pagetable_t kpgtbl)
++{
++  uint64 l2_used = 0, l1_used = 0;
++
++  xo013_have_run = 0;
++  xo013_ranges = 0;
++  xo013_leaves = 0;
++
++  printk("XO013 CFG KERNBASE=%lx PHYSTOP=%lx MAXVA=%lx "
++         "TRAMPOLINE=%lx TRAPFRAME=%lx NPROC=%d etext=%lx "
++         "trampoline_pa=%lx\n",
++         KERNBASE, PHYSTOP, MAXVA, TRAMPOLINE, TRAPFRAME,
++         NPROC, (uint64)etext, (uint64)trampoline);
++  printk("XO013 ROOT pa=%lx\n", (uint64)kpgtbl);
++
++  for (int l2 = 0; l2 < 512; l2++) {
++    pte_t l2e = kpgtbl[l2];
++    if (!(l2e & PTE_V))
++      continue;
++    if (l2e & (PTE_R | PTE_W | PTE_X)) {
++      printk("XO013 UNEXPECTED_L2 index=%d pte=%lx\n", l2, l2e);
++      continue;
++    }
++    l2_used++;
++    pagetable_t l1t = (pagetable_t)PTE2PA(l2e);
++    uint64 l2base = (uint64)l2 << 30;
++
++    for (int l1 = 0; l1 < 512; l1++) {
++      pte_t l1e = l1t[l1];
++      if (!(l1e & PTE_V))
++        continue;
++      if (l1e & (PTE_R | PTE_W | PTE_X)) {
++        printk("XO013 UNEXPECTED_L1 l2=%d l1=%d pte=%lx\n",
++               l2, l1, l1e);
++        continue;
++      }
++      l1_used++;
++      pagetable_t l0t = (pagetable_t)PTE2PA(l1e);
++      uint64 l1base = l2base | ((uint64)l1 << 21);
++
++      for (int l0 = 0; l0 < 512; l0++) {
++        pte_t pte = l0t[l0];
++        if (!(pte & PTE_V))
++          continue;
++        uint64 va = l1base | ((uint64)l0 << 12);
++        uint64 pa = PTE2PA(pte);
++        uint64 flags = pte & 0x3ff;
+ 
++        if (xo013_have_run &&
++            (va != xo013_last_va + PGSIZE ||
++             pa != xo013_last_pa + PGSIZE ||
++             flags != xo013_run_flags))
++          xo013_flush_run();
++
++        if (!xo013_have_run) {
++          xo013_have_run = 1;
++          xo013_run_va = va;
++          xo013_run_pa = pa;
++          xo013_run_flags = flags;
++          xo013_run_pages = 0;
++        }
++        xo013_last_va = va;
++        xo013_last_pa = pa;
++        xo013_run_pages++;
++        xo013_leaves++;
++      }
++    }
++  }
++  xo013_flush_run();
++  printk("XO013 MAP_SUMMARY l2_entries=%lx l1_entries=%lx leaves=%lx "
++         "ranges=%lx\n", l2_used, l1_used, xo013_leaves, xo013_ranges);
++}
++
++static uint64
++xo013_leaf_value(pagetable_t kpgtbl, uint64 va)
++{
++  pte_t *pte = walk(kpgtbl, va, 0);
++  return pte == 0 ? 0 : *pte;
++}
++
++static void
++xo013_check_stacks(pagetable_t kpgtbl)
++{
++  uint64 valid = 0, rw = 0, no_u = 0, no_x = 0;
++  uint64 guard_checks = 0, guard_invalid = 0;
++
++  for (int i = 0; i < NPROC; i++) {
++    uint64 va = KSTACK(i);
++    uint64 pte = xo013_leaf_value(kpgtbl, va);
++    uint64 below = xo013_leaf_value(kpgtbl, va - PGSIZE);
++    uint64 above = xo013_leaf_value(kpgtbl, va + PGSIZE);
++
++    if (pte & PTE_V)
++      valid++;
++    if ((pte & (PTE_V | PTE_R | PTE_W)) == (PTE_V | PTE_R | PTE_W))
++      rw++;
++    if (!(pte & PTE_U))
++      no_u++;
++    if (!(pte & PTE_X))
++      no_x++;
++    guard_checks += 2;
++    if (!(below & PTE_V))
++      guard_invalid++;
++    if (!(above & PTE_V))
++      guard_invalid++;
++
++    if (i == 0 || i == NPROC - 1)
++      printk("XO013 STACK_SLOT slot=%d va=%lx pa=%lx pte=%lx "
++             "below_pte=%lx above_pte=%lx\n",
++             i, va, PTE2PA(pte), pte, below, above);
++  }
++  printk("XO013 STACK_SUMMARY nproc=%d valid=%lx rw=%lx no_u=%lx "
++         "no_x=%lx guard_checks=%lx guard_invalid=%lx\n",
++         NPROC, valid, rw, no_u, no_x, guard_checks, guard_invalid);
++  printk("XO013 ABSENT name=CLINT_BASE va=%lx pte=%lx\n",
++         CLINT_BASE, xo013_leaf_value(kpgtbl, CLINT_BASE));
++  printk("XO013 ABSENT name=TRAPFRAME va=%lx pte=%lx\n",
++         TRAPFRAME, xo013_leaf_value(kpgtbl, TRAPFRAME));
++}
++
+ // Make a direct-map page table for the kernel.
+ pagetable_t
+ kvmmake(void)
+@@ -48,6 +199,9 @@
+ 
+   // allocate and map a kernel stack for each process.
+   proc_mapstacks(kpgtbl);
++
++  xo013_dump_kernel(kpgtbl);
++  xo013_check_stacks(kpgtbl);
+ 
+   return kpgtbl;
+ }
+@@ -81,6 +235,8 @@
+ 
+   // flush stale entries from the TLB.
+   sfence_vma();
++  printk("XO013 SATP value=%lx root_pa=%lx\n",
++         r_satp(), (uint64)kernel_pagetable);
+ }
+ 
+ // Return the address of the PTE in page table pagetable

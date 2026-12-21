@@ -1,0 +1,112 @@
+
+XO013_COMMAND phase=trace shell_command=ls make qemu CPUS=1
+XO013_START_NS phase=trace value=1797880994594805202
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+XO013 CFG KERNBASE=80000000 PHYSTOP=88000000 MAXVA=4000000000 TRAMPOLINE=3ffffff000 TRAPFRAME=3fffffe000 NPROC=64 etext=80007000 trampoline_pa=80006000
+XO013 ROOT pa=87fff000
+XO013 MAP va=c000000-10002000 pa=c000000-10002000 pages=4002 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=80000000-80007000 pa=80000000-80007000 pages=7 flags=b V=1 R=1 W=0 X=1 U=0
+XO013 MAP va=80007000-88000000 pa=80007000-88000000 pages=7ff9 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff7f000-3ffff80000 pa=87f5a000-87f5b000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff81000-3ffff82000 pa=87f5b000-87f5c000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff83000-3ffff84000 pa=87f5c000-87f5d000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff85000-3ffff86000 pa=87f5d000-87f5e000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff87000-3ffff88000 pa=87f5e000-87f5f000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff89000-3ffff8a000 pa=87f5f000-87f60000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff8b000-3ffff8c000 pa=87f60000-87f61000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff8d000-3ffff8e000 pa=87f61000-87f62000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff8f000-3ffff90000 pa=87f62000-87f63000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff91000-3ffff92000 pa=87f63000-87f64000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff93000-3ffff94000 pa=87f64000-87f65000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff95000-3ffff96000 pa=87f65000-87f66000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff97000-3ffff98000 pa=87f66000-87f67000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff99000-3ffff9a000 pa=87f67000-87f68000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff9b000-3ffff9c000 pa=87f68000-87f69000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff9d000-3ffff9e000 pa=87f69000-87f6a000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffff9f000-3ffffa0000 pa=87f6a000-87f6b000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffa1000-3ffffa2000 pa=87f6b000-87f6c000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffa3000-3ffffa4000 pa=87f6c000-87f6d000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffa5000-3ffffa6000 pa=87f6d000-87f6e000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffa7000-3ffffa8000 pa=87f6e000-87f6f000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffa9000-3ffffaa000 pa=87f6f000-87f70000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffab000-3ffffac000 pa=87f70000-87f71000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffad000-3ffffae000 pa=87f71000-87f72000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffaf000-3ffffb0000 pa=87f72000-87f73000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffb1000-3ffffb2000 pa=87f73000-87f74000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffb3000-3ffffb4000 pa=87f74000-87f75000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffb5000-3ffffb6000 pa=87f75000-87f76000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffb7000-3ffffb8000 pa=87f76000-87f77000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffb9000-3ffffba000 pa=87f77000-87f78000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffbb000-3ffffbc000 pa=87f78000-87f79000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffbd000-3ffffbe000 pa=87f79000-87f7a000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffbf000-3ffffc0000 pa=87f7a000-87f7b000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffc1000-3ffffc2000 pa=87f7b000-87f7c000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffc3000-3ffffc4000 pa=87f7c000-87f7d000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffc5000-3ffffc6000 pa=87f7d000-87f7e000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffc7000-3ffffc8000 pa=87f7e000-87f7f000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffc9000-3ffffca000 pa=87f7f000-87f80000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffcb000-3ffffcc000 pa=87f80000-87f81000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffcd000-3ffffce000 pa=87f81000-87f82000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffcf000-3ffffd0000 pa=87f82000-87f83000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffd1000-3ffffd2000 pa=87f83000-87f84000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffd3000-3ffffd4000 pa=87f84000-87f85000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffd5000-3ffffd6000 pa=87f85000-87f86000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffd7000-3ffffd8000 pa=87f86000-87f87000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffd9000-3ffffda000 pa=87f87000-87f88000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffdb000-3ffffdc000 pa=87f88000-87f89000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffdd000-3ffffde000 pa=87f89000-87f8a000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffdf000-3ffffe0000 pa=87f8a000-87f8b000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffe1000-3ffffe2000 pa=87f8b000-87f8c000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffe3000-3ffffe4000 pa=87f8c000-87f8d000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffe5000-3ffffe6000 pa=87f8d000-87f8e000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffe7000-3ffffe8000 pa=87f8e000-87f8f000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffe9000-3ffffea000 pa=87f8f000-87f90000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffeb000-3ffffec000 pa=87f90000-87f91000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffed000-3ffffee000 pa=87f91000-87f92000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffef000-3fffff0000 pa=87f92000-87f93000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffff1000-3fffff2000 pa=87f93000-87f94000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffff3000-3fffff4000 pa=87f94000-87f95000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffff5000-3fffff6000 pa=87f95000-87f96000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffff7000-3fffff8000 pa=87f96000-87f97000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffff9000-3fffffa000 pa=87f97000-87f98000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffffb000-3fffffc000 pa=87f98000-87f99000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3fffffd000-3fffffe000 pa=87f99000-87f9a000 pages=1 flags=7 V=1 R=1 W=1 X=0 U=0
+XO013 MAP va=3ffffff000-4000000000 pa=80006000-80007000 pages=1 flags=b V=1 R=1 W=0 X=1 U=0
+XO013 MAP_SUMMARY l2_entries=3 l1_entries=62 leaves=c043 ranges=44
+XO013 STACK_SLOT slot=0 va=3fffffd000 pa=87f99000 pte=21fe6407 below_pte=0 above_pte=0
+XO013 STACK_SLOT slot=63 va=3ffff7f000 pa=87f5a000 pte=21fd6807 below_pte=0 above_pte=0
+XO013 STACK_SUMMARY nproc=64 valid=40 rw=40 no_u=40 no_x=40 guard_checks=80 guard_invalid=80
+XO013 ABSENT name=CLINT_BASE va=2000000 pte=0
+XO013 ABSENT name=TRAPFRAME va=3fffffe000 pte=0
+XO013 SATP value=8000000000087fff root_pa=87fff000
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36792
+echo           2 4 35640
+forktest       2 5 17416
+grep           2 6 40224
+init           2 7 36096
+kill           2 8 35584
+ln             2 9 35376
+ls             2 10 38920
+mkdir          2 11 35624
+rm             2 12 35616
+sh             2 13 58608
+stressfs       2 14 36488
+usertests      2 15 205112
+grind          2 16 52048
+wc             2 17 37776
+zombie         2 18 34976
+logstress      2 19 37560
+forphan        2 20 36376
+dorphan        2 21 35824
+sync           2 22 35040
+console        3 23 0
+$ QEMU: Terminated
+XO013_TIMING phase=trace start_ns=1797880994594805202 end_ns=1797880996231084237 elapsed_ms=1636 qemu_rc=0
