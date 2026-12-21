@@ -1,0 +1,82 @@
+rm -rf build
+mkdir -p build
+cc -O1 -g -Wall -Wextra -Werror -std=c11 -fsanitize=address,undefined -fno-omit-frame-pointer src/malloc_free.c -o build/malloc_free
+g++ -O1 -g -Wall -Wextra -Werror -std=c++17 -fsanitize=address,undefined -fno-omit-frame-pointer src/unique_ptr_ownership.cpp -o build/unique_ptr_ownership
+g++ -O1 -g -Wall -Wextra -Werror -std=c++17 -fsanitize=address,undefined -fno-omit-frame-pointer src/pmr_lifetime.cpp -o build/pmr_lifetime
+malloc: 64 bytes are usable; first_byte=0xA5
+owner function: using first_byte=0xA5, then free
+after free: old allocation is no longer accessed; pointer set to NULL
+CHECKS malloc assertions=4 failed=0
+  construct Artifact(1)
+first owns Artifact(1); get() creates a non-owning observer
+after move: first is empty, second owns the same object
+  consume Artifact(1)
+  destroy Artifact(1)
+after consume_artifact returns: the moved-to parameter destroyed the object
+  construct Artifact(3)
+  destroy Artifact(3)
+reset(): destroyed the object and ended ownership
+  construct Artifact(4)
+release(): unique_ptr gives up ownership; raw still needs delete
+  destroy Artifact(4)
+CHECKS unique_ptr assertions=10 failed=0
+
+CASE monotonic_buffer_resource
+  upstream allocate #1 bytes=1088 alignment=16
+vector: reserve(3), raw storage is ready
+  construct Artifact(1)
+  construct Artifact(2)
+  construct Artifact(3)
+  destroy Artifact(3)
+pop_back(): Artifact(3) destroyed, raw capacity remains
+  destroy Artifact(1)
+  destroy Artifact(2)
+clear(): elements destroyed, size=0 capacity=3; vector still owns raw storage
+vector scope ended: no elements remain; its allocator returned or released the raw storage according to the resource policy
+  upstream deallocate #1 bytes=1088 alignment=16
+resource.release(): retained storage returned to upstream; upstream_allocations=1 upstream_deallocations_total=1
+  upstream allocate #1 bytes=528 alignment=8
+
+CASE unsynchronized_pool_resource
+  upstream allocate #2 bytes=1016 alignment=16
+  upstream allocate #3 bytes=192 alignment=8
+vector: reserve(3), raw storage is ready
+  construct Artifact(1)
+  construct Artifact(2)
+  construct Artifact(3)
+  destroy Artifact(3)
+pop_back(): Artifact(3) destroyed, raw capacity remains
+  destroy Artifact(1)
+  destroy Artifact(2)
+clear(): elements destroyed, size=0 capacity=3; vector still owns raw storage
+vector scope ended: no elements remain; its allocator returned or released the raw storage according to the resource policy
+  upstream deallocate #1 bytes=1016 alignment=16
+  upstream deallocate #2 bytes=192 alignment=8
+  upstream deallocate #3 bytes=528 alignment=8
+resource.release(): retained storage returned to upstream; upstream_allocations=2 upstream_deallocations_total=3
+  upstream allocate #1 bytes=32 alignment=8
+  upstream allocate #2 bytes=528 alignment=8
+
+CASE synchronized_pool_resource
+  upstream allocate #3 bytes=32 alignment=8
+  upstream allocate #4 bytes=528 alignment=8
+  upstream allocate #5 bytes=1016 alignment=16
+  upstream allocate #6 bytes=192 alignment=8
+vector: reserve(3), raw storage is ready
+  construct Artifact(1)
+  construct Artifact(2)
+  construct Artifact(3)
+  destroy Artifact(3)
+pop_back(): Artifact(3) destroyed, raw capacity remains
+  destroy Artifact(1)
+  destroy Artifact(2)
+clear(): elements destroyed, size=0 capacity=3; vector still owns raw storage
+vector scope ended: no elements remain; its allocator returned or released the raw storage according to the resource policy
+  upstream deallocate #1 bytes=528 alignment=8
+  upstream deallocate #2 bytes=32 alignment=8
+  upstream deallocate #3 bytes=1016 alignment=16
+  upstream deallocate #4 bytes=192 alignment=8
+  upstream deallocate #5 bytes=528 alignment=8
+  upstream deallocate #6 bytes=32 alignment=8
+resource.release(): retained storage returned to upstream; upstream_allocations=4 upstream_deallocations_total=6
+CHECKS pmr assertions=33 failed=0 live_artifacts=0
