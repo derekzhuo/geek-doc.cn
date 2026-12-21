@@ -1,0 +1,483 @@
+$ bash scripts/run-all.sh
+RUN_UTC=2026-12-21T14:21:02Z
+ARCH=x86_64 KERNEL=6.5.11-linuxkit
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+CPU=Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+CPUS=12
+CGROUP_CPU_MAX=max 100000
+CGROUP_MEMORY_MAX=max
+GCC=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+MAKE=GNU Make 4.3
+PYTHON=Python 3.12.3
+VALGRIND=valgrind-3.22.0
+PACKAGE=gcc-13 VERSION=13.3.0-6ubuntu2~24.04.1
+PACKAGE=libasan8:amd64 VERSION=14.2.0-4ubuntu2~24.04.1
+PACKAGE=libc6:amd64 VERSION=2.39-0ubuntu8.13
+PACKAGE=valgrind VERSION=1:3.22.0-0ubuntu3
+WORKLOAD_N=2000000 ROUNDS=7
+rm -rf build
+mkdir -p build results
+cc -Isrc -O1 -std=c11 -g -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic src/main.c src/array.c src/faults.c -o build/array_native
+cc -Isrc -O1 -g -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic -fsanitize=address src/main.c src/array.c src/faults.c -o build/array_asan
+cc -Isrc -O2 -std=c11 -g -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic src/main.c src/array.c src/faults.c -o build/array_release
+cc -Isrc -O2 -std=c11 -g -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic src/test_array.c src/array.c -o build/test_native
+cc -Isrc -O1 -g -fno-omit-frame-pointer -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-sanitize-recover=all src/test_array.c src/array.c -o build/test_asan
+./build/test_native
+PASS array init/growth/index/pop/overflow-guard/free: 10000 elements
+ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./build/test_asan
+PASS array init/growth/index/pop/overflow-guard/free: 10000 elements
+./build/array_release bench 10000 >/dev/null
+valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite \
+	--errors-for-leak-kinds=definite --error-exitcode=99 \
+	./build/test_native
+==971== Memcheck, a memory error detector
+==971== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==971== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==971== Command: ./build/test_native
+==971== 
+PASS array init/growth/index/pop/overflow-guard/free: 10000 elements
+==971== 
+==971== HEAP SUMMARY:
+==971==     in use at exit: 0 bytes in 0 blocks
+==971==   total heap usage: 13 allocs, 13 frees, 266,176 bytes allocated
+==971== 
+==971== All heap blocks were freed -- no leaks are possible
+==971== 
+==971== For lists of detected and suppressed errors, rerun with: -s
+==971== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+
+===== DETECT native fault=none rc=0 =====
+COMMAND: ./build/array_native fault 2000000 none
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=none checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=native fault=none rc=0 detected=no ok=yes wall_ms=24.417 sites=-
+
+===== DETECT asan fault=none rc=0 =====
+COMMAND: ./build/array_asan fault 2000000 none
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=none checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=asan fault=none rc=0 detected=no ok=yes wall_ms=40.719 sites=-
+
+===== DETECT valgrind fault=none rc=0 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 none
+==976== Memcheck, a memory error detector
+==976== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==976== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==976== Command: ./build/array_native fault 2000000 none
+==976== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=none checksum=ad876cc81d4d1500
+==976== 
+==976== HEAP SUMMARY:
+==976==     in use at exit: 0 bytes in 0 blocks
+==976==   total heap usage: 20 allocs, 20 frees, 33,558,464 bytes allocated
+==976== 
+==976== All heap blocks were freed -- no leaks are possible
+==976== 
+==976== For lists of detected and suppressed errors, rerun with: -s
+==976== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=none rc=0 detected=no ok=yes wall_ms=4409.380 sites=-
+
+===== DETECT native fault=overflow rc=0 =====
+COMMAND: ./build/array_native fault 2000000 overflow
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT overflow: write at data[cap], len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=overflow checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=native fault=overflow rc=0 detected=no ok=yes wall_ms=22.946 sites=-
+
+===== DETECT asan fault=overflow rc=1 =====
+COMMAND: ./build/array_asan fault 2000000 overflow
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT overflow: write at data[cap], len=2000000 cap=2097152
+=================================================================
+==978==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7f40481f7800 at pc 0x562f8d9943d6 bp 0x7fff5bb1ecf0 sp 0x7fff5bb1ece0
+WRITE of size 8 at 0x7f40481f7800 thread T0
+    #0 0x562f8d9943d5 in inject_fault src/faults.c:38
+    #1 0x562f8d993b57 in main src/main.c:82
+    #2 0x7f404c10f1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #3 0x7f404c10f28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x562f8d993324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+0x7f40481f7800 is located 0 bytes after 16777216-byte region [0x7f40471f7800,0x7f40481f7800)
+allocated by thread T0 here:
+    #0 0x7f404c3f49c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x562f8d993d63 in array_reserve src/array.c:33
+    #2 0x562f8d993fc8 in array_push src/array.c:48
+    #3 0x562f8d993429 in run_workload src/main.c:20
+    #4 0x562f8d993a7b in main src/main.c:76
+    #5 0x7f404c10f1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #6 0x7f404c10f28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0x562f8d993324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow src/faults.c:38 in inject_fault
+Shadow bytes around the buggy address:
+  0x7f40481f7580: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7f40481f7600: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7f40481f7680: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7f40481f7700: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7f40481f7780: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7f40481f7800:[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f40481f7880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f40481f7900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f40481f7980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f40481f7a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f40481f7a80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==978==ABORTING
+DETECT_SUMMARY tool=asan fault=overflow rc=1 detected=yes ok=yes wall_ms=191.439 sites=src/faults.c:38;src/main.c:82;src/array.c:33;src/array.c:48;src/main.c:20;src/main.c:76
+
+===== DETECT valgrind fault=overflow rc=99 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 overflow
+==979== Memcheck, a memory error detector
+==979== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==979== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==979== Command: ./build/array_native fault 2000000 overflow
+==979== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT overflow: write at data[cap], len=2000000 cap=2097152
+==979== Invalid write of size 8
+==979==    at 0x1098AF: inject_fault (faults.c:38)
+==979==    by 0x10956D: main (main.c:82)
+==979==  Address 0x6e7a040 is 0 bytes after a block of size 16,777,216 alloc'd
+==979==    at 0x4846828: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==979==    by 0x109651: array_reserve (array.c:33)
+==979==    by 0x1096C0: array_push (array.c:48)
+==979==    by 0x1092A9: run_workload (main.c:20)
+==979==    by 0x10951D: main (main.c:76)
+==979== 
+==979== Invalid read of size 8
+==979==    at 0x1098B6: inject_fault (faults.c:39)
+==979==    by 0x10956D: main (main.c:82)
+==979==  Address 0x6e7a040 is 0 bytes after a block of size 16,777,216 alloc'd
+==979==    at 0x4846828: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==979==    by 0x109651: array_reserve (array.c:33)
+==979==    by 0x1096C0: array_push (array.c:48)
+==979==    by 0x1092A9: run_workload (main.c:20)
+==979==    by 0x10951D: main (main.c:76)
+==979== 
+FAULT_RUN_COMPLETE mode=overflow checksum=ad876cc81d4d1500
+==979== 
+==979== HEAP SUMMARY:
+==979==     in use at exit: 0 bytes in 0 blocks
+==979==   total heap usage: 20 allocs, 20 frees, 33,558,464 bytes allocated
+==979== 
+==979== All heap blocks were freed -- no leaks are possible
+==979== 
+==979== For lists of detected and suppressed errors, rerun with: -s
+==979== ERROR SUMMARY: 2 errors from 2 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=overflow rc=99 detected=yes ok=yes wall_ms=5515.417 sites=faults.c:38;main.c:82;array.c:33;array.c:48;main.c:20;main.c:76
+
+===== DETECT native fault=uaf rc=-11 =====
+COMMAND: ./build/array_native fault 2000000 uaf
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT uaf: read the freed data pointer
+DETECT_SUMMARY tool=native fault=uaf rc=-11 detected=no ok=yes wall_ms=22.051 sites=-
+
+===== DETECT asan fault=uaf rc=1 =====
+COMMAND: ./build/array_asan fault 2000000 uaf
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT uaf: read the freed data pointer
+=================================================================
+==981==ERROR: AddressSanitizer: heap-use-after-free on address 0x7f3c8f5f7800 at pc 0x558f322d5470 bp 0x7ffdbe2bfab0 sp 0x7ffdbe2bfaa0
+READ of size 8 at 0x7f3c8f5f7800 thread T0
+    #0 0x558f322d546f in inject_fault src/faults.c:49
+    #1 0x558f322d4b57 in main src/main.c:82
+    #2 0x7f3c944e81c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #3 0x7f3c944e828a in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x558f322d4324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+0x7f3c8f5f7800 is located 0 bytes inside of 16777216-byte region [0x7f3c8f5f7800,0x7f3c905f7800)
+freed by thread T0 here:
+    #0 0x7f3c947cc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x558f322d50d6 in array_free src/array.c:68
+    #2 0x558f322d53f1 in inject_fault src/faults.c:46
+    #3 0x558f322d4b57 in main src/main.c:82
+    #4 0x7f3c944e81c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #5 0x7f3c944e828a in __libc_start_main_impl ../csu/libc-start.c:360
+    #6 0x558f322d4324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+previously allocated by thread T0 here:
+    #0 0x7f3c947cd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x558f322d4d63 in array_reserve src/array.c:33
+    #2 0x558f322d4fc8 in array_push src/array.c:48
+    #3 0x558f322d4429 in run_workload src/main.c:20
+    #4 0x558f322d4a7b in main src/main.c:76
+    #5 0x7f3c944e81c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #6 0x7f3c944e828a in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0x558f322d4324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+SUMMARY: AddressSanitizer: heap-use-after-free src/faults.c:49 in inject_fault
+Shadow bytes around the buggy address:
+  0x7f3c8f5f7580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f3c8f5f7600: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f3c8f5f7680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f3c8f5f7700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7f3c8f5f7780: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7f3c8f5f7800:[fd]fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7f3c8f5f7880: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7f3c8f5f7900: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7f3c8f5f7980: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7f3c8f5f7a00: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x7f3c8f5f7a80: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==981==ABORTING
+DETECT_SUMMARY tool=asan fault=uaf rc=1 detected=yes ok=yes wall_ms=192.270 sites=src/faults.c:49;src/main.c:82;src/array.c:68;src/faults.c:46;src/array.c:33;src/array.c:48
+
+===== DETECT valgrind fault=uaf rc=99 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 uaf
+==982== Memcheck, a memory error detector
+==982== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==982== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==982== Command: ./build/array_native fault 2000000 uaf
+==982== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT uaf: read the freed data pointer
+==982== Invalid read of size 8
+==982==    at 0x1098FB: inject_fault (faults.c:49)
+==982==    by 0x10956D: main (main.c:82)
+==982==  Address 0x5e7a040 is 0 bytes inside a block of size 16,777,216 free'd
+==982==    at 0x484988F: free (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==982==    by 0x109716: array_free (array.c:68)
+==982==    by 0x1098D8: inject_fault (faults.c:46)
+==982==    by 0x10956D: main (main.c:82)
+==982==  Block was alloc'd at
+==982==    at 0x4846828: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==982==    by 0x109651: array_reserve (array.c:33)
+==982==    by 0x1096C0: array_push (array.c:48)
+==982==    by 0x1092A9: run_workload (main.c:20)
+==982==    by 0x10951D: main (main.c:76)
+==982== 
+FAULT_RUN_COMPLETE mode=uaf checksum=ad876cc81d4d1500
+==982== 
+==982== HEAP SUMMARY:
+==982==     in use at exit: 0 bytes in 0 blocks
+==982==   total heap usage: 20 allocs, 20 frees, 33,558,464 bytes allocated
+==982== 
+==982== All heap blocks were freed -- no leaks are possible
+==982== 
+==982== For lists of detected and suppressed errors, rerun with: -s
+==982== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=uaf rc=99 detected=yes ok=yes wall_ms=4158.398 sites=faults.c:49;main.c:82;array.c:68;faults.c:46;array.c:33;array.c:48
+
+===== DETECT native fault=leak rc=0 =====
+COMMAND: ./build/array_native fault 2000000 leak
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT leak: discard the only data pointer without free
+FAULT_RUN_COMPLETE mode=leak checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=native fault=leak rc=0 detected=no ok=yes wall_ms=30.927 sites=-
+
+===== DETECT asan fault=leak rc=1 =====
+COMMAND: ./build/array_asan fault 2000000 leak
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT leak: discard the only data pointer without free
+
+=================================================================
+==984==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 16777216 byte(s) in 1 object(s) allocated from:
+    #0 0x7f349c8959c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x559bc0530d63 in array_reserve src/array.c:33
+    #2 0x559bc0530fc8 in array_push src/array.c:48
+    #3 0x559bc0530429 in run_workload src/main.c:20
+    #4 0x559bc0530a7b in main src/main.c:76
+    #5 0x7f349c5b01c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #6 0x7f349c5b028a in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0x559bc0530324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+SUMMARY: AddressSanitizer: 16777216 byte(s) leaked in 1 allocation(s).
+DETECT_SUMMARY tool=asan fault=leak rc=1 detected=yes ok=yes wall_ms=204.829 sites=src/array.c:33;src/array.c:48;src/main.c:20;src/main.c:76
+
+===== DETECT valgrind fault=leak rc=99 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 leak
+==986== Memcheck, a memory error detector
+==986== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==986== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==986== Command: ./build/array_native fault 2000000 leak
+==986== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT leak: discard the only data pointer without free
+FAULT_RUN_COMPLETE mode=leak checksum=ad876cc81d4d1500
+==986== 
+==986== HEAP SUMMARY:
+==986==     in use at exit: 16,777,216 bytes in 1 blocks
+==986==   total heap usage: 20 allocs, 19 frees, 33,558,464 bytes allocated
+==986== 
+==986== 16,777,216 bytes in 1 blocks are possibly lost in loss record 1 of 1
+==986==    at 0x4846828: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==986==    by 0x109651: array_reserve (array.c:33)
+==986==    by 0x1096C0: array_push (array.c:48)
+==986==    by 0x1092A9: run_workload (main.c:20)
+==986==    by 0x10951D: main (main.c:76)
+==986== 
+==986== LEAK SUMMARY:
+==986==    definitely lost: 0 bytes in 0 blocks
+==986==    indirectly lost: 0 bytes in 0 blocks
+==986==      possibly lost: 16,777,216 bytes in 1 blocks
+==986==    still reachable: 0 bytes in 0 blocks
+==986==         suppressed: 0 bytes in 0 blocks
+==986== 
+==986== For lists of detected and suppressed errors, rerun with: -s
+==986== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=leak rc=99 detected=yes ok=yes wall_ms=5400.828 sites=array.c:33;array.c:48;main.c:20;main.c:76
+
+===== DETECT native fault=fixed-overflow rc=0 =====
+COMMAND: ./build/array_native fault 2000000 fixed-overflow
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-overflow checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=native fault=fixed-overflow rc=0 detected=no ok=yes wall_ms=34.737 sites=-
+
+===== DETECT asan fault=fixed-overflow rc=0 =====
+COMMAND: ./build/array_asan fault 2000000 fixed-overflow
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-overflow checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=asan fault=fixed-overflow rc=0 detected=no ok=yes wall_ms=54.635 sites=-
+
+===== DETECT valgrind fault=fixed-overflow rc=0 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 fixed-overflow
+==990== Memcheck, a memory error detector
+==990== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==990== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==990== Command: ./build/array_native fault 2000000 fixed-overflow
+==990== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-overflow checksum=ad876cc81d4d1500
+==990== 
+==990== HEAP SUMMARY:
+==990==     in use at exit: 0 bytes in 0 blocks
+==990==   total heap usage: 20 allocs, 20 frees, 33,558,464 bytes allocated
+==990== 
+==990== All heap blocks were freed -- no leaks are possible
+==990== 
+==990== For lists of detected and suppressed errors, rerun with: -s
+==990== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=fixed-overflow rc=0 detected=no ok=yes wall_ms=4338.605 sites=-
+
+===== DETECT native fault=fixed-uaf rc=0 =====
+COMMAND: ./build/array_native fault 2000000 fixed-uaf
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-uaf checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=native fault=fixed-uaf rc=0 detected=no ok=yes wall_ms=22.523 sites=-
+
+===== DETECT asan fault=fixed-uaf rc=0 =====
+COMMAND: ./build/array_asan fault 2000000 fixed-uaf
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-uaf checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=asan fault=fixed-uaf rc=0 detected=no ok=yes wall_ms=44.804 sites=-
+
+===== DETECT valgrind fault=fixed-uaf rc=0 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 fixed-uaf
+==994== Memcheck, a memory error detector
+==994== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==994== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==994== Command: ./build/array_native fault 2000000 fixed-uaf
+==994== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-uaf checksum=ad876cc81d4d1500
+==994== 
+==994== HEAP SUMMARY:
+==994==     in use at exit: 0 bytes in 0 blocks
+==994==   total heap usage: 20 allocs, 20 frees, 33,558,464 bytes allocated
+==994== 
+==994== All heap blocks were freed -- no leaks are possible
+==994== 
+==994== For lists of detected and suppressed errors, rerun with: -s
+==994== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=fixed-uaf rc=0 detected=no ok=yes wall_ms=3883.601 sites=-
+
+===== DETECT native fault=fixed-leak rc=0 =====
+COMMAND: ./build/array_native fault 2000000 fixed-leak
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-leak checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=native fault=fixed-leak rc=0 detected=no ok=yes wall_ms=33.955 sites=-
+
+===== DETECT asan fault=fixed-leak rc=0 =====
+COMMAND: ./build/array_asan fault 2000000 fixed-leak
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-leak checksum=ad876cc81d4d1500
+DETECT_SUMMARY tool=asan fault=fixed-leak rc=0 detected=no ok=yes wall_ms=43.420 sites=-
+
+===== DETECT valgrind fault=fixed-leak rc=0 =====
+COMMAND: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite,possible --error-exitcode=99 --num-callers=16 --track-origins=yes ./build/array_native fault 2000000 fixed-leak
+==998== Memcheck, a memory error detector
+==998== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==998== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==998== Command: ./build/array_native fault 2000000 fixed-leak
+==998== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+FAULT_RUN_COMPLETE mode=fixed-leak checksum=ad876cc81d4d1500
+==998== 
+==998== HEAP SUMMARY:
+==998==     in use at exit: 0 bytes in 0 blocks
+==998==   total heap usage: 20 allocs, 20 frees, 33,558,464 bytes allocated
+==998== 
+==998== All heap blocks were freed -- no leaks are possible
+==998== 
+==998== For lists of detected and suppressed errors, rerun with: -s
+==998== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+DETECT_SUMMARY tool=valgrind fault=fixed-leak rc=0 detected=no ok=yes wall_ms=4009.229 sites=-
+WARMUP tool=native n=2000000 elapsed_ns=24892530 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+WARMUP tool=asan n=2000000 elapsed_ns=30222415 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+WARMUP tool=valgrind n=2000000 elapsed_ns=1680518867 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+BENCH_ROUND tool=native round=1 n=2000000 elapsed_ns=19726653 wall_ms=24.102 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=1 n=2000000 elapsed_ns=28222411 wall_ms=40.676 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=1 n=2000000 elapsed_ns=1241316090 wall_ms=1972.477 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=native round=2 n=2000000 elapsed_ns=21460634 wall_ms=25.458 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=2 n=2000000 elapsed_ns=27278649 wall_ms=38.944 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=2 n=2000000 elapsed_ns=1831886307 wall_ms=2919.138 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=native round=3 n=2000000 elapsed_ns=21157092 wall_ms=25.602 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=3 n=2000000 elapsed_ns=28888397 wall_ms=43.108 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=3 n=2000000 elapsed_ns=1560669413 wall_ms=2308.243 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=native round=4 n=2000000 elapsed_ns=20646719 wall_ms=25.019 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=4 n=2000000 elapsed_ns=32082879 wall_ms=46.328 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=4 n=2000000 elapsed_ns=1437584658 wall_ms=2390.666 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=native round=5 n=2000000 elapsed_ns=15647265 wall_ms=19.350 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=5 n=2000000 elapsed_ns=30122082 wall_ms=42.681 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=5 n=2000000 elapsed_ns=1758444712 wall_ms=2447.464 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=native round=6 n=2000000 elapsed_ns=27999568 wall_ms=32.359 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=6 n=2000000 elapsed_ns=32419846 wall_ms=49.793 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=6 n=2000000 elapsed_ns=1279966726 wall_ms=2059.198 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=native round=7 n=2000000 elapsed_ns=18917516 wall_ms=23.271 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=asan round=7 n=2000000 elapsed_ns=31531616 wall_ms=48.503 checksum=ad876cc81d4d1500 cap=2097152
+BENCH_ROUND tool=valgrind round=7 n=2000000 elapsed_ns=1953660048 wall_ms=3058.742 checksum=ad876cc81d4d1500 cap=2097152
+
+===== PERF_SUMMARY =====
+PERF tool=native n=2000000 rounds=7 workload_slowdown=1.000x wall_slowdown=1.000x median_workload_ns=20646719 range_ns=15647265-27999568 ns_per_push_get=5.162 median_wall_ms=25.019 checksum=ad876cc81d4d1500
+PERF tool=asan n=2000000 rounds=7 workload_slowdown=1.459x wall_slowdown=1.723x median_workload_ns=30122082 range_ns=27278649-32419846 ns_per_push_get=7.531 median_wall_ms=43.108 checksum=ad876cc81d4d1500
+PERF tool=valgrind n=2000000 rounds=7 workload_slowdown=75.589x wall_slowdown=95.554x median_workload_ns=1560669413 range_ns=1241316090-1953660048 ns_per_push_get=390.167 median_wall_ms=2390.666 checksum=ad876cc81d4d1500
+ALL_EXPERIMENT_CHECKS_PASSED

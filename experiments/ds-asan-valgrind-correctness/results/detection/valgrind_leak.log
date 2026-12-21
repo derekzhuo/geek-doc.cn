@@ -1,0 +1,29 @@
+==986== Memcheck, a memory error detector
+==986== Copyright (C) 2002-2022, and GNU GPL'd, by Julian Seward et al.
+==986== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==986== Command: ./build/array_native fault 2000000 leak
+==986== 
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT leak: discard the only data pointer without free
+FAULT_RUN_COMPLETE mode=leak checksum=ad876cc81d4d1500
+==986== 
+==986== HEAP SUMMARY:
+==986==     in use at exit: 16,777,216 bytes in 1 blocks
+==986==   total heap usage: 20 allocs, 19 frees, 33,558,464 bytes allocated
+==986== 
+==986== 16,777,216 bytes in 1 blocks are possibly lost in loss record 1 of 1
+==986==    at 0x4846828: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==986==    by 0x109651: array_reserve (array.c:33)
+==986==    by 0x1096C0: array_push (array.c:48)
+==986==    by 0x1092A9: run_workload (main.c:20)
+==986==    by 0x10951D: main (main.c:76)
+==986== 
+==986== LEAK SUMMARY:
+==986==    definitely lost: 0 bytes in 0 blocks
+==986==    indirectly lost: 0 bytes in 0 blocks
+==986==      possibly lost: 16,777,216 bytes in 1 blocks
+==986==    still reachable: 0 bytes in 0 blocks
+==986==         suppressed: 0 bytes in 0 blocks
+==986== 
+==986== For lists of detected and suppressed errors, rerun with: -s
+==986== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)

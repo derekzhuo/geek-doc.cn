@@ -1,0 +1,22 @@
+fault,tool,n,returncode,detected,expected_marker,ok,wall_ms,source_sites,report_lines,log,first_report
+none,native,2000000,0,no,,yes,24.417,,2,results/detection/native_none.log,
+none,asan,2000000,0,no,,yes,40.719,,2,results/detection/asan_none.log,
+none,valgrind,2000000,0,no,,yes,4409.380,,16,results/detection/valgrind_none.log,
+overflow,native,2000000,0,no,,yes,22.946,,3,results/detection/native_overflow.log,
+overflow,asan,2000000,1,yes,heap-buffer-overflow,yes,191.439,src/faults.c:38;src/main.c:82;src/array.c:33;src/array.c:48;src/main.c:20;src/main.c:76,55,results/detection/asan_overflow.log,==978==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7f40481f7800 at pc 0x562f8d9943d6 bp 0x7fff5bb1ecf0 sp 0x7fff5bb1ece0
+overflow,valgrind,2000000,99,yes,Invalid write of size,yes,5515.417,faults.c:38;main.c:82;array.c:33;array.c:48;main.c:20;main.c:76,37,results/detection/valgrind_overflow.log,==979== Invalid write of size 8
+uaf,native,2000000,-11,no,,yes,22.051,,2,results/detection/native_uaf.log,
+uaf,asan,2000000,1,yes,heap-use-after-free,yes,192.270,src/faults.c:49;src/main.c:82;src/array.c:68;src/faults.c:46;src/array.c:33;src/array.c:48,64,results/detection/asan_uaf.log,==981==ERROR: AddressSanitizer: heap-use-after-free on address 0x7f3c8f5f7800 at pc 0x558f322d5470 bp 0x7ffdbe2bfab0 sp 0x7ffdbe2bfaa0
+uaf,valgrind,2000000,99,yes,Invalid read of size,yes,4158.398,faults.c:49;main.c:82;array.c:68;faults.c:46;array.c:33;array.c:48,32,results/detection/valgrind_uaf.log,==982== Invalid read of size 8
+leak,native,2000000,0,no,,yes,30.927,,3,results/detection/native_leak.log,
+leak,asan,2000000,1,yes,Direct leak of,yes,204.829,src/array.c:33;src/array.c:48;src/main.c:20;src/main.c:76,17,results/detection/asan_leak.log,Direct leak of 16777216 byte(s) in 1 object(s) allocated from:
+leak,valgrind,2000000,99,yes,definitely lost:|possibly lost:,yes,5400.828,array.c:33;array.c:48;main.c:20;main.c:76,29,results/detection/valgrind_leak.log,"==986==      possibly lost: 16,777,216 bytes in 1 blocks"
+fixed-overflow,native,2000000,0,no,,yes,34.737,,2,results/detection/native_fixed-overflow.log,
+fixed-overflow,asan,2000000,0,no,,yes,54.635,,2,results/detection/asan_fixed-overflow.log,
+fixed-overflow,valgrind,2000000,0,no,,yes,4338.605,,16,results/detection/valgrind_fixed-overflow.log,
+fixed-uaf,native,2000000,0,no,,yes,22.523,,2,results/detection/native_fixed-uaf.log,
+fixed-uaf,asan,2000000,0,no,,yes,44.804,,2,results/detection/asan_fixed-uaf.log,
+fixed-uaf,valgrind,2000000,0,no,,yes,3883.601,,16,results/detection/valgrind_fixed-uaf.log,
+fixed-leak,native,2000000,0,no,,yes,33.955,,2,results/detection/native_fixed-leak.log,
+fixed-leak,asan,2000000,0,no,,yes,43.420,,2,results/detection/asan_fixed-leak.log,
+fixed-leak,valgrind,2000000,0,no,,yes,4009.229,,16,results/detection/valgrind_fixed-leak.log,

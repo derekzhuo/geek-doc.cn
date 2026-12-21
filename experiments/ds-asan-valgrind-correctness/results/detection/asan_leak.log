@@ -1,0 +1,17 @@
+WORKLOAD_DONE n=2000000 checksum=ad876cc81d4d1500 len=2000000 cap=2097152
+INJECT leak: discard the only data pointer without free
+
+=================================================================
+==984==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 16777216 byte(s) in 1 object(s) allocated from:
+    #0 0x7f349c8959c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x559bc0530d63 in array_reserve src/array.c:33
+    #2 0x559bc0530fc8 in array_push src/array.c:48
+    #3 0x559bc0530429 in run_workload src/main.c:20
+    #4 0x559bc0530a7b in main src/main.c:76
+    #5 0x7f349c5b01c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #6 0x7f349c5b028a in __libc_start_main_impl ../csu/libc-start.c:360
+    #7 0x559bc0530324 in _start (/work/build/array_asan+0x2324) (BuildId: bd0951cca3c5cd7251f30792aaf1bc28e2c062b0)
+
+SUMMARY: AddressSanitizer: 16777216 byte(s) leaked in 1 allocation(s).
