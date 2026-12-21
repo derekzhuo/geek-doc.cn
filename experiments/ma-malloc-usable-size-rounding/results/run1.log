@@ -1,0 +1,312 @@
+$ bash scripts/run.sh
+date_utc=2026-12-21T14:12:14Z
+kernel=Linux 6.5.11-linuxkit x86_64 GNU/Linux
+os=Ubuntu 24.04.5 LTS
+gcc_version=13.3.0
+glibc_version=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+page_size_bytes=4096
+gcc -O2 -g -Wall -Wextra -Werror -std=c11  -o usable_size_scan src/usable_size_scan.c 
+
+== dense scan: every request size from 1 through 4096 bytes
+ALIGN max_align_t=16
+SCAN range=1..4096 requests=4096 null_failures=0
+TOTAL requested=8390656 usable=8421504 slack=30848 avg_slack=7.531250
+PAD zero=255 positive=3841 max=23 max_req=1
+GEOMETRY classes=256 step16_transitions=255 other_transitions=0 regressions=0
+KEY_BEGIN
+KEY req=1 usable=24 slack=23 ptr_mod_max_align=0 chunk_model=32
+KEY req=8 usable=24 slack=16 ptr_mod_max_align=0 chunk_model=32
+KEY req=16 usable=24 slack=8 ptr_mod_max_align=0 chunk_model=32
+KEY req=24 usable=24 slack=0 ptr_mod_max_align=0 chunk_model=32
+KEY req=25 usable=40 slack=15 ptr_mod_max_align=0 chunk_model=48
+KEY req=32 usable=40 slack=8 ptr_mod_max_align=0 chunk_model=48
+KEY req=40 usable=40 slack=0 ptr_mod_max_align=0 chunk_model=48
+KEY req=41 usable=56 slack=15 ptr_mod_max_align=0 chunk_model=64
+KEY req=48 usable=56 slack=8 ptr_mod_max_align=0 chunk_model=64
+KEY req=56 usable=56 slack=0 ptr_mod_max_align=0 chunk_model=64
+KEY req=57 usable=72 slack=15 ptr_mod_max_align=0 chunk_model=80
+KEY req=64 usable=72 slack=8 ptr_mod_max_align=0 chunk_model=80
+KEY req=72 usable=72 slack=0 ptr_mod_max_align=0 chunk_model=80
+KEY req=80 usable=88 slack=8 ptr_mod_max_align=0 chunk_model=96
+KEY req=96 usable=104 slack=8 ptr_mod_max_align=0 chunk_model=112
+KEY req=100 usable=104 slack=4 ptr_mod_max_align=0 chunk_model=112
+KEY req=128 usable=136 slack=8 ptr_mod_max_align=0 chunk_model=144
+KEY req=256 usable=264 slack=8 ptr_mod_max_align=0 chunk_model=272
+KEY req=512 usable=520 slack=8 ptr_mod_max_align=0 chunk_model=528
+KEY req=1024 usable=1032 slack=8 ptr_mod_max_align=0 chunk_model=1040
+KEY req=2048 usable=2056 slack=8 ptr_mod_max_align=0 chunk_model=2064
+KEY req=4073 usable=4088 slack=15 ptr_mod_max_align=0 chunk_model=4096
+KEY req=4088 usable=4088 slack=0 ptr_mod_max_align=0 chunk_model=4096
+KEY req=4089 usable=4104 slack=15 ptr_mod_max_align=0 chunk_model=4112
+KEY req=4095 usable=4104 slack=9 ptr_mod_max_align=0 chunk_model=4112
+KEY req=4096 usable=4104 slack=8 ptr_mod_max_align=0 chunk_model=4112
+KEY_END
+CLASS_BEGIN
+CLASS req=1..24 usable=24 slack_at_start=23 slack_at_end=0
+CLASS req=25..40 usable=40 slack_at_start=15 slack_at_end=0
+CLASS req=41..56 usable=56 slack_at_start=15 slack_at_end=0
+CLASS req=57..72 usable=72 slack_at_start=15 slack_at_end=0
+CLASS req=73..88 usable=88 slack_at_start=15 slack_at_end=0
+CLASS req=89..104 usable=104 slack_at_start=15 slack_at_end=0
+CLASS req=105..120 usable=120 slack_at_start=15 slack_at_end=0
+CLASS req=121..136 usable=136 slack_at_start=15 slack_at_end=0
+CLASS req=137..152 usable=152 slack_at_start=15 slack_at_end=0
+CLASS req=153..168 usable=168 slack_at_start=15 slack_at_end=0
+CLASS req=169..184 usable=184 slack_at_start=15 slack_at_end=0
+CLASS req=185..200 usable=200 slack_at_start=15 slack_at_end=0
+CLASS req=201..216 usable=216 slack_at_start=15 slack_at_end=0
+CLASS req=217..232 usable=232 slack_at_start=15 slack_at_end=0
+CLASS req=233..248 usable=248 slack_at_start=15 slack_at_end=0
+CLASS req=249..264 usable=264 slack_at_start=15 slack_at_end=0
+CLASS req=265..280 usable=280 slack_at_start=15 slack_at_end=0
+CLASS req=281..296 usable=296 slack_at_start=15 slack_at_end=0
+CLASS req=297..312 usable=312 slack_at_start=15 slack_at_end=0
+CLASS req=313..328 usable=328 slack_at_start=15 slack_at_end=0
+CLASS req=329..344 usable=344 slack_at_start=15 slack_at_end=0
+CLASS req=345..360 usable=360 slack_at_start=15 slack_at_end=0
+CLASS req=361..376 usable=376 slack_at_start=15 slack_at_end=0
+CLASS req=377..392 usable=392 slack_at_start=15 slack_at_end=0
+CLASS req=393..408 usable=408 slack_at_start=15 slack_at_end=0
+CLASS req=409..424 usable=424 slack_at_start=15 slack_at_end=0
+CLASS req=425..440 usable=440 slack_at_start=15 slack_at_end=0
+CLASS req=441..456 usable=456 slack_at_start=15 slack_at_end=0
+CLASS req=457..472 usable=472 slack_at_start=15 slack_at_end=0
+CLASS req=473..488 usable=488 slack_at_start=15 slack_at_end=0
+CLASS req=489..504 usable=504 slack_at_start=15 slack_at_end=0
+CLASS req=505..520 usable=520 slack_at_start=15 slack_at_end=0
+CLASS req=521..536 usable=536 slack_at_start=15 slack_at_end=0
+CLASS req=537..552 usable=552 slack_at_start=15 slack_at_end=0
+CLASS req=553..568 usable=568 slack_at_start=15 slack_at_end=0
+CLASS req=569..584 usable=584 slack_at_start=15 slack_at_end=0
+CLASS req=585..600 usable=600 slack_at_start=15 slack_at_end=0
+CLASS req=601..616 usable=616 slack_at_start=15 slack_at_end=0
+CLASS req=617..632 usable=632 slack_at_start=15 slack_at_end=0
+CLASS req=633..648 usable=648 slack_at_start=15 slack_at_end=0
+CLASS req=649..664 usable=664 slack_at_start=15 slack_at_end=0
+CLASS req=665..680 usable=680 slack_at_start=15 slack_at_end=0
+CLASS req=681..696 usable=696 slack_at_start=15 slack_at_end=0
+CLASS req=697..712 usable=712 slack_at_start=15 slack_at_end=0
+CLASS req=713..728 usable=728 slack_at_start=15 slack_at_end=0
+CLASS req=729..744 usable=744 slack_at_start=15 slack_at_end=0
+CLASS req=745..760 usable=760 slack_at_start=15 slack_at_end=0
+CLASS req=761..776 usable=776 slack_at_start=15 slack_at_end=0
+CLASS req=777..792 usable=792 slack_at_start=15 slack_at_end=0
+CLASS req=793..808 usable=808 slack_at_start=15 slack_at_end=0
+CLASS req=809..824 usable=824 slack_at_start=15 slack_at_end=0
+CLASS req=825..840 usable=840 slack_at_start=15 slack_at_end=0
+CLASS req=841..856 usable=856 slack_at_start=15 slack_at_end=0
+CLASS req=857..872 usable=872 slack_at_start=15 slack_at_end=0
+CLASS req=873..888 usable=888 slack_at_start=15 slack_at_end=0
+CLASS req=889..904 usable=904 slack_at_start=15 slack_at_end=0
+CLASS req=905..920 usable=920 slack_at_start=15 slack_at_end=0
+CLASS req=921..936 usable=936 slack_at_start=15 slack_at_end=0
+CLASS req=937..952 usable=952 slack_at_start=15 slack_at_end=0
+CLASS req=953..968 usable=968 slack_at_start=15 slack_at_end=0
+CLASS req=969..984 usable=984 slack_at_start=15 slack_at_end=0
+CLASS req=985..1000 usable=1000 slack_at_start=15 slack_at_end=0
+CLASS req=1001..1016 usable=1016 slack_at_start=15 slack_at_end=0
+CLASS req=1017..1032 usable=1032 slack_at_start=15 slack_at_end=0
+CLASS req=1033..1048 usable=1048 slack_at_start=15 slack_at_end=0
+CLASS req=1049..1064 usable=1064 slack_at_start=15 slack_at_end=0
+CLASS req=1065..1080 usable=1080 slack_at_start=15 slack_at_end=0
+CLASS req=1081..1096 usable=1096 slack_at_start=15 slack_at_end=0
+CLASS req=1097..1112 usable=1112 slack_at_start=15 slack_at_end=0
+CLASS req=1113..1128 usable=1128 slack_at_start=15 slack_at_end=0
+CLASS req=1129..1144 usable=1144 slack_at_start=15 slack_at_end=0
+CLASS req=1145..1160 usable=1160 slack_at_start=15 slack_at_end=0
+CLASS req=1161..1176 usable=1176 slack_at_start=15 slack_at_end=0
+CLASS req=1177..1192 usable=1192 slack_at_start=15 slack_at_end=0
+CLASS req=1193..1208 usable=1208 slack_at_start=15 slack_at_end=0
+CLASS req=1209..1224 usable=1224 slack_at_start=15 slack_at_end=0
+CLASS req=1225..1240 usable=1240 slack_at_start=15 slack_at_end=0
+CLASS req=1241..1256 usable=1256 slack_at_start=15 slack_at_end=0
+CLASS req=1257..1272 usable=1272 slack_at_start=15 slack_at_end=0
+CLASS req=1273..1288 usable=1288 slack_at_start=15 slack_at_end=0
+CLASS req=1289..1304 usable=1304 slack_at_start=15 slack_at_end=0
+CLASS req=1305..1320 usable=1320 slack_at_start=15 slack_at_end=0
+CLASS req=1321..1336 usable=1336 slack_at_start=15 slack_at_end=0
+CLASS req=1337..1352 usable=1352 slack_at_start=15 slack_at_end=0
+CLASS req=1353..1368 usable=1368 slack_at_start=15 slack_at_end=0
+CLASS req=1369..1384 usable=1384 slack_at_start=15 slack_at_end=0
+CLASS req=1385..1400 usable=1400 slack_at_start=15 slack_at_end=0
+CLASS req=1401..1416 usable=1416 slack_at_start=15 slack_at_end=0
+CLASS req=1417..1432 usable=1432 slack_at_start=15 slack_at_end=0
+CLASS req=1433..1448 usable=1448 slack_at_start=15 slack_at_end=0
+CLASS req=1449..1464 usable=1464 slack_at_start=15 slack_at_end=0
+CLASS req=1465..1480 usable=1480 slack_at_start=15 slack_at_end=0
+CLASS req=1481..1496 usable=1496 slack_at_start=15 slack_at_end=0
+CLASS req=1497..1512 usable=1512 slack_at_start=15 slack_at_end=0
+CLASS req=1513..1528 usable=1528 slack_at_start=15 slack_at_end=0
+CLASS req=1529..1544 usable=1544 slack_at_start=15 slack_at_end=0
+CLASS req=1545..1560 usable=1560 slack_at_start=15 slack_at_end=0
+CLASS req=1561..1576 usable=1576 slack_at_start=15 slack_at_end=0
+CLASS req=1577..1592 usable=1592 slack_at_start=15 slack_at_end=0
+CLASS req=1593..1608 usable=1608 slack_at_start=15 slack_at_end=0
+CLASS req=1609..1624 usable=1624 slack_at_start=15 slack_at_end=0
+CLASS req=1625..1640 usable=1640 slack_at_start=15 slack_at_end=0
+CLASS req=1641..1656 usable=1656 slack_at_start=15 slack_at_end=0
+CLASS req=1657..1672 usable=1672 slack_at_start=15 slack_at_end=0
+CLASS req=1673..1688 usable=1688 slack_at_start=15 slack_at_end=0
+CLASS req=1689..1704 usable=1704 slack_at_start=15 slack_at_end=0
+CLASS req=1705..1720 usable=1720 slack_at_start=15 slack_at_end=0
+CLASS req=1721..1736 usable=1736 slack_at_start=15 slack_at_end=0
+CLASS req=1737..1752 usable=1752 slack_at_start=15 slack_at_end=0
+CLASS req=1753..1768 usable=1768 slack_at_start=15 slack_at_end=0
+CLASS req=1769..1784 usable=1784 slack_at_start=15 slack_at_end=0
+CLASS req=1785..1800 usable=1800 slack_at_start=15 slack_at_end=0
+CLASS req=1801..1816 usable=1816 slack_at_start=15 slack_at_end=0
+CLASS req=1817..1832 usable=1832 slack_at_start=15 slack_at_end=0
+CLASS req=1833..1848 usable=1848 slack_at_start=15 slack_at_end=0
+CLASS req=1849..1864 usable=1864 slack_at_start=15 slack_at_end=0
+CLASS req=1865..1880 usable=1880 slack_at_start=15 slack_at_end=0
+CLASS req=1881..1896 usable=1896 slack_at_start=15 slack_at_end=0
+CLASS req=1897..1912 usable=1912 slack_at_start=15 slack_at_end=0
+CLASS req=1913..1928 usable=1928 slack_at_start=15 slack_at_end=0
+CLASS req=1929..1944 usable=1944 slack_at_start=15 slack_at_end=0
+CLASS req=1945..1960 usable=1960 slack_at_start=15 slack_at_end=0
+CLASS req=1961..1976 usable=1976 slack_at_start=15 slack_at_end=0
+CLASS req=1977..1992 usable=1992 slack_at_start=15 slack_at_end=0
+CLASS req=1993..2008 usable=2008 slack_at_start=15 slack_at_end=0
+CLASS req=2009..2024 usable=2024 slack_at_start=15 slack_at_end=0
+CLASS req=2025..2040 usable=2040 slack_at_start=15 slack_at_end=0
+CLASS req=2041..2056 usable=2056 slack_at_start=15 slack_at_end=0
+CLASS req=2057..2072 usable=2072 slack_at_start=15 slack_at_end=0
+CLASS req=2073..2088 usable=2088 slack_at_start=15 slack_at_end=0
+CLASS req=2089..2104 usable=2104 slack_at_start=15 slack_at_end=0
+CLASS req=2105..2120 usable=2120 slack_at_start=15 slack_at_end=0
+CLASS req=2121..2136 usable=2136 slack_at_start=15 slack_at_end=0
+CLASS req=2137..2152 usable=2152 slack_at_start=15 slack_at_end=0
+CLASS req=2153..2168 usable=2168 slack_at_start=15 slack_at_end=0
+CLASS req=2169..2184 usable=2184 slack_at_start=15 slack_at_end=0
+CLASS req=2185..2200 usable=2200 slack_at_start=15 slack_at_end=0
+CLASS req=2201..2216 usable=2216 slack_at_start=15 slack_at_end=0
+CLASS req=2217..2232 usable=2232 slack_at_start=15 slack_at_end=0
+CLASS req=2233..2248 usable=2248 slack_at_start=15 slack_at_end=0
+CLASS req=2249..2264 usable=2264 slack_at_start=15 slack_at_end=0
+CLASS req=2265..2280 usable=2280 slack_at_start=15 slack_at_end=0
+CLASS req=2281..2296 usable=2296 slack_at_start=15 slack_at_end=0
+CLASS req=2297..2312 usable=2312 slack_at_start=15 slack_at_end=0
+CLASS req=2313..2328 usable=2328 slack_at_start=15 slack_at_end=0
+CLASS req=2329..2344 usable=2344 slack_at_start=15 slack_at_end=0
+CLASS req=2345..2360 usable=2360 slack_at_start=15 slack_at_end=0
+CLASS req=2361..2376 usable=2376 slack_at_start=15 slack_at_end=0
+CLASS req=2377..2392 usable=2392 slack_at_start=15 slack_at_end=0
+CLASS req=2393..2408 usable=2408 slack_at_start=15 slack_at_end=0
+CLASS req=2409..2424 usable=2424 slack_at_start=15 slack_at_end=0
+CLASS req=2425..2440 usable=2440 slack_at_start=15 slack_at_end=0
+CLASS req=2441..2456 usable=2456 slack_at_start=15 slack_at_end=0
+CLASS req=2457..2472 usable=2472 slack_at_start=15 slack_at_end=0
+CLASS req=2473..2488 usable=2488 slack_at_start=15 slack_at_end=0
+CLASS req=2489..2504 usable=2504 slack_at_start=15 slack_at_end=0
+CLASS req=2505..2520 usable=2520 slack_at_start=15 slack_at_end=0
+CLASS req=2521..2536 usable=2536 slack_at_start=15 slack_at_end=0
+CLASS req=2537..2552 usable=2552 slack_at_start=15 slack_at_end=0
+CLASS req=2553..2568 usable=2568 slack_at_start=15 slack_at_end=0
+CLASS req=2569..2584 usable=2584 slack_at_start=15 slack_at_end=0
+CLASS req=2585..2600 usable=2600 slack_at_start=15 slack_at_end=0
+CLASS req=2601..2616 usable=2616 slack_at_start=15 slack_at_end=0
+CLASS req=2617..2632 usable=2632 slack_at_start=15 slack_at_end=0
+CLASS req=2633..2648 usable=2648 slack_at_start=15 slack_at_end=0
+CLASS req=2649..2664 usable=2664 slack_at_start=15 slack_at_end=0
+CLASS req=2665..2680 usable=2680 slack_at_start=15 slack_at_end=0
+CLASS req=2681..2696 usable=2696 slack_at_start=15 slack_at_end=0
+CLASS req=2697..2712 usable=2712 slack_at_start=15 slack_at_end=0
+CLASS req=2713..2728 usable=2728 slack_at_start=15 slack_at_end=0
+CLASS req=2729..2744 usable=2744 slack_at_start=15 slack_at_end=0
+CLASS req=2745..2760 usable=2760 slack_at_start=15 slack_at_end=0
+CLASS req=2761..2776 usable=2776 slack_at_start=15 slack_at_end=0
+CLASS req=2777..2792 usable=2792 slack_at_start=15 slack_at_end=0
+CLASS req=2793..2808 usable=2808 slack_at_start=15 slack_at_end=0
+CLASS req=2809..2824 usable=2824 slack_at_start=15 slack_at_end=0
+CLASS req=2825..2840 usable=2840 slack_at_start=15 slack_at_end=0
+CLASS req=2841..2856 usable=2856 slack_at_start=15 slack_at_end=0
+CLASS req=2857..2872 usable=2872 slack_at_start=15 slack_at_end=0
+CLASS req=2873..2888 usable=2888 slack_at_start=15 slack_at_end=0
+CLASS req=2889..2904 usable=2904 slack_at_start=15 slack_at_end=0
+CLASS req=2905..2920 usable=2920 slack_at_start=15 slack_at_end=0
+CLASS req=2921..2936 usable=2936 slack_at_start=15 slack_at_end=0
+CLASS req=2937..2952 usable=2952 slack_at_start=15 slack_at_end=0
+CLASS req=2953..2968 usable=2968 slack_at_start=15 slack_at_end=0
+CLASS req=2969..2984 usable=2984 slack_at_start=15 slack_at_end=0
+CLASS req=2985..3000 usable=3000 slack_at_start=15 slack_at_end=0
+CLASS req=3001..3016 usable=3016 slack_at_start=15 slack_at_end=0
+CLASS req=3017..3032 usable=3032 slack_at_start=15 slack_at_end=0
+CLASS req=3033..3048 usable=3048 slack_at_start=15 slack_at_end=0
+CLASS req=3049..3064 usable=3064 slack_at_start=15 slack_at_end=0
+CLASS req=3065..3080 usable=3080 slack_at_start=15 slack_at_end=0
+CLASS req=3081..3096 usable=3096 slack_at_start=15 slack_at_end=0
+CLASS req=3097..3112 usable=3112 slack_at_start=15 slack_at_end=0
+CLASS req=3113..3128 usable=3128 slack_at_start=15 slack_at_end=0
+CLASS req=3129..3144 usable=3144 slack_at_start=15 slack_at_end=0
+CLASS req=3145..3160 usable=3160 slack_at_start=15 slack_at_end=0
+CLASS req=3161..3176 usable=3176 slack_at_start=15 slack_at_end=0
+CLASS req=3177..3192 usable=3192 slack_at_start=15 slack_at_end=0
+CLASS req=3193..3208 usable=3208 slack_at_start=15 slack_at_end=0
+CLASS req=3209..3224 usable=3224 slack_at_start=15 slack_at_end=0
+CLASS req=3225..3240 usable=3240 slack_at_start=15 slack_at_end=0
+CLASS req=3241..3256 usable=3256 slack_at_start=15 slack_at_end=0
+CLASS req=3257..3272 usable=3272 slack_at_start=15 slack_at_end=0
+CLASS req=3273..3288 usable=3288 slack_at_start=15 slack_at_end=0
+CLASS req=3289..3304 usable=3304 slack_at_start=15 slack_at_end=0
+CLASS req=3305..3320 usable=3320 slack_at_start=15 slack_at_end=0
+CLASS req=3321..3336 usable=3336 slack_at_start=15 slack_at_end=0
+CLASS req=3337..3352 usable=3352 slack_at_start=15 slack_at_end=0
+CLASS req=3353..3368 usable=3368 slack_at_start=15 slack_at_end=0
+CLASS req=3369..3384 usable=3384 slack_at_start=15 slack_at_end=0
+CLASS req=3385..3400 usable=3400 slack_at_start=15 slack_at_end=0
+CLASS req=3401..3416 usable=3416 slack_at_start=15 slack_at_end=0
+CLASS req=3417..3432 usable=3432 slack_at_start=15 slack_at_end=0
+CLASS req=3433..3448 usable=3448 slack_at_start=15 slack_at_end=0
+CLASS req=3449..3464 usable=3464 slack_at_start=15 slack_at_end=0
+CLASS req=3465..3480 usable=3480 slack_at_start=15 slack_at_end=0
+CLASS req=3481..3496 usable=3496 slack_at_start=15 slack_at_end=0
+CLASS req=3497..3512 usable=3512 slack_at_start=15 slack_at_end=0
+CLASS req=3513..3528 usable=3528 slack_at_start=15 slack_at_end=0
+CLASS req=3529..3544 usable=3544 slack_at_start=15 slack_at_end=0
+CLASS req=3545..3560 usable=3560 slack_at_start=15 slack_at_end=0
+CLASS req=3561..3576 usable=3576 slack_at_start=15 slack_at_end=0
+CLASS req=3577..3592 usable=3592 slack_at_start=15 slack_at_end=0
+CLASS req=3593..3608 usable=3608 slack_at_start=15 slack_at_end=0
+CLASS req=3609..3624 usable=3624 slack_at_start=15 slack_at_end=0
+CLASS req=3625..3640 usable=3640 slack_at_start=15 slack_at_end=0
+CLASS req=3641..3656 usable=3656 slack_at_start=15 slack_at_end=0
+CLASS req=3657..3672 usable=3672 slack_at_start=15 slack_at_end=0
+CLASS req=3673..3688 usable=3688 slack_at_start=15 slack_at_end=0
+CLASS req=3689..3704 usable=3704 slack_at_start=15 slack_at_end=0
+CLASS req=3705..3720 usable=3720 slack_at_start=15 slack_at_end=0
+CLASS req=3721..3736 usable=3736 slack_at_start=15 slack_at_end=0
+CLASS req=3737..3752 usable=3752 slack_at_start=15 slack_at_end=0
+CLASS req=3753..3768 usable=3768 slack_at_start=15 slack_at_end=0
+CLASS req=3769..3784 usable=3784 slack_at_start=15 slack_at_end=0
+CLASS req=3785..3800 usable=3800 slack_at_start=15 slack_at_end=0
+CLASS req=3801..3816 usable=3816 slack_at_start=15 slack_at_end=0
+CLASS req=3817..3832 usable=3832 slack_at_start=15 slack_at_end=0
+CLASS req=3833..3848 usable=3848 slack_at_start=15 slack_at_end=0
+CLASS req=3849..3864 usable=3864 slack_at_start=15 slack_at_end=0
+CLASS req=3865..3880 usable=3880 slack_at_start=15 slack_at_end=0
+CLASS req=3881..3896 usable=3896 slack_at_start=15 slack_at_end=0
+CLASS req=3897..3912 usable=3912 slack_at_start=15 slack_at_end=0
+CLASS req=3913..3928 usable=3928 slack_at_start=15 slack_at_end=0
+CLASS req=3929..3944 usable=3944 slack_at_start=15 slack_at_end=0
+CLASS req=3945..3960 usable=3960 slack_at_start=15 slack_at_end=0
+CLASS req=3961..3976 usable=3976 slack_at_start=15 slack_at_end=0
+CLASS req=3977..3992 usable=3992 slack_at_start=15 slack_at_end=0
+CLASS req=3993..4008 usable=4008 slack_at_start=15 slack_at_end=0
+CLASS req=4009..4024 usable=4024 slack_at_start=15 slack_at_end=0
+CLASS req=4025..4040 usable=4040 slack_at_start=15 slack_at_end=0
+CLASS req=4041..4056 usable=4056 slack_at_start=15 slack_at_end=0
+CLASS req=4057..4072 usable=4072 slack_at_start=15 slack_at_end=0
+CLASS req=4073..4088 usable=4088 slack_at_start=15 slack_at_end=0
+CLASS req=4089..4096 usable=4104 slack_at_start=15 slack_at_end=8
+CLASS_END
+PROJECTION req=100 objects=1000000 requested_total=100000000 usable_total=104000000 slack_total=4000000
+MODEL glibc_x86_64 SIZE_SZ=8 CHUNK_HDR_SZ=16 MINSIZE=32 ALIGNMENT=16 usable=chunk-8 matched=4096 mismatches=0
+CSV path=results/size-scan.csv rows=4096
+CHECK usable_ge_request failures=0
+CHECK pointer_alignment modulus=16 failures=0
+CHECKS assertions=12288 failed=0
+
+== fresh-process spot check at 100 bytes
+ONE req=100 usable=104 slack=4 ptr_mod_max_align=0 valid=1
+
+ALL_USABLE_SIZE_CHECKS_PASSED
