@@ -1,0 +1,264 @@
+COMMAND bash scripts/run-all.sh
+RUN_START_UTC 2026-12-21T17:29:41Z
+SYSTEM Linux 6.5.11-linuxkit x86_64
+OS Ubuntu 24.04.5 LTS
+Architecture:                       x86_64
+CPU(s):                             12
+Model name:                         Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+CGROUP cpu.max=max 100000
+CGROUP cpuset.cpus.effective=0-11
+CGROUP memory.max=max
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU Make 4.3
+Python 3.12.3
+
+=== BUILD AND SMOKE TEST ===
+rm -rf build
+mkdir -p build
+g++ -std=c++17 -O2 -Wall -Wextra -Werror src/bench.cpp -o build/bench
+python3 generate_inputs.py --n 2000 --key-range 2000 --queries 500 \
+	--output-dir build/test-data
+DATA uniform distinct=1273 top1=0.002500 top10=0.023000 entropy=10.154040 sha256=0bbeced40685655ca10d45596b19f0084b1671e6ff7fe44ed54c96bf406e8390
+DATA sorted distinct=1273 top1=0.002500 top10=0.023000 entropy=10.154040 sha256=bef9dabf93dd22e2c269df51fa42b8953610ea4ce23252512e5677ed652399cf
+DATA reverse distinct=1273 top1=0.002500 top10=0.023000 entropy=10.154040 sha256=ce2cd8282e80bb17594436f7987b81589a0534763cbac216a8e1f9e3b04825ca
+DATA duplicate distinct=280 top1=0.016000 top10=0.127000 entropy=7.145129 sha256=9c329ea75ec73881dce3969a8c6e2007acb22473a0dd32aad4585b33d10ccdd6
+DATA skew distinct=203 top1=0.099500 top10=0.900000 entropy=4.213496 sha256=9f4bb170a262aaec646ac5e965f62a3494e34104ac5234322f2eaf84526c5dd9
+DATA query_positions count=500 sha256=372c2e74fda3eb99f719396343a2deea4b97dafd1b05b8434d4e13e94947f2d7
+python3 verify_inputs.py --data-dir build/test-data
+VERIFY uniform sha256=OK n=2000
+VERIFY sorted sha256=OK n=2000
+VERIFY reverse sha256=OK n=2000
+VERIFY duplicate sha256=OK n=2000
+VERIFY skew sha256=OK n=2000
+VERIFY sorted/reverse share the uniform multiset and exact order
+VERIFY query positions unique, in range, count=500
+PASS all input checks
+./build/bench --data-dir build/test-data \
+	--results-dir build/test-results --rounds 2
+INPUT distribution=uniform n=2000 fnv1a=14869496544292335696
+INPUT distribution=sorted n=2000 fnv1a=4157581520680975892
+INPUT distribution=reverse n=2000 fnv1a=6448581417952115152
+INPUT distribution=duplicate n=2000 fnv1a=5327525014483443006
+INPUT distribution=skew n=2000 fnv1a=5786246478235859551
+CONFIG n=2000 queries=500 rounds=2 warmups=1 clock_resolution_ns=1 uint32_keys=true hash_identity=1
+STDLIB libstdc++ release=13
+WARMUP dist=uniform sort_ns=97302 hash_build_ns=116032 hash_query_ns=5031
+WARMUP dist=sorted sort_ns=20920 hash_build_ns=101553 hash_query_ns=4943
+WARMUP dist=reverse sort_ns=19206 hash_build_ns=101328 hash_query_ns=4953
+WARMUP dist=duplicate sort_ns=88480 hash_build_ns=40818 hash_query_ns=4980
+WARMUP dist=skew sort_ns=56401 hash_build_ns=35154 hash_query_ns=4932
+ROUND dist=uniform phase=hash_build round=1 elapsed_ns=101380 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=uniform phase=hash_query round=1 elapsed_ns=4936 checksum=620849 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=uniform phase=sort round=1 elapsed_ns=96303 checksum=4157581520680975892
+ROUND dist=sorted phase=sort round=1 elapsed_ns=21038 checksum=4157581520680975892
+ROUND dist=sorted phase=hash_build round=1 elapsed_ns=100231 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=sorted phase=hash_query round=1 elapsed_ns=4960 checksum=493108 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=hash_build round=1 elapsed_ns=100846 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=hash_query round=1 elapsed_ns=4933 checksum=493059 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=sort round=1 elapsed_ns=19127 checksum=4157581520680975892
+ROUND dist=duplicate phase=sort round=1 elapsed_ns=128277 checksum=9686105323855779002
+ROUND dist=duplicate phase=hash_build round=1 elapsed_ns=41506 checksum=280 map_size=280 bucket_count=2029 max_bucket_size=1
+ROUND dist=duplicate phase=hash_query round=1 elapsed_ns=4982 checksum=908355 map_size=280 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=hash_build round=1 elapsed_ns=35013 checksum=203 map_size=203 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=hash_query round=1 elapsed_ns=4945 checksum=960545 map_size=203 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=sort round=1 elapsed_ns=56362 checksum=13423266831394444267
+ROUND dist=sorted phase=sort round=2 elapsed_ns=20707 checksum=4157581520680975892
+ROUND dist=sorted phase=hash_build round=2 elapsed_ns=101547 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=sorted phase=hash_query round=2 elapsed_ns=4968 checksum=493108 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=hash_build round=2 elapsed_ns=101539 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=hash_query round=2 elapsed_ns=4948 checksum=493059 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=sort round=2 elapsed_ns=19070 checksum=4157581520680975892
+ROUND dist=duplicate phase=sort round=2 elapsed_ns=77983 checksum=9686105323855779002
+ROUND dist=duplicate phase=hash_build round=2 elapsed_ns=40394 checksum=280 map_size=280 bucket_count=2029 max_bucket_size=1
+ROUND dist=duplicate phase=hash_query round=2 elapsed_ns=4948 checksum=908355 map_size=280 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=hash_build round=2 elapsed_ns=35093 checksum=203 map_size=203 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=hash_query round=2 elapsed_ns=4953 checksum=960545 map_size=203 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=sort round=2 elapsed_ns=56611 checksum=13423266831394444267
+ROUND dist=uniform phase=sort round=2 elapsed_ns=97462 checksum=4157581520680975892
+ROUND dist=uniform phase=hash_build round=2 elapsed_ns=101042 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=uniform phase=hash_query round=2 elapsed_ns=5036 checksum=620849 map_size=1273 bucket_count=2029 max_bucket_size=1
+PASS all sort sequences verified; all hash queries hit; checksums stable across measured rounds
+g++ -std=c++17 -O1 -g -Wall -Wextra -Werror \
+	-fsanitize=address,undefined -fno-omit-frame-pointer \
+	src/bench.cpp -o build/bench-sanitize
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+	./build/bench-sanitize --data-dir build/test-data \
+	--results-dir build/sanitize-results --rounds 1
+INPUT distribution=uniform n=2000 fnv1a=14869496544292335696
+INPUT distribution=sorted n=2000 fnv1a=4157581520680975892
+INPUT distribution=reverse n=2000 fnv1a=6448581417952115152
+INPUT distribution=duplicate n=2000 fnv1a=5327525014483443006
+INPUT distribution=skew n=2000 fnv1a=5786246478235859551
+CONFIG n=2000 queries=500 rounds=1 warmups=1 clock_resolution_ns=1 uint32_keys=true hash_identity=1
+STDLIB libstdc++ release=13
+WARMUP dist=uniform sort_ns=690074 hash_build_ns=1035931 hash_query_ns=82743
+WARMUP dist=sorted sort_ns=316759 hash_build_ns=974676 hash_query_ns=80970
+WARMUP dist=reverse sort_ns=319585 hash_build_ns=1038164 hash_query_ns=149659
+WARMUP dist=duplicate sort_ns=579322 hash_build_ns=967303 hash_query_ns=240802
+WARMUP dist=skew sort_ns=934629 hash_build_ns=1852843 hash_query_ns=271856
+ROUND dist=uniform phase=hash_build round=1 elapsed_ns=1512807 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=uniform phase=hash_query round=1 elapsed_ns=78729 checksum=620849 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=uniform phase=sort round=1 elapsed_ns=493908 checksum=4157581520680975892
+ROUND dist=sorted phase=sort round=1 elapsed_ns=624004 checksum=4157581520680975892
+ROUND dist=sorted phase=hash_build round=1 elapsed_ns=1317509 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=sorted phase=hash_query round=1 elapsed_ns=243022 checksum=493108 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=hash_build round=1 elapsed_ns=1454698 checksum=1273 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=hash_query round=1 elapsed_ns=179479 checksum=493059 map_size=1273 bucket_count=2029 max_bucket_size=1
+ROUND dist=reverse phase=sort round=1 elapsed_ns=560527 checksum=4157581520680975892
+ROUND dist=duplicate phase=sort round=1 elapsed_ns=635956 checksum=9686105323855779002
+ROUND dist=duplicate phase=hash_build round=1 elapsed_ns=1248850 checksum=280 map_size=280 bucket_count=2029 max_bucket_size=1
+ROUND dist=duplicate phase=hash_query round=1 elapsed_ns=129962 checksum=908355 map_size=280 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=hash_build round=1 elapsed_ns=669244 checksum=203 map_size=203 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=hash_query round=1 elapsed_ns=94406 checksum=960545 map_size=203 bucket_count=2029 max_bucket_size=1
+ROUND dist=skew phase=sort round=1 elapsed_ns=650332 checksum=13423266831394444267
+PASS all sort sequences verified; all hash queries hit; checksums stable across measured rounds
+
+=== GENERATE FULL DATASETS ===
+DATA uniform distinct=951638 top1=0.000004 top10=0.000040 entropy=19.833617 sha256=3becb491f5fcd08a2fd7460af8f1737cf1f79969b531fbf63350577453c84a00
+DATA sorted distinct=951638 top1=0.000004 top10=0.000040 entropy=19.833617 sha256=e8b89be3538d2b21f7764bdcd4b4bdf8104ffbe823b950e194900ac324ecc973
+DATA reverse distinct=951638 top1=0.000004 top10=0.000040 entropy=19.833617 sha256=f8b0fc725b0cf5103fd95cb308b5550bc30771afbbabd9ef176777ca2b43df2f
+DATA duplicate distinct=99548 top1=0.009217 top10=0.091612 entropy=8.108230 sha256=a2b091a8594b10bf741afe19424623904d7b376fe8f3442ae55b16c728a97761
+DATA skew distinct=99543 top1=0.090498 top10=0.900000 entropy=5.118754 sha256=440db1b5911f895c8c8834943e8c90e962136c5b0dcf872b3c4e59abedcc0189
+DATA query_positions count=200000 sha256=c313bf949cf7b94024196533ff951fdfe31d40eb7650b603233666dfc5d351bd
+data/duplicate.u32: OK
+data/query_positions.u32: OK
+data/reverse.u32: OK
+data/skew.u32: OK
+data/sorted.u32: OK
+data/uniform.u32: OK
+VERIFY uniform sha256=OK n=1000000
+VERIFY sorted sha256=OK n=1000000
+VERIFY reverse sha256=OK n=1000000
+VERIFY duplicate sha256=OK n=1000000
+VERIFY skew sha256=OK n=1000000
+VERIFY sorted/reverse share the uniform multiset and exact order
+VERIFY query positions unique, in range, count=200000
+PASS all input checks
+
+=== MEASURED RUN ===
+INPUT distribution=uniform n=1000000 fnv1a=14935794793749980937
+INPUT distribution=sorted n=1000000 fnv1a=18123268949479014141
+INPUT distribution=reverse n=1000000 fnv1a=17274251579139592297
+INPUT distribution=duplicate n=1000000 fnv1a=10859699957235808498
+INPUT distribution=skew n=1000000 fnv1a=14917021970945612229
+CONFIG n=1000000 queries=200000 rounds=7 warmups=1 clock_resolution_ns=1 uint32_keys=true hash_identity=1
+STDLIB libstdc++ release=13
+WARMUP dist=uniform sort_ns=87087370 hash_build_ns=279280125 hash_query_ns=37628139
+WARMUP dist=sorted sort_ns=16427684 hash_build_ns=177518214 hash_query_ns=60558745
+WARMUP dist=reverse sort_ns=19809515 hash_build_ns=138997743 hash_query_ns=44020635
+WARMUP dist=duplicate sort_ns=57608878 hash_build_ns=37058101 hash_query_ns=6123379
+WARMUP dist=skew sort_ns=44551531 hash_build_ns=24330810 hash_query_ns=6106626
+ROUND dist=uniform phase=hash_build round=1 elapsed_ns=332873861 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=1 elapsed_ns=49255782 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=sort round=1 elapsed_ns=99859649 checksum=18123268949479014141
+ROUND dist=sorted phase=sort round=1 elapsed_ns=18865340 checksum=18123268949479014141
+ROUND dist=sorted phase=hash_build round=1 elapsed_ns=151749141 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=1 elapsed_ns=35075672 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_build round=1 elapsed_ns=114280941 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=1 elapsed_ns=37892539 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=sort round=1 elapsed_ns=10368628 checksum=18123268949479014141
+ROUND dist=duplicate phase=sort round=1 elapsed_ns=50130565 checksum=9468241340717869790
+ROUND dist=duplicate phase=hash_build round=1 elapsed_ns=25938118 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=1 elapsed_ns=6800603 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=skew phase=hash_build round=1 elapsed_ns=27144274 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=1 elapsed_ns=11010599 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=sort round=1 elapsed_ns=41000187 checksum=4304477106080635069
+ROUND dist=sorted phase=sort round=2 elapsed_ns=16776084 checksum=18123268949479014141
+ROUND dist=sorted phase=hash_build round=2 elapsed_ns=136405097 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=2 elapsed_ns=34364621 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_build round=2 elapsed_ns=145273764 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=2 elapsed_ns=46464685 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=sort round=2 elapsed_ns=17354689 checksum=18123268949479014141
+ROUND dist=duplicate phase=sort round=2 elapsed_ns=52977528 checksum=9468241340717869790
+ROUND dist=duplicate phase=hash_build round=2 elapsed_ns=37712283 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=2 elapsed_ns=6306470 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=skew phase=hash_build round=2 elapsed_ns=33550270 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=2 elapsed_ns=12052645 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=sort round=2 elapsed_ns=44016403 checksum=4304477106080635069
+ROUND dist=uniform phase=sort round=2 elapsed_ns=88964670 checksum=18123268949479014141
+ROUND dist=uniform phase=hash_build round=2 elapsed_ns=518559917 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=2 elapsed_ns=65081306 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_build round=3 elapsed_ns=172241149 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=3 elapsed_ns=32397582 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=sort round=3 elapsed_ns=11216420 checksum=18123268949479014141
+ROUND dist=duplicate phase=sort round=3 elapsed_ns=61306342 checksum=9468241340717869790
+ROUND dist=duplicate phase=hash_build round=3 elapsed_ns=31110564 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=3 elapsed_ns=15771162 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=skew phase=hash_build round=3 elapsed_ns=29688827 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=3 elapsed_ns=12608921 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=sort round=3 elapsed_ns=43751311 checksum=4304477106080635069
+ROUND dist=uniform phase=sort round=3 elapsed_ns=97971974 checksum=18123268949479014141
+ROUND dist=uniform phase=hash_build round=3 elapsed_ns=353400763 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=3 elapsed_ns=42381730 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_build round=3 elapsed_ns=114269695 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=3 elapsed_ns=38092538 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=sort round=3 elapsed_ns=14731882 checksum=18123268949479014141
+ROUND dist=duplicate phase=sort round=4 elapsed_ns=51093934 checksum=9468241340717869790
+ROUND dist=duplicate phase=hash_build round=4 elapsed_ns=33228973 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=4 elapsed_ns=17773637 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=skew phase=hash_build round=4 elapsed_ns=38372578 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=4 elapsed_ns=9085176 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=sort round=4 elapsed_ns=47001604 checksum=4304477106080635069
+ROUND dist=uniform phase=sort round=4 elapsed_ns=90501761 checksum=18123268949479014141
+ROUND dist=uniform phase=hash_build round=4 elapsed_ns=471559737 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=4 elapsed_ns=54754899 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_build round=4 elapsed_ns=178261375 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=4 elapsed_ns=46862582 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=sort round=4 elapsed_ns=14172381 checksum=18123268949479014141
+ROUND dist=reverse phase=sort round=4 elapsed_ns=17723113 checksum=18123268949479014141
+ROUND dist=reverse phase=hash_build round=4 elapsed_ns=199523458 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=4 elapsed_ns=62454664 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=skew phase=hash_build round=5 elapsed_ns=48073143 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=5 elapsed_ns=6450224 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=sort round=5 elapsed_ns=47514964 checksum=4304477106080635069
+ROUND dist=uniform phase=sort round=5 elapsed_ns=95214183 checksum=18123268949479014141
+ROUND dist=uniform phase=hash_build round=5 elapsed_ns=363813795 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=5 elapsed_ns=56881262 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_build round=5 elapsed_ns=123103015 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=5 elapsed_ns=38782380 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=sort round=5 elapsed_ns=15540964 checksum=18123268949479014141
+ROUND dist=reverse phase=sort round=5 elapsed_ns=11930696 checksum=18123268949479014141
+ROUND dist=reverse phase=hash_build round=5 elapsed_ns=131058830 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=5 elapsed_ns=33285829 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=duplicate phase=hash_build round=5 elapsed_ns=34178899 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=5 elapsed_ns=6827545 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=sort round=5 elapsed_ns=49583116 checksum=9468241340717869790
+ROUND dist=uniform phase=sort round=6 elapsed_ns=80388682 checksum=18123268949479014141
+ROUND dist=uniform phase=hash_build round=6 elapsed_ns=297699483 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=6 elapsed_ns=41985706 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_build round=6 elapsed_ns=140258613 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=6 elapsed_ns=45223677 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=sort round=6 elapsed_ns=19477818 checksum=18123268949479014141
+ROUND dist=reverse phase=sort round=6 elapsed_ns=19966758 checksum=18123268949479014141
+ROUND dist=reverse phase=hash_build round=6 elapsed_ns=138385656 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=6 elapsed_ns=43637289 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=duplicate phase=hash_build round=6 elapsed_ns=39299722 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=6 elapsed_ns=6284583 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=sort round=6 elapsed_ns=56513874 checksum=9468241340717869790
+ROUND dist=skew phase=sort round=6 elapsed_ns=48298938 checksum=4304477106080635069
+ROUND dist=skew phase=hash_build round=6 elapsed_ns=41330632 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=6 elapsed_ns=15621159 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=sorted phase=hash_build round=7 elapsed_ns=177878695 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=hash_query round=7 elapsed_ns=67627967 checksum=99913142606 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=sorted phase=sort round=7 elapsed_ns=24628446 checksum=18123268949479014141
+ROUND dist=reverse phase=sort round=7 elapsed_ns=14567434 checksum=18123268949479014141
+ROUND dist=reverse phase=hash_build round=7 elapsed_ns=136375366 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=reverse phase=hash_query round=7 elapsed_ns=39904005 checksum=99913142400 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=duplicate phase=hash_build round=7 elapsed_ns=36851265 checksum=99548 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=hash_query round=7 elapsed_ns=7369558 checksum=189969208770 map_size=99548 bucket_count=1056323 max_bucket_size=3
+ROUND dist=duplicate phase=sort round=7 elapsed_ns=49692202 checksum=9468241340717869790
+ROUND dist=skew phase=sort round=7 elapsed_ns=38891970 checksum=4304477106080635069
+ROUND dist=skew phase=hash_build round=7 elapsed_ns=29961778 checksum=99543 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=skew phase=hash_query round=7 elapsed_ns=13428317 checksum=190048427192 map_size=99543 bucket_count=1056323 max_bucket_size=4
+ROUND dist=uniform phase=hash_build round=7 elapsed_ns=388693153 checksum=951638 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=hash_query round=7 elapsed_ns=45347219 checksum=103167837239 map_size=951638 bucket_count=1056323 max_bucket_size=7
+ROUND dist=uniform phase=sort round=7 elapsed_ns=94392724 checksum=18123268949479014141
+PASS all sort sequences verified; all hash queries hit; checksums stable across measured rounds
+
+=== ANALYSIS ===
+SUMMARY uniform sort_med_ms=94.393 range=80.389-99.860 build_med_ms=363.814 query_med_ns=246.279 query_range=209.929-325.407 map_size=951638 max_bucket_size=7
+SUMMARY sorted sort_med_ms=16.776 range=14.172-24.628 build_med_ms=140.259 query_med_ns=193.912 query_range=171.823-338.140 map_size=951638 max_bucket_size=7
+SUMMARY reverse sort_med_ms=14.567 range=10.369-19.967 build_med_ms=138.386 query_med_ns=199.520 query_range=161.988-312.273 map_size=951638 max_bucket_size=7
+SUMMARY duplicate sort_med_ms=51.094 range=49.583-61.306 build_med_ms=34.179 query_med_ns=34.138 query_range=31.423-88.868 map_size=99548 max_bucket_size=3
+SUMMARY skew sort_med_ms=44.016 range=38.892-48.299 build_med_ms=33.550 query_med_ns=60.263 query_range=32.251-78.106 map_size=99543 max_bucket_size=4
+RUN_END_UTC 2026-12-21T17:30:30Z
