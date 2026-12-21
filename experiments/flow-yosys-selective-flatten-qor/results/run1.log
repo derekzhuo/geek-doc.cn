@@ -1,0 +1,2519 @@
+$ bash run.sh
+date_utc=2026-12-21T17:17:59Z
+platform=Linux/x86_64
+Yosys 0.33 (git sha1 2584903a060)
+Python 3.12.3
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `scripts/preflight.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/qor_arith.v
+Parsing Verilog input from `rtl/qor_arith.v' to AST representation.
+Generating RTLIL representation for module `\qor_arith'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/qor_core.v
+Parsing Verilog input from `rtl/qor_core.v' to AST representation.
+Generating RTLIL representation for module `\qor_core'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/qor_top.v
+Parsing Verilog input from `rtl/qor_top.v' to AST representation.
+Generating RTLIL representation for module `\qor_top'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         \qor_arith
+Parameter \WIDTH = 8
+
+4.2. Executing AST frontend in derive mode using pre-parsed AST for module `\qor_arith'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+
+4.3. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+
+4.4. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+Removing unused module `\qor_arith'.
+Removed 1 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/qor_core.v:19$7 in module qor_core.
+Marked 1 switch rules as full_case in process $proc$rtl/qor_arith.v:18$12 in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Found async reset \rst_n in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+     1/1: $0\result_q[9:0]
+Creating decoders for process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+     1/1: $0\acc_q[9:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\qor_core.\result_q' using process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+  created $adff cell `$procdff$19' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.\acc_q' using process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+  created $adff cell `$procdff$20' with positive edge clock and negative level reset.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Removing empty process `qor_core.$proc$rtl/qor_core.v:19$7'.
+Found and cleaned up 1 empty switch in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Removing empty process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Cleaned up 2 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$19 ($adff) from module qor_core (D = $add$rtl/qor_core.v:16$6_Y, Q = \result_q).
+Adding EN signal on $procdff$20 ($adff) from module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000 (D = $add$rtl/qor_arith.v:22$14_Y, Q = \acc_q).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Removed 4 unused cells and 12 unused wires.
+<suppressed ~7 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.16. Finished OPT passes. (There is nothing left to do.)
+qor_core/u_arith
+
+7. Executing JSON backend.
+
+8. Printing statistics.
+
+=== $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000 ===
+
+   Number of wires:                  9
+   Number of wire bits:             58
+   Number of public wires:           8
+   Number of public wire bits:      48
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  4
+     $add                            3
+     $adffe                          1
+
+=== qor_core ===
+
+   Number of wires:                 11
+   Number of wire bits:             77
+   Number of public wires:          11
+   Number of public wire bits:      77
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  3
+     $add                            1
+     $adffe                          1
+     $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000      1
+
+=== qor_top ===
+
+   Number of wires:                 10
+   Number of wire bits:             65
+   Number of public wires:          10
+   Number of public wire bits:      65
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  2
+     $add                            1
+     qor_core                        1
+
+=== design hierarchy ===
+
+   qor_top                           1
+     qor_core                        1
+       $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000      1
+
+   Number of wires:                 30
+   Number of wire bits:            200
+   Number of public wires:          29
+   Number of public wire bits:     190
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                  7
+     $add                            5
+     $adffe                          2
+
+End of script. Logfile hash: 562e0f81c0, CPU: user 0.07s system 0.00s, MEM: 9.75 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 25% 4x opt_expr (0 sec), 20% 2x opt_dff (0 sec), ...
+
+================ MODE hier ================
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `scripts/hier.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/qor_arith.v
+Parsing Verilog input from `rtl/qor_arith.v' to AST representation.
+Generating RTLIL representation for module `\qor_arith'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/qor_core.v
+Parsing Verilog input from `rtl/qor_core.v' to AST representation.
+Generating RTLIL representation for module `\qor_core'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/qor_top.v
+Parsing Verilog input from `rtl/qor_top.v' to AST representation.
+Generating RTLIL representation for module `\qor_top'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         \qor_arith
+Parameter \WIDTH = 8
+
+4.2. Executing AST frontend in derive mode using pre-parsed AST for module `\qor_arith'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+
+4.3. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+
+4.4. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+Removing unused module `\qor_arith'.
+Removed 1 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/qor_core.v:19$7 in module qor_core.
+Marked 1 switch rules as full_case in process $proc$rtl/qor_arith.v:18$12 in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Found async reset \rst_n in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+     1/1: $0\result_q[9:0]
+Creating decoders for process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+     1/1: $0\acc_q[9:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\qor_core.\result_q' using process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+  created $adff cell `$procdff$19' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.\acc_q' using process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+  created $adff cell `$procdff$20' with positive edge clock and negative level reset.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Removing empty process `qor_core.$proc$rtl/qor_core.v:19$7'.
+Found and cleaned up 1 empty switch in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Removing empty process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Cleaned up 2 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$19 ($adff) from module qor_core (D = $add$rtl/qor_core.v:16$6_Y, Q = \result_q).
+Adding EN signal on $procdff$20 ($adff) from module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000 (D = $add$rtl/qor_arith.v:22$14_Y, Q = \acc_q).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Removed 4 unused cells and 12 unused wires.
+<suppressed ~7 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.16. Finished OPT passes. (There is nothing left to do.)
+
+7. Executing HIERARCHY pass (managing design hierarchy).
+
+7.1. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+
+7.2. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+Removed 0 unused modules.
+
+8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+9. Executing OPT pass (performing simple optimizations).
+
+9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+9.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+9.9. Finished OPT passes. (There is nothing left to do.)
+
+10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 9) from port A of cell $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$add$rtl/qor_arith.v:15$10 ($add).
+Removed top 1 bits (of 9) from port B of cell $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$add$rtl/qor_arith.v:15$10 ($add).
+Removed top 1 bits (of 10) from port A of cell $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$add$rtl/qor_arith.v:16$11 ($add).
+Removed top 2 bits (of 10) from port B of cell $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$add$rtl/qor_arith.v:16$11 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_core.$add$rtl/qor_core.v:16$6 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_top.$add$rtl/qor_top.v:15$9 ($add).
+
+11. Executing PEEPOPT pass (run peephole optimizers).
+
+12. Executing OPT pass (performing simple optimizations).
+
+12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+12.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+12.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+12.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+12.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+12.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+12.9. Finished OPT passes. (There is nothing left to do.)
+
+13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000:
+  creating $macc model for $add$rtl/qor_arith.v:15$10 ($add).
+  creating $macc model for $add$rtl/qor_arith.v:16$11 ($add).
+  creating $macc model for $add$rtl/qor_arith.v:22$14 ($add).
+  merging $macc model for $add$rtl/qor_arith.v:15$10 into $add$rtl/qor_arith.v:16$11.
+  creating $alu model for $macc $add$rtl/qor_arith.v:22$14.
+  creating $macc cell for $add$rtl/qor_arith.v:16$11: $auto$alumacc.cc:365:replace_macc$23
+  creating $alu cell for $add$rtl/qor_arith.v:22$14: $auto$alumacc.cc:485:replace_alu$24
+  created 1 $alu and 1 $macc cells.
+Extracting $alu and $macc cells in module qor_core:
+  creating $macc model for $add$rtl/qor_core.v:16$6 ($add).
+  creating $alu model for $macc $add$rtl/qor_core.v:16$6.
+  creating $alu cell for $add$rtl/qor_core.v:16$6: $auto$alumacc.cc:485:replace_alu$27
+  created 1 $alu and 0 $macc cells.
+Extracting $alu and $macc cells in module qor_top:
+  creating $macc model for $add$rtl/qor_top.v:15$9 ($add).
+  creating $alu model for $macc $add$rtl/qor_top.v:15$9.
+  creating $alu cell for $add$rtl/qor_top.v:15$9: $auto$alumacc.cc:485:replace_alu$30
+  created 1 $alu and 0 $macc cells.
+
+14. Executing OPT pass (performing simple optimizations).
+
+14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+14.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+14.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+14.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+14.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+14.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+14.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+14.16. Finished OPT passes. (There is nothing left to do.)
+
+15. Executing TECHMAP pass (map to technology primitives).
+
+15.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+15.2. Continuing TECHMAP pass.
+Using template $paramod$78648aff6d035ceca1e51be5292d8e9748cdc2be\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000001010 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper maccmap for cells of type $macc.
+  add \a (8 bits, unsigned)
+  add \a (8 bits, unsigned)
+  add \b (8 bits, unsigned)
+Using template $paramod$484d51534650924b7ed4c69e46eed3a56904771f\_90_alu for cells of type $alu.
+No more expansions possible.
+<suppressed ~405 debug messages>
+
+16. Executing OPT pass (performing simple optimizations).
+
+16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+<suppressed ~47 debug messages>
+Optimizing module qor_core.
+<suppressed ~22 debug messages>
+Optimizing module qor_top.
+<suppressed ~22 debug messages>
+
+16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+16.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+Removed 47 unused cells and 121 unused wires.
+<suppressed ~50 debug messages>
+
+16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+16.16. Finished OPT passes. (There is nothing left to do.)
+
+17. Executing ABC pass (technology mapping using ABC).
+
+17.1. Extracting gate netlist of module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000' to `<abc-temp-dir>/input.blif'..
+Extracted 102 gates and 128 wires to a netlist network with 26 inputs and 19 outputs.
+
+17.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+17.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        8
+ABC RESULTS:                OR cells:        8
+ABC RESULTS:              NAND cells:       31
+ABC RESULTS:              XNOR cells:       10
+ABC RESULTS:               XOR cells:       22
+ABC RESULTS:        internal signals:       83
+ABC RESULTS:           input signals:       26
+ABC RESULTS:          output signals:       19
+Removing temp directory.
+
+17.2. Extracting gate netlist of module `\qor_core' to `<abc-temp-dir>/input.blif'..
+Extracted 52 gates and 70 wires to a netlist network with 18 inputs and 10 outputs.
+
+17.2.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+17.2.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        2
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:              NAND cells:       20
+ABC RESULTS:               XOR cells:       14
+ABC RESULTS:              XNOR cells:        2
+ABC RESULTS:        internal signals:       42
+ABC RESULTS:           input signals:       18
+ABC RESULTS:          output signals:       10
+Removing temp directory.
+
+17.3. Extracting gate netlist of module `\qor_top' to `<abc-temp-dir>/input.blif'..
+Extracted 52 gates and 70 wires to a netlist network with 18 inputs and 10 outputs.
+
+17.3.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+17.3.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        2
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:              NAND cells:       20
+ABC RESULTS:              XNOR cells:        2
+ABC RESULTS:               XOR cells:       14
+ABC RESULTS:        internal signals:       42
+ABC RESULTS:           input signals:       18
+ABC RESULTS:          output signals:       10
+Removing temp directory.
+
+18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+Removed 0 unused cells and 188 unused wires.
+<suppressed ~3 debug messages>
+
+19. Executing OPT pass (performing simple optimizations).
+
+19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+19.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+19.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+19.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+19.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+19.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+19.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+19.9. Finished OPT passes. (There is nothing left to do.)
+
+20. Executing CHECK pass (checking for obvious problems).
+Checking module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000...
+Checking module qor_core...
+Checking module qor_top...
+Found and reported 0 problems.
+
+21. Printing statistics.
+
+=== $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000 ===
+
+   Number of wires:                 69
+   Number of wire bits:            119
+   Number of public wires:           7
+   Number of public wire bits:      39
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 89
+     $_AND_                          8
+     $_DFFE_PN0P_                   10
+     $_NAND_                        31
+     $_OR_                           8
+     $_XNOR_                        10
+     $_XOR_                         22
+
+=== qor_core ===
+
+   Number of wires:                 42
+   Number of wire bits:            108
+   Number of public wires:          11
+   Number of public wire bits:      77
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 52
+     $_ANDNOT_                       1
+     $_AND_                          2
+     $_DFFE_PN0P_                   10
+     $_NAND_                        20
+     $_NOR_                          1
+     $_OR_                           1
+     $_XNOR_                         2
+     $_XOR_                         14
+     $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000      1
+
+=== qor_top ===
+
+   Number of wires:                 41
+   Number of wire bits:             96
+   Number of public wires:          10
+   Number of public wire bits:      65
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 42
+     $_ANDNOT_                       1
+     $_AND_                          2
+     $_NAND_                        20
+     $_NOR_                          1
+     $_OR_                           1
+     $_XNOR_                         2
+     $_XOR_                         14
+     qor_core                        1
+
+=== design hierarchy ===
+
+   qor_top                           1
+     qor_core                        1
+       $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000      1
+
+   Number of wires:                152
+   Number of wire bits:            323
+   Number of public wires:          28
+   Number of public wire bits:     181
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                181
+     $_ANDNOT_                       2
+     $_AND_                         12
+     $_DFFE_PN0P_                   20
+     $_NAND_                        71
+     $_NOR_                          2
+     $_OR_                          10
+     $_XNOR_                        14
+     $_XOR_                         50
+
+22. Executing JSON backend.
+
+23. Executing Verilog backend.
+
+23.1. Executing BMUXMAP pass.
+
+23.2. Executing DEMUXMAP pass.
+Dumping module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Dumping module `\qor_core'.
+Dumping module `\qor_top'.
+
+End of script. Logfile hash: 011c4e3657, CPU: user 0.43s system 0.02s, MEM: 14.00 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 32% 1x abc (0 sec), 17% 18x opt_expr (0 sec), ...
+
+================ MODE partial ================
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `scripts/partial.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/qor_arith.v
+Parsing Verilog input from `rtl/qor_arith.v' to AST representation.
+Generating RTLIL representation for module `\qor_arith'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/qor_core.v
+Parsing Verilog input from `rtl/qor_core.v' to AST representation.
+Generating RTLIL representation for module `\qor_core'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/qor_top.v
+Parsing Verilog input from `rtl/qor_top.v' to AST representation.
+Generating RTLIL representation for module `\qor_top'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         \qor_arith
+Parameter \WIDTH = 8
+
+4.2. Executing AST frontend in derive mode using pre-parsed AST for module `\qor_arith'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+
+4.3. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+
+4.4. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+Removing unused module `\qor_arith'.
+Removed 1 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/qor_core.v:19$7 in module qor_core.
+Marked 1 switch rules as full_case in process $proc$rtl/qor_arith.v:18$12 in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Found async reset \rst_n in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+     1/1: $0\result_q[9:0]
+Creating decoders for process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+     1/1: $0\acc_q[9:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\qor_core.\result_q' using process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+  created $adff cell `$procdff$19' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.\acc_q' using process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+  created $adff cell `$procdff$20' with positive edge clock and negative level reset.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Removing empty process `qor_core.$proc$rtl/qor_core.v:19$7'.
+Found and cleaned up 1 empty switch in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Removing empty process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Cleaned up 2 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$19 ($adff) from module qor_core (D = $add$rtl/qor_core.v:16$6_Y, Q = \result_q).
+Adding EN signal on $procdff$20 ($adff) from module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000 (D = $add$rtl/qor_arith.v:22$14_Y, Q = \acc_q).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Removed 4 unused cells and 12 unused wires.
+<suppressed ~7 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.16. Finished OPT passes. (There is nothing left to do.)
+qor_core/u_arith
+
+7. Executing FLATTEN pass (flatten design).
+<suppressed ~1 debug messages>
+
+8. Executing HIERARCHY pass (managing design hierarchy).
+
+8.1. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+
+8.2. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Removing unused module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed 1 unused modules.
+
+9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+10. Executing OPT pass (performing simple optimizations).
+
+10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+10.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+10.9. Finished OPT passes. (There is nothing left to do.)
+
+11. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 10) from port A of cell qor_core.$flatten\u_arith.$add$rtl/qor_arith.v:16$11 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_core.$flatten\u_arith.$add$rtl/qor_arith.v:16$11 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_core.$add$rtl/qor_core.v:16$6 ($add).
+Removed top 1 bits (of 9) from port A of cell qor_core.$flatten\u_arith.$add$rtl/qor_arith.v:15$10 ($add).
+Removed top 1 bits (of 9) from port B of cell qor_core.$flatten\u_arith.$add$rtl/qor_arith.v:15$10 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_top.$add$rtl/qor_top.v:15$9 ($add).
+
+12. Executing PEEPOPT pass (run peephole optimizers).
+
+13. Executing OPT pass (performing simple optimizations).
+
+13.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+13.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+13.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+13.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+13.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+13.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+13.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+13.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+13.9. Finished OPT passes. (There is nothing left to do.)
+
+14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module qor_core:
+  creating $macc model for $add$rtl/qor_core.v:16$6 ($add).
+  creating $macc model for $flatten\u_arith.$add$rtl/qor_arith.v:15$10 ($add).
+  creating $macc model for $flatten\u_arith.$add$rtl/qor_arith.v:16$11 ($add).
+  creating $macc model for $flatten\u_arith.$add$rtl/qor_arith.v:22$14 ($add).
+  merging $macc model for $flatten\u_arith.$add$rtl/qor_arith.v:15$10 into $flatten\u_arith.$add$rtl/qor_arith.v:16$11.
+  creating $alu model for $macc $flatten\u_arith.$add$rtl/qor_arith.v:22$14.
+  creating $alu model for $macc $add$rtl/qor_core.v:16$6.
+  creating $macc cell for $flatten\u_arith.$add$rtl/qor_arith.v:16$11: $auto$alumacc.cc:365:replace_macc$23
+  creating $alu cell for $add$rtl/qor_core.v:16$6: $auto$alumacc.cc:485:replace_alu$24
+  creating $alu cell for $flatten\u_arith.$add$rtl/qor_arith.v:22$14: $auto$alumacc.cc:485:replace_alu$27
+  created 2 $alu and 1 $macc cells.
+Extracting $alu and $macc cells in module qor_top:
+  creating $macc model for $add$rtl/qor_top.v:15$9 ($add).
+  creating $alu model for $macc $add$rtl/qor_top.v:15$9.
+  creating $alu cell for $add$rtl/qor_top.v:15$9: $auto$alumacc.cc:485:replace_alu$30
+  created 1 $alu and 0 $macc cells.
+
+15. Executing OPT pass (performing simple optimizations).
+
+15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+15.16. Finished OPT passes. (There is nothing left to do.)
+
+16. Executing TECHMAP pass (map to technology primitives).
+
+16.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+16.2. Continuing TECHMAP pass.
+Using template $paramod$78648aff6d035ceca1e51be5292d8e9748cdc2be\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000001010 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $or.
+Using template $paramod$484d51534650924b7ed4c69e46eed3a56904771f\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper maccmap for cells of type $macc.
+  add \a (8 bits, unsigned)
+  add \a (8 bits, unsigned)
+  add \b (8 bits, unsigned)
+No more expansions possible.
+<suppressed ~405 debug messages>
+
+17. Executing OPT pass (performing simple optimizations).
+
+17.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+<suppressed ~69 debug messages>
+Optimizing module qor_top.
+<suppressed ~22 debug messages>
+
+17.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+<suppressed ~30 debug messages>
+Finding identical cells in module `\qor_top'.
+Removed a total of 10 cells.
+
+17.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+17.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+17.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+17.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+17.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+Removed 37 unused cells and 121 unused wires.
+<suppressed ~39 debug messages>
+
+17.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+17.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+17.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+17.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+17.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+17.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+17.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+17.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+17.16. Finished OPT passes. (There is nothing left to do.)
+
+18. Executing ABC pass (technology mapping using ABC).
+
+18.1. Extracting gate netlist of module `\qor_core' to `<abc-temp-dir>/input.blif'..
+Extracted 154 gates and 188 wires to a netlist network with 34 inputs and 20 outputs.
+
+18.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+18.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       13
+ABC RESULTS:                OR cells:       15
+ABC RESULTS:              NAND cells:       43
+ABC RESULTS:              XNOR cells:       16
+ABC RESULTS:               XOR cells:       32
+ABC RESULTS:        internal signals:      134
+ABC RESULTS:           input signals:       34
+ABC RESULTS:          output signals:       20
+Removing temp directory.
+
+18.2. Extracting gate netlist of module `\qor_top' to `<abc-temp-dir>/input.blif'..
+Extracted 52 gates and 70 wires to a netlist network with 18 inputs and 10 outputs.
+
+18.2.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+18.2.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:        2
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:                OR cells:        1
+ABC RESULTS:              NAND cells:       20
+ABC RESULTS:              XNOR cells:        2
+ABC RESULTS:               XOR cells:       14
+ABC RESULTS:        internal signals:       42
+ABC RESULTS:           input signals:       18
+ABC RESULTS:          output signals:       10
+Removing temp directory.
+
+19. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+Removed 0 unused cells and 169 unused wires.
+<suppressed ~2 debug messages>
+
+20. Executing OPT pass (performing simple optimizations).
+
+20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+20.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+20.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+20.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+20.9. Finished OPT passes. (There is nothing left to do.)
+
+21. Executing CHECK pass (checking for obvious problems).
+Checking module qor_core...
+Checking module qor_top...
+Found and reported 0 problems.
+
+22. Printing statistics.
+
+=== qor_core ===
+
+   Number of wires:                119
+   Number of wire bits:            235
+   Number of public wires:          18
+   Number of public wire bits:     116
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                139
+     $_AND_                         13
+     $_DFFE_PN0P_                   20
+     $_NAND_                        43
+     $_OR_                          15
+     $_XNOR_                        16
+     $_XOR_                         32
+
+=== qor_top ===
+
+   Number of wires:                 41
+   Number of wire bits:             96
+   Number of public wires:          10
+   Number of public wire bits:      65
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 42
+     $_ANDNOT_                       1
+     $_AND_                          2
+     $_NAND_                        20
+     $_NOR_                          1
+     $_OR_                           1
+     $_XNOR_                         2
+     $_XOR_                         14
+     qor_core                        1
+
+=== design hierarchy ===
+
+   qor_top                           1
+     qor_core                        1
+
+   Number of wires:                160
+   Number of wire bits:            331
+   Number of public wires:          28
+   Number of public wire bits:     181
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                180
+     $_ANDNOT_                       1
+     $_AND_                         15
+     $_DFFE_PN0P_                   20
+     $_NAND_                        63
+     $_NOR_                          1
+     $_OR_                          16
+     $_XNOR_                        18
+     $_XOR_                         46
+
+23. Executing JSON backend.
+
+24. Executing Verilog backend.
+
+24.1. Executing BMUXMAP pass.
+
+24.2. Executing DEMUXMAP pass.
+Dumping module `\qor_core'.
+Dumping module `\qor_top'.
+
+End of script. Logfile hash: 04720b4672, CPU: user 0.39s system 0.02s, MEM: 14.38 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 36% 1x abc (0 sec), 19% 18x opt_expr (0 sec), ...
+
+================ MODE full ================
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Executing script file `scripts/full.ys' --
+
+1. Executing Verilog-2005 frontend: rtl/qor_arith.v
+Parsing Verilog input from `rtl/qor_arith.v' to AST representation.
+Generating RTLIL representation for module `\qor_arith'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: rtl/qor_core.v
+Parsing Verilog input from `rtl/qor_core.v' to AST representation.
+Generating RTLIL representation for module `\qor_core'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: rtl/qor_top.v
+Parsing Verilog input from `rtl/qor_top.v' to AST representation.
+Generating RTLIL representation for module `\qor_top'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         \qor_arith
+Parameter \WIDTH = 8
+
+4.2. Executing AST frontend in derive mode using pre-parsed AST for module `\qor_arith'.
+Parameter \WIDTH = 8
+Generating RTLIL representation for module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+
+4.3. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+
+4.4. Analyzing design hierarchy..
+Top module:  \qor_top
+Used module:     \qor_core
+Used module:         $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000
+Removing unused module `\qor_arith'.
+Removed 1 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/qor_core.v:19$7 in module qor_core.
+Marked 1 switch rules as full_case in process $proc$rtl/qor_arith.v:18$12 in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Found async reset \rst_n in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+     1/1: $0\result_q[9:0]
+Creating decoders for process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+     1/1: $0\acc_q[9:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\qor_core.\result_q' using process `\qor_core.$proc$rtl/qor_core.v:19$7'.
+  created $adff cell `$procdff$19' with positive edge clock and negative level reset.
+Creating register for signal `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.\acc_q' using process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+  created $adff cell `$procdff$20' with positive edge clock and negative level reset.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\qor_core.$proc$rtl/qor_core.v:19$7'.
+Removing empty process `qor_core.$proc$rtl/qor_core.v:19$7'.
+Found and cleaned up 1 empty switch in `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Removing empty process `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.$proc$rtl/qor_arith.v:18$12'.
+Cleaned up 2 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+Optimizing module qor_core.
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~2 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$19 ($adff) from module qor_core (D = $add$rtl/qor_core.v:16$6_Y, Q = \result_q).
+Adding EN signal on $procdff$20 ($adff) from module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000 (D = $add$rtl/qor_arith.v:22$14_Y, Q = \acc_q).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Removed 4 unused cells and 12 unused wires.
+<suppressed ~7 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_core..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+  Optimizing cells in module \qor_core.
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `$paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000'.
+Finding identical cells in module `\qor_core'.
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000..
+Finding unused cells or wires in module \qor_core..
+Finding unused cells or wires in module \qor_top..
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Optimizing module qor_core.
+Optimizing module qor_top.
+
+6.16. Finished OPT passes. (There is nothing left to do.)
+
+7. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\qor_arith\WIDTH=s32'00000000000000000000000000001000.
+Deleting now unused module qor_core.
+<suppressed ~2 debug messages>
+
+8. Executing HIERARCHY pass (managing design hierarchy).
+
+8.1. Analyzing design hierarchy..
+Top module:  \qor_top
+
+8.2. Analyzing design hierarchy..
+Top module:  \qor_top
+Removed 0 unused modules.
+
+9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+
+10. Executing OPT pass (performing simple optimizations).
+
+10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+10.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+
+10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+10.9. Finished OPT passes. (There is nothing left to do.)
+
+11. Executing WREDUCE pass (reducing word size of cells).
+Removed top 2 bits (of 10) from port B of cell qor_top.$add$rtl/qor_top.v:15$9 ($add).
+Removed top 1 bits (of 10) from port A of cell qor_top.$flatten\u_core.\u_arith.$add$rtl/qor_arith.v:16$11 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_top.$flatten\u_core.\u_arith.$add$rtl/qor_arith.v:16$11 ($add).
+Removed top 1 bits (of 9) from port A of cell qor_top.$flatten\u_core.\u_arith.$add$rtl/qor_arith.v:15$10 ($add).
+Removed top 1 bits (of 9) from port B of cell qor_top.$flatten\u_core.\u_arith.$add$rtl/qor_arith.v:15$10 ($add).
+Removed top 2 bits (of 10) from port B of cell qor_top.$flatten\u_core.$add$rtl/qor_core.v:16$6 ($add).
+
+12. Executing PEEPOPT pass (run peephole optimizers).
+
+13. Executing OPT pass (performing simple optimizations).
+
+13.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+13.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+13.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+13.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+13.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+13.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+13.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+
+13.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+13.9. Finished OPT passes. (There is nothing left to do.)
+
+14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module qor_top:
+  creating $macc model for $add$rtl/qor_top.v:15$9 ($add).
+  creating $macc model for $flatten\u_core.$add$rtl/qor_core.v:16$6 ($add).
+  creating $macc model for $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:15$10 ($add).
+  creating $macc model for $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:16$11 ($add).
+  creating $macc model for $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:22$14 ($add).
+  merging $macc model for $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:15$10 into $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:16$11.
+  creating $alu model for $macc $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:22$14.
+  creating $alu model for $macc $flatten\u_core.$add$rtl/qor_core.v:16$6.
+  creating $alu model for $macc $add$rtl/qor_top.v:15$9.
+  creating $macc cell for $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:16$11: $auto$alumacc.cc:365:replace_macc$23
+  creating $alu cell for $add$rtl/qor_top.v:15$9: $auto$alumacc.cc:485:replace_alu$24
+  creating $alu cell for $flatten\u_core.$add$rtl/qor_core.v:16$6: $auto$alumacc.cc:485:replace_alu$27
+  creating $alu cell for $flatten\u_core.\u_arith.$add$rtl/qor_arith.v:22$14: $auto$alumacc.cc:485:replace_alu$30
+  created 3 $alu and 1 $macc cells.
+
+15. Executing OPT pass (performing simple optimizations).
+
+15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+15.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+15.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+15.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+15.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+15.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+
+15.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+15.16. Finished OPT passes. (There is nothing left to do.)
+
+16. Executing TECHMAP pass (map to technology primitives).
+
+16.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+16.2. Continuing TECHMAP pass.
+Using extmapper maccmap for cells of type $macc.
+  add \a (8 bits, unsigned)
+  add \a (8 bits, unsigned)
+  add \b (8 bits, unsigned)
+Using template $paramod$78648aff6d035ceca1e51be5292d8e9748cdc2be\_90_alu for cells of type $alu.
+Using template $paramod$484d51534650924b7ed4c69e46eed3a56904771f\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000001010 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $or.
+No more expansions possible.
+<suppressed ~405 debug messages>
+
+17. Executing OPT pass (performing simple optimizations).
+
+17.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+<suppressed ~91 debug messages>
+
+17.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+17.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+17.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+17.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+17.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+17.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Removed 37 unused cells and 121 unused wires.
+<suppressed ~38 debug messages>
+
+17.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+17.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+17.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+17.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+17.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+17.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+17.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+
+17.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+17.16. Finished OPT passes. (There is nothing left to do.)
+
+18. Executing ABC pass (technology mapping using ABC).
+
+18.1. Extracting gate netlist of module `\qor_top' to `<abc-temp-dir>/input.blif'..
+Extracted 206 gates and 258 wires to a netlist network with 52 inputs and 30 outputs.
+
+18.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+18.1.2. Re-integrating ABC results.
+ABC RESULTS:               NOR cells:        1
+ABC RESULTS:            ANDNOT cells:        1
+ABC RESULTS:               AND cells:       14
+ABC RESULTS:                OR cells:       16
+ABC RESULTS:              NAND cells:       66
+ABC RESULTS:              XNOR cells:       18
+ABC RESULTS:               XOR cells:       45
+ABC RESULTS:        internal signals:      176
+ABC RESULTS:           input signals:       52
+ABC RESULTS:          output signals:       30
+Removing temp directory.
+
+19. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+Removed 0 unused cells and 169 unused wires.
+<suppressed ~1 debug messages>
+
+20. Executing OPT pass (performing simple optimizations).
+
+20.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \qor_top..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \qor_top.
+Performed a total of 0 changes.
+
+20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\qor_top'.
+Removed a total of 0 cells.
+
+20.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+20.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \qor_top..
+
+20.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module qor_top.
+
+20.9. Finished OPT passes. (There is nothing left to do.)
+
+21. Executing CHECK pass (checking for obvious problems).
+Checking module qor_top...
+Found and reported 0 problems.
+
+22. Printing statistics.
+
+=== qor_top ===
+
+   Number of wires:                161
+   Number of wire bits:            332
+   Number of public wires:          28
+   Number of public wire bits:     181
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                181
+     $_ANDNOT_                       1
+     $_AND_                         14
+     $_DFFE_PN0P_                   20
+     $_NAND_                        66
+     $_NOR_                          1
+     $_OR_                          16
+     $_XNOR_                        18
+     $_XOR_                         45
+
+23. Executing JSON backend.
+
+24. Executing Verilog backend.
+
+24.1. Executing BMUXMAP pass.
+
+24.2. Executing DEMUXMAP pass.
+Dumping module `\qor_top'.
+
+End of script. Logfile hash: 77fbbcaa6c, CPU: user 0.29s system 0.01s, MEM: 14.50 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 32% 1x abc (0 sec), 19% 18x opt_expr (0 sec), ...
+mode,modules,refs,leaf_cells,stat_wires,stat_wire_bits,stat_cells
+hier,3,2,181,152,323,181
+partial,2,1,180,160,331,180
+full,1,0,181,161,332,181
+

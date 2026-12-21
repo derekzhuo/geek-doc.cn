@@ -1,0 +1,22 @@
+read_verilog rtl/qor_arith.v rtl/qor_core.v rtl/qor_top.v
+hierarchy -check -top qor_top
+proc
+opt
+select -assert-count 1 qor_core/u_arith
+hierarchy -check -top qor_top
+opt_clean
+opt
+wreduce
+peepopt
+opt
+alumacc
+opt
+techmap
+opt
+abc
+opt_clean
+opt
+check
+stat
+write_json results/hier.json
+write_verilog -noattr results/hier.v

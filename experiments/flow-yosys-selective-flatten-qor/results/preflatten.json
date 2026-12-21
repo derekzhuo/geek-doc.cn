@@ -1,0 +1,583 @@
+{
+  "creator": "Yosys 0.33 (git sha1 2584903a060)",
+  "modules": {
+    "$paramod\\qor_arith\\WIDTH=s32'00000000000000000000000000001000": {
+      "attributes": {
+        "dynports": "00000000000000000000000000000001",
+        "hdlname": "\\qor_arith",
+        "src": "rtl/qor_arith.v:1.1-25.10"
+      },
+      "parameter_default_values": {
+        "WIDTH": "00000000000000000000000000001000"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst_n": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "en": {
+          "direction": "input",
+          "bits": [ 4 ]
+        },
+        "a": {
+          "direction": "input",
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+        },
+        "b": {
+          "direction": "input",
+          "bits": [ 13, 14, 15, 16, 17, 18, 19, 20 ]
+        },
+        "scaled": {
+          "direction": "output",
+          "bits": [ 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 ]
+        },
+        "acc_q": {
+          "direction": "output",
+          "bits": [ 31, 32, 33, 34, 35, 36, 37, 38, 39, 40 ]
+        }
+      },
+      "cells": {
+        "$add$rtl/qor_arith.v:15$10": {
+          "hide_name": 1,
+          "type": "$add",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000001001",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000001001",
+            "Y_WIDTH": "00000000000000000000000000001001"
+          },
+          "attributes": {
+            "src": "rtl/qor_arith.v:15.20-15.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 5, 6, 7, 8, 9, 10, 11, 12, "0" ],
+            "B": [ 13, 14, 15, 16, 17, 18, 19, 20, "0" ],
+            "Y": [ 41, 42, 43, 44, 45, 46, 47, 48, 49 ]
+          }
+        },
+        "$add$rtl/qor_arith.v:16$11": {
+          "hide_name": 1,
+          "type": "$add",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000001010",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000001010",
+            "Y_WIDTH": "00000000000000000000000000001010"
+          },
+          "attributes": {
+            "src": "rtl/qor_arith.v:16.17-16.47"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 41, 42, 43, 44, 45, 46, 47, 48, 49, "0" ],
+            "B": [ 5, 6, 7, 8, 9, 10, 11, 12, "0", "0" ],
+            "Y": [ 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 ]
+          }
+        },
+        "$add$rtl/qor_arith.v:22$14": {
+          "hide_name": 1,
+          "type": "$add",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000001010",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000001010",
+            "Y_WIDTH": "00000000000000000000000000001010"
+          },
+          "attributes": {
+            "src": "rtl/qor_arith.v:22.18-22.32"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 31, 32, 33, 34, 35, 36, 37, 38, 39, 40 ],
+            "B": [ 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 ],
+            "Y": [ 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 ]
+          }
+        },
+        "$auto$ff.cc:266:slice$22": {
+          "hide_name": 1,
+          "type": "$adffe",
+          "parameters": {
+            "ARST_POLARITY": "00000000000000000000000000000000",
+            "ARST_VALUE": "0000000000",
+            "CLK_POLARITY": "00000000000000000000000000000001",
+            "EN_POLARITY": "00000000000000000000000000000001",
+            "WIDTH": "00000000000000000000000000001010"
+          },
+          "attributes": {
+            "src": "rtl/qor_arith.v:18.1-23.4"
+          },
+          "port_directions": {
+            "ARST": "input",
+            "CLK": "input",
+            "D": "input",
+            "EN": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "ARST": [ 3 ],
+            "CLK": [ 2 ],
+            "D": [ 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 ],
+            "EN": [ 4 ],
+            "Q": [ 31, 32, 33, 34, 35, 36, 37, 38, 39, 40 ]
+          }
+        }
+      },
+      "netnames": {
+        "$add$rtl/qor_arith.v:22$14_Y": {
+          "hide_name": 1,
+          "bits": [ 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:22.18-22.32"
+          }
+        },
+        "a": {
+          "hide_name": 0,
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:7.34-7.35"
+          }
+        },
+        "acc_q": {
+          "hide_name": 0,
+          "bits": [ 31, 32, 33, 34, 35, 36, 37, 38, 39, 40 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:10.34-10.39"
+          }
+        },
+        "arith_sum": {
+          "hide_name": 0,
+          "bits": [ 41, 42, 43, 44, 45, 46, 47, 48, 49 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:13.16-13.25"
+          }
+        },
+        "b": {
+          "hide_name": 0,
+          "bits": [ 13, 14, 15, 16, 17, 18, 19, 20 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:8.34-8.35"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:4.34-4.37"
+          }
+        },
+        "en": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:6.34-6.36"
+          }
+        },
+        "rst_n": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:5.34-5.39"
+          }
+        },
+        "scaled": {
+          "hide_name": 0,
+          "bits": [ 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 ],
+          "attributes": {
+            "src": "rtl/qor_arith.v:9.34-9.40"
+          }
+        }
+      }
+    },
+    "qor_core": {
+      "attributes": {
+        "src": "rtl/qor_core.v:1.1-38.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst_n": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "en": {
+          "direction": "input",
+          "bits": [ 4 ]
+        },
+        "a": {
+          "direction": "input",
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+        },
+        "b": {
+          "direction": "input",
+          "bits": [ 13, 14, 15, 16, 17, 18, 19, 20 ]
+        },
+        "bias": {
+          "direction": "input",
+          "bits": [ 21, 22, 23, 24, 25, 26, 27, 28 ]
+        },
+        "acc_out": {
+          "direction": "output",
+          "bits": [ 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 ]
+        },
+        "result_q": {
+          "direction": "output",
+          "bits": [ 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 ]
+        }
+      },
+      "cells": {
+        "$add$rtl/qor_core.v:16$6": {
+          "hide_name": 1,
+          "type": "$add",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000001010",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000001010",
+            "Y_WIDTH": "00000000000000000000000000001010"
+          },
+          "attributes": {
+            "src": "rtl/qor_core.v:16.19-16.41"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 49, 50, 51, 52, 53, 54, 55, 56, 57, 58 ],
+            "B": [ 21, 22, 23, 24, 25, 26, 27, 28, "0", "0" ],
+            "Y": [ 59, 60, 61, 62, 63, 64, 65, 66, 67, 68 ]
+          }
+        },
+        "$auto$ff.cc:266:slice$21": {
+          "hide_name": 1,
+          "type": "$adffe",
+          "parameters": {
+            "ARST_POLARITY": "00000000000000000000000000000000",
+            "ARST_VALUE": "0000000000",
+            "CLK_POLARITY": "00000000000000000000000000000001",
+            "EN_POLARITY": "00000000000000000000000000000001",
+            "WIDTH": "00000000000000000000000000001010"
+          },
+          "attributes": {
+            "src": "rtl/qor_core.v:19.1-24.4"
+          },
+          "port_directions": {
+            "ARST": "input",
+            "CLK": "input",
+            "D": "input",
+            "EN": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "ARST": [ 3 ],
+            "CLK": [ 2 ],
+            "D": [ 59, 60, 61, 62, 63, 64, 65, 66, 67, 68 ],
+            "EN": [ 4 ],
+            "Q": [ 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 ]
+          }
+        },
+        "u_arith": {
+          "hide_name": 0,
+          "type": "$paramod\\qor_arith\\WIDTH=s32'00000000000000000000000000001000",
+          "parameters": {
+          },
+          "attributes": {
+            "src": "rtl/qor_core.v:28.3-36.2"
+          },
+          "port_directions": {
+            "a": "input",
+            "acc_q": "output",
+            "b": "input",
+            "clk": "input",
+            "en": "input",
+            "rst_n": "input",
+            "scaled": "output"
+          },
+          "connections": {
+            "a": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+            "acc_q": [ 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 ],
+            "b": [ 13, 14, 15, 16, 17, 18, 19, 20 ],
+            "clk": [ 2 ],
+            "en": [ 4 ],
+            "rst_n": [ 3 ],
+            "scaled": [ 49, 50, 51, 52, 53, 54, 55, 56, 57, 58 ]
+          }
+        }
+      },
+      "netnames": {
+        "a": {
+          "hide_name": 0,
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:5.23-5.24"
+          }
+        },
+        "acc_out": {
+          "hide_name": 0,
+          "bits": [ 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:8.23-8.30"
+          }
+        },
+        "acc_q": {
+          "hide_name": 0,
+          "bits": [ 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:13.12-13.17"
+          }
+        },
+        "adjusted": {
+          "hide_name": 0,
+          "bits": [ 59, 60, 61, 62, 63, 64, 65, 66, 67, 68 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:14.12-14.20"
+          }
+        },
+        "b": {
+          "hide_name": 0,
+          "bits": [ 13, 14, 15, 16, 17, 18, 19, 20 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:6.23-6.24"
+          }
+        },
+        "bias": {
+          "hide_name": 0,
+          "bits": [ 21, 22, 23, 24, 25, 26, 27, 28 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:7.23-7.27"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:2.23-2.26"
+          }
+        },
+        "en": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:4.23-4.25"
+          }
+        },
+        "result_q": {
+          "hide_name": 0,
+          "bits": [ 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:9.23-9.31"
+          }
+        },
+        "rst_n": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:3.23-3.28"
+          }
+        },
+        "scaled": {
+          "hide_name": 0,
+          "bits": [ 49, 50, 51, 52, 53, 54, 55, 56, 57, 58 ],
+          "attributes": {
+            "src": "rtl/qor_core.v:12.12-12.18"
+          }
+        }
+      }
+    },
+    "qor_top": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "rtl/qor_top.v:1.1-28.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst_n": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "en": {
+          "direction": "input",
+          "bits": [ 4 ]
+        },
+        "a": {
+          "direction": "input",
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ]
+        },
+        "b": {
+          "direction": "input",
+          "bits": [ 13, 14, 15, 16, 17, 18, 19, 20 ]
+        },
+        "bias": {
+          "direction": "input",
+          "bits": [ 21, 22, 23, 24, 25, 26, 27, 28 ]
+        },
+        "offset": {
+          "direction": "input",
+          "bits": [ 29, 30, 31, 32, 33, 34, 35, 36 ]
+        },
+        "y": {
+          "direction": "output",
+          "bits": [ 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 ]
+        },
+        "acc_out": {
+          "direction": "output",
+          "bits": [ 47, 48, 49, 50, 51, 52, 53, 54, 55, 56 ]
+        }
+      },
+      "cells": {
+        "$add$rtl/qor_top.v:15$9": {
+          "hide_name": 1,
+          "type": "$add",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000001010",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000001010",
+            "Y_WIDTH": "00000000000000000000000000001010"
+          },
+          "attributes": {
+            "src": "rtl/qor_top.v:15.12-15.38"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 57, 58, 59, 60, 61, 62, 63, 64, 65, 66 ],
+            "B": [ 29, 30, 31, 32, 33, 34, 35, 36, "0", "0" ],
+            "Y": [ 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 ]
+          }
+        },
+        "u_core": {
+          "hide_name": 0,
+          "type": "qor_core",
+          "parameters": {
+          },
+          "attributes": {
+            "module_not_derived": "00000000000000000000000000000001",
+            "src": "rtl/qor_top.v:17.10-26.2"
+          },
+          "port_directions": {
+            "a": "input",
+            "acc_out": "output",
+            "b": "input",
+            "bias": "input",
+            "clk": "input",
+            "en": "input",
+            "result_q": "output",
+            "rst_n": "input"
+          },
+          "connections": {
+            "a": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+            "acc_out": [ 47, 48, 49, 50, 51, 52, 53, 54, 55, 56 ],
+            "b": [ 13, 14, 15, 16, 17, 18, 19, 20 ],
+            "bias": [ 21, 22, 23, 24, 25, 26, 27, 28 ],
+            "clk": [ 2 ],
+            "en": [ 4 ],
+            "result_q": [ 57, 58, 59, 60, 61, 62, 63, 64, 65, 66 ],
+            "rst_n": [ 3 ]
+          }
+        }
+      },
+      "netnames": {
+        "a": {
+          "hide_name": 0,
+          "bits": [ 5, 6, 7, 8, 9, 10, 11, 12 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:5.23-5.24"
+          }
+        },
+        "acc_out": {
+          "hide_name": 0,
+          "bits": [ 47, 48, 49, 50, 51, 52, 53, 54, 55, 56 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:10.23-10.30"
+          }
+        },
+        "b": {
+          "hide_name": 0,
+          "bits": [ 13, 14, 15, 16, 17, 18, 19, 20 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:6.23-6.24"
+          }
+        },
+        "bias": {
+          "hide_name": 0,
+          "bits": [ 21, 22, 23, 24, 25, 26, 27, 28 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:7.23-7.27"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:2.23-2.26"
+          }
+        },
+        "en": {
+          "hide_name": 0,
+          "bits": [ 4 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:4.23-4.25"
+          }
+        },
+        "offset": {
+          "hide_name": 0,
+          "bits": [ 29, 30, 31, 32, 33, 34, 35, 36 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:8.23-8.29"
+          }
+        },
+        "result_q": {
+          "hide_name": 0,
+          "bits": [ 57, 58, 59, 60, 61, 62, 63, 64, 65, 66 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:13.12-13.20"
+          }
+        },
+        "rst_n": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:3.23-3.28"
+          }
+        },
+        "y": {
+          "hide_name": 0,
+          "bits": [ 37, 38, 39, 40, 41, 42, 43, 44, 45, 46 ],
+          "attributes": {
+            "src": "rtl/qor_top.v:9.23-9.24"
+          }
+        }
+      }
+    }
+  }
+}
