@@ -1,0 +1,208 @@
+ELF debug sections inventory
+Date (UTC): 2026-12-21 19:32:59
+System: Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ld (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g0 sample.c -o .build/app-g0
+
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g1 sample.c -o .build/app-g1
+
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g2 sample.c -o .build/app-g2
+
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g3 sample.c -o .build/app-g3
+
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g2 -gdwarf-4 sample.c -o .build/app-g2-dwarf4
+
+$ gcc -O0 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g2 -gz=zlib sample.c -o .build/app-g2-zlib
+
+$ gcc -O2 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g2 sample.c -o .build/app-o2-dwarf5
+
+$ gcc -O2 -Wall -Wextra -fno-pie -no-pie -Wl\,--build-id=none -g2 -gdwarf-4 sample.c -o .build/app-o2-dwarf4
+
+$ cp .build/app-g2 .build/strip-debug
+
+$ strip --strip-debug .build/strip-debug
+
+$ cp .build/app-g2 .build/strip-all
+
+$ strip .build/strip-all
+
+$ objcopy --only-keep-debug .build/app-g2 .build/app-g2.debug
+
+$ cp .build/app-g2 .build/separated
+
+$ strip .build/separated
+
+$ objcopy --add-gnu-debuglink=.build/app-g2.debug .build/separated
+
+$ readelf -SW .build/app-g0 > results/readelf/g0.sections.txt
+
+$ readelf -SW .build/app-g1 > results/readelf/g1.sections.txt
+
+$ readelf -SW .build/app-g2 > results/readelf/g2.sections.txt
+
+$ readelf -SW .build/app-g3 > results/readelf/g3.sections.txt
+
+$ readelf -SW .build/app-g2-dwarf4 > results/readelf/g2-dwarf4.sections.txt
+
+$ readelf -SW .build/app-g2-zlib > results/readelf/g2-zlib.sections.txt
+
+$ readelf -SW .build/app-o2-dwarf5 > results/readelf/o2-dwarf5.sections.txt
+
+$ readelf -SW .build/app-o2-dwarf4 > results/readelf/o2-dwarf4.sections.txt
+
+$ readelf -SW .build/strip-debug > results/readelf/strip-debug.sections.txt
+
+$ readelf -SW .build/strip-all > results/readelf/strip-all.sections.txt
+
+$ readelf -SW .build/separated > results/readelf/separated.sections.txt
+
+$ readelf -SW .build/app-g2.debug > results/readelf/app-g2.debug.sections.txt
+readelf: Error: Unable to find program interpreter name
+
+$ readelf --debug-dump=info .build/app-g1 > results/readelf/g1.info.txt
+
+$ readelf --debug-dump=info .build/app-g2 > results/readelf/g2.info.txt
+
+$ readelf --debug-dump=info .build/app-g3 > results/readelf/g3.info.txt
+
+$ readelf --debug-dump=info .build/app-g2-dwarf4 > results/readelf/g2-dwarf4.info.txt
+
+$ readelf --debug-dump=info .build/app-g2-zlib > results/readelf/g2-zlib.info.txt
+
+$ readelf --debug-dump=info .build/app-o2-dwarf5 > results/readelf/o2-dwarf5.info.txt
+
+$ readelf --debug-dump=info .build/app-o2-dwarf4 > results/readelf/o2-dwarf4.info.txt
+
+$ readelf --debug-dump=decodedline .build/app-g0 > results/readelf/g0.decodedline.txt
+
+$ readelf --debug-dump=decodedline .build/app-g1 > results/readelf/g1.decodedline.txt
+
+$ readelf --debug-dump=decodedline .build/app-g2 > results/readelf/g2.decodedline.txt
+
+$ readelf --debug-dump=decodedline .build/app-g3 > results/readelf/g3.decodedline.txt
+
+$ readelf --debug-dump=macro .build/app-g2 > results/readelf/g2.macro.txt
+
+$ readelf --debug-dump=macro .build/app-g3 > results/readelf/g3.macro.txt
+
+$ readelf --debug-dump=loc .build/app-o2-dwarf5 > results/readelf/o2-dwarf5.loc.txt
+
+$ readelf --debug-dump=ranges .build/app-o2-dwarf5 > results/readelf/o2-dwarf5.ranges.txt
+
+$ readelf --debug-dump=loc .build/app-o2-dwarf4 > results/readelf/o2-dwarf4.loc.txt
+
+$ readelf --debug-dump=ranges .build/app-o2-dwarf4 > results/readelf/o2-dwarf4.ranges.txt
+
+$ .build/app-g0
+debug-inventory result=21
+
+$ .build/app-g1
+debug-inventory result=21
+
+$ .build/app-g2
+debug-inventory result=21
+
+$ .build/app-g3
+debug-inventory result=21
+
+$ .build/app-g2-dwarf4
+debug-inventory result=21
+
+$ .build/app-g2-zlib
+debug-inventory result=21
+
+$ .build/app-o2-dwarf5
+debug-inventory result=21
+
+$ .build/app-o2-dwarf4
+debug-inventory result=21
+
+$ .build/strip-debug
+debug-inventory result=21
+
+$ .build/strip-all
+debug-inventory result=21
+
+$ .build/separated
+debug-inventory result=21
+
+$ sha256sum .build/app-g0
+0cc5ff4d28a2220d733c75fb80426b30c6815e2110c71555f5cec0a51f53374b  .build/app-g0
+
+$ sha256sum .build/app-g1
+6221b06bc36bf36ac440fba6cb049f6db2fb251f6f6f93fc57b271088c500a61  .build/app-g1
+
+$ sha256sum .build/app-g2
+e6df1b68f2ea959deef9f2b22e292d3ead4f779fcf097e5c0db3560430da9f66  .build/app-g2
+
+$ sha256sum .build/app-g3
+c29d39d0cb7f35bfef8da14feb3de075c2b48f2046e003f8f8917dfb77ea1991  .build/app-g3
+
+$ sha256sum .build/app-g2-dwarf4
+65ca5278090e788d4d2fb57f7b03bb742e10f4716ee3c3a3f0ff1d893c1b8f78  .build/app-g2-dwarf4
+
+$ sha256sum .build/app-g2-zlib
+a11b070160807e8c52a4db1130bd89b67e5b827a7491d385f7d7b5b2d13960dc  .build/app-g2-zlib
+
+$ sha256sum .build/app-o2-dwarf5
+a8bc1d8f8fc54e3bd9ec2e5951aa857b4660f52c9c933ad93f986a066bba2777  .build/app-o2-dwarf5
+
+$ sha256sum .build/app-o2-dwarf4
+b4871d35d2c535bddb77a6c3eedf9cb167f507b19dab1e0e4f9ed186740c69a2  .build/app-o2-dwarf4
+
+$ sha256sum .build/strip-debug
+8bb151e9dd4e6c87d3325dc268dc09e376df20f92f7bd4928b34b9afbff0e12b  .build/strip-debug
+
+$ sha256sum .build/strip-all
+6bea6ecbded2db55aaa916e0c07c6d3ced4e5cba716d88951cebf7db237d5aa9  .build/strip-all
+
+$ sha256sum .build/separated
+636fb1ba4ed5af41532ac64b5ec2c41b5ea4abc1830fa06a131bb48780331b88  .build/separated
+
+$ sha256sum .build/app-g2.debug
+c2638ced17cf41a84403849c112950aa347a33cbf33ead0c74cf02b04aacaf90  .build/app-g2.debug
+
+$ python3 summarize.py .build results/readelf results
+ELF debug section inventory (sizes in bytes; debug_total sums .debug_*/.zdebug_*)
+sample      file_size  debug_total         info       abbrev      aranges         line          str     line_str        macro     loclists     rnglists          loc       ranges
+g0              15880            0            0            0            0            0            0            0            0            0            0            0            0
+g1              16904          562          107           81           48          137          175           14            0            0            0            0            0
+g2              17304          959          295          227           48          137          238           14            0            0            0            0            0
+g3              31656        15237          299          229           48          146        12040           41         2434            0            0            0            0
+g2-dwarf4       17232          966          304          227           48          125          262            0            0            0            0            0            0
+g2-zlib         17136          788          208          172           48          137          209           14            0            0            0            0            0
+o2-dwarf5       17520         1109          298          270           48          164          238           14            0           54           23            0            0
+o2-dwarf4       17504         1175          305          272           48          152          262            0            0            0            0          104           32
+strip-debug     15728            0            0            0            0            0            0            0            0            0            0            0            0
+strip-all       14416            0            0            0            0            0            0            0            0            0            0            0            0
+separated       14512            0            0            0            0            0            0            0            0            0            0            0            0
+app-g2.debug      5888          959          295          227           48          137          238           14            0            0            0            0            0
+
+Compact key metrics:
+KEY g0 file=15880 debug=0 info=0 line=0 str=0 macro=0
+KEY g1 file=16904 debug=562 info=107 line=137 str=175 macro=0
+KEY g2 file=17304 debug=959 info=295 line=137 str=238 macro=0
+KEY g3 file=31656 debug=15237 info=299 line=146 str=12040 macro=2434
+KEY g2-zlib file=17136 debug=788 info=208 line=137 str=209 macro=0
+KEY strip-debug file=15728 debug=0 symtab=744 debuglink=no
+KEY strip-all file=14416 debug=0 symtab=no debuglink=no
+KEY separated file=14512 debug=0 symtab=no debuglink=20
+KEY app-g2.debug file=5888 debug=959 symtab=864 debuglink=no
+
+Decoded line-table rows matching sample.c: {'g0': 0, 'g1': 22, 'g2': 22, 'g3': 22}
+
+Strip / separation status:
+  strip-debug: .debug_info=no, .debug_line=no, .symtab=yes(744 B,flags=-), .dynsym=yes(120 B,flags=A), .gnu_debuglink=no
+  strip-all: .debug_info=no, .debug_line=no, .symtab=no, .dynsym=yes(120 B,flags=A), .gnu_debuglink=no
+  separated: .debug_info=no, .debug_line=no, .symtab=no, .dynsym=yes(120 B,flags=A), .gnu_debuglink=yes(20 B,flags=-)
+  app-g2.debug: .debug_info=yes(295 B,flags=-), .debug_line=yes(137 B,flags=-), .symtab=yes(864 B,flags=-), .dynsym=yes(120 B,flags=A), .gnu_debuglink=no
+
+assertions: 81 passed, 0 failed, 81 total
+
+
+Stored full section tables and DWARF dumps under results/readelf/.
+The build directory is removed on exit unless KEEP_BUILD=1.
