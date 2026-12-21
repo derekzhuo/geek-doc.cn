@@ -1,0 +1,120 @@
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -95,24 +95,87 @@
+ //   21..29 -- 9 bits of level-1 index.
+ //   12..20 -- 9 bits of level-0 index.
+ //    0..11 -- 12 bits of byte offset within the page.
++#ifndef XO012_WALK_TRACE
++#define XO012_WALK_TRACE 1
++#endif
++
+ pte_t *
+ walk(pagetable_t pagetable, uint64 va, int alloc)
+ {
+   if (va >= MAXVA)
+     panic("walk");
+ 
++#if XO012_WALK_TRACE
++  static int xo012_exec_seen = 0;
++  static int xo012_run_seen = 0;
++  struct proc *xo012_p = cpus[cpuid()].proc;
++  int xo012_show = 0;
++  const char *xo012_phase = "";
++  if (xo012_p != 0 && xo012_p->pid == 3) {
++    if (xo012_p->pagetable != pagetable && xo012_exec_seen < 4) {
++      xo012_show = 1;
++      xo012_phase = "exec";
++      xo012_exec_seen++;
++    } else if (xo012_p->pagetable == pagetable &&
++               xo012_p->name[0] == 'l' && xo012_p->name[1] == 's' &&
++               xo012_p->name[2] == '\0' && xo012_run_seen < 2) {
++      xo012_show = 1;
++      xo012_phase = "run";
++      xo012_run_seen++;
++    }
++  }
++  if (xo012_show) {
++    printk("XO012 ENTER phase=%s n=%d pid=%d name=%s va=%lx alloc=%d root=%p ra=%lx\n",
++           xo012_phase,
++           xo012_phase[0] == 'e' ? xo012_exec_seen : xo012_run_seen,
++           xo012_p->pid, xo012_p->name, va, alloc, pagetable,
++           (uint64)__builtin_return_address(0));
++  }
++#endif
++
+   for (int level = 2; level > 0; level--) {
+     pte_t *pte = &pagetable[PX(level, va)];
++#if XO012_WALK_TRACE
++    if (xo012_show)
++      printk("XO012 L%d va=%lx idx=%d tbl=%p pte@%p\n", level, va,
++             (int)PX(level, va), pagetable, pte);
++#endif
+     if (*pte & PTE_V) {
++#if XO012_WALK_TRACE
++      if (xo012_show)
++        printk("XO012 L%d val=%lx HIT child=%lx\n", level, *pte,
++               PTE2PA(*pte));
++#endif
+       pagetable = (pagetable_t)PTE2PA(*pte);
+     } else {
+-      if (!alloc || (pagetable = (pde_t *)kalloc()) == 0)
++      if (!alloc || (pagetable = (pde_t *)kalloc()) == 0) {
++#if XO012_WALK_TRACE
++        if (xo012_show)
++          printk("XO012 L%d val=%lx %s\n", level, *pte,
++                 alloc ? "NOMEM" : "MISS alloc=0");
++#endif
+         return 0;
++      }
+       memset(pagetable, 0, PGSIZE);
+       *pte = PA2PTE(pagetable) | PTE_V;
++#if XO012_WALK_TRACE
++      if (xo012_show)
++        printk("XO012 L%d val=%lx ALLOC child=%lx\n", level, *pte,
++               PTE2PA(*pte));
++#endif
+     }
+   }
+-  return &pagetable[PX(0, va)];
++  pte_t *leaf = &pagetable[PX(0, va)];
++#if XO012_WALK_TRACE
++  if (xo012_show) {
++    printk("XO012 L0 va=%lx idx=%d tbl=%p pte@%p\n", va,
++           (int)PX(0, va), pagetable, leaf);
++    printk("XO012 L0 val=%lx leaf_pa=%lx V=%d U=%d W=%d\n", *leaf,
++           PTE2PA(*leaf), (*leaf & PTE_V) != 0,
++           (*leaf & PTE_U) != 0, (*leaf & PTE_W) != 0);
++  }
++#endif
++  return leaf;
+ }
+ 
+ // Look up a virtual address, return the physical address,
+@@ -148,6 +211,9 @@
+ {
+   uint64 a, last;
+   pte_t *pte;
++#if XO012_WALK_TRACE
++  static int xo012_map_seen = 0;
++#endif
+ 
+   if ((va % PGSIZE) != 0)
+     panic("mappages: va not aligned");
+@@ -166,6 +232,17 @@
+     if (*pte & PTE_V)
+       panic("mappages: remap");
+     *pte = PA2PTE(pa) | perm | PTE_V;
++#if XO012_WALK_TRACE
++    if (a == 0 && xo012_map_seen == 0) {
++      struct proc *xo012_p = cpus[cpuid()].proc;
++      if (xo012_p != 0 && xo012_p->pid == 3 &&
++          xo012_p->pagetable != pagetable) {
++        xo012_map_seen = 1;
++        printk("XO012 MAP va=0 pte@%p val=%lx leaf_pa=%lx perm=%x\n", pte,
++               *pte, PTE2PA(*pte), (unsigned)perm);
++      }
++    }
++#endif
+     if (a == last)
+       break;
+     a += PGSIZE;

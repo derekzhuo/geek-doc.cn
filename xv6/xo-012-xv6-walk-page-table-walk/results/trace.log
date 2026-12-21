@@ -1,0 +1,80 @@
+
+XO012_COMMAND phase=trace shell_command=ls make qemu CPUS=1
+XO012_START_NS phase=trace value=1797878057550774677
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+XO012 ENTER phase=exec n=1 pid=3 name=sh va=3ffffff000 alloc=1 root=0x0000000087f25000 ra=800011f8
+XO012 L2 va=3ffffff000 idx=255 tbl=0x0000000087f25000 pte@0x0000000087f257f8
+XO012 L2 val=21fc9001 ALLOC child=87f24000
+XO012 L1 va=3ffffff000 idx=511 tbl=0x0000000087f24000 pte@0x0000000087f24ff8
+XO012 L1 val=21fc8c01 ALLOC child=87f23000
+XO012 L0 va=3ffffff000 idx=511 tbl=0x0000000087f23000 pte@0x0000000087f23ff8
+XO012 L0 val=0 leaf_pa=0 V=0 U=0 W=0
+XO012 ENTER phase=exec n=2 pid=3 name=sh va=3fffffe000 alloc=1 root=0x0000000087f25000 ra=800011f8
+XO012 L2 va=3fffffe000 idx=255 tbl=0x0000000087f25000 pte@0x0000000087f257f8
+XO012 L2 val=21fc9001 HIT child=87f24000
+XO012 L1 va=3fffffe000 idx=511 tbl=0x0000000087f24000 pte@0x0000000087f24ff8
+XO012 L1 val=21fc8c01 HIT child=87f23000
+XO012 L0 va=3fffffe000 idx=510 tbl=0x0000000087f23000 pte@0x0000000087f23ff0
+XO012 L0 val=0 leaf_pa=0 V=0 U=0 W=0
+XO012 ENTER phase=exec n=3 pid=3 name=sh va=0 alloc=1 root=0x0000000087f25000 ra=800011f8
+XO012 L2 va=0 idx=0 tbl=0x0000000087f25000 pte@0x0000000087f25000
+XO012 L2 val=21fc8401 ALLOC child=87f21000
+XO012 L1 va=0 idx=0 tbl=0x0000000087f21000 pte@0x0000000087f21000
+XO012 L1 val=21fc8001 ALLOC child=87f20000
+XO012 L0 va=0 idx=0 tbl=0x0000000087f20000 pte@0x0000000087f20000
+XO012 L0 val=0 leaf_pa=0 V=0 U=0 W=0
+XO012 MAP va=0 pte@0x0000000087f20000 val=21fc881b leaf_pa=87f22000 perm=1a
+XO012 ENTER phase=exec n=4 pid=3 name=sh va=0 alloc=0 root=0x0000000087f25000 ra=8000113c
+XO012 L2 va=0 idx=0 tbl=0x0000000087f25000 pte@0x0000000087f25000
+XO012 L2 val=21fc8401 HIT child=87f21000
+XO012 L1 va=0 idx=0 tbl=0x0000000087f21000 pte@0x0000000087f21000
+XO012 L1 val=21fc8001 HIT child=87f20000
+XO012 L0 va=0 idx=0 tbl=0x0000000087f20000 pte@0x0000000087f20000
+XO012 L0 val=21fc881b leaf_pa=87f22000 V=1 U=1 W=0
+XO012 ENTER phase=run n=1 pid=3 name=ls va=0 alloc=0 root=0x0000000087f25000 ra=8000113c
+XO012 L2 va=0 idx=0 tbl=0x0000000087f25000 pte@0x0000000087f25000
+XO012 L2 val=21fc8401 HIT child=87f21000
+XO012 L1 va=0 idx=0 tbl=0x0000000087f21000 pte@0x0000000087f21000
+XO012 L1 val=21fc8001 HIT child=87f20000
+XO012 L0 va=0 idx=0 tbl=0x0000000087f20000 pte@0x0000000087f20000
+XO012 L0 val=21fc885b leaf_pa=87f22000 V=1 U=1 W=0
+XO012 ENTER phase=run n=2 pid=3 name=ls va=3000 alloc=0 root=0x0000000087f25000 ra=8000113c
+XO012 L2 va=3000 idx=0 tbl=0x0000000087f25000 pte@0x0000000087f25000
+XO012 L2 val=21fc8401 HIT child=87f21000
+XO012 L1 va=3000 idx=0 tbl=0x0000000087f21000 pte@0x0000000087f21000
+XO012 L1 val=21fc8001 HIT child=87f20000
+XO012 L0 va=3000 idx=3 tbl=0x0000000087f20000 pte@0x0000000087f20018
+XO012 L0 val=21fc74d7 leaf_pa=87f1d000 V=1 U=1 W=1
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36792
+echo           2 4 35640
+forktest       2 5 17416
+grep           2 6 40224
+init           2 7 36096
+kill           2 8 35584
+ln             2 9 35376
+ls             2 10 38920
+mkdir          2 11 35624
+rm             2 12 35616
+sh             2 13 58608
+stressfs       2 14 36488
+usertests      2 15 205112
+grind          2 16 52048
+wc             2 17 37776
+zombie         2 18 34976
+logstress      2 19 37560
+forphan        2 20 36376
+dorphan        2 21 35824
+sync           2 22 35040
+console        3 23 0
+$ QEMU: Terminated
+XO012_TIMING phase=trace start_ns=1797878057550774677 end_ns=1797878059487234661 elapsed_ms=1936 qemu_rc=0
+
+[xo012-driver] phase=trace status=completed tests_started=0 tests_ok=0 tests_failed=0 command_phase_seconds=0.41 session_wall_seconds=2.631 docker_exit=0
