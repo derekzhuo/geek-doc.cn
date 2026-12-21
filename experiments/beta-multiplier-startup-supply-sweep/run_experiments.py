@@ -4,6 +4,7 @@
 import csv
 import json
 import math
+import os
 import re
 import statistics
 import subprocess
@@ -18,10 +19,12 @@ DATA = RESULTS / "data"
 for directory in (RESULTS, GENERATED, LOGS, DATA):
     directory.mkdir(parents=True, exist_ok=True)
 
-MODEL_INCLUDES = """
-.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
-.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical.spice"
-.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical__lin.spice"
+PDK_ROOT = Path(os.environ.get("SKYWATER_PDK_ROOT", "/opt/skywater-pdk")).expanduser().resolve()
+MODEL_ROOT = PDK_ROOT / "libraries/sky130_fd_pr/latest"
+MODEL_INCLUDES = f"""
+.include "{MODEL_ROOT / 'models/corners/tt.spice'}"
+.include "{MODEL_ROOT / 'models/r+c/res_typical__cap_typical.spice'}"
+.include "{MODEL_ROOT / 'models/r+c/res_typical__cap_typical__lin.spice'}"
 """.strip()
 
 RAMPS = (("fast", 1.8e-6), ("medium", 180e-6), ("slow", 18e-3))
@@ -329,10 +332,9 @@ def main():
     summary = {
         "date": date.today().isoformat(),
         "simulator": "ngspice-42",
-        "image": "geek-eda:analog",
-        "base": "Ubuntu 24.04.5",
-        "open_pdks": "1.0.99",
+        "environment": "Ubuntu 24.04.5",
         "skywater_pdk_commit": "7198cf647113f56041e02abf3eb623692820c5e1",
+        "model_include_root": str(MODEL_ROOT),
         "model": "sky130_fd_pr latest, TT corner plus typical r+c models",
         "supply_v": 1.8,
         "success_rule": "tail median |Iright| >= 1 uA, Vn >= 0.4 V, Vst <= 0.15 V, and |Istart| <= 1% of |Iright|",

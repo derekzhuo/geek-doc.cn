@@ -20,8 +20,8 @@
 | 附加电容 | n 点固定 1 pF 到地；p 点默认不额外加对地电容，耦合组另加 0.05、0.1 或 1 pF |
 | 电源 | 额定 1.8 V；快 / 中 / 慢斜坡分别在 1.8 / 180 / 18000 µs 内从 0 升至 1.8 V |
 | 温度 | −40、27、85 °C，TT 角 |
-| 仿真器 | `geek-eda:analog` 镜像内 ngspice-42，Ubuntu 24.04.5 |
-| 模型版本 | `skywater-pdk` 提交 `7198cf647113f56041e02abf3eb623692820c5e1`；`open_pdks=1.0.99` |
+| 仿真器 | ngspice-42（实测包版本 `42+ds-3build1`），Ubuntu 24.04.5 |
+| 模型版本 | `skywater-pdk` 提交 `7198cf647113f56041e02abf3eb623692820c5e1`，直接引用其中的 `sky130_fd_pr` 源模型 |
 | 数值选项 | `scale=1e-6 reltol=1e-6 abstol=1e-14 vntol=1e-7` |
 
 右侧支路串入 `Vright` 作为 0 V 电流表，正文和下表的 `I_RIGHT` 取其绝对值。有效退化电阻由 `R_EFF = V_S / I_RIGHT` 计算，是工作点下的等效值，不是电阻器件的独立直流扫描结果。
@@ -39,11 +39,30 @@ V_ST ≤ 0.15 V
 
 ## 复现
 
-需要 Docker 镜像 `geek-eda:analog`。在本目录执行：
+需要 ngspice 42 和 Python 3.10 或更新版本；Python 部分只使用标准库。Ubuntu 24.04 可直接安装发行版提供的 ngspice 42：
 
 ```bash
-docker run --rm -v "$PWD:/work" -w /work geek-eda:analog \
-  bash -lc 'set -o pipefail; python3 run_experiments.py 2>&1 | tee results/run1.log'
+sudo apt-get update
+sudo apt-get install -y ngspice python3 git
+ngspice --version
+```
+
+获取固定提交的 Sky130 模型，并初始化本实验需要的 `sky130_fd_pr/latest` 子模块：
+
+```bash
+git clone https://github.com/google/skywater-pdk.git "$HOME/skywater-pdk"
+git -C "$HOME/skywater-pdk" checkout 7198cf647113f56041e02abf3eb623692820c5e1
+git -C "$HOME/skywater-pdk" submodule update --init --depth 1 \
+  libraries/sky130_fd_pr/latest
+export SKYWATER_PDK_ROOT="$HOME/skywater-pdk"
+```
+
+`run_experiments.py` 从 `SKYWATER_PDK_ROOT/libraries/sky130_fd_pr/latest` 读取模型；未设置该变量时默认使用 `/opt/skywater-pdk`。网表直接 include Sky130 源模型和电阻 r+c 文件，不需要安装 open_pdks 生成的模型库。
+
+回到本实验目录执行：
+
+```bash
+python3 run_experiments.py 2>&1 | tee results/rerun.log
 ```
 
 脚本生成 3 份工作点网表和 35 份瞬态网表，逐份调用 `ngspice -b`，并写出：
@@ -130,4 +149,5 @@ python3 -m venv .venv-mpl
 - `results/transient_matrix.csv`、`results/summary.json`：全部提取结果；
 - `results/generated/`：3 份直流工作点和 35 份瞬态网表；
 - `results/logs/`：对应 ngspice 日志；
-- `results/run1.log`：完整运行记录。
+- `results/run1.log`：首次完整运行记录；
+- `results/run2.log`：同一组工况的复跑记录，保留 `python3 run_experiments.py` 命令回显。
