@@ -18,6 +18,7 @@
 - [GDB frame、up、down 与 frame apply：调用栈切换的作用域](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-014-frame-up-down.html)（文章上线后生效）。
 - [GDB quit、detach 与 kill：退出后进程是否继续](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-015-quit-detach.html)（文章上线后生效）。
 - [GDB attach 附加运行中进程：权限、暂停、detach 与生产风险](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-016-attach-running-process.html)（文章上线后生效）。
+- [GDB batch 模式与 -ex：无人值守执行和退出码](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-018-batch-mode-ex.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -97,6 +98,24 @@ docker run --rm --platform linux/amd64 \
 6. 对已经退出的 PID 使用 `--pid`，并比较后续成功 `-ex` 对 GDB 最终退出码的影响。
 
 预期失败不会被脚本当成整次复现失败；每条命令的真实退出码都跟在 `[exit=N]` 后。完整记录见 `results/2026-12-16-invocation-options.log`。手工构建可执行 `make invocation`，命令文件位于 `scripts/invocation-options.gdb`。
+
+## batch 模式与 -ex 实验
+
+`batch_probe.c` 是无人值守命令序列的独立样本：默认循环三次并经过 `batch_observe`，可用 `--exit-code N` 返回指定状态，也可用 `--signal ABRT|TERM` 产生信号停止。`scripts/batch-breakpoints.gdb` 演示多行断点命令和自动 `continue`，`scripts/batch-error.gdb` 保留命令文件中途失败的对照。
+
+在本目录执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb-batch-mode-ex.sh
+```
+
+也可在具备 GDB、gcc、make 的 Linux 环境运行 `make batch-mode-ex`，或先执行 `make batch-mode-ex-bin` 再手工组合 `-ex`。脚本固定使用 `-g -O0 -Wall -Wextra -fno-omit-frame-pointer` 和 `-nx`，覆盖多条 `-ex` 的顺序、`quit N` 截断后续命令、`-x` 与 `-ex` 的位置关系、断点后的停止与继续、命令文件错误是否继续、普通 inferior 退出码、`SIGABRT`/`SIGTERM`，以及 `-batch-silent` 下 GDB 输出、错误输出和 inferior 输出的区别。预期命令错误与非零退出码会逐项断言，不作为脚本本身的意外失败。
+
+完整记录见 `results/2026-12-22-batch-mode-ex.log`。结论只覆盖记录中的 GDB、gcc、glibc、x86-64 原生单进程与 `-O0` 构建，不直接外推到其他 GDB 版本、远程 target 或多线程程序。
 
 ## start、run 与启动上下文实验
 

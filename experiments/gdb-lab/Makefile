@@ -16,11 +16,12 @@ INFO_LOCALS_ARGS_BIN := $(BUILD_DIR)/info-locals-args/locals_args
 FRAME_UP_DOWN_BIN := $(BUILD_DIR)/frame-up-down/frame_stack
 QUIT_DETACH_BIN := $(BUILD_DIR)/quit-detach/process_lifecycle
 ATTACH_TARGET_BIN := $(BUILD_DIR)/gdb-attach/attach_target
+BATCH_MODE_EX_BIN := $(BUILD_DIR)/batch-mode-ex/batch_probe
 REMOTE_ELF := $(BUILD_DIR)/remote_target.elf
 REMOTE_OBJ := $(BUILD_DIR)/remote_target.o
 REMOTE_START_OBJ := $(BUILD_DIR)/remote_start.o
 
-.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin display-printf display-printf-bin info-registers info-registers-bin info-locals-args info-locals-args-bin frame-up-down frame-up-down-bin quit-detach quit-detach-bin gdb-attach attach-target attach-target-bin gdbinit debug-info-levels remote clean run
+.PHONY: all native invocation start-run-context start-run-context-bin first-debug-loop first-debug-loop-bin step-boundaries step-boundaries-bin continue-ignore continue-ignore-bin print-formats print-formats-bin examine-memory examine-memory-bin display-printf display-printf-bin info-registers info-registers-bin info-locals-args info-locals-args-bin frame-up-down frame-up-down-bin quit-detach quit-detach-bin gdb-attach attach-target attach-target-bin batch-mode-ex batch-mode-ex-bin gdbinit debug-info-levels remote clean run
 
 all: native remote
 
@@ -88,6 +89,11 @@ attach-target gdb-attach:
 
 attach-target-bin: $(ATTACH_TARGET_BIN)
 
+batch-mode-ex:
+	CC="$(CC)" CFLAGS="$(CFLAGS)" bash scripts/run-gdb-batch-mode-ex.sh
+
+batch-mode-ex-bin: $(BATCH_MODE_EX_BIN)
+
 gdbinit: invocation
 
 debug-info-levels:
@@ -148,6 +154,10 @@ $(QUIT_DETACH_BIN): src/process_lifecycle.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 $(ATTACH_TARGET_BIN): src/attach_target.c | $(BUILD_DIR)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(BATCH_MODE_EX_BIN): src/batch_probe.c | $(BUILD_DIR)
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $<
 

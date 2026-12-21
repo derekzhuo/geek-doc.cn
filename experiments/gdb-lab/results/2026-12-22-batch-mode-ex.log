@@ -1,0 +1,290 @@
+$ bash scripts/run-gdb-batch-mode-ex.sh
+UTC_START=2026-12-21T17:36:38Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+EXPECTED_CFLAGS=-g -O0 -Wall -Wextra -fno-omit-frame-pointer
+mkdir -p build/batch-mode-ex/
+gcc -g -O0 -Wall -Wextra -fno-omit-frame-pointer -o build/batch-mode-ex/batch_probe src/batch_probe.c
+
+===== SCENARIO no_autorun =====
+$ gdb -q -nx -batch /work/gdb-lab/build/batch-mode-ex/batch_probe
+[gdb_exit=0]
+ASSERT_OK no_autorun exit=0 expected=0
+ASSERT_OK no_autorun absent=PROGRAM_DONE|BEFORE_OBSERVE|Starting program
+
+===== SCENARIO ex_order =====
+$ gdb -q -nx -batch -ex printf\ \"EX_ONE\\n\" -ex printf\ \"EX_TWO\\n\" -ex printf\ \"EX_THREE\\n\"
+EX_ONE
+EX_TWO
+EX_THREE
+[gdb_exit=0]
+ASSERT_OK ex_order exit=0 expected=0
+ASSERT_OK ex_order order EX_ONE(line 1) before EX_TWO(line 2)
+ASSERT_OK ex_order order EX_TWO(line 2) before EX_THREE(line 3)
+
+===== SCENARIO quit7_truncates =====
+$ gdb -q -nx -batch -ex printf\ \"BEFORE_QUIT\\n\" -ex quit\ 7 -ex printf\ \"AFTER_QUIT\\n\"
+BEFORE_QUIT
+[gdb_exit=7]
+ASSERT_OK quit7_truncates exit=7 expected=7
+ASSERT_OK quit7_truncates contains=BEFORE_QUIT
+ASSERT_OK quit7_truncates absent=AFTER_QUIT
+
+===== SCENARIO x_breakpoints =====
+$ gdb -q -nx -batch /work/gdb-lab/build/batch-mode-ex/batch_probe -ex printf\ \"EX_BEFORE_X\\n\" -x scripts/batch-breakpoints.gdb -ex printf\ \"EX_AFTER_X\\n\"
+EX_BEFORE_X
+Breakpoint 1 at 0x1218: file src/batch_probe.c, line 13.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+BEFORE_OBSERVE iteration=1
+BP_HIT iteration=1 marker=0x5a18
+OBSERVE_BODY iteration=1 marker=0x5a18
+AFTER_OBSERVE iteration=1
+BEFORE_OBSERVE iteration=2
+BP_HIT iteration=2 marker=0x5a18
+OBSERVE_BODY iteration=2 marker=0x5a18
+AFTER_OBSERVE iteration=2
+BEFORE_OBSERVE iteration=3
+BP_HIT iteration=3 marker=0x5a18
+OBSERVE_BODY iteration=3 marker=0x5a18
+AFTER_OBSERVE iteration=3
+PROGRAM_DONE iterations=3 marker=0x5a18
+[Inferior 1 (process 93) exited normally]
+SCRIPT_AFTER_RUN
+EX_AFTER_X
+[gdb_exit=0]
+ASSERT_OK x_breakpoints exit=0 expected=0
+ASSERT_OK x_breakpoints count=3 pattern=BP_HIT iteration=
+ASSERT_OK x_breakpoints contains=PROGRAM_DONE iterations=3
+ASSERT_OK x_breakpoints contains=exited normally
+ASSERT_OK x_breakpoints order EX_BEFORE_X(line 1) before BP_HIT(line 6)
+ASSERT_OK x_breakpoints order SCRIPT_AFTER_RUN(line 19) before EX_AFTER_X(line 20)
+
+===== SCENARIO one_continue =====
+$ gdb -q -nx -batch /work/gdb-lab/build/batch-mode-ex/batch_probe -ex break\ batch_observe -ex run -ex info\ program -ex printf\ \"FIRST_STOP\ iteration=%d\\n\"\,\ iteration -ex continue
+Breakpoint 1 at 0x1218: file src/batch_probe.c, line 13.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+BEFORE_OBSERVE iteration=1
+
+Breakpoint 1, batch_observe (iteration=1) at src/batch_probe.c:13
+13	    printf("OBSERVE_BODY iteration=%d marker=0x%x\n",
+Last stopped for thread 1 (Thread 0x7ffff7d9e740 (LWP 123)).
+	Using the running image of child process 123.
+Program stopped at 0x555555555218.
+It stopped at breakpoint 1.
+FIRST_STOP iteration=1
+OBSERVE_BODY iteration=1 marker=0x5a18
+AFTER_OBSERVE iteration=1
+BEFORE_OBSERVE iteration=2
+
+Breakpoint 1, batch_observe (iteration=2) at src/batch_probe.c:13
+13	    printf("OBSERVE_BODY iteration=%d marker=0x%x\n",
+[gdb_exit=0]
+ASSERT_OK one_continue exit=0 expected=0
+ASSERT_OK one_continue contains=It stopped at breakpoint 1
+ASSERT_OK one_continue contains=FIRST_STOP iteration=1
+ASSERT_OK one_continue contains=BEFORE_OBSERVE iteration=2
+ASSERT_OK one_continue absent=OBSERVE_BODY iteration=2|PROGRAM_DONE
+
+===== SCENARIO disable_then_continue =====
+$ gdb -q -nx -batch /work/gdb-lab/build/batch-mode-ex/batch_probe -ex break\ batch_observe -ex run -ex disable\ 1 -ex continue
+Breakpoint 1 at 0x1218: file src/batch_probe.c, line 13.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+BEFORE_OBSERVE iteration=1
+
+Breakpoint 1, batch_observe (iteration=1) at src/batch_probe.c:13
+13	    printf("OBSERVE_BODY iteration=%d marker=0x%x\n",
+OBSERVE_BODY iteration=1 marker=0x5a18
+AFTER_OBSERVE iteration=1
+BEFORE_OBSERVE iteration=2
+OBSERVE_BODY iteration=2 marker=0x5a18
+AFTER_OBSERVE iteration=2
+BEFORE_OBSERVE iteration=3
+OBSERVE_BODY iteration=3 marker=0x5a18
+AFTER_OBSERVE iteration=3
+PROGRAM_DONE iterations=3 marker=0x5a18
+[Inferior 1 (process 141) exited normally]
+[gdb_exit=0]
+ASSERT_OK disable_then_continue exit=0 expected=0
+ASSERT_OK disable_then_continue contains=OBSERVE_BODY iteration=3
+ASSERT_OK disable_then_continue contains=PROGRAM_DONE iterations=3
+ASSERT_OK disable_then_continue contains=exited normally
+
+===== SCENARIO error_mid =====
+$ gdb -q -nx -batch -ex nosuch_batch_command_xyz -ex printf\ \"AFTER_COMMAND_ERROR\\n\"
+Undefined command: "nosuch_batch_command_xyz".  Try "help".
+AFTER_COMMAND_ERROR
+[gdb_exit=0]
+ASSERT_OK error_mid exit=0 expected=0
+ASSERT_OK error_mid contains=Undefined command: "nosuch_batch_command_xyz"
+ASSERT_OK error_mid contains=AFTER_COMMAND_ERROR
+
+===== SCENARIO error_last =====
+$ gdb -q -nx -batch -ex printf\ \"BEFORE_COMMAND_ERROR\\n\" -ex nosuch_batch_command_xyz
+BEFORE_COMMAND_ERROR
+Undefined command: "nosuch_batch_command_xyz".  Try "help".
+[gdb_exit=1]
+ASSERT_OK error_last exit=1 expected=1
+ASSERT_OK error_last contains=BEFORE_COMMAND_ERROR
+ASSERT_OK error_last contains=Undefined command: "nosuch_batch_command_xyz"
+
+===== SCENARIO x_error =====
+$ gdb -q -nx -batch -x scripts/batch-error.gdb
+X_BEFORE_ERROR
+scripts/batch-error.gdb:2: Error in sourced command file:
+Undefined command: "nosuch_batch_command_xyz".  Try "help".
+[gdb_exit=1]
+ASSERT_OK x_error exit=1 expected=1
+ASSERT_OK x_error contains=X_BEFORE_ERROR
+ASSERT_OK x_error contains=Error in sourced command file
+ASSERT_OK x_error absent=X_AFTER_ERROR
+
+===== SCENARIO x_error_then_ex =====
+$ gdb -q -nx -batch -x scripts/batch-error.gdb -ex printf\ \"EX_AFTER_X_ERROR\\n\"
+X_BEFORE_ERROR
+scripts/batch-error.gdb:2: Error in sourced command file:
+Undefined command: "nosuch_batch_command_xyz".  Try "help".
+EX_AFTER_X_ERROR
+[gdb_exit=0]
+ASSERT_OK x_error_then_ex exit=0 expected=0
+ASSERT_OK x_error_then_ex contains=Error in sourced command file
+ASSERT_OK x_error_then_ex absent=X_AFTER_ERROR
+ASSERT_OK x_error_then_ex contains=EX_AFTER_X_ERROR
+
+===== SCENARIO child7_default =====
+$ gdb -q -nx -batch -ex run --args /work/gdb-lab/build/batch-mode-ex/batch_probe --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CHILD_EXIT pid=212 code=7
+[Inferior 1 (process 212) exited with code 07]
+[gdb_exit=0]
+ASSERT_OK child7_default exit=0 expected=0
+ASSERT_OK child7_default contains=CHILD_EXIT pid=.* code=7
+ASSERT_OK child7_default contains=exited with code 07
+
+===== SCENARIO child7_return =====
+$ gdb -q -nx -batch -return-child-result -ex run --args /work/gdb-lab/build/batch-mode-ex/batch_probe --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CHILD_EXIT pid=228 code=7
+[Inferior 1 (process 228) exited with code 07]
+[gdb_exit=7]
+ASSERT_OK child7_return exit=7 expected=7
+ASSERT_OK child7_return contains=exited with code 07
+
+===== SCENARIO child7_return_plain_quit =====
+$ gdb -q -nx -batch -return-child-result -ex run -ex quit --args /work/gdb-lab/build/batch-mode-ex/batch_probe --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CHILD_EXIT pid=243 code=7
+[Inferior 1 (process 243) exited with code 07]
+[gdb_exit=7]
+ASSERT_OK child7_return_plain_quit exit=7 expected=7
+ASSERT_OK child7_return_plain_quit contains=exited with code 07
+
+===== SCENARIO child7_return_quit0 =====
+$ gdb -q -nx -batch -return-child-result -ex run -ex quit\ 0 --args /work/gdb-lab/build/batch-mode-ex/batch_probe --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CHILD_EXIT pid=258 code=7
+[Inferior 1 (process 258) exited with code 07]
+[gdb_exit=0]
+ASSERT_OK child7_return_quit0 exit=0 expected=0
+ASSERT_OK child7_return_quit0 contains=exited with code 07
+
+===== SCENARIO child7_return_quit9 =====
+$ gdb -q -nx -batch -return-child-result -ex run -ex quit\ 9 --args /work/gdb-lab/build/batch-mode-ex/batch_probe --exit-code 7
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CHILD_EXIT pid=273 code=7
+[Inferior 1 (process 273) exited with code 07]
+[gdb_exit=9]
+ASSERT_OK child7_return_quit9 exit=9 expected=9
+ASSERT_OK child7_return_quit9 contains=exited with code 07
+
+===== SCENARIO sigabrt_default =====
+$ gdb -q -nx -batch -ex run -ex bt\ 3 -ex continue --args /work/gdb-lab/build/batch-mode-ex/batch_probe --signal ABRT
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+BEFORE_SIGNAL pid=288 sig=6
+
+Program received signal SIGABRT, Aborted.
+0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7de627e in raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x0000555555555398 in main (argc=3, argv=0x7fffffffec88) at src/batch_probe.c:42
+
+Program terminated with signal SIGABRT, Aborted.
+The program no longer exists.
+[gdb_exit=0]
+ASSERT_OK sigabrt_default exit=0 expected=0
+ASSERT_OK sigabrt_default contains=Program received signal SIGABRT
+ASSERT_OK sigabrt_default contains=BEFORE_SIGNAL pid=.* sig=6
+ASSERT_OK sigabrt_default contains=Program terminated with signal SIGABRT
+
+===== SCENARIO sigabrt_return =====
+$ gdb -q -nx -batch -return-child-result -ex run -ex bt\ 3 -ex continue --args /work/gdb-lab/build/batch-mode-ex/batch_probe --signal ABRT
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+BEFORE_SIGNAL pid=305 sig=6
+
+Program received signal SIGABRT, Aborted.
+0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#0  0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7de627e in raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x0000555555555398 in main (argc=3, argv=0x7fffffffec88) at src/batch_probe.c:42
+
+Program terminated with signal SIGABRT, Aborted.
+The program no longer exists.
+[gdb_exit=255]
+ASSERT_OK sigabrt_return exit=255 expected=255
+ASSERT_OK sigabrt_return contains=Program terminated with signal SIGABRT
+
+===== SCENARIO sigterm_return =====
+$ gdb -q -nx -batch -return-child-result -ex run -ex continue --args /work/gdb-lab/build/batch-mode-ex/batch_probe --signal TERM
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+BEFORE_SIGNAL pid=320 sig=15
+
+Program received signal SIGTERM, Terminated.
+0x00007ffff7e3fc0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+
+Program terminated with signal SIGTERM, Terminated.
+The program no longer exists.
+[gdb_exit=255]
+ASSERT_OK sigterm_return exit=255 expected=255
+ASSERT_OK sigterm_return contains=Program received signal SIGTERM
+ASSERT_OK sigterm_return contains=Program terminated with signal SIGTERM
+
+===== SCENARIO silent_error_streams =====
+$ gdb -q -nx -batch-silent -ex 'printf "GDB_SILENT_MARKER\n"' -ex nosuch_batch_command_xyz
+--- silent stdout begin (bytes=0) ---
+--- silent stdout end ---
+--- silent stderr begin ---
+Undefined command: "nosuch_batch_command_xyz".  Try "help".
+--- silent stderr end ---
+[gdb_exit=1]
+ASSERT_OK silent_error_streams exit=1 expected=1
+ASSERT_OK silent_error_streams
+ASSERT_OK silent_error_streams
+
+===== SCENARIO silent_child =====
+$ gdb -q -nx -batch-silent -ex printf\ \"GDB_SILENT_MARKER\\n\" -ex run --args /work/gdb-lab/build/batch-mode-ex/batch_probe --exit-code 0
+CHILD_EXIT pid=352 code=0
+[gdb_exit=0]
+ASSERT_OK silent_child exit=0 expected=0
+ASSERT_OK silent_child contains=CHILD_EXIT pid=.* code=0
+ASSERT_OK silent_child absent=GDB_SILENT_MARKER|Inferior 1|exited with code
+
+ALL_GDB_BATCH_ASSERTIONS checks=63 failures=0
+UTC_END=2026-12-21T17:36:41Z
