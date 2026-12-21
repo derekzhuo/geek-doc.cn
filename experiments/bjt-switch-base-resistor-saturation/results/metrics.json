@@ -1,0 +1,125 @@
+{
+  "ngspice": "47",
+  "model": {
+    "name": "QNPN",
+    "kind": "generic teaching NPN",
+    "parameters": "IS=1e-14 BF=200 NF=1 VAF=100 IKF=50m BR=4 NR=1 RB=10 RC=1 RE=0.1 CJE=8p VJE=0.75 MJE=0.33 CJC=4p VJC=0.75 MJC=0.33 TF=0.3n TR=100n",
+    "temperature_C": 27
+  },
+  "circuit": {
+    "vcc_V": 5.0,
+    "vin_high_V": 3.3,
+    "rc_ohm": 1000.0
+  },
+  "design": [
+    {
+      "forced_beta_target": 10,
+      "ic_target_mA": 4.9,
+      "ib_target_mA": 0.4900000000000001,
+      "rb_calc_ohm": 5102.040816326529,
+      "rb_selected_ohm": 5100.0
+    },
+    {
+      "forced_beta_target": 20,
+      "ic_target_mA": 4.9,
+      "ib_target_mA": 0.24500000000000005,
+      "rb_calc_ohm": 10204.081632653058,
+      "rb_selected_ohm": 10000.0
+    }
+  ],
+  "operating_points": [
+    {
+      "id": "rb5k1",
+      "rb": 5100.0,
+      "forced_beta_target": 10,
+      "ib_mA": 0.5068944984771575,
+      "ic_mA": 4.956520960047397,
+      "vbe_V": 0.7148380577664215,
+      "vce_V": 0.04347903991757181,
+      "vbc_V": 0.6713590178488497,
+      "forced_beta_ic_ib": 9.778210209300104,
+      "prb_mW": 1.310404366190724,
+      "pq_mW": 0.21550477267418214
+    },
+    {
+      "id": "rb10k",
+      "rb": 10000.0,
+      "forced_beta_target": 20,
+      "ib_mA": 0.25924577655519854,
+      "ic_mA": 4.942569060604605,
+      "vbe_V": 0.707542234447869,
+      "vce_V": 0.05743093934291027,
+      "vbc_V": 0.6501112951049588,
+      "forced_beta_ic_ib": 19.06518642764556,
+      "prb_mW": 0.6720837266171169,
+      "pq_mW": 0.28385638391772805
+    },
+    {
+      "id": "rb150k",
+      "rb": 150000.0,
+      "forced_beta_target": null,
+      "ib_mA": 0.01741400551006336,
+      "ic_mA": 3.301984507966016,
+      "vbe_V": 0.6878991734923923,
+      "vce_V": 1.698015490339868,
+      "vbc_V": -1.0101163168474758,
+      "forced_beta_ic_ib": 189.61659946976795,
+      "prb_mW": 0.04548713818564453,
+      "pq_mW": 5.606820843388563
+    }
+  ],
+  "switching": [
+    {
+      "id": "rb5k1",
+      "rb": 5100.0,
+      "forced_beta_target": 10,
+      "ic_on_A": 0.004956518596746608,
+      "td_on_ns": 20.282634451914465,
+      "tr_on_ns": 26.446839487094604,
+      "ts_storage_ns": 556.8545655174125,
+      "tf_off_ns": 92.06828815899792,
+      "toff_ns": 648.9228536764105,
+      "ib_reverse_peak_mA": -0.1383592223872507,
+      "t_in90_off_us": 5.010999999999999,
+      "t_ic90_off_us": 5.567854565517412,
+      "t_ic10_off_us": 5.6599228536764095
+    },
+    {
+      "id": "rb10k",
+      "rb": 10000.0,
+      "forced_beta_target": 20,
+      "ic_on_A": 0.004942565972001647,
+      "td_on_ns": 35.11989225111948,
+      "tr_on_ns": 53.211671581375526,
+      "ts_storage_ns": 511.16698542261383,
+      "tf_off_ns": 165.36313620703206,
+      "toff_ns": 676.5301216296458,
+      "ib_reverse_peak_mA": -0.07026211514055437,
+      "t_in90_off_us": 5.010999999999999,
+      "t_ic90_off_us": 5.522166985422613,
+      "t_ic10_off_us": 5.687530121629645
+    },
+    {
+      "id": "rb150k",
+      "rb": 150000.0,
+      "forced_beta_target": null,
+      "ic_on_A": 0.003289844867013202,
+      "td_on_ns": 430.5774148093291,
+      "tr_on_ns": 1195.902296923473,
+      "ts_storage_ns": 58.52112414617875,
+      "tf_off_ns": 720.4167304952468,
+      "toff_ns": 778.9378546414256,
+      "ib_reverse_peak_mA": -0.004581419944382332,
+      "t_in90_off_us": 5.010999999999999,
+      "t_ic90_off_us": 5.069521124146178,
+      "t_ic10_off_us": 5.789937854641424
+    }
+  ],
+  "definitions": {
+    "td_on": "Vin rising 10% to Ic rising 10% of steady on-current",
+    "tr_on": "Ic rising 10% to 90% of steady on-current",
+    "ts_storage": "Vin falling 90% to Ic falling 90% of on-current",
+    "tf_off": "Ic falling 90% to 10% of on-current",
+    "toff": "Vin falling 90% to Ic falling 10% of on-current"
+  }
+}

@@ -1,0 +1,14 @@
+$ python3 run_experiments.py
+ngspice-47
+model QNPN: generic teaching NPN, not a manufacturer specification
+Vcc=5 V, Rc=1000 ohm, Vin=3.3 V, T=27 C
+[design beta=10] Ic=4.90 mA, Ib=0.490 mA, Rb_calc=5102.0 ohm, selected=5100 ohm
+[design beta=20] Ic=4.90 mA, Ib=0.245 mA, Rb_calc=10204.1 ohm, selected=10000 ohm
+[op rb5k1 ] Ib=0.5069 mA Ic=4.9565 mA Vbe=0.7148 V Vce=0.0435 V Vbc=0.6714 V Ic/Ib=9.78
+[tran rb5k1 ] No. of Data Rows : 16039 | td_on=20.3 ns tr_on=26.4 ns ts=556.9 ns tf=92.1 ns toff=648.9 ns Ib_rev_peak=-0.1384 mA
+[op rb10k ] Ib=0.2592 mA Ic=4.9426 mA Vbe=0.7075 V Vce=0.0574 V Vbc=0.6501 V Ic/Ib=19.07
+[tran rb10k ] No. of Data Rows : 16035 | td_on=35.1 ns tr_on=53.2 ns ts=511.2 ns tf=165.4 ns toff=676.5 ns Ib_rev_peak=-0.0703 mA
+[op rb150k] Ib=0.0174 mA Ic=3.3020 mA Vbe=0.6879 V Vce=1.6980 V Vbc=-1.0101 V Ic/Ib=189.62
+[tran rb150k] No. of Data Rows : 16025 | td_on=430.6 ns tr_on=1195.9 ns ts=58.5 ns tf=720.4 ns toff=778.9 ns Ib_rev_peak=-0.0046 mA
+checks: both overdriven cases saturated; 150k case active; ts5k1 > ts10k > ts150k
+CSV/JSON written under results/

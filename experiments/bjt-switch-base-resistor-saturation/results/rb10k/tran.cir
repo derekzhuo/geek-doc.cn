@@ -1,0 +1,17 @@
+* QNPN switch, tran, RB=10000 ohm; generic teaching model
+.options reltol=1e-6 abstol=1e-14 vntol=1e-9
+VCC vcc 0 5
+VIN in 0 PULSE(0 3.3 1u 10n 10n 4u 10u)
+RB in b 10000
+RC vcc c 1000
+Q1 c b e QNPN
+VE e 0 0
+.model QNPN NPN(IS=1e-14 BF=200 NF=1 VAF=100 IKF=50m BR=4 NR=1 RB=10 RC=1 RE=0.1 CJE=8p VJE=0.75 MJE=0.33 CJC=4p VJC=0.75 MJC=0.33 TF=0.3n TR=100n)
+.save v(in) v(b) v(c) v(vcc) i(vin) i(vcc) @q1[ib] @q1[ic] @q1[ie]
+.tran 0.5n 8u 0 0.5n
+.control
+set filetype=ascii
+run
+write tran.raw all
+.endc
+.end
