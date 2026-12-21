@@ -1,0 +1,119 @@
+bash run.sh
+Icarus package/include compile-order experiment
+Icarus Verilog version 13.0 (stable) (v13_0)
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+
+=== 1A. Icarus only consumer-first: tb -> common_pkg -> types_pkg ===
+$ iverilog -g2012 -s tb_shared_contract -o .build/order_consumer_first.vvp tb/tb_shared_contract.sv rtl/common_pkg.sv rtl/types_pkg.sv
+tb/tb_shared_contract.sv:2: syntax error
+tb/tb_shared_contract.sv:2: error: Invalid module item.
+tb/tb_shared_contract.sv:3: syntax error
+tb/tb_shared_contract.sv:3: error: Invalid module item.
+tb/tb_shared_contract.sv:4: syntax error
+tb/tb_shared_contract.sv:4: error: Invalid module item.
+tb/tb_shared_contract.sv:6: syntax error
+tb/tb_shared_contract.sv:6: error: Invalid module instantiation
+order_consumer_first compile_exit=8
+
+=== 1B. Icarus only package-dependency inversion: types_pkg -> common_pkg -> tb ===
+$ iverilog -g2012 -s tb_shared_contract -o .build/order_dependency_wrong.vvp rtl/types_pkg.sv rtl/common_pkg.sv tb/tb_shared_contract.sv
+rtl/types_pkg.sv:2: syntax error
+I give up.
+order_dependency_wrong compile_exit=2
+
+=== 1C. Verilator only consumer-first: tb -> common_pkg -> types_pkg ===
+$ verilator --lint-only --timing --top-module tb_shared_contract tb/tb_shared_contract.sv rtl/common_pkg.sv rtl/types_pkg.sv
+%Error: tb/tb_shared_contract.sv:6:5: Reference to 'packet_t' before declaration (IEEE 1800-2023 6.18)
+                                    : ... Suggest move the declaration before the reference, or use a forward typedef
+    6 |     packet_t packet;
+      |     ^~~~~~~~
+        rtl/types_pkg.sv:10:7: ... Location of original declaration
+   10 |     } packet_t;
+      |       ^~~~~~~~
+        ... See the manual at https://verilator.org/verilator_doc.html?v=5.054 for more assistance.
+%Error: tb/tb_shared_contract.sv:14:19: Reference to 'packet_t' before declaration (IEEE 1800-2023 6.18)
+                                      : ... Suggest move the declaration before the reference, or use a forward typedef
+   14 |         if ($bits(packet_t) !== 12) begin
+      |                   ^~~~~~~~
+        rtl/types_pkg.sv:10:7: ... Location of original declaration
+   10 |     } packet_t;
+      |       ^~~~~~~~
+%Error: tb/tb_shared_contract.sv:15:61: Reference to 'packet_t' before declaration (IEEE 1800-2023 6.18)
+                                      : ... Suggest move the declaration before the reference, or use a forward typedef
+   15 |             $display("CONTRACT_FAIL packet_bits=%0d", $bits(packet_t));
+      |                                                             ^~~~~~~~
+        rtl/types_pkg.sv:10:7: ... Location of original declaration
+   10 |     } packet_t;
+      |       ^~~~~~~~
+%Error: tb/tb_shared_contract.sv:34:32: Reference to 'packet_t' before declaration (IEEE 1800-2023 6.18)
+                                      : ... Suggest move the declaration before the reference, or use a forward typedef
+   34 |                  DATA_W, $bits(packet_t), MAX_LEN, packet);
+      |                                ^~~~~~~~
+        rtl/types_pkg.sv:10:7: ... Location of original declaration
+   10 |     } packet_t;
+      |       ^~~~~~~~
+%Error: Exiting due to 4 error(s)
+verilator_consumer_first lint_exit=1
+
+=== 1D. Verilator only package-dependency inversion: types_pkg -> common_pkg -> tb ===
+$ verilator --lint-only --timing --top-module tb_shared_contract rtl/types_pkg.sv rtl/common_pkg.sv tb/tb_shared_contract.sv
+%Error: rtl/types_pkg.sv:8:9: Reference to 'data_word_t' before declaration (IEEE 1800-2023 6.18)
+                            : ... Suggest move the declaration before the reference, or use a forward typedef
+    8 |         data_word_t data;
+      |         ^~~~~~~~~~~
+        rtl/common_pkg.sv:3:32: ... Location of original declaration
+    3 |     typedef logic [DATA_W-1:0] data_word_t;
+      |                                ^~~~~~~~~~~
+        ... See the manual at https://verilator.org/verilator_doc.html?v=5.054 for more assistance.
+%Error: Exiting due to 1 error(s)
+verilator_dependency_wrong lint_exit=1
+
+=== 1E. Verilator correct order: common_pkg -> types_pkg -> tb ===
+$ verilator --lint-only --timing --top-module tb_shared_contract rtl/common_pkg.sv rtl/types_pkg.sv tb/tb_shared_contract.sv
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.064 MB sources in 5 modules, into 0.012 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.022 s (elab=0.006, cvt=0.007, bld=0.000); cpu 0.017 s on 1 threads; allocated 7.348 MB
+verilator_shared_contract lint_exit=0
+
+=== 2A. Unguarded module: same header included twice ===
+$ iverilog -g2012 -Iinclude -o .build/include_broken.vvp tb/tb_include_twice.sv
+include/legacy_types_unguarded.svh:1 error: Type identifier `legacy_byte_t` has already been declared in this scope at include/legacy_types_unguarded.svh:1.
+include/legacy_types_unguarded.svh:5 error: Type identifier `legacy_packet_t` has already been declared in this scope at include/legacy_types_unguarded.svh:2.
+include_broken compile_exit=2
+
+=== 2B. Guarded counterpart module: same two includes ===
+$ iverilog -g2012 -Iinclude -o .build/include_fixed.vvp tb/tb_include_guarded.sv
+$ vvp .build/include_fixed.vvp
+GUARDED_INCLUDE_PASS data=5a len=3
+tb/tb_include_guarded.sv:11: $finish called at 0 (1s)
+include_fixed sim_exit=0
+
+=== 3A. Package regression: shared contract TB ===
+$ iverilog -g2012 -s tb_shared_contract -o .build/shared_contract.vvp rtl/common_pkg.sv rtl/types_pkg.sv rtl/packet_unpacker.sv tb/tb_shared_contract.sv
+$ vvp .build/shared_contract.vvp
+SHARED_CONTRACT_PASS data_width=8 packet_bits=12 max_len=12 packed=f04
+tb/tb_shared_contract.sv:35: $finish called at 0 (1s)
+shared_contract sim_exit=0
+
+=== 3B. Package regression: DUT and packet TB use the same 12-bit type ===
+$ iverilog -g2012 -s tb_packet_unpacker -o .build/packet_regression.vvp rtl/common_pkg.sv rtl/types_pkg.sv rtl/packet_unpacker.sv tb/tb_packet_unpacker.sv
+$ vvp .build/packet_regression.vvp
+PACKET_REGRESSION_PASS checks=6 data_width=8 max_len=12
+tb/tb_packet_unpacker.sv:49: $finish called at 2 (1s)
+packet_regression sim_exit=0
+
+=== 3C. Copied 5-bit len: compile warning, truncation, and expected test failure ===
+$ iverilog -g2012 -s tb_copied_typedef -o .build/copied_typedef.vvp rtl/common_pkg.sv rtl/types_pkg.sv rtl/packet_unpacker.sv tb/tb_copied_typedef.sv
+tb/tb_copied_typedef.sv:13: warning: Port 1 (packet) of module packet_unpacker expects 12 bit(s), given 13.
+tb/tb_copied_typedef.sv:13:        : Pruning 1 high bits of the expression.
+copied_typedef compile_exit=0
+$ vvp .build/copied_typedef.vvp
+COPY_DRIFT_OBSERVE source_len=16 dut_len=0 length_ok=1
+FATAL: tb/tb_copied_typedef.sv:27: copied typedef drifted: 5'd16 was truncated and accepted
+       Time: 1  Scope: tb_copied_typedef
+copied_typedef sim_exit=1
+
+PASS: isolated consumer-first and dependency-inversion probes rejected;
+PASS: guarded include accepted; two package consumers regressed;
+PASS: copied typedef drift produced a real width warning and a nonzero simulation exit.
+run_exit=0
