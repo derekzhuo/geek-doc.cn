@@ -1,0 +1,7 @@
+mkdir -p build
+gcc -std=c11 -O2 -g -Wall -Wextra -Werror -Wpedantic -Isrc src/layout_check.c -o build/layout-gcc
+g++ -x c++ -std=c++17 -O2 -g -Wall -Wextra -Werror -Wpedantic -Isrc src/layout_check.c -o build/layout-g++
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -Wpedantic -Isrc src/benchmark.cpp -o build/bench-g++
+g++ -std=c++17 -O2 -g -Wall -Wextra -Werror -Wpedantic -Isrc src/test_layouts.cpp -o build/test-layouts
+./build/test-layouts
+TEST PASS: alignment, field preservation and array stride

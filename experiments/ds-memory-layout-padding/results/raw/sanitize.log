@@ -1,0 +1,24 @@
+g++ -std=c++17 -O1 -g -fsanitize=address,undefined \
+	-fno-omit-frame-pointer -Isrc src/test_layouts.cpp -o build/test-layouts-sanitize
+g++ -std=c++17 -O1 -g -fsanitize=address,undefined \
+	-fno-omit-frame-pointer -Isrc src/benchmark.cpp -o build/bench-sanitize
+./build/test-layouts-sanitize
+TEST PASS: alignment, field preservation and array stride
+ASAN_OPTIONS=detect_leaks=1 ./build/bench-sanitize --n 1000 --rounds 1
+BENCH compiler=g++ mode=same_n base_n=1000 budget_bytes=0 rounds=1
+ELEMENT layout=Ordered n=1000 sizeof=24 span_bytes=24000 base_offset_mod_64=0
+ELEMENT layout=Interleaved n=1000 sizeof=32 span_bytes=32000 base_offset_mod_64=0
+ELEMENT layout=Scattered n=1000 sizeof=40 span_bytes=40000 base_offset_mod_64=0
+ROUND layout=Ordered kernel=hot round=0 elapsed_ns=4089 checksum=2498500
+ROUND layout=Ordered kernel=all round=0 elapsed_ns=13897 checksum=626701647723197644
+ROUND layout=Interleaved kernel=hot round=0 elapsed_ns=3368 checksum=2498500
+ROUND layout=Interleaved kernel=all round=0 elapsed_ns=10553 checksum=626701647723197644
+ROUND layout=Scattered kernel=hot round=0 elapsed_ns=3118 checksum=2498500
+ROUND layout=Scattered kernel=all round=0 elapsed_ns=10204 checksum=626701647723197644
+SUMMARY layout=Ordered kernel=hot n=1000 sizeof=24 rounds=1 min_ns=4089 median_ns=4089 max_ns=4089 ns_per_element=4.089000 million_elements_per_s=244.558572 span_mib=0.022888 span_gib_per_s=5.466310 checksum=2498500
+SUMMARY layout=Ordered kernel=all n=1000 sizeof=24 rounds=1 min_ns=13897 median_ns=13897 max_ns=13897 ns_per_element=13.897000 million_elements_per_s=71.957977 span_mib=0.022888 span_gib_per_s=1.608386 checksum=626701647723197644
+SUMMARY layout=Interleaved kernel=hot n=1000 sizeof=32 rounds=1 min_ns=3368 median_ns=3368 max_ns=3368 ns_per_element=3.368000 million_elements_per_s=296.912114 span_mib=0.030518 span_gib_per_s=8.848671 checksum=2498500
+SUMMARY layout=Interleaved kernel=all n=1000 sizeof=32 rounds=1 min_ns=10553 median_ns=10553 max_ns=10553 ns_per_element=10.553000 million_elements_per_s=94.759784 span_mib=0.030518 span_gib_per_s=2.824062 checksum=626701647723197644
+SUMMARY layout=Scattered kernel=hot n=1000 sizeof=40 rounds=1 min_ns=3118 median_ns=3118 max_ns=3118 ns_per_element=3.118000 million_elements_per_s=320.718409 span_mib=0.038147 span_gib_per_s=11.947692 checksum=2498500
+SUMMARY layout=Scattered kernel=all n=1000 sizeof=40 rounds=1 min_ns=10204 median_ns=10204 max_ns=10204 ns_per_element=10.204000 million_elements_per_s=98.000784 span_mib=0.038147 span_gib_per_s=3.650814 checksum=626701647723197644
+BENCH PASS: all rounds returned stable checksums
