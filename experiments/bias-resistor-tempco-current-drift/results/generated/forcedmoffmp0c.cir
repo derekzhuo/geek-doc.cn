@@ -1,0 +1,31 @@
+* Forced zero-state terminal check at 0 C
+* Sky130 TT; scale=1e-6 means W/L and resistor length are in micrometres.
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical.spice"
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical__lin.spice"
+.options scale=1e-6 tnom=27 reltol=1e-8 abstol=1e-15 vntol=1e-8 itl1=500 itl2=200
+
+.temp 0
+Vdd vdd 0 1.8
+Vn n 0 0
+Vp p 0 1.8
+Vs s 0 0
+Vleft n nl 0
+Vright p ndr 0
+
+XMPL nl p vdd vdd sky130_fd_pr__pfet_01v8 W=20 L=1
+XMPR p p vdd vdd sky130_fd_pr__pfet_01v8 W=20 L=1
+XMNL n n 0 0 sky130_fd_pr__nfet_01v8 W=4 L=2
+XMNR ndr n s 0 sky130_fd_pr__nfet_01v8 W=16 L=2
+
+XR s 0 0 sky130_fd_pr__res_xhigh_po_0p35 w=0.35 l=2
+.control
+set numdgt=12
+op
+print @m.xmnl.msky130_fd_pr__nfet_01v8[id]
+print @m.xmnr.msky130_fd_pr__nfet_01v8[id]
+print @m.xmpl.msky130_fd_pr__pfet_01v8[id]
+print @m.xmpr.msky130_fd_pr__pfet_01v8[id]
+quit
+.endc
+.end

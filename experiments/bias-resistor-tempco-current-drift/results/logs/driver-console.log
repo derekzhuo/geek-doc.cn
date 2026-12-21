@@ -1,0 +1,34 @@
+PDK 7198cf647113f56041e02abf3eb623692820c5e1; ngspice-42; tnom=27 C
+xhigh W=0.35 L=2.0; series count=1; test V=0.1 V
+RES full_tc  R27=12014.948793 ohm R-40=13278.939779 R125=10665.036135
+RES zero_tc  R27=12014.948793 ohm R-40=12014.948793 R125=12014.948793
+LOOP full_tc  I27=7.147405627 uA
+OP full_tc   -40 C normal I=   5.1663430 uA Vn=0.7299694 Vs=0.0686051 sat=True
+OP full_tc    +0 C normal I=   6.2921815 uA Vn=0.7246946 Vs=0.0785967 sat=True
+OP full_tc   +27 C normal I=   7.1474056 uA Vn=0.7237493 Vs=0.0858764 sat=True
+OP full_tc   +85 C normal I=   9.2612062 uA Vn=0.7283049 Vs=0.1032108 sat=True
+OP full_tc  +125 C normal I=  10.9505764 uA Vn=0.7367138 Vs=0.1167877 sat=True
+LOOP zero_tc  I27=7.147405626 uA
+OP zero_tc   -40 C normal I=   5.9167019 uA Vn=0.7390424 Vs=0.0710903 sat=True
+OP zero_tc    +0 C normal I=   6.6430517 uA Vn=0.7289456 Vs=0.0798169 sat=True
+OP zero_tc   +27 C normal I=   7.1474056 uA Vn=0.7237493 Vs=0.0858764 sat=True
+OP zero_tc   +85 C normal I=   8.2881547 uA Vn=0.7165386 Vs=0.0995818 sat=True
+OP zero_tc  +125 C normal I=   9.1369207 uA Vn=0.7147402 Vs=0.1097792 sat=True
+OFF  -40 C max |Id|=0.000000004 uA at n=0 p=1.8 s=0
+OFF   +0 C max |Id|=0.000000178 uA at n=0 p=1.8 s=0
+OFF  +27 C max |Id|=0.000001360 uA at n=0 p=1.8 s=0
+OFF  +85 C max |Id|=0.000037894 uA at n=0 p=1.8 s=0
+OFF +125 C max |Id|=0.000212875 uA at n=0 p=1.8 s=0
+VGS fixed I=7.147406 uA  -40 C Vgs4=0.7528687 V Vgs16=0.6793250 V dVgs=0.0735437 V
+VGS fixed I=7.147406 uA   +0 C Vgs4=0.7349929 V Vgs16=0.6539723 V dVgs=0.0810205 V
+VGS fixed I=7.147406 uA  +27 C Vgs4=0.7237789 V Vgs16=0.6378189 V dVgs=0.0859599 V
+VGS fixed I=7.147406 uA  +85 C Vgs4=0.7014512 V Vgs16=0.6048212 V dVgs=0.0966300 V
+VGS fixed I=7.147406 uA +125 C Vgs4=0.6872154 V Vgs16=0.5830497 V dVgs=0.1041657 V
+
+KEY RESULTS
+full_tc  I(-40/27/125)=5.166343/7.147406/10.950576 uA; R27=12014.949 ohm
+zero_tc  I(-40/27/125)=5.916702/7.147406/9.136921 uA; R27=12014.949 ohm
+Normal points all saturated: True
+Forced-off max |Id| uA: -40C=3.69414e-09, 0C=1.78167e-07, 27C=1.35972e-06, 85C=3.78941e-05, 125C=0.000212875
+Vgs slopes mV/C: M4=-0.39613, M16=-0.58132, delta=0.18519
+Wrote /work/results/resistor-r-t.csv, loop-i-t.csv, operating-points.csv, summary.json

@@ -1,6 +1,6 @@
 # 实验索引
 
-> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **571 个实验目录**。
+> 本文件由 `node scripts/gen-experiment-index.mjs` 生成，请勿手工编辑。当前共 **572 个实验目录**。
 
 每个实验都有独立目录和 README。教程链接指向中文讲解；“实验材料”列出目录内可见的日志、数据、图或波形，具体复现方式以各实验 README 为准。
 
@@ -15,7 +15,7 @@
 | 芯片参考与器件实验 | 31 |
 | 性能剖析 | 3 |
 | 验证方法学 | 4 |
-| 综合实验 | 223 |
+| 综合实验 | 224 |
 | EDA 流程实操 | 74 |
 | OpenSTA / 时序分析 | 5 |
 | Vivado / XSim / XDC | 25 |
@@ -269,6 +269,7 @@
 | 验证方法学 | [SVA 断言入门：req/ack 协议的形式验证（sva-assertion-basics-sby）](./sva-assertion-basics-sby/) | [教程](https://geek-doc.cn/chip-design/verification/sva-assertion-basics-sby.html) | output/ |
 | 验证方法学 | [用 SVA 给 AXI-Lite slave 做形式检查（sva-check-axi-lite-sby）](./sva-check-axi-lite-sby/) | [教程](https://geek-doc.cn/chip-design/verification/sva-check-axi-lite-sby.html) | output/ |
 | 综合实验 | [AXI4 时序逐拍走查（axi4-timing-waveform-walkthrough）](./axi4-timing-waveform-walkthrough/) | [教程](https://geek-doc.cn/chip-design/intermediate/axi4-timing-waveform-walkthrough.html) | output/ |
+| 综合实验 | [偏置电阻温度系数与自偏置电流漂移（Sky130 ngspice）](./bias-resistor-tempco-current-drift/) | [教程](https://geek-doc.cn/chip-design/intermediate/bias-resistor-tempco-current-drift.html) | 日志/数据 |
 | 综合实验 | [ccache direct 与 preprocessor 模式对照实验（Verilator 生成头场景）](./ccache-direct-vs-preprocessor-verilator/) | [教程](https://geek-doc.cn/concepts/cpp-perf/ccache-direct-vs-preprocessor-verilator.html) | 日志/数据 |
 | 综合实验 | [CMake RelWithDebInfo 与断言可见性实验](./cmake-relwithdebinfo-assert-simulation/) | [教程](https://geek-doc.cn/concepts/cpp-perf/cmake-relwithdebinfo-assert-simulation.html) | 日志/数据 |
 | 综合实验 | [codex-agents-md-nested-rules — 多级 AGENTS.md 嵌套优先级实测](./codex-agents-md-nested-rules/) | [教程](https://geek-doc.cn/ai-tools/codex/codex-agents-md-nested-rules.html) | 日志/数据 |

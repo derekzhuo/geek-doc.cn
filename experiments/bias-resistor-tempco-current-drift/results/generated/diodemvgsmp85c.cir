@@ -1,0 +1,22 @@
+* Fixed-current Vgs at 85 C
+* Sky130 TT; scale=1e-6 means W/L and resistor length are in micrometres.
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical.spice"
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical__lin.spice"
+.options scale=1e-6 tnom=27 reltol=1e-8 abstol=1e-15 vntol=1e-8 itl1=500 itl2=200
+
+.temp 85
+Vsrc16 s16 0 0.0858764078323
+Iin4 0 g4 7.14740562677u
+Iin16 0 g16 7.14740562677u
+XM4 g4 g4 0 0 sky130_fd_pr__nfet_01v8 W=4 L=2
+XM16 g16 g16 s16 0 sky130_fd_pr__nfet_01v8 W=16 L=2
+.control
+set numdgt=12
+op
+print v(g4) v(g16)
+print @m.xm4.msky130_fd_pr__nfet_01v8[vds] @m.xm4.msky130_fd_pr__nfet_01v8[vdsat]
+print @m.xm16.msky130_fd_pr__nfet_01v8[vds] @m.xm16.msky130_fd_pr__nfet_01v8[vdsat]
+quit
+.endc
+.end

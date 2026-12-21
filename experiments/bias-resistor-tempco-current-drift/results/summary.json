@@ -1,0 +1,708 @@
+{
+  "environment": {
+    "date": "2026-12-22",
+    "timestamp_with_timezone": "2026-12-22T02:49:27.551484+08:00",
+    "simulator": "ngspice-42",
+    "ngspice_version_output": [
+      "******",
+      "** ngspice-42 : Circuit level simulation program",
+      "** Compiled with KLU Direct Linear Solver",
+      "** The U. C. Berkeley CAD Group",
+      "** Copyright 1985-1994, Regents of the University of California.",
+      "** Copyright 2001-2023, The ngspice team.",
+      "** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html",
+      "** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html"
+    ],
+    "os": {
+      "PRETTY_NAME": "Ubuntu 24.04.5 LTS",
+      "NAME": "Ubuntu",
+      "VERSION_ID": "24.04",
+      "VERSION": "24.04.5 LTS (Noble Numbat)",
+      "VERSION_CODENAME": "noble",
+      "ID": "ubuntu",
+      "ID_LIKE": "debian",
+      "HOME_URL": "https://www.ubuntu.com/",
+      "SUPPORT_URL": "https://help.ubuntu.com/",
+      "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+      "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+      "UBUNTU_CODENAME": "noble",
+      "LOGO": "ubuntu-logo"
+    },
+    "skywater_pdk_commit": "7198cf647113f56041e02abf3eb623692820c5e1",
+    "pdk_lock": "image=geek-eda:analog\nbase=geek-eda:0.5-asic (Ubuntu 24.04.5)\nopen_pdks=1.0.99\nskywater-pdk=7198cf647113f56041e02abf3eb623692820c5e1\nngspice=ngspice-42\npdk_root=/opt/pdk\nsky130_ngspice_lib=/opt/pdk/share/pdk/sky130A/libs.tech/ngspice/sky130.lib.spice\nsky130_fd_pr_model_root=/opt/skywater-pdk/libraries/sky130_fd_pr/latest\n",
+    "model_root": "/opt/skywater-pdk/libraries/sky130_fd_pr/latest",
+    "model_corner": "TT plus typical r+c and linear r+c models",
+    "tnom_c": 27,
+    "temperature_sweep_c": [
+      -40,
+      125,
+      1
+    ],
+    "detail_temperatures_c": [
+      -40,
+      0,
+      27,
+      85,
+      125
+    ]
+  },
+  "resistor": {
+    "model": "sky130_fd_pr__res_xhigh_po_0p35",
+    "zero_model": "sky130_fd_pr__res_xhigh_po_0p35_zero",
+    "w_um": 0.35,
+    "l_um": 2.0,
+    "series_count": 1,
+    "sheet_rbody_param_ohm_per_square": 2000.0,
+    "includes": ".include \"/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice\"\n.include \"/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical.spice\"\n.include \"/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical__lin.spice\"",
+    "zero_tc": {
+      "base_source": "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/cells/res_xhigh_po/sky130_fd_pr__res_xhigh_po__base.model.spice",
+      "wrapper_source": "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/cells/res_xhigh_po/sky130_fd_pr__res_xhigh_po_0p35.model.spice",
+      "base_sha256": "b757b1ff2e14fe28d3380a173b29235b7db5ec12a7298c55dc87a7807d07e884",
+      "wrapper_sha256": "940ed59e4935e9f8bda6fe493bf0e5a33f7d7a6961f73fdb15e666637fa50f83",
+      "rbody_tc1_original": "-1.47e-3",
+      "rbody_tc2_original": "2.7e-6",
+      "rbody_tc1_zero": 0.0,
+      "rbody_tc2_zero": 0.0,
+      "tnom_source_line": "*+tnom = 30.0 (commented in PDK; deck explicitly sets tnom=27)",
+      "note": "Only rbody temperature coefficients changed; contacts, voltage coefficients, dimensions and parasitics are unchanged."
+    },
+    "independent_test": "0.1 V fixed across resistor; R=V/|I|"
+  },
+  "circuit": {
+    "topology": "PMOS 20/1 mirror; NMOS 4/2 diode left; NMOS 16/2 right with source resistor",
+    "supply_v": 1.8,
+    "startup_device": "none in DC core; zero-state terminal potentials checked with voltage-source clamps",
+    "normal_nodeset": "v(n)=0.72 v(p)=0.71 v(s)=0.08",
+    "zero_state_fixture": "force n=0, p=1.8 V, s=0 and print all four MOS drain currents; not a startup transient",
+    "saturation_rule": "abs(Vds)>=abs(Vdsat) for all four core transistors; model diagnostic, not a process guarantee"
+  },
+  "metrics": {
+    "full_tc": {
+      "i27_uA": 7.147405626766,
+      "r27_ohm": 12014.948792713438,
+      "r_slope27_ohm_per_c": -16.79831579994061,
+      "r_tc27_ppm_per_c": -1398.1179686864818,
+      "i_slope27_uA_per_c": 0.0331600708415003,
+      "i_tempco27_ppm_per_c": 4639.455569349616,
+      "i_at_temperature_uA": {
+        "-40": 5.166342959413,
+        "0": 6.292181466602,
+        "27": 7.147405626766,
+        "85": 9.261206187807,
+        "125": 10.95057640853
+      },
+      "i_normalized_to_27": {
+        "-40": 0.7228277264782333,
+        "0": 0.8803448125343118,
+        "27": 1.0,
+        "85": 1.2957437525477948,
+        "125": 1.532105071457212
+      },
+      "r_normalized_to_27": {
+        "-40": 1.1052015292192525,
+        "0": 1.0396212365817195,
+        "27": 1.0,
+        "85": 0.9275478148812906,
+        "125": 0.8876472400359984
+      },
+      "r_slope_ohm_per_c_minus40_125": -15.841840267714357,
+      "i_slope_uA_per_c_minus40_125": 0.03498446060361503
+    },
+    "zero_tc": {
+      "i27_uA": 7.147405625606,
+      "r27_ohm": 12014.948792713438,
+      "r_slope27_ohm_per_c": 0.0,
+      "r_tc27_ppm_per_c": 0.0,
+      "i_slope27_uA_per_c": 0.018955158658000126,
+      "i_tempco27_ppm_per_c": 2652.0334301571133,
+      "i_at_temperature_uA": {
+        "-40": 5.916701900983,
+        "0": 6.643051673146,
+        "27": 7.147405625606,
+        "85": 8.288154660912,
+        "125": 9.13692071248
+      },
+      "i_normalized_to_27": {
+        "-40": 0.8278111262898062,
+        "0": 0.9294353813286989,
+        "27": 1.0,
+        "85": 1.1596032315864653,
+        "125": 1.2783548592438136
+      },
+      "r_normalized_to_27": {
+        "-40": 1.0,
+        "0": 1.0,
+        "27": 1.0,
+        "85": 1.0,
+        "125": 1.0
+      },
+      "r_slope_ohm_per_c_minus40_125": 0.0,
+      "i_slope_uA_per_c_minus40_125": 0.019426107918678024
+    }
+  },
+  "fixed_current_vgs": {
+    "current_uA": 7.147405626766,
+    "vs16_v": 0.08587640783228,
+    "rows": [
+      {
+        "temp_c": -40,
+        "fixed_current_uA": 7.147405626766,
+        "vs16_v": 0.08587640783228,
+        "vgs4_v": 0.7528686824484,
+        "vgs16_v": 0.67932501317502,
+        "delta_vgs_v": 0.07354366927337996
+      },
+      {
+        "temp_c": 0,
+        "fixed_current_uA": 7.147405626766,
+        "vs16_v": 0.08587640783228,
+        "vgs4_v": 0.7349928501038,
+        "vgs16_v": 0.65397233879652,
+        "delta_vgs_v": 0.08102051130728005
+      },
+      {
+        "temp_c": 27,
+        "fixed_current_uA": 7.147405626766,
+        "vs16_v": 0.08587640783228,
+        "vgs4_v": 0.7237788732784,
+        "vgs16_v": 0.63781893209772,
+        "delta_vgs_v": 0.08595994118067996
+      },
+      {
+        "temp_c": 85,
+        "fixed_current_uA": 7.147405626766,
+        "vs16_v": 0.08587640783228,
+        "vgs4_v": 0.7014512111372,
+        "vgs16_v": 0.60482120748542,
+        "delta_vgs_v": 0.09663000365177998
+      },
+      {
+        "temp_c": 125,
+        "fixed_current_uA": 7.147405626766,
+        "vs16_v": 0.08587640783228,
+        "vgs4_v": 0.6872154318921,
+        "vgs16_v": 0.58304972855232,
+        "delta_vgs_v": 0.10416570333978004
+      }
+    ],
+    "vgs4_slope_mV_per_c": -0.39613333436630227,
+    "vgs16_slope_mV_per_c": -0.581320024302268,
+    "delta_vgs_slope_mV_per_c": 0.1851866899359658
+  },
+  "operating_points": [
+    {
+      "variant": "full_tc",
+      "temp_c": -40,
+      "initial_guess": "normal",
+      "v_n": 0.7299694476945,
+      "v_p": 0.6253620823192,
+      "v_s": 0.06860511206293,
+      "v_nl": 0.7299694476945,
+      "v_ndr": 0.6253620823192,
+      "i_left_uA": 5.14969287043,
+      "i_right_uA": 5.166342959413,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7299694476945,
+          "vdsat": 0.1082416456967,
+          "vgs": 0.7299694476945,
+          "id": 5.149692129848e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.5567569702563,
+          "vdsat": 0.0633694821966,
+          "vgs": 0.6613643356316,
+          "id": 5.166342324049e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.070030552306,
+          "vdsat": 0.08000776942151,
+          "vgs": 1.174637917681,
+          "id": 5.149691792236e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.174637917681,
+          "vdsat": 0.08001388326724,
+          "vgs": 1.174637917681,
+          "id": 5.166341776293e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "full_tc",
+      "temp_c": 0,
+      "initial_guess": "normal",
+      "v_n": 0.7246946095923,
+      "v_p": 0.6778205522974,
+      "v_s": 0.07859668678795,
+      "v_nl": 0.7246946095923,
+      "v_ndr": 0.6778205522974,
+      "i_left_uA": 6.2834564603,
+      "i_right_uA": 6.292181468321,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7246946095923,
+          "vdsat": 0.1360810522051,
+          "vgs": 0.7246946095923,
+          "id": 6.283455725397e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.5992238655095,
+          "vdsat": 0.07887604133902,
+          "vgs": 0.6460979228044,
+          "id": 6.292180780492e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.075305390408,
+          "vdsat": 0.09553298075341,
+          "vgs": 1.122179447703,
+          "id": 6.28345537558e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.122179447703,
+          "vdsat": 0.09553577595094,
+          "vgs": 1.122179447703,
+          "id": 6.29218033668e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "full_tc",
+      "temp_c": 27,
+      "initial_guess": "normal",
+      "v_n": 0.7237492659114,
+      "v_p": 0.7120519888218,
+      "v_s": 0.08587640783286,
+      "v_nl": 0.7237492659114,
+      "v_ndr": 0.7120519888218,
+      "i_left_uA": 7.14497234599,
+      "i_right_uA": 7.147405626578999,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7237492659114,
+          "vdsat": 0.1565543882526,
+          "vgs": 0.7237492659114,
+          "id": 7.144971612149e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.626175580989,
+          "vdsat": 0.0902242597602,
+          "vgs": 0.6378728580785,
+          "id": 7.147404904505e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.076250734089,
+          "vdsat": 0.1065712487346,
+          "vgs": 1.087948011178,
+          "id": 7.144971259731e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.087948011178,
+          "vdsat": 0.1065719579085,
+          "vgs": 1.087948011178,
+          "id": 7.147404528612e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "full_tc",
+      "temp_c": 85,
+      "initial_guess": "normal",
+      "v_n": 0.7283048668804,
+      "v_p": 0.7822728740963,
+      "v_s": 0.1032108006695,
+      "v_nl": 0.7283048668804,
+      "v_ndr": 0.7822728740963,
+      "i_left_uA": 9.27566411606,
+      "i_right_uA": 9.261206180244999,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7283048668804,
+          "vdsat": 0.204743620101,
+          "vgs": 0.7283048668804,
+          "id": 9.275663377739e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.6790620734268,
+          "vdsat": 0.1168726848711,
+          "vgs": 0.6250940662108,
+          "id": 9.261205387873e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.07169513312,
+          "vdsat": 0.1316645144587,
+          "vgs": 1.017727125904,
+          "id": 9.27566303996e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.017727125904,
+          "vdsat": 0.1316611074491,
+          "vgs": 1.017727125904,
+          "id": 9.261205158143e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "full_tc",
+      "temp_c": 125,
+      "initial_guess": "normal",
+      "v_n": 0.7367137962694,
+      "v_p": 0.8280470952064,
+      "v_s": 0.1167876896271,
+      "v_nl": 0.7367137962694,
+      "v_ndr": 0.8280470952064,
+      "i_left_uA": 10.9800752341,
+      "i_right_uA": 10.95057639186,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7367137962694,
+          "vdsat": 0.2402436080616,
+          "vgs": 0.7367137962694,
+          "id": 1.098007448737e-05,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.7112594055793,
+          "vdsat": 0.1365235587005,
+          "vgs": 0.6199261066423,
+          "id": 1.095057555337e-05,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.063286203731,
+          "vdsat": 0.1498600683858,
+          "vgs": 0.9719529047936,
+          "id": 1.098007461446e-05,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 0.9719529047936,
+          "vdsat": 0.1498541348531,
+          "vgs": 0.9719529047936,
+          "id": 1.095057586571e-05,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "zero_tc",
+      "temp_c": -40,
+      "initial_guess": "normal",
+      "v_n": 0.7390424194088,
+      "v_p": 0.6179826558925,
+      "v_s": 0.07109025996504,
+      "v_nl": 0.7390424194088,
+      "v_ndr": 0.6179826558925,
+      "i_left_uA": 5.894926949039999,
+      "i_right_uA": 5.916701900983,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7390424194088,
+          "vdsat": 0.1146162228775,
+          "vgs": 0.7390424194088,
+          "id": 5.894926199214e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.5468923959275,
+          "vdsat": 0.06645739102506,
+          "vgs": 0.6679521594438,
+          "id": 5.916701272998e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.060957580591,
+          "vdsat": 0.08419754470533,
+          "vgs": 1.182017344107,
+          "id": 5.894925885484e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.182017344107,
+          "vdsat": 0.08420494503658,
+          "vgs": 1.182017344107,
+          "id": 5.916700716004e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "zero_tc",
+      "temp_c": 0,
+      "initial_guess": "normal",
+      "v_n": 0.7289456252972,
+      "v_p": 0.6743661077207,
+      "v_s": 0.07981691776808,
+      "v_nl": 0.7289456252972,
+      "v_ndr": 0.6743661077207,
+      "i_left_uA": 6.63237276409,
+      "i_right_uA": 6.643051675003,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7289456252972,
+          "vdsat": 0.1392538434764,
+          "vgs": 0.7289456252972,
+          "id": 6.632372024913e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.5945491899526,
+          "vdsat": 0.08043047260982,
+          "vgs": 0.6491287075291,
+          "id": 6.64305099063e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.071054374703,
+          "vdsat": 0.09750646142705,
+          "vgs": 1.125633892279,
+          "id": 6.632371685557e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.125633892279,
+          "vdsat": 0.09750977438788,
+          "vgs": 1.125633892279,
+          "id": 6.643050541847e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "zero_tc",
+      "temp_c": 27,
+      "initial_guess": "normal",
+      "v_n": 0.7237492659114,
+      "v_p": 0.7120519888218,
+      "v_s": 0.08587640783286,
+      "v_nl": 0.7237492659114,
+      "v_ndr": 0.7120519888218,
+      "i_left_uA": 7.14497234599,
+      "i_right_uA": 7.147405626578999,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7237492659114,
+          "vdsat": 0.1565543882526,
+          "vgs": 0.7237492659114,
+          "id": 7.144971612149e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.626175580989,
+          "vdsat": 0.0902242597602,
+          "vgs": 0.6378728580785,
+          "id": 7.147404904505e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.076250734089,
+          "vdsat": 0.1065712487346,
+          "vgs": 1.087948011178,
+          "id": 7.144971259731e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.087948011178,
+          "vdsat": 0.1065719579085,
+          "vgs": 1.087948011178,
+          "id": 7.147404528612e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "zero_tc",
+      "temp_c": 85,
+      "initial_guess": "normal",
+      "v_n": 0.716538559794,
+      "v_p": 0.7914888968235,
+      "v_s": 0.09958176335734,
+      "v_nl": 0.716538559794,
+      "v_ndr": 0.7914888968235,
+      "i_left_uA": 8.3062134584,
+      "i_right_uA": 8.28815465992,
+      "devices": {
+        "xmnl": {
+          "vds": 0.716538559794,
+          "vdsat": 0.1952453618652,
+          "vgs": 0.716538559794,
+          "id": 8.306212731848e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.6919071334662,
+          "vdsat": 0.112119082783,
+          "vgs": 0.6169567964367,
+          "id": 8.288153858233e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.083461440206,
+          "vdsat": 0.1262300988289,
+          "vgs": 1.008511103176,
+          "id": 8.30621239972e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 1.008511103176,
+          "vdsat": 0.1262255241903,
+          "vgs": 1.008511103176,
+          "id": 8.28815367634e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    },
+    {
+      "variant": "zero_tc",
+      "temp_c": 125,
+      "initial_guess": "normal",
+      "v_n": 0.7147401747695,
+      "v_p": 0.8446646404301,
+      "v_s": 0.1097791654832,
+      "v_nl": 0.7147401747695,
+      "v_ndr": 0.8446646404301,
+      "i_left_uA": 9.172100902899999,
+      "i_right_uA": 9.136920709599,
+      "devices": {
+        "xmnl": {
+          "vds": 0.7147401747695,
+          "vdsat": 0.222395967165,
+          "vgs": 0.7147401747695,
+          "id": 9.172100178152e-06,
+          "saturated_magnitude": true
+        },
+        "xmnr": {
+          "vds": 0.7348854749469,
+          "vdsat": 0.1275000996762,
+          "vgs": 0.6049610092863,
+          "id": 9.136919854294e-06,
+          "saturated_magnitude": true
+        },
+        "xmpl": {
+          "vds": 1.08525982523,
+          "vdsat": 0.1398614657408,
+          "vgs": 0.9553353595699,
+          "id": 9.172099807628e-06,
+          "saturated_magnitude": true
+        },
+        "xmpr": {
+          "vds": 0.9553353595699,
+          "vdsat": 0.1398534529327,
+          "vgs": 0.9553353595699,
+          "id": 9.136919744264e-06,
+          "saturated_magnitude": true
+        }
+      },
+      "all_saturated_magnitude": true,
+      "zero_like": false
+    }
+  ],
+  "forced_off_zero_check": [
+    {
+      "temp_c": -40,
+      "forced_v_n": 0.0,
+      "forced_v_p": 1.8,
+      "forced_v_s": 0.0,
+      "device_id_A": {
+        "xmnl": 0.0,
+        "xmnr": 3.694135120038e-15,
+        "xmpl": 4.889787576753e-23,
+        "xmpr": 0.0
+      },
+      "max_abs_id_uA": 3.694135120038e-09,
+      "note": "Voltage-source fixture, not a self-consistent solution or startup transient."
+    },
+    {
+      "temp_c": 0,
+      "forced_v_n": 0.0,
+      "forced_v_p": 1.8,
+      "forced_v_s": 0.0,
+      "device_id_A": {
+        "xmnl": 0.0,
+        "xmnr": 1.781665608469e-13,
+        "xmpl": 8.20449837379e-20,
+        "xmpr": 0.0
+      },
+      "max_abs_id_uA": 1.781665608469e-07,
+      "note": "Voltage-source fixture, not a self-consistent solution or startup transient."
+    },
+    {
+      "temp_c": 27,
+      "forced_v_n": 0.0,
+      "forced_v_p": 1.8,
+      "forced_v_s": 0.0,
+      "device_id_A": {
+        "xmnl": 0.0,
+        "xmnr": 1.359719703367e-12,
+        "xmpl": 4.069025271459e-18,
+        "xmpr": 0.0
+      },
+      "max_abs_id_uA": 1.359719703367e-06,
+      "note": "Voltage-source fixture, not a self-consistent solution or startup transient."
+    },
+    {
+      "temp_c": 85,
+      "forced_v_n": 0.0,
+      "forced_v_p": 1.8,
+      "forced_v_s": 0.0,
+      "device_id_A": {
+        "xmnl": 0.0,
+        "xmnr": 3.789408614077e-11,
+        "xmpl": 2.497098441407e-15,
+        "xmpr": 0.0
+      },
+      "max_abs_id_uA": 3.789408614077e-05,
+      "note": "Voltage-source fixture, not a self-consistent solution or startup transient."
+    },
+    {
+      "temp_c": 125,
+      "forced_v_n": 0.0,
+      "forced_v_p": 1.8,
+      "forced_v_s": 0.0,
+      "device_id_A": {
+        "xmnl": 0.0,
+        "xmnr": 2.128751115579e-10,
+        "xmpl": 7.149348036384e-14,
+        "xmpr": 0.0
+      },
+      "max_abs_id_uA": 0.0002128751115579,
+      "note": "Voltage-source fixture, not a self-consistent solution or startup transient."
+    }
+  ],
+  "all_normal_points_saturated": true,
+  "attribution_boundary": "Full-minus-zero differences include resistor TC plus loop re-biasing and MOS/body-effect changes; they are not strictly additive source percentages."
+}

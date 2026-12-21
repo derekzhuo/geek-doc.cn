@@ -1,0 +1,17 @@
+* Independent resistor R(T), full_tc
+* Sky130 TT; scale=1e-6 means W/L and resistor length are in micrometres.
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/corners/tt.spice"
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical.spice"
+.include "/opt/skywater-pdk/libraries/sky130_fd_pr/latest/models/r+c/res_typical__cap_typical__lin.spice"
+.options scale=1e-6 tnom=27 reltol=1e-8 abstol=1e-15 vntol=1e-8 itl1=500 itl2=200
+
+Vtest r 0 0.1
+XR r 0 0 sky130_fd_pr__res_xhigh_po_0p35 w=0.35 l=2
+.control
+set filetype=ascii
+set numdgt=12
+dc temp -40 125 1
+wrdata results/data/resistor-r-temperature-full_tc.dat v(r) i(Vtest)
+quit
+.endc
+.end

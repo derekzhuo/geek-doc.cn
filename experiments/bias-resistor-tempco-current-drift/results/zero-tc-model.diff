@@ -1,0 +1,42 @@
+--- PDK original wrapper+base
++++ zero-TC wrapper+base
+@@ -21,11 +21,11 @@
+ * 		vary sky130_fd_pr__res_high_po__var       dist=gauss std=0.025
+ *         }
+ * }
+-.subckt  sky130_fd_pr__res_xhigh_po_0p35 r0 r1 b
++.subckt  sky130_fd_pr__res_xhigh_po_0p35_zero r0 r1 b
+ + 
+ .param  w = 0.35 l = 5 mult = 1.0
+-Xsky130_fd_pr__res_xhigh_po_0p35 r0 r1 b sky130_fd_pr__res_xhigh_po__base w = {w} l = {l} mult = {mult}
+-.ends sky130_fd_pr__res_xhigh_po_0p35
++Xsky130_fd_pr__res_xhigh_po_0p35_zero r0 r1 b sky130_fd_pr__res_xhigh_po__base_zero w = {w} l = {l} mult = {mult}
++.ends sky130_fd_pr__res_xhigh_po_0p35_zero
+ 
+ * Copyright 2020 The SkyWater PDK Authors
+ *
+@@ -50,7 +50,7 @@
+ * 		vary sky130_fd_pr__res_high_po__var       dist=gauss std=0.025
+ *         }
+ * }
+-.subckt  sky130_fd_pr__res_xhigh_po__base r1 r2 b
++.subckt  sky130_fd_pr__res_xhigh_po__base_zero r1 r2 b
+ + 
+ + w=1 l=1 mult=1
+ + 
+@@ -76,12 +76,12 @@
+ + vc3_end = {vc3_raw_end/pwr(l,0.5)*(1+tc1_voltco*(temper-30))}
+ + rbody = {(l*rsheet+rbody_var)*(1+res_match)/w}
+ rbody ra r2 r = {rbody*(1+abs(v(r1,r2))*vc1_body+abs(v(r1,r2))*abs(v(r1,r2))/(l*l)*vc2_body)}
+-+ tc1 = -1.47e-3
+-+ tc2 = 2.7e-6
+++ tc1 = 0.0
+++ tc2 = 0.0
+ *+tnom = 30.0
+ rend r1 ra  r = {rend*(1+vc1_raw_end*(1-exp(-abs(v(r2,r1))))+
+ + vc2_raw_end*(1 - exp(-abs(v(r2,r1)))) * (1 - exp(-abs(v(r2,r1)))) +
+ + vc3_raw_end*(1 - exp(-abs(v(r2,r1)))) * (1 - exp(-abs(v(r2,r1)))) * (1 - exp(-abs(v(r2,r1))))       ) }
+ c1 r2 b  c = {((l+2*2.08)*w*crpf_precision*1e-12+2*(l+2*2.08+w)*crpfsw_precision_1_1*1e-6)/2}
+ c2 r1 b  c = {((l+2*2.08)*w*crpf_precision*1e-12+2*(l+2*2.08+w)*crpfsw_precision_1_1*1e-6)/2}
+-.ends sky130_fd_pr__res_xhigh_po__base
++.ends sky130_fd_pr__res_xhigh_po__base_zero
