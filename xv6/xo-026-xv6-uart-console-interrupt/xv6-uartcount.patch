@@ -1,0 +1,254 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..ec7932d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_uartprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/console.c b/kernel/console.c
+index 74d5757..ead68a8 100644
+--- a/kernel/console.c
++++ b/kernel/console.c
+@@ -44,6 +44,13 @@ consputc(int c)
+   }
+ }
+ 
++uint64 consoleintr_cnt;
++uint64 consstored_cnt;
++uint64 conswakeup_cnt;
++uint64 consleep_cnt;
++uint64 conwake_cnt;
++uint64 conret_cnt;
++
+ struct {
+   struct spinlock lock;
+ 
+@@ -101,10 +108,12 @@ consoleread(int user_dst, uint64 dst, int n)
+         release(&cons.lock);
+         return -1;
+       }
++      consleep_cnt++;
+       sleep_prepare(&cons.r);
+       release(&cons.lock);
+       sleep();
+       acquire(&cons.lock);
++      conwake_cnt++;
+     }
+ 
+     c = cons.buf[cons.r++ % INPUT_BUF_SIZE];
+@@ -133,6 +142,7 @@ consoleread(int user_dst, uint64 dst, int n)
+     }
+   }
+   release(&cons.lock);
++  conret_cnt++;
+ 
+   return target - n;
+ }
+@@ -147,6 +157,7 @@ void
+ consoleintr(int c)
+ {
+   acquire(&cons.lock);
++  consoleintr_cnt++;
+ 
+   switch (c) {
+   case C('P'): // Print process list.
+@@ -175,11 +186,13 @@ consoleintr(int c)
+ 
+       // store for consumption by consoleread().
+       cons.buf[cons.e++ % INPUT_BUF_SIZE] = c;
++      consstored_cnt++;
+ 
+       if (c == '\n' || c == C('D') || cons.e - cons.r == INPUT_BUF_SIZE) {
+         // wake up consoleread() if a whole line (or end-of-file)
+         // has arrived.
+         cons.w = cons.e;
++        conswakeup_cnt++;
+         wakeup(&cons.r);
+       }
+     }
+diff --git a/kernel/defs.h b/kernel/defs.h
+index 0ae6896..bc7bf58 100644
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -139,6 +139,19 @@ int             fetchaddr(uint64, uint64*);
+ void            syscall();
+ 
+ // trap.c
++extern uint64   plic_claim_cnt;
++extern uint64   plic_complete_cnt;
++extern uint64   devintr_uart_cnt;
++extern uint64   uartintr_cnt;
++extern uint64   uarttxwake_cnt;
++extern uint64   uartrx_cnt;
++extern uint64   consoleintr_cnt;
++extern uint64   consstored_cnt;
++extern uint64   conswakeup_cnt;
++extern uint64   consleep_cnt;
++extern uint64   conwake_cnt;
++extern uint64   conret_cnt;
++uint64          sys_uartcnt(void);
+ extern uint     ticks;
+ void            trapinit(void);
+ void            trapinithart(void);
+diff --git a/kernel/plic.c b/kernel/plic.c
+index 84d0002..8cc171a 100644
+--- a/kernel/plic.c
++++ b/kernel/plic.c
+@@ -4,6 +4,9 @@
+ #include "riscv.h"
+ #include "defs.h"
+ 
++uint64 plic_claim_cnt;
++uint64 plic_complete_cnt;
++
+ //
+ // the riscv Platform Level Interrupt Controller (PLIC).
+ //
+@@ -36,6 +39,7 @@ plic_claim(void)
+ {
+   int hart = cpuid();
+   int irq = *(volatile uint32 *)PLIC_SCLAIM(hart);
++  plic_claim_cnt++;
+   return irq;
+ }
+ 
+@@ -45,4 +49,5 @@ plic_complete(int irq)
+ {
+   int hart = cpuid();
+   *(volatile uint32 *)PLIC_SCLAIM(hart) = irq;
++  plic_complete_cnt++;
+ }
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..6dcdb0d 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -130,6 +130,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_uartcnt] = sys_uartcnt,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..10e9a01 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_uartcnt 23
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..1a1327f 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,26 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++// read-only instrumentation counters for the UART/console interrupt chain.
++uint64
++sys_uartcnt(void)
++{
++  int idx;
++  argint(0, &idx);
++  switch (idx) {
++  case 0:  return plic_claim_cnt;
++  case 1:  return plic_complete_cnt;
++  case 2:  return devintr_uart_cnt;
++  case 3:  return uartintr_cnt;
++  case 4:  return uarttxwake_cnt;
++  case 5:  return uartrx_cnt;
++  case 6:  return consoleintr_cnt;
++  case 7:  return consstored_cnt;
++  case 8:  return conswakeup_cnt;
++  case 9:  return consleep_cnt;
++  case 10: return conwake_cnt;
++  case 11: return conret_cnt;
++  default: return (uint64)-1;
++  }
++}
+diff --git a/kernel/trap.c b/kernel/trap.c
+index 00e99bc..6507fb4 100644
+--- a/kernel/trap.c
++++ b/kernel/trap.c
+@@ -163,6 +163,8 @@ kerneltrap()
+   w_sstatus(sstatus);
+ }
+ 
++uint64 devintr_uart_cnt;
++
+ void
+ clockintr()
+ {
+@@ -196,6 +198,7 @@ devintr()
+     int irq = plic_claim();
+ 
+     if (irq == UART0_IRQ) {
++      devintr_uart_cnt++;
+       uartintr();
+     } else if (irq == VIRTIO0_IRQ) {
+       virtio_disk_intr();
+diff --git a/kernel/uart.c b/kernel/uart.c
+index 0ee16dc..6be9380 100644
+--- a/kernel/uart.c
++++ b/kernel/uart.c
+@@ -43,6 +43,10 @@ static struct spinlock tx_lock;
+ static int tx_busy; // is the UART busy sending?
+ static int tx_chan; // &tx_chan is the "wait channel"
+ 
++uint64 uartintr_cnt;
++uint64 uarttxwake_cnt;
++uint64 uartrx_cnt;
++
+ extern volatile int panicking; // from printk.c
+ extern volatile int panicked;  // from printk.c
+ 
+@@ -142,11 +146,14 @@ uartgetc(void)
+ void
+ uartintr(void)
+ {
++  uartintr_cnt++;
+   ReadReg(ISR); // acknowledge the interrupt
+ 
+   acquire(&tx_lock);
+   if (ReadReg(LSR) & LSR_TX_IDLE) {
+     // UART finished transmitting; wake up sending thread.
++    if (tx_busy != 0)
++      uarttxwake_cnt++;
+     tx_busy = 0;
+     wakeup(&tx_chan);
+   }
+@@ -157,6 +164,7 @@ uartintr(void)
+     int c = uartgetc();
+     if (c == -1)
+       break;
++    uartrx_cnt++;
+     consoleintr(c);
+   }
+ }
+diff --git a/user/user.h b/user/user.h
+index 29aad59..07a6aed 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -48,3 +48,4 @@ void printf(const char *, ...) __attribute__((format(printf, 1, 2)));
+ // umalloc.c
+ void *malloc(uint);
+ void free(void *);
++uint64 uartcnt(int);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..43c328d 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("uartcnt");

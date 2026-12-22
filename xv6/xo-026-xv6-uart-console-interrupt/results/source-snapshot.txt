@@ -1,0 +1,261 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=e8104b4b53f3283b025f7093b7931b50206249191824e9b5d58f310b8addb9b7
+uartprobe_c_sha256=e07c26e295d6d5f0076727fc8792b0930493857afb90da0ebe37de3f20639706
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/console.c | 13 +++++++++++++
+ kernel/defs.h    | 13 +++++++++++++
+ kernel/plic.c    |  5 +++++
+ kernel/syscall.c |  1 +
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 23 +++++++++++++++++++++++
+ kernel/trap.c    |  3 +++
+ kernel/uart.c    |  8 ++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 11 files changed, 70 insertions(+)
+--- kernel/plic.c ---
+#include "types.h"
+#include "param.h"
+#include "memlayout.h"
+#include "riscv.h"
+#include "defs.h"
+
+uint64 plic_claim_cnt;
+uint64 plic_complete_cnt;
+
+//
+// the riscv Platform Level Interrupt Controller (PLIC).
+//
+
+void
+plicinit(void)
+{
+  // set desired IRQ priorities non-zero (otherwise disabled).
+  *(volatile uint32 *)(PLIC + UART0_IRQ * 4) = 1;
+  *(volatile uint32 *)(PLIC + VIRTIO0_IRQ * 4) = 1;
+}
+
+void
+plicinithart(void)
+{
+  int hart = cpuid();
+
+  // set enable bits for this hart's S-mode
+  // for the uart and virtio disk.
+  *(volatile uint32 *)PLIC_SENABLE(hart) =
+    (1 << UART0_IRQ) | (1 << VIRTIO0_IRQ);
+
+  // set this hart's S-mode priority threshold to 0.
+  *(volatile uint32 *)PLIC_SPRIORITY(hart) = 0;
+}
+
+// ask the PLIC what interrupt we should serve.
+int
+plic_claim(void)
+{
+  int hart = cpuid();
+  int irq = *(volatile uint32 *)PLIC_SCLAIM(hart);
+  plic_claim_cnt++;
+  return irq;
+}
+
+// tell the PLIC we've served this IRQ.
+void
+plic_complete(int irq)
+{
+  int hart = cpuid();
+  *(volatile uint32 *)PLIC_SCLAIM(hart) = irq;
+  plic_complete_cnt++;
+}
+--- kernel/uart.c: uartintr() ---
+uartintr(void)
+{
+  uartintr_cnt++;
+  ReadReg(ISR); // acknowledge the interrupt
+
+  acquire(&tx_lock);
+  if (ReadReg(LSR) & LSR_TX_IDLE) {
+    // UART finished transmitting; wake up sending thread.
+    if (tx_busy != 0)
+      uarttxwake_cnt++;
+    tx_busy = 0;
+    wakeup(&tx_chan);
+  }
+  release(&tx_lock);
+
+  // read and process incoming characters, if any.
+  while (1) {
+    int c = uartgetc();
+    if (c == -1)
+      break;
+    uartrx_cnt++;
+    consoleintr(c);
+  }
+}
+--- kernel/console.c: consoleread() ---
+consoleread(int user_dst, uint64 dst, int n)
+{
+  uint target;
+  int c;
+  char cbuf;
+
+  target = n;
+  acquire(&cons.lock);
+  while (n > 0) {
+    // wait until interrupt handler has put some
+    // input into cons.buffer.
+    while (cons.r == cons.w) {
+      if (killed(myproc())) {
+        release(&cons.lock);
+        return -1;
+      }
+      consleep_cnt++;
+      sleep_prepare(&cons.r);
+      release(&cons.lock);
+      sleep();
+      acquire(&cons.lock);
+      conwake_cnt++;
+    }
+
+    c = cons.buf[cons.r++ % INPUT_BUF_SIZE];
+
+    if (c == C('D')) { // end-of-file
+      if (n < target) {
+        // Save ^D for next time, to make sure
+        // caller gets a 0-byte result.
+        cons.r--;
+      }
+      break;
+    }
+
+    // copy the input byte to the user-space buffer.
+    cbuf = c;
+    if (either_copyout(user_dst, dst, &cbuf, 1) == -1)
+      break;
+
+    dst++;
+    --n;
+
+    if (c == '\n') {
+      // a whole line has arrived, return to
+      // the user-level read().
+      break;
+    }
+  }
+  release(&cons.lock);
+  conret_cnt++;
+
+  return target - n;
+}
+--- kernel/console.c: consoleintr() ---
+consoleintr(int c)
+{
+  acquire(&cons.lock);
+  consoleintr_cnt++;
+
+  switch (c) {
+  case C('P'): // Print process list.
+    procdump();
+    break;
+  case C('U'): // Kill line.
+    while (cons.e != cons.w &&
+           cons.buf[(cons.e - 1) % INPUT_BUF_SIZE] != '\n') {
+      cons.e--;
+      consputc(BACKSPACE);
+    }
+    break;
+  case C('H'): // Backspace
+  case '\x7f': // Delete key
+    if (cons.e != cons.w) {
+      cons.e--;
+      consputc(BACKSPACE);
+    }
+    break;
+  default:
+    if (c != 0 && cons.e - cons.r < INPUT_BUF_SIZE) {
+      c = (c == '\r') ? '\n' : c;
+
+      // echo back to the user.
+      consputc(c);
+
+      // store for consumption by consoleread().
+      cons.buf[cons.e++ % INPUT_BUF_SIZE] = c;
+      consstored_cnt++;
+
+      if (c == '\n' || c == C('D') || cons.e - cons.r == INPUT_BUF_SIZE) {
+        // wake up consoleread() if a whole line (or end-of-file)
+        // has arrived.
+        cons.w = cons.e;
+        conswakeup_cnt++;
+        wakeup(&cons.r);
+      }
+    }
+    break;
+  }
+
+  release(&cons.lock);
+}
+--- kernel/trap.c: devintr() UART branch ---
+164-}
+165-
+166:uint64 devintr_uart_cnt;
+167-
+168-void
+169-clockintr()
+170-{
+--
+199-
+200-    if (irq == UART0_IRQ) {
+201:      devintr_uart_cnt++;
+202-      uartintr();
+203-    } else if (irq == VIRTIO0_IRQ) {
+204-      virtio_disk_intr();
+205-    } else if (irq) {
+--- kernel/defs.h: counter externs ---
+142:extern uint64   plic_claim_cnt;
+143:extern uint64   plic_complete_cnt;
+144:extern uint64   devintr_uart_cnt;
+145:extern uint64   uartintr_cnt;
+146:extern uint64   uarttxwake_cnt;
+147:extern uint64   uartrx_cnt;
+148:extern uint64   consoleintr_cnt;
+149:extern uint64   consstored_cnt;
+150:extern uint64   conswakeup_cnt;
+151:extern uint64   consleep_cnt;
+152:extern uint64   conwake_cnt;
+153:extern uint64   conret_cnt;
+--- kernel/sysproc.c: sys_uartcnt() ---
+sys_uartcnt(void)
+{
+  int idx;
+  argint(0, &idx);
+  switch (idx) {
+  case 0:  return plic_claim_cnt;
+  case 1:  return plic_complete_cnt;
+  case 2:  return devintr_uart_cnt;
+  case 3:  return uartintr_cnt;
+  case 4:  return uarttxwake_cnt;
+  case 5:  return uartrx_cnt;
+  case 6:  return consoleintr_cnt;
+  case 7:  return consstored_cnt;
+  case 8:  return conswakeup_cnt;
+  case 9:  return consleep_cnt;
+  case 10: return conwake_cnt;
+  case 11: return conret_cnt;
+  default: return (uint64)-1;
+  }
+}
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_uartcnt 23
+--- user/usys.pl tail ---
+entry("pause");
+entry("uptime");
+entry("sync");
+entry("uartcnt");
+--- user/user.h uartcnt ---
+51:uint64 uartcnt(int);
+--- Makefile _uartprobe ---
+154:	$U/_uartprobe\
