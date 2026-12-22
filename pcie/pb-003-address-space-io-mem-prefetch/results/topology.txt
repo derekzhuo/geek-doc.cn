@@ -1,0 +1,8 @@
+machine=pc (i440FX + PIIX)
+pb0: pci-bridge, bus=pci.0, addr=0x3, chassis_nr=1
+pb1: pci-bridge, bus=pb0, addr=0x1, chassis_nr=2
+edu_a: edu, bus=pb0, addr=0x2
+edu_b: edu, bus=pb1, addr=0x1
+extra_disk: 8 MiB raw image, virtio-blk-pci, bus=pb1, addr=0x2
+onboard: root-bus virtio-blk (00:04.0), VGA (00:02.0), PIIX3 ISA/IDE and PIIX4 ACPI
+network: none

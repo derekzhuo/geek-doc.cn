@@ -1,0 +1,35 @@
+RUN utc=2026-12-22T19:33:58Z
+ENV os="Ubuntu 24.04.5 LTS" arch=x86_64 kernel=6.5.11-linuxkit page=4096
+ENV gcc=13.3.0 glibc_package=2.39
+BUILD cc=gcc flags="-O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE"
+MODEL glibc_runtime=2.39 SIZE_SZ=8 CHUNK_HDR_SZ=16 ALIGN=16 ENDIAN=little
+FLAG P=PREV_INUSE bit0 M=IS_MMAPPED bit1 A=NON_MAIN_ARENA bit2
+FIELD struct malloc_chunk: p-16=prev_size p-8=size p+0=user_data
+CASE allocation_sizes
+HEX scan req=1 p-16: 00 00 00 00 00 00 00 00 21 00 00 00 00 00 00 00
+ROW scan req=1 p=0x562bd98692b0 usable=24 prev=0x0 size=0x21 cs=32 P1 M0 A0 model=24 ok=1
+HEX scan req=8 p-16: 00 00 00 00 00 00 00 00 21 00 00 00 00 00 00 00
+ROW scan req=8 p=0x562bd98692d0 usable=24 prev=0x0 size=0x21 cs=32 P1 M0 A0 model=24 ok=1
+HEX scan req=24 p-16: 00 00 00 00 00 00 00 00 21 00 00 00 00 00 00 00
+ROW scan req=24 p=0x562bd98692f0 usable=24 prev=0x0 size=0x21 cs=32 P1 M0 A0 model=24 ok=1
+HEX scan req=25 p-16: 00 00 00 00 00 00 00 00 31 00 00 00 00 00 00 00
+ROW scan req=25 p=0x562bd9869310 usable=40 prev=0x0 size=0x31 cs=48 P1 M0 A0 model=40 ok=1
+HEX scan req=64 p-16: 00 00 00 00 00 00 00 00 51 00 00 00 00 00 00 00
+ROW scan req=64 p=0x562bd9869340 usable=72 prev=0x0 size=0x51 cs=80 P1 M0 A0 model=72 ok=1
+HEX scan req=100 p-16: 00 00 00 00 00 00 00 00 71 00 00 00 00 00 00 00
+ROW scan req=100 p=0x562bd9869390 usable=104 prev=0x0 size=0x71 cs=112 P1 M0 A0 model=104 ok=1
+HEX scan req=1024 p-16: 00 00 00 00 00 00 00 00 11 04 00 00 00 00 00 00
+ROW scan req=1024 p=0x562bd9869400 usable=1032 prev=0x0 size=0x411 cs=1040 P1 M0 A0 model=1032 ok=1
+HEX scan req=2048 p-16: 00 00 00 00 00 00 00 00 11 08 00 00 00 00 00 00
+ROW scan req=2048 p=0x562bd9869810 usable=2056 prev=0x0 size=0x811 cs=2064 P1 M0 A0 model=2056 ok=1
+CASE previous_chunk_user_reuse
+SET prev[96..103]=0xa5 inside requested 104 B
+CHK reuse adjacent=1 delta=112 chunk=112 prev=0xa5a5a5a5a5a5a5a5
+HEX reuse req=104 p-16: a5 a5 a5 a5 a5 a5 a5 a5 71 00 00 00 00 00 00 00
+ROW reuse req=104 p=0x562bd986a090 usable=104 prev=0xa5a5a5a5a5a5a5a5 size=0x71 cs=112 P1 M0 A0 model=104 ok=1
+CASE previous_chunk_free
+PRE free(big1) req=2048 chunk=2064 adjacent=1
+CHK prev_free prev=0x810 expected=0x810 match=1
+HEX prev_free req=2048 p-16: 10 08 00 00 00 00 00 00 10 08 00 00 00 00 00 00
+ROW prev_free req=2048 p=0x562bd986a960 usable=2056 prev=0x810 size=0x810 cs=2064 P0 M0 A0 model=2056 ok=1
+DONE checks=14 failed=0

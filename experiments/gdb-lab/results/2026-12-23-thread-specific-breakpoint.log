@@ -1,0 +1,635 @@
+$ bash scripts/run-thread-specific-breakpoint.sh
+UTC_START=2026-12-22T19:34:46Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer -pthread
+ASSERT_OK source lines attach=67 observe=35
+ATTACH_LOC=src/thread_specific_breakpoint.c:67
+OBSERVE_LOC=src/thread_specific_breakpoint.c:35
+
+--- src/thread_specific_breakpoint.c ---
+     1	#define _POSIX_C_SOURCE 200809L
+     2	
+     3	#include <pthread.h>
+     4	#include <stdio.h>
+     5	#include <stdlib.h>
+     6	
+     7	#define WORKERS 3
+     8	#define ROUNDS 2
+     9	
+    10	static pthread_barrier_t start_barrier;
+    11	static pthread_barrier_t ready_barrier;
+    12	static pthread_mutex_t turn_mutex = PTHREAD_MUTEX_INITIALIZER;
+    13	static pthread_cond_t turn_cond = PTHREAD_COND_INITIALIZER;
+    14	static int turn = 0;
+    15	static int total = 0;
+    16	
+    17	/* 让三个工作线程按 0 -> 1 -> 2 的固定顺序进入观察点，
+    18	   这样 GDB 的停止线程号和停止次序可以稳定复现。 */
+    19	static int wait_turn(int idx)
+    20	{
+    21	    pthread_mutex_lock(&turn_mutex);
+    22	    while (turn % WORKERS != idx) {
+    23	        pthread_cond_wait(&turn_cond, &turn_mutex);
+    24	    }
+    25	    int seq = turn / WORKERS;
+    26	    turn += 1;
+    27	    pthread_cond_broadcast(&turn_cond);
+    28	    pthread_mutex_unlock(&turn_mutex);
+    29	    return seq;
+    30	}
+    31	
+    32	__attribute__((noinline)) static int observe(int seq, int idx, int round)
+    33	{
+    34	    int value = seq * 10 + idx;
+    35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
+    36	    return value;
+    37	}
+    38	
+    39	static void *worker(void *arg)
+    40	{
+    41	    int idx = *(int *)arg;
+    42	
+    43	    pthread_barrier_wait(&start_barrier);
+    44	    pthread_barrier_wait(&ready_barrier);
+    45	    for (int round = 0; round < ROUNDS; ++round) {
+    46	        int seq = wait_turn(idx);
+    47	        observe(seq, idx, round);
+    48	    }
+    49	    return NULL;
+    50	}
+    51	
+    52	int main(void)
+    53	{
+    54	    pthread_t threads[WORKERS];
+    55	    int indexes[WORKERS] = {0, 1, 2};
+    56	
+    57	    setbuf(stdout, NULL);
+    58	    pthread_barrier_init(&start_barrier, NULL, WORKERS + 1);
+    59	    pthread_barrier_init(&ready_barrier, NULL, WORKERS + 1);
+    60	    for (int i = 0; i < WORKERS; ++i) {
+    61	        if (pthread_create(&threads[i], NULL, worker, &indexes[i]) != 0) {
+    62	            fprintf(stderr, "pthread_create failed\n");
+    63	            return 2;
+    64	        }
+    65	    }
+    66	    pthread_barrier_wait(&start_barrier);
+    67	    int attached = 1;
+    68	    printf("ALL_THREADS_READY attached=%d\n", attached);
+    69	    pthread_barrier_wait(&ready_barrier);
+    70	    for (int i = 0; i < WORKERS; ++i) {
+    71	        pthread_join(threads[i], NULL);
+    72	    }
+    73	    total = turn;
+    74	    printf("TSB_DONE workers=%d rounds=%d total=%d\n", WORKERS, ROUNDS, total);
+    75	    pthread_barrier_destroy(&start_barrier);
+    76	    pthread_barrier_destroy(&ready_barrier);
+    77	    return total == WORKERS * ROUNDS ? 0 : 1;
+    78	}
+
+===== SCENARIO info_threads =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex show\ scheduler-locking -ex info\ threads -ex info\ breakpoints -ex continue
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 56)]
+[New Thread 0x7ffff75976c0 (LWP 57)]
+[New Thread 0x7ffff6d966c0 (LWP 58)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++show scheduler-locking
+Mode for locking scheduler during execution is "replay".
++info threads
+  Id   Target Id                                        Frame 
+* 1    Thread 0x7ffff7d99740 (LWP 53) "thread_specific" main () at src/thread_specific_breakpoint.c:67
+  2    Thread 0x7ffff7d986c0 (LWP 56) "thread_specific" 0x00007ffff7e3681b in pthread_barrier_wait () from /lib/x86_64-linux-gnu/libc.so.6
+  3    Thread 0x7ffff75976c0 (LWP 57) "thread_specific" 0x00007ffff7e3681b in pthread_barrier_wait () from /lib/x86_64-linux-gnu/libc.so.6
+  4    Thread 0x7ffff6d966c0 (LWP 58) "thread_specific" 0x00007ffff7e3681b in pthread_barrier_wait () from /lib/x86_64-linux-gnu/libc.so.6
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++continue
+ALL_THREADS_READY attached=1
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=1 idx=0 round=1 value=10
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=1 idx=1 round=1 value=11
+[Thread 0x7ffff7d986c0 (LWP 56) exited]
+OBSERVE seq=1 idx=2 round=1 value=12
+[Thread 0x7ffff6d966c0 (LWP 58) exited]
+[Thread 0x7ffff75976c0 (LWP 57) exited]
+TSB_DONE workers=3 rounds=2 total=6
+[Inferior 1 (process 53) exited normally]
+[gdb_exit=0]
+ASSERT_OK info_threads gdb_exit=0
+ASSERT_OK info_threads fixed=show scheduler-locking
+ASSERT_OK info_threads fixed=Mode for locking scheduler during execution is "replay".
+ASSERT_OK info_threads contains=Id   Target Id
+ASSERT_OK info_threads count=4 pattern=^(\* 1|  2|  3|  4)    Thread 0x
+ASSERT_OK info_threads contains=\* 1    Thread 0x[0-9a-f]+ \(LWP [0-9]+\) "thread_specific" main \(
+ASSERT_OK info_threads contains=  2    Thread 0x[0-9a-f]+ \(LWP [0-9]+\)
+ASSERT_OK info_threads contains=  3    Thread 0x[0-9a-f]+ \(LWP [0-9]+\)
+ASSERT_OK info_threads contains=  4    Thread 0x[0-9a-f]+ \(LWP [0-9]+\)
+ASSERT_OK info_threads contains=pthread_barrier_wait
+ASSERT_OK info_threads fixed=ALL_THREADS_READY attached=1
+ASSERT_OK info_threads fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK info_threads contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK extracted kernel LWID for GDB thread 2=56
+
+===== SCENARIO before_threads =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:35\ thread\ 3 -ex info\ breakpoints -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex info\ threads -ex continue
++break src/thread_specific_breakpoint.c:35 thread 3
+Unknown thread 3.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 93)]
+[New Thread 0x7ffff75976c0 (LWP 94)]
+[New Thread 0x7ffff6d966c0 (LWP 95)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++info threads
+  Id   Target Id                                        Frame 
+* 1    Thread 0x7ffff7d99740 (LWP 90) "thread_specific" main () at src/thread_specific_breakpoint.c:67
+  2    Thread 0x7ffff7d986c0 (LWP 93) "thread_specific" 0x00007ffff7e3681b in pthread_barrier_wait () from /lib/x86_64-linux-gnu/libc.so.6
+  3    Thread 0x7ffff75976c0 (LWP 94) "thread_specific" 0x00007ffff7e3681b in pthread_barrier_wait () from /lib/x86_64-linux-gnu/libc.so.6
+  4    Thread 0x7ffff6d966c0 (LWP 95) "thread_specific" 0x00007ffff7e3681b in pthread_barrier_wait () from /lib/x86_64-linux-gnu/libc.so.6
++continue
+ALL_THREADS_READY attached=1
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=1 idx=0 round=1 value=10
+OBSERVE seq=1 idx=1 round=1 value=11
+OBSERVE seq=1 idx=2 round=1 value=12
+[Thread 0x7ffff6d966c0 (LWP 95) exited]
+TSB_DONE workers=3 rounds=2 total=6
+[Thread 0x7ffff75976c0 (LWP 94) exited]
+[Thread 0x7ffff7d986c0 (LWP 93) exited]
+[Inferior 1 (process 90) exited normally]
+[gdb_exit=0]
+ASSERT_OK before_threads gdb_exit=0
+ASSERT_OK before_threads fixed=Unknown thread 3.
+ASSERT_OK before_threads fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK before_threads count=4 pattern=^(\* 1|  2|  3|  4)    Thread 0x
+ASSERT_OK before_threads fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK before_threads contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO thread_specific =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex break\ src/thread_specific_breakpoint.c:35\ thread\ 3 -ex info\ breakpoints -ex continue -ex info\ threads -ex info\ breakpoints -ex continue -ex info\ breakpoints -ex delete\ breakpoints -ex continue
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 119)]
+[New Thread 0x7ffff75976c0 (LWP 120)]
+[New Thread 0x7ffff6d966c0 (LWP 121)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++break src/thread_specific_breakpoint.c:35 thread 3
+Breakpoint 2 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 3
++continue
+ALL_THREADS_READY attached=1
+[Switching to Thread 0x7ffff75976c0 (LWP 120)]
+
+Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=1, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++info threads
+  Id   Target Id                                         Frame 
+  1    Thread 0x7ffff7d99740 (LWP 116) "thread_specific" 0x00007ffff7e34e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+  2    Thread 0x7ffff7d986c0 (LWP 119) "thread_specific" observe (seq=0, idx=0, round=0) at src/thread_specific_breakpoint.c:35
+* 3    Thread 0x7ffff75976c0 (LWP 120) "thread_specific" observe (seq=0, idx=1, round=0) at src/thread_specific_breakpoint.c:35
+  4    Thread 0x7ffff6d966c0 (LWP 121) "thread_specific" observe (seq=0, idx=2, round=0) at src/thread_specific_breakpoint.c:35
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 3
+	breakpoint already hit 1 time
++continue
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=0 idx=0 round=0 value=0
+
+Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=1, idx=1, round=1) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 3
+	breakpoint already hit 2 times
++delete breakpoints
++continue
+OBSERVE seq=1 idx=1 round=1 value=11
+OBSERVE seq=1 idx=2 round=1 value=12
+[Thread 0x7ffff75976c0 (LWP 120) exited]
+[Thread 0x7ffff6d966c0 (LWP 121) exited]
+OBSERVE seq=1 idx=0 round=1 value=10
+TSB_DONE workers=3 rounds=2 total=6
+[Thread 0x7ffff7d986c0 (LWP 119) exited]
+[Inferior 1 (process 116) exited normally]
+[gdb_exit=0]
+ASSERT_OK thread_specific gdb_exit=0
+ASSERT_OK thread_specific fixed=stop only in thread 3
+ASSERT_OK thread_specific count=2 pattern=Thread 3 "thread_specific" hit Breakpoint 2, observe \(seq=[01], idx=1, round=[01]\)
+ASSERT_OK thread_specific fixed=Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=1, round=0)
+ASSERT_OK thread_specific fixed=Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=1, idx=1, round=1)
+ASSERT_OK thread_specific absent=Thread 2 "thread_specific" hit
+ASSERT_OK thread_specific absent=Thread 4 "thread_specific" hit
+ASSERT_OK thread_specific count=1 pattern=breakpoint already hit 1 time
+ASSERT_OK thread_specific count=1 pattern=breakpoint already hit 2 times
+ASSERT_OK thread_specific count=6 pattern=^OBSERVE seq=
+ASSERT_OK thread_specific fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK thread_specific contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO plain_break =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex break\ src/thread_specific_breakpoint.c:35 -ex info\ breakpoints -ex continue -ex continue -ex continue -ex continue -ex continue -ex continue -ex info\ breakpoints -ex delete\ breakpoints -ex continue
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 163)]
+[New Thread 0x7ffff75976c0 (LWP 164)]
+[New Thread 0x7ffff6d966c0 (LWP 165)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++break src/thread_specific_breakpoint.c:35
+Breakpoint 2 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
++continue
+ALL_THREADS_READY attached=1
+[Switching to Thread 0x7ffff75976c0 (LWP 164)]
+
+Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=1, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++continue
+[Switching to Thread 0x7ffff6d966c0 (LWP 165)]
+
+Thread 4 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=2, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++continue
+[Switching to Thread 0x7ffff7d986c0 (LWP 163)]
+
+Thread 2 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=0, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++continue
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=0 idx=2 round=0 value=2
+[Switching to Thread 0x7ffff75976c0 (LWP 164)]
+
+Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=1, idx=1, round=1) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++continue
+[Switching to Thread 0x7ffff6d966c0 (LWP 165)]
+
+Thread 4 "thread_specific" hit Breakpoint 2, observe (seq=1, idx=2, round=1) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++continue
+[Switching to Thread 0x7ffff7d986c0 (LWP 163)]
+
+Thread 2 "thread_specific" hit Breakpoint 2, observe (seq=1, idx=0, round=1) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	breakpoint already hit 6 times
++delete breakpoints
++continue
+OBSERVE seq=1 idx=1 round=1 value=11
+OBSERVE seq=1 idx=2 round=1 value=12
+OBSERVE seq=1 idx=0 round=1 value=10
+[Thread 0x7ffff75976c0 (LWP 164) exited]
+[Thread 0x7ffff6d966c0 (LWP 165) exited]
+[Thread 0x7ffff7d986c0 (LWP 163) exited]
+TSB_DONE workers=3 rounds=2 total=6
+[Inferior 1 (process 160) exited normally]
+[gdb_exit=0]
+ASSERT_OK plain_break gdb_exit=0
+ASSERT_OK plain_break absent=stop only in thread
+ASSERT_OK plain_break count=2 pattern=Thread 2 "thread_specific" hit Breakpoint 2, observe
+ASSERT_OK plain_break count=2 pattern=Thread 3 "thread_specific" hit Breakpoint 2, observe
+ASSERT_OK plain_break count=2 pattern=Thread 4 "thread_specific" hit Breakpoint 2, observe
+ASSERT_OK plain_break fixed=breakpoint already hit 6 times
+ASSERT_OK plain_break fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK plain_break contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO apply_all_break =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex thread\ apply\ all\ break\ src/thread_specific_breakpoint.c:35 -ex info\ breakpoints -ex continue -ex info\ breakpoints -ex delete\ breakpoints -ex continue
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 199)]
+[New Thread 0x7ffff75976c0 (LWP 200)]
+[New Thread 0x7ffff6d966c0 (LWP 201)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++thread apply all break src/thread_specific_breakpoint.c:35
+
+Thread 4 (Thread 0x7ffff6d966c0 (LWP 201) "thread_specific"):
++break src/thread_specific_breakpoint.c:35
+Breakpoint 2 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
+
+Thread 3 (Thread 0x7ffff75976c0 (LWP 200) "thread_specific"):
++break src/thread_specific_breakpoint.c:35
+Breakpoint 3 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
+
+Thread 2 (Thread 0x7ffff7d986c0 (LWP 199) "thread_specific"):
++break src/thread_specific_breakpoint.c:35
+Breakpoint 4 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
+
+Thread 1 (Thread 0x7ffff7d99740 (LWP 196) "thread_specific"):
++break src/thread_specific_breakpoint.c:35
+Breakpoint 5 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+3       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+4       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+5       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
++continue
+ALL_THREADS_READY attached=1
+[Switching to Thread 0x7ffff75976c0 (LWP 200)]
+
+Thread 3 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=1, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	breakpoint already hit 1 time
+3       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	breakpoint already hit 1 time
+4       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	breakpoint already hit 1 time
+5       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	breakpoint already hit 1 time
++delete breakpoints
++continue
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=1 idx=0 round=1 value=10
+OBSERVE seq=1 idx=1 round=1 value=11
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=1 idx=2 round=1 value=12
+TSB_DONE workers=3 rounds=2 total=6
+[Thread 0x7ffff6d966c0 (LWP 201) exited]
+[Thread 0x7ffff75976c0 (LWP 200) exited]
+[Thread 0x7ffff7d986c0 (LWP 199) exited]
+[Inferior 1 (process 196) exited normally]
+[gdb_exit=0]
+ASSERT_OK apply_all_break gdb_exit=0
+ASSERT_OK apply_all_break count=4 pattern=^Breakpoint [2-5] at 
+ASSERT_OK apply_all_break absent=stop only in thread
+ASSERT_OK apply_all_break count=4 pattern=breakpoint already hit
+ASSERT_OK apply_all_break fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK apply_all_break contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO apply_all_thread_var =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex thread\ apply\ all\ break\ src/thread_specific_breakpoint.c:35\ thread\ \$_thread -ex info\ breakpoints -ex continue -ex info\ threads -ex info\ breakpoints -ex thread\ apply\ 2\ 4\ continue -ex info\ breakpoints -ex delete\ breakpoints -ex continue
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 229)]
+[New Thread 0x7ffff75976c0 (LWP 230)]
+[New Thread 0x7ffff6d966c0 (LWP 231)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++thread apply all break src/thread_specific_breakpoint.c:35 thread $_thread
+
+Thread 4 (Thread 0x7ffff6d966c0 (LWP 231) "thread_specific"):
++break src/thread_specific_breakpoint.c:35 thread $_thread
+Breakpoint 2 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
+
+Thread 3 (Thread 0x7ffff75976c0 (LWP 230) "thread_specific"):
++break src/thread_specific_breakpoint.c:35 thread $_thread
+Breakpoint 3 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
+
+Thread 2 (Thread 0x7ffff7d986c0 (LWP 229) "thread_specific"):
++break src/thread_specific_breakpoint.c:35 thread $_thread
+Breakpoint 4 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
+
+Thread 1 (Thread 0x7ffff7d99740 (LWP 226) "thread_specific"):
++break src/thread_specific_breakpoint.c:35 thread $_thread
+Breakpoint 5 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 4
+3       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 3
+4       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 2
+5       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 1
++continue
+ALL_THREADS_READY attached=1
+[Switching to Thread 0x7ffff7d986c0 (LWP 229)]
+
+Thread 2 "thread_specific" hit Breakpoint 4, observe (seq=0, idx=0, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++info threads
+  Id   Target Id                                         Frame 
+  1    Thread 0x7ffff7d99740 (LWP 226) "thread_specific" 0x00007ffff7e34e51 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+* 2    Thread 0x7ffff7d986c0 (LWP 229) "thread_specific" observe (seq=0, idx=0, round=0) at src/thread_specific_breakpoint.c:35
+  3    Thread 0x7ffff75976c0 (LWP 230) "thread_specific" observe (seq=0, idx=1, round=0) at src/thread_specific_breakpoint.c:35
+  4    Thread 0x7ffff6d966c0 (LWP 231) "thread_specific" observe (seq=0, idx=2, round=0) at src/thread_specific_breakpoint.c:35
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 4
+3       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 3
+4       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 2
+	breakpoint already hit 1 time
+5       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 1
++thread apply 2 4 continue
+
+Thread 2 (Thread 0x7ffff7d986c0 (LWP 229) "thread_specific"):
++continue
+[Switching to Thread 0x7ffff6d966c0 (LWP 231)]
+
+Thread 4 "thread_specific" hit Breakpoint 2, observe (seq=0, idx=2, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
+
+Thread 4 (Thread 0x7ffff6d966c0 (LWP 231) "thread_specific"):
++continue
+[Switching to Thread 0x7ffff75976c0 (LWP 230)]
+
+Thread 3 "thread_specific" hit Breakpoint 3, observe (seq=0, idx=1, round=0) at src/thread_specific_breakpoint.c:35
+35	    printf("OBSERVE seq=%d idx=%d round=%d value=%d\n", seq, idx, round, value);
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 4
+	breakpoint already hit 1 time
+3       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 3
+	breakpoint already hit 1 time
+4       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 2
+	breakpoint already hit 1 time
+5       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 1
++delete breakpoints
++continue
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=1 idx=0 round=1 value=10
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=0 idx=1 round=0 value=1
+[Thread 0x7ffff7d986c0 (LWP 229) exited]
+OBSERVE seq=1 idx=1 round=1 value=11
+OBSERVE seq=1 idx=2 round=1 value=12
+TSB_DONE workers=3 rounds=2 total=6
+[Thread 0x7ffff6d966c0 (LWP 231) exited]
+[Thread 0x7ffff75976c0 (LWP 230) exited]
+[Inferior 1 (process 226) exited normally]
+[gdb_exit=0]
+ASSERT_OK apply_all_thread_var gdb_exit=0
+ASSERT_OK apply_all_thread_var unique_thread_scopes=4
+ASSERT_OK apply_all_thread_var fixed=stop only in thread 1
+ASSERT_OK apply_all_thread_var fixed=stop only in thread 2
+ASSERT_OK apply_all_thread_var fixed=stop only in thread 3
+ASSERT_OK apply_all_thread_var fixed=stop only in thread 4
+ASSERT_OK apply_all_thread_var count=1 pattern=^(\* 2|  2)    Thread 0x[0-9a-f]+ \(LWP [0-9]+\) "thread_specific" observe
+ASSERT_OK apply_all_thread_var count=1 pattern=^(\* 3|  3)    Thread 0x[0-9a-f]+ \(LWP [0-9]+\) "thread_specific" observe
+ASSERT_OK apply_all_thread_var count=1 pattern=^(\* 4|  4)    Thread 0x[0-9a-f]+ \(LWP [0-9]+\) "thread_specific" observe
+ASSERT_OK apply_all_thread_var fixed=Thread 2 (Thread 0x
+ASSERT_OK apply_all_thread_var fixed=Thread 4 (Thread 0x
+ASSERT_OK apply_all_thread_var fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK apply_all_thread_var contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO invalid_thread_ids =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex break\ src/thread_specific_breakpoint.c:35\ thread\ 999 -ex break\ src/thread_specific_breakpoint.c:35\ thread\ 56 -ex thread\ apply\ 999\ continue -ex thread\ 999 -ex info\ breakpoints -ex delete\ breakpoints -ex continue
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 275)]
+[New Thread 0x7ffff75976c0 (LWP 276)]
+[New Thread 0x7ffff6d966c0 (LWP 277)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++break src/thread_specific_breakpoint.c:35 thread 999
+Unknown thread 999.
++break src/thread_specific_breakpoint.c:35 thread 56
+Unknown thread 56.
++thread apply 999 continue
+warning: Unknown thread 999
++thread 999
+Unknown thread 999.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++delete breakpoints
++continue
+ALL_THREADS_READY attached=1
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=1 idx=1 round=1 value=11
+OBSERVE seq=1 idx=0 round=1 value=10
+OBSERVE seq=1 idx=2 round=1 value=12
+[Thread 0x7ffff6d966c0 (LWP 277) exited]
+[Thread 0x7ffff75976c0 (LWP 276) exited]
+[Thread 0x7ffff7d986c0 (LWP 275) exited]
+TSB_DONE workers=3 rounds=2 total=6
+[Inferior 1 (process 272) exited normally]
+[gdb_exit=0]
+ASSERT_OK invalid_thread_ids gdb_exit=0
+ASSERT_OK invalid_thread_ids count=2 pattern=Unknown thread 999\.
+ASSERT_OK invalid_thread_ids fixed=warning: Unknown thread 999
+ASSERT_OK invalid_thread_ids contains=Unknown thread 56\.
+ASSERT_OK invalid_thread_ids fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK invalid_thread_ids fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK invalid_thread_ids contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO main_thread_never_hits =====
+$ gdb -q -nx -batch /work/gdb-lab/build/thread-specific-breakpoint/thread_specific_breakpoint -ex break\ src/thread_specific_breakpoint.c:67 -ex run -ex delete\ 1 -ex break\ src/thread_specific_breakpoint.c:35\ thread\ 1 -ex info\ breakpoints -ex continue -ex info\ breakpoints
++break src/thread_specific_breakpoint.c:67
+Breakpoint 1 at 0x1547: file src/thread_specific_breakpoint.c, line 67.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff7d986c0 (LWP 302)]
+[New Thread 0x7ffff75976c0 (LWP 303)]
+[New Thread 0x7ffff6d966c0 (LWP 304)]
+
+Thread 1 "thread_specific" hit Breakpoint 1, main () at src/thread_specific_breakpoint.c:67
+67	    int attached = 1;
++delete 1
++break src/thread_specific_breakpoint.c:35 thread 1
+Breakpoint 2 at 0x5555555553ab: file src/thread_specific_breakpoint.c, line 35.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x00005555555553ab in observe at src/thread_specific_breakpoint.c:35
+	stop only in thread 1
++continue
+ALL_THREADS_READY attached=1
+OBSERVE seq=0 idx=1 round=0 value=1
+OBSERVE seq=0 idx=2 round=0 value=2
+OBSERVE seq=0 idx=0 round=0 value=0
+OBSERVE seq=1 idx=0 round=1 value=10
+OBSERVE seq=1 idx=1 round=1 value=11
+[Thread 0x7ffff7d986c0 (LWP 302) exited]
+[Thread 0x7ffff75976c0 (LWP 303) exited]
+OBSERVE seq=1 idx=2 round=1 value=12
+TSB_DONE workers=3 rounds=2 total=6
+[Thread 0x7ffff6d966c0 (LWP 304) exited]
+[Inferior 1 (process 299) exited normally]
+Thread-specific breakpoint 2 deleted - thread 1 no longer in the thread list.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK main_thread_never_hits gdb_exit=0
+ASSERT_OK main_thread_never_hits fixed=stop only in thread 1
+ASSERT_OK main_thread_never_hits absent="thread_specific" hit Breakpoint 2
+ASSERT_OK main_thread_never_hits absent=breakpoint already hit
+ASSERT_OK main_thread_never_hits contains=Thread-specific breakpoint 2 deleted - thread 1 no longer in the thread list.
+ASSERT_OK main_thread_never_hits fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK main_thread_never_hits count=6 pattern=^OBSERVE seq=
+ASSERT_OK main_thread_never_hits fixed=TSB_DONE workers=3 rounds=2 total=6
+ASSERT_OK main_thread_never_hits contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+UTC_END=2026-12-22T19:34:48Z
+
+ALL_THREAD_SPECIFIC_BREAKPOINT_ASSERTIONS checks=76 failures=0

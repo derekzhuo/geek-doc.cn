@@ -1,0 +1,320 @@
+PB003_GUEST_COLLECTION_BEGIN
+guest_time_utc=2026-12-22T19:51:36Z
+Linux 6.8.0-147-generic x86_64
+guest_os=Ubuntu 24.04.5 LTS
+lspci version 3.10.0
+Python 3.12.3
+
+===== lspci -D -nnvvv =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 440FX - 82441FX PMC [Natoma] [8086:1237] (rev 02)
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:01.0 ISA bridge [0601]: Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II] [8086:7000]
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:01.1 IDE interface [0101]: Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II] [8086:7010] (prog-if 80 [ISA Compatibility mode-only controller, supports bus mastering])
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Region 0: I/O ports at 01f0 [size=8]
+	Region 1: I/O ports at 03f4
+	Region 2: I/O ports at 0170 [size=8]
+	Region 3: I/O ports at 0374
+	Region 4: I/O ports at d080 [size=16]
+	Kernel driver in use: ata_piix
+
+0000:00:01.3 Bridge [0680]: Intel Corporation 82371AB/EB/MB PIIX4 ACPI [8086:7113] (rev 03)
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 9
+
+0000:00:02.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02) (prog-if 00 [VGA controller])
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Region 0: Memory at fd000000 (32-bit, prefetchable) [size=16M]
+	Region 2: Memory at fea10000 (32-bit, non-prefetchable) [size=4K]
+	Expansion ROM at 000c0000 [disabled] [size=128K]
+
+0000:00:03.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCI-PCI bridge [1b36:0001] (prog-if 00 [Normal decode])
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 10
+	Region 0: Memory at fea11000 (64-bit, non-prefetchable) [size=256]
+	Bus: primary=00, secondary=01, subordinate=02, sec-latency=0
+	I/O behind bridge: c000-cfff [size=4K] [16-bit]
+	Memory behind bridge: fe600000-fe9fffff [size=4M] [32-bit]
+	Prefetchable memory behind bridge: fe000000-fe1fffff [size=2M] [32-bit]
+	Secondary status: 66MHz+ FastB2B+ ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- <SERR- <PERR-
+	BridgeCtl: Parity- SERR+ NoISA- VGA- VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [4c] MSI: Enable- Count=1/1 Maskable+ 64bit+
+		Address: 0000000000000000  Data: 0000
+		Masking: 00000000  Pending: 00000000
+	Capabilities: [48] Slot ID: 0 slots, First+, chassis 01
+	Capabilities: [40] Hot-plug capable
+
+0000:00:04.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+	Subsystem: Red Hat, Inc. Virtio block device [1af4:0002]
+	Physical Slot: 4
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 11
+	Region 0: I/O ports at d000 [size=128]
+	Region 1: Memory at fea12000 (32-bit, non-prefetchable) [size=4K]
+	Region 4: Memory at fe200000 (64-bit, prefetchable) [size=16K]
+	Capabilities: [98] MSI-X: Enable+ Count=3 Masked-
+		Vector table: BAR=1 offset=00000000
+		PBA: BAR=1 offset=00000800
+	Capabilities: [84] Vendor Specific Information: VirtIO: <unknown>
+		BAR=0 offset=00000000 size=00000000
+	Capabilities: [70] Vendor Specific Information: VirtIO: Notify
+		BAR=4 offset=00003000 size=00001000 multiplier=00000004
+	Capabilities: [60] Vendor Specific Information: VirtIO: DeviceCfg
+		BAR=4 offset=00002000 size=00001000
+	Capabilities: [50] Vendor Specific Information: VirtIO: ISR
+		BAR=4 offset=00001000 size=00001000
+	Capabilities: [40] Vendor Specific Information: VirtIO: CommonCfg
+		BAR=4 offset=00000000 size=00001000
+	Kernel driver in use: virtio-pci
+
+0000:01:01.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCI-PCI bridge [1b36:0001] (prog-if 00 [Normal decode])
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 11
+	Region 0: Memory at fe900000 (64-bit, non-prefetchable) [size=256]
+	Bus: primary=01, secondary=02, subordinate=02, sec-latency=0
+	I/O behind bridge: c000-cfff [size=4K] [16-bit]
+	Memory behind bridge: fe600000-fe7fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: fe000000-fe1fffff [size=2M] [32-bit]
+	Secondary status: 66MHz+ FastB2B+ ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- <SERR- <PERR-
+	BridgeCtl: Parity- SERR+ NoISA- VGA- VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [4c] MSI: Enable- Count=1/1 Maskable+ 64bit+
+		Address: 0000000000000000  Data: 0000
+		Masking: 00000000  Pending: 00000000
+	Capabilities: [48] Slot ID: 0 slots, First+, chassis 02
+	Capabilities: [40] Hot-plug capable
+
+0000:01:02.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Physical Slot: 2
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 10
+	Region 0: Memory at fe800000 (32-bit, non-prefetchable) [size=1M]
+	Capabilities: [40] MSI: Enable- Count=1/1 Maskable- 64bit+
+		Address: 0000000000000000  Data: 0000
+
+0000:02:01.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Physical Slot: 1
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 10
+	Region 0: Memory at fe600000 (32-bit, non-prefetchable) [size=1M]
+	Capabilities: [40] MSI: Enable- Count=1/1 Maskable- 64bit+
+		Address: 0000000000000000  Data: 0000
+
+0000:02:02.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+	Subsystem: Red Hat, Inc. Virtio block device [1af4:0002]
+	Physical Slot: 2-2
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 10
+	Region 0: I/O ports at c000 [size=128]
+	Region 1: Memory at fe700000 (32-bit, non-prefetchable) [size=4K]
+	Region 4: Memory at fe000000 (64-bit, prefetchable) [size=16K]
+	Capabilities: [98] MSI-X: Enable+ Count=3 Masked-
+		Vector table: BAR=1 offset=00000000
+		PBA: BAR=1 offset=00000800
+	Capabilities: [84] Vendor Specific Information: VirtIO: <unknown>
+		BAR=0 offset=00000000 size=00000000
+	Capabilities: [70] Vendor Specific Information: VirtIO: Notify
+		BAR=4 offset=00003000 size=00001000 multiplier=00000004
+	Capabilities: [60] Vendor Specific Information: VirtIO: DeviceCfg
+		BAR=4 offset=00002000 size=00001000
+	Capabilities: [50] Vendor Specific Information: VirtIO: ISR
+		BAR=4 offset=00001000 size=00001000
+	Capabilities: [40] Vendor Specific Information: VirtIO: CommonCfg
+		BAR=4 offset=00000000 size=00001000
+	Kernel driver in use: virtio-pci
+
+
+===== /proc/ioports =====
+0000-0cf7 : PCI Bus 0000:00
+  0000-001f : dma1
+  0020-0021 : pic1
+  0040-0043 : timer0
+  0050-0053 : timer1
+  0060-0060 : keyboard
+  0064-0064 : keyboard
+  0070-0077 : rtc0
+  0080-008f : dma page reg
+  00a0-00a1 : pic2
+  00c0-00df : dma2
+  00f0-00ff : fpu
+  0170-0177 : 0000:00:01.1
+    0170-0177 : ata_piix
+  01f0-01f7 : 0000:00:01.1
+    01f0-01f7 : ata_piix
+  02f8-02ff : serial
+  0376-0376 : 0000:00:01.1
+    0376-0376 : ata_piix
+  0378-037a : parport0
+  03c0-03df : vga+
+  03f2-03f2 : floppy
+  03f4-03f5 : floppy
+  03f6-03f6 : 0000:00:01.1
+    03f6-03f6 : ata_piix
+  03f7-03f7 : floppy
+  03f8-03ff : serial
+  0510-051b : QEMU0002:00
+  0600-063f : 0000:00:01.3
+    0600-0603 : ACPI PM1a_EVT_BLK
+    0604-0605 : ACPI PM1a_CNT_BLK
+    0608-060b : ACPI PM_TMR
+  0700-070f : 0000:00:01.3
+0cf8-0cff : PCI conf1
+0d00-ffff : PCI Bus 0000:00
+  afe0-afe3 : ACPI GPE0_BLK
+  c000-cfff : PCI Bus 0000:01
+    c000-cfff : PCI Bus 0000:02
+      c000-c07f : 0000:02:02.0
+  d000-d07f : 0000:00:04.0
+  d080-d08f : 0000:00:01.1
+    d080-d08f : ata_piix
+
+===== /proc/iomem =====
+00000000-00000fff : Reserved
+00001000-0009fbff : System RAM
+0009fc00-0009ffff : Reserved
+000a0000-000bffff : PCI Bus 0000:00
+000c0000-000c99ff : Video ROM
+000f0000-000fffff : Reserved
+  000f0000-000fffff : System ROM
+00100000-3ffd9fff : System RAM
+  21000000-225fffff : Kernel code
+  22600000-23419fff : Kernel rodata
+  23600000-23a5677f : Kernel data
+  23f57000-243fffff : Kernel bss
+3ffda000-3fffffff : Reserved
+40000000-febfffff : PCI Bus 0000:00
+  fd000000-fdffffff : 0000:00:02.0
+  fe000000-fe1fffff : PCI Bus 0000:01
+    fe000000-fe1fffff : PCI Bus 0000:02
+      fe000000-fe003fff : 0000:02:02.0
+        fe000000-fe003fff : virtio-pci-modern
+  fe200000-fe203fff : 0000:00:04.0
+    fe200000-fe203fff : virtio-pci-modern
+  fe600000-fe9fffff : PCI Bus 0000:01
+    fe600000-fe7fffff : PCI Bus 0000:02
+      fe600000-fe6fffff : 0000:02:01.0
+      fe700000-fe700fff : 0000:02:02.0
+    fe800000-fe8fffff : 0000:01:02.0
+    fe900000-fe9000ff : 0000:01:01.0
+  fea10000-fea10fff : 0000:00:02.0
+  fea11000-fea110ff : 0000:00:03.0
+  fea12000-fea12fff : 0000:00:04.0
+fec00000-fec003ff : IOAPIC 0
+fed00000-fed003ff : HPET 0
+  fed00000-fed003ff : PNP0103:00
+fffc0000-ffffffff : Reserved
+100000000-17fffffff : PCI Bus 0000:00
+fd00000000-ffffffffff : Reserved
+
+===== BAR space decode from sysfs config =====
+PB003_BAR bdf=0000:00:01.1 bar=4 space=IO width=32 type_bits=0 pref_bit=0 raw_lo=0x0000d081 raw_hi=0x00000000 command=0x0107 start=0x0000d080 end=0x0000d08f size=16 flags=0x40101
+PB003_BAR bdf=0000:00:02.0 bar=0 space=PREF width=32 type_bits=0 pref_bit=1 raw_lo=0xfd000008 raw_hi=0x00000000 command=0x0103 start=0xfd000000 end=0xfdffffff size=16777216 flags=0x42208
+PB003_BAR bdf=0000:00:02.0 bar=2 space=MEM width=32 type_bits=0 pref_bit=0 raw_lo=0xfea10000 raw_hi=0x00000000 command=0x0103 start=0xfea10000 end=0xfea10fff size=4096 flags=0x40200
+PB003_BAR bdf=0000:00:03.0 bar=0 space=MEM width=64 type_bits=2 pref_bit=0 raw_lo=0xfea11004 raw_hi=0x00000000 command=0x0107 start=0xfea11000 end=0xfea110ff size=256 flags=0x140204
+PB003_BAR bdf=0000:00:04.0 bar=0 space=IO width=32 type_bits=0 pref_bit=0 raw_lo=0x0000d001 raw_hi=0x00000000 command=0x0507 start=0x0000d000 end=0x0000d07f size=128 flags=0x40101
+PB003_BAR bdf=0000:00:04.0 bar=1 space=MEM width=32 type_bits=0 pref_bit=0 raw_lo=0xfea12000 raw_hi=0x00000000 command=0x0507 start=0xfea12000 end=0xfea12fff size=4096 flags=0x40200
+PB003_BAR bdf=0000:00:04.0 bar=4 space=PREF width=64 type_bits=2 pref_bit=1 raw_lo=0xfe20000c raw_hi=0x00000000 command=0x0507 start=0xfe200000 end=0xfe203fff size=16384 flags=0x14220c
+PB003_BAR bdf=0000:01:01.0 bar=0 space=MEM width=64 type_bits=2 pref_bit=0 raw_lo=0xfe900004 raw_hi=0x00000000 command=0x0107 start=0xfe900000 end=0xfe9000ff size=256 flags=0x140204
+PB003_BAR bdf=0000:01:02.0 bar=0 space=MEM width=32 type_bits=0 pref_bit=0 raw_lo=0xfe800000 raw_hi=0x00000000 command=0x0103 start=0xfe800000 end=0xfe8fffff size=1048576 flags=0x40200
+PB003_BAR bdf=0000:02:01.0 bar=0 space=MEM width=32 type_bits=0 pref_bit=0 raw_lo=0xfe600000 raw_hi=0x00000000 command=0x0103 start=0xfe600000 end=0xfe6fffff size=1048576 flags=0x40200
+PB003_BAR bdf=0000:02:02.0 bar=0 space=IO width=32 type_bits=0 pref_bit=0 raw_lo=0x0000c001 raw_hi=0x00000000 command=0x0507 start=0x0000c000 end=0x0000c07f size=128 flags=0x40101
+PB003_BAR bdf=0000:02:02.0 bar=1 space=MEM width=32 type_bits=0 pref_bit=0 raw_lo=0xfe700000 raw_hi=0x00000000 command=0x0507 start=0xfe700000 end=0xfe700fff size=4096 flags=0x40200
+PB003_BAR bdf=0000:02:02.0 bar=4 space=PREF width=64 type_bits=2 pref_bit=1 raw_lo=0xfe00000c raw_hi=0x00000000 command=0x0507 start=0xfe000000 end=0xfe003fff size=16384 flags=0x14220c
+PB003_TABLE BDF          BAR  SPACE  WIDTH  START-END                 SIZE      FLAGS
+PB003_TABLE 0000:00:01.1 BAR4  IO     32bit  0000d080-0000d08f  16        0x40101
+PB003_TABLE 0000:00:02.0 BAR0  PREF   32bit  fd000000-fdffffff  16777216  0x42208
+PB003_TABLE 0000:00:02.0 BAR2  MEM    32bit  fea10000-fea10fff  4096      0x40200
+PB003_TABLE 0000:00:03.0 BAR0  MEM    64bit  fea11000-fea110ff  256       0x140204
+PB003_TABLE 0000:00:04.0 BAR0  IO     32bit  0000d000-0000d07f  128       0x40101
+PB003_TABLE 0000:00:04.0 BAR1  MEM    32bit  fea12000-fea12fff  4096      0x40200
+PB003_TABLE 0000:00:04.0 BAR4  PREF   64bit  fe200000-fe203fff  16384     0x14220c
+PB003_TABLE 0000:01:01.0 BAR0  MEM    64bit  fe900000-fe9000ff  256       0x140204
+PB003_TABLE 0000:01:02.0 BAR0  MEM    32bit  fe800000-fe8fffff  1048576   0x40200
+PB003_TABLE 0000:02:01.0 BAR0  MEM    32bit  fe600000-fe6fffff  1048576   0x40200
+PB003_TABLE 0000:02:02.0 BAR0  IO     32bit  0000c000-0000c07f  128       0x40101
+PB003_TABLE 0000:02:02.0 BAR1  MEM    32bit  fe700000-fe700fff  4096      0x40200
+PB003_TABLE 0000:02:02.0 BAR4  PREF   64bit  fe000000-fe003fff  16384     0x14220c
+PB003_BAR_COUNT=13
+
+===== kernel PCI resource messages =====
+[    0.000000] ubuntu kernel: Linux version 6.8.0-147-generic (buildd@lcy02-amd64-081) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 (Ubuntu 6.8.0-147.147-generic 6.8.12)
+[    1.822032] ubuntu kernel: PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    1.824696] ubuntu kernel: PCI: Using E820 reservations for host bridge windows
+[    2.251602] ubuntu kernel: PCI host bridge to bus 0000:00
+[    2.255008] ubuntu kernel: pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    2.257865] ubuntu kernel: pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    2.259627] ubuntu kernel: pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    2.261939] ubuntu kernel: pci_bus 0000:00: root bus resource [mem 0x40000000-0xfebfffff window]
+[    2.263629] ubuntu kernel: pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    2.267043] ubuntu kernel: pci_bus 0000:00: root bus resource [bus 00-ff]
+[    2.298905] ubuntu kernel: pci 0000:00:01.1: BAR 4 [io  0xd080-0xd08f]
+[    2.299773] ubuntu kernel: pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    2.301704] ubuntu kernel: pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    2.304114] ubuntu kernel: pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    2.306932] ubuntu kernel: pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    2.320202] ubuntu kernel: pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    2.321803] ubuntu kernel: pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    2.336676] ubuntu kernel: pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    2.338639] ubuntu kernel: pci 0000:00:02.0: BAR 2 [mem 0xfea10000-0xfea10fff]
+[    2.360803] ubuntu kernel: pci 0000:00:03.0: BAR 0 [mem 0xfea11000-0xfea110ff 64bit]
+[    2.366762] ubuntu kernel: pci 0000:00:03.0:   bridge window [io  0xc000-0xcfff]
+[    2.369025] ubuntu kernel: pci 0000:00:03.0:   bridge window [mem 0xfe600000-0xfe9fffff]
+[    2.375990] ubuntu kernel: pci 0000:00:03.0:   bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[    2.393634] ubuntu kernel: pci 0000:00:04.0: BAR 0 [io  0xd000-0xd07f]
+[    2.394803] ubuntu kernel: pci 0000:00:04.0: BAR 1 [mem 0xfea12000-0xfea12fff]
+[    2.395652] ubuntu kernel: pci 0000:00:04.0: BAR 4 [mem 0xfe200000-0xfe203fff 64bit pref]
+[    2.566667] ubuntu kernel: pci 0000:01:01.0: BAR 0 [mem 0xfe900000-0xfe9000ff 64bit]
+[    2.572802] ubuntu kernel: pci 0000:01:01.0:   bridge window [io  0xc000-0xcfff]
+[    2.575753] ubuntu kernel: pci 0000:01:01.0:   bridge window [mem 0xfe600000-0xfe7fffff]
+[    2.579630] ubuntu kernel: pci 0000:01:01.0:   bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[    2.597586] ubuntu kernel: pci 0000:01:02.0: BAR 0 [mem 0xfe800000-0xfe8fffff]
+[    2.828145] ubuntu kernel: pci 0000:02:01.0: BAR 0 [mem 0xfe600000-0xfe6fffff]
+[    2.874700] ubuntu kernel: pci 0000:02:02.0: BAR 0 [io  0xc000-0xc07f]
+[    2.877295] ubuntu kernel: pci 0000:02:02.0: BAR 1 [mem 0xfe700000-0xfe700fff]
+[    2.881656] ubuntu kernel: pci 0000:02:02.0: BAR 4 [mem 0xfe000000-0xfe003fff 64bit pref]
+[    4.598265] ubuntu kernel: pci 0000:01:01.0:   bridge window [io  0xc000-0xcfff]
+[    4.639557] ubuntu kernel: pci 0000:01:01.0:   bridge window [mem 0xfe600000-0xfe7fffff]
+[    4.687089] ubuntu kernel: pci 0000:01:01.0:   bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[    4.781684] ubuntu kernel: pci 0000:00:03.0:   bridge window [io  0xc000-0xcfff]
+[    4.823766] ubuntu kernel: pci 0000:00:03.0:   bridge window [mem 0xfe600000-0xfe9fffff]
+[    4.878481] ubuntu kernel: pci 0000:00:03.0:   bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[    4.938111] ubuntu kernel: pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    4.979830] ubuntu kernel: pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    5.023330] ubuntu kernel: pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    5.065663] ubuntu kernel: pci_bus 0000:00: resource 7 [mem 0x40000000-0xfebfffff window]
+[    5.111391] ubuntu kernel: pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    5.159099] ubuntu kernel: pci_bus 0000:01: resource 0 [io  0xc000-0xcfff]
+[    5.195103] ubuntu kernel: pci_bus 0000:01: resource 1 [mem 0xfe600000-0xfe9fffff]
+[    5.251275] ubuntu kernel: pci_bus 0000:01: resource 2 [mem 0xfe000000-0xfe1fffff 64bit pref]
+[    5.297942] ubuntu kernel: pci_bus 0000:02: resource 0 [io  0xc000-0xcfff]
+[    5.329805] ubuntu kernel: pci_bus 0000:02: resource 1 [mem 0xfe600000-0xfe7fffff]
+[    5.359025] ubuntu kernel: pci_bus 0000:02: resource 2 [mem 0xfe000000-0xfe1fffff 64bit pref]
+PB003_GUEST_COLLECTION_END
+Powering off.
