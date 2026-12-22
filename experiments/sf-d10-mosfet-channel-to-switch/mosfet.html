@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MOSFET 沟道形成与源漏导通</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #070d19; overflow: hidden; }
+  body { position: relative; }
+  canvas { display: block; width: 1080px; height: 608px; max-width: 100vw; height: auto; aspect-ratio: 1080 / 608; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .controls { position: fixed; right: 18px; bottom: 46px; z-index: 2; display: flex; gap: 6px; opacity: 0.72; transition: opacity 160ms ease; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button { min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid rgba(143, 193, 255, 0.38); border-radius: 10px; background: rgba(8, 18, 36, 0.88); color: #DCEAFF; font: 600 14px "PingFang SC", "Microsoft YaHei", sans-serif; cursor: pointer; }
+  .controls button:hover, .controls button:focus-visible { border-color: #8FC1FF; outline: none; background: rgba(24, 45, 78, 0.96); }
+  .static-frame .controls { display: none; }
+  @media (max-width: 640px) {
+    .controls { right: 8px; bottom: 20px; gap: 4px; }
+    .controls button { padding: 0 8px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">MOSFET 沟道形成与源漏导通</h1>
+<canvas id="c" width="1080" height="608" role="img" aria-label="增强型 NMOS 从零栅压、表面耗尽、反型层形成到漏压驱动电子漂移的四阶段教学动画">您的浏览器需要支持 Canvas 才能显示 MOSFET 沟道形成动画。</canvas>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<div class="controls" aria-label="动画控制">
+  <button id="reset" type="button" aria-label="回到第一阶段">重置</button>
+  <button id="toggle" type="button" aria-label="暂停动画">暂停</button>
+  <button id="next" type="button" aria-label="进入下一阶段">下一阶段</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var W = 1080, H = 608, T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var BODY = { x: 100, y: 226, w: 880, h: 194 };
+  var SOURCE = { x: 160, y: 226, w: 190, h: 78 };
+  var DRAIN = { x: 730, y: 226, w: 190, h: 78 };
+  var CH_X0 = 350, CH_X1 = 730, CH_Y = 234;
+
+  var STAGES = [
+    { id: 'off', t0: 0.0, t1: 2.3, accent: '#FF9B90', vgs: 'Vgs = 0', vds: 'Vds = 0',
+      head: '① Vgs = 0：没有连续电子沟道',
+      c1: 'P 型衬底隔开两个 N+ 区，源漏之间的 PN 结形成阻挡；',
+      c2: '栅极没有建立反型层，源漏之间缺少连续的电子导电通道。' },
+    { id: 'deplete', t0: 2.3, t1: 4.8, accent: '#FFC857', vgs: '0 < Vgs < Vth', vds: 'Vds = 0',
+      head: '② Vgs 升高但低于 Vth：表面耗尽',
+      c1: '正栅压把表面空穴推开，留下不能移动的负电受主离子；',
+      c2: '耗尽层向衬底扩展，但还没有形成连续的电子反型层。' },
+    { id: 'invert', t0: 4.8, t1: 7.3, accent: '#63D2FF', vgs: 'Vgs > Vth', vds: 'Vds = 0',
+      head: '③ 越过阈值：反型层接通源漏',
+      c1: '电子在 Si/SiO₂ 界面聚集，形成 N 型反型层；',
+      c2: '强反型近似下，电子沟道连接源区和漏区，栅压控制沟道强弱。' },
+    { id: 'drift', t0: 7.3, t1: 10.0, accent: '#5BE39A', vgs: 'Vgs > Vth', vds: 'Vds > 0',
+      head: '④ 加入 Vds：电子从源区漂移到漏区',
+      c1: '漏极电位高于源极，电子沿沟道由源流向漏；',
+      c2: '常规电流 Id 由漏流向源；Vds 继续增大时漏端会逐渐夹断。' }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function keyframes(t, pts) {
+    if (t <= pts[0][0]) return pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      if (t <= pts[i][0]) {
+        var u = (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
+        return lerp(pts[i - 1][1], pts[i][1], smooth(u));
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+  function alphaInOut(t, t0, t1, fade) {
+    if (t < t0 || t > t1) return 0;
+    return Math.min(smooth((t - t0) / fade), smooth((t1 - t) / fade));
+  }
+  function stageAlpha(k, t) {
+    var s = STAGES[k];
+    if (k === 0) return t <= s.t1 - 0.25 ? 1 : smooth((s.t1 - t) / 0.25);
+    return alphaInOut(t, s.t0, s.t1, 0.25);
+  }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].t0) return i;
+    return 0;
+  }
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+  }
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function arrow(ctx, x1, y1, x2, y2, color, width) {
+    var a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 13 * Math.cos(a - 0.48), y2 - 13 * Math.sin(a - 0.48));
+    ctx.lineTo(x2 - 13 * Math.cos(a + 0.48), y2 - 13 * Math.sin(a + 0.48));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function orb(ctx, x, y, kind, alpha, radius) {
+    if (alpha <= 0.01) return;
+    var isElectron = kind === 'electron';
+    var color = isElectron ? '#63D2FF' : '#FF9B90';
+    var glyph = isElectron ? '−' : '+';
+    var r = radius || 9;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var glow = ctx.createRadialGradient(x, y, 1, x, y, r * 2.5);
+    glow.addColorStop(0, isElectron ? 'rgba(80,200,255,0.48)' : 'rgba(255,130,110,0.40)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.5, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = isElectron ? '#04283C' : '#46120D';
+    ctx.font = '700 ' + Math.round(r * 1.45) + 'px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, x, y + 0.5);
+    ctx.restore();
+  }
+
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  function setupDPR() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupDPR();
+
+  var holes = [];
+  var electrons = [];
+  var ions = [];
+  var seed = 20261222;
+  function random() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (var h = 0; h < 18; h++) {
+    holes.push({ x: 380 + random() * 320, y: 274 + random() * 126, phase: random() * 6.28 });
+  }
+  for (var e = 0; e < 18; e++) {
+    electrons.push({ offset: e / 18 + random() * 0.018, y: CH_Y + 7 + random() * 5, phase: random() * 6.28 });
+  }
+  var ionRows = [262, 294, 326];
+  for (var row = 0; row < ionRows.length; row++) {
+    for (var col = 0; col < 7; col++) {
+      ions.push({ x: 392 + col * 49 + (row % 2) * 12, y: ionRows[row] });
+    }
+  }
+
+  function draw(t) {
+    t = ((t % T) + T) % T;
+    ctx.clearRect(0, 0, W, H);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B152B');
+    bg.addColorStop(1, '#060B16');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var vg = keyframes(t, [[0, 0], [2.3, 0], [3.2, 0.42], [4.8, 0.78], [5.5, 1], [10, 1]]);
+    var depletion = keyframes(t, [[0, 0], [2.3, 0], [3.1, 24], [4.8, 88], [5.5, 98], [10, 98]]);
+    var inversion = smooth((t - 4.8) / 0.65);
+    var vds = keyframes(t, [[0, 0], [7.3, 0], [8.2, 0.45], [9.2, 0.75], [10, 0.9]]);
+    var drift = smooth((t - 7.3) / 0.55);
+    var pinch = smooth((t - 9.0) / 1.0);
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#EAF2FF';
+    ctx.font = '600 30px ' + FONT;
+    ctx.fillText('MOSFET 沟道形成：从栅压到源漏导通', 48, 48);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#8FA6C6';
+    ctx.font = '400 24px ' + FONT;
+    ctx.fillText('教学示意 · 非真实器件参数与比例', 1032, 46);
+
+    var bestK = 0, bestA = -1;
+    for (var k = 0; k < STAGES.length; k++) {
+      var a = stageAlpha(k, t);
+      if (a > bestA) { bestA = a; bestK = k; }
+    }
+    if (bestA > 0.005) {
+      ctx.save();
+      ctx.globalAlpha = bestA;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = STAGES[bestK].accent;
+      ctx.font = '700 36px ' + FONT;
+      ctx.fillText(STAGES[bestK].head, 48, 102);
+      ctx.restore();
+    }
+
+    var si = stageIndex(t);
+    var stage = STAGES[si];
+    drawVoltageBadge(690, 119, 190, stage.vgs, stage.accent);
+    drawVoltageBadge(892, 119, 140, stage.vds, vds > 0.08 ? '#5BE39A' : '#8FA6C6');
+
+    rr(ctx, BODY.x, BODY.y, BODY.w, BODY.h, 18);
+    var bodyGrad = ctx.createLinearGradient(0, BODY.y, 0, BODY.y + BODY.h);
+    bodyGrad.addColorStop(0, 'rgba(255,130,112,0.13)');
+    bodyGrad.addColorStop(1, 'rgba(255,130,112,0.055)');
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,155,144,0.40)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.save();
+    rr(ctx, BODY.x, BODY.y, BODY.w, BODY.h, 18);
+    ctx.clip();
+
+    if (depletion > 2) {
+      var depGrad = ctx.createLinearGradient(0, BODY.y, 0, BODY.y + depletion);
+      depGrad.addColorStop(0, 'rgba(255,200,87,0.13)');
+      depGrad.addColorStop(1, 'rgba(255,200,87,0.025)');
+      ctx.fillStyle = depGrad;
+      ctx.fillRect(CH_X0, BODY.y, CH_X1 - CH_X0, depletion);
+      ctx.strokeStyle = 'rgba(255,200,87,' + (0.25 + 0.45 * vg) + ')';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(CH_X0, BODY.y + depletion);
+      ctx.lineTo(CH_X1, BODY.y + depletion);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    drawJunctionDepletion(1);
+    drawJunctionDepletion(-1);
+
+    for (var hi = 0; hi < holes.length; hi++) {
+      var h = holes[hi];
+      var hx = h.x + 5 * Math.sin(t * 1.4 + h.phase);
+      var hy = h.y + 4 * Math.cos(t * 1.2 + h.phase);
+      var inDepletion = hx > CH_X0 + 8 && hx < CH_X1 - 8 && hy < BODY.y + depletion + 10;
+      if (!inDepletion) orb(ctx, hx, hy, 'hole', 0.72 * (1 - 0.25 * vg) * (1 - 0.55 * inversion), 8);
+    }
+
+    for (var ii = 0; ii < ions.length; ii++) {
+      var ion = ions[ii];
+      if (ion.y - BODY.y > depletion - 5) continue;
+      var ia = clamp((depletion - (ion.y - BODY.y)) / 18, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = ia * 0.82;
+      ctx.strokeStyle = '#FFC857';
+      ctx.fillStyle = 'rgba(255,200,87,0.10)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ion.x, ion.y, 9, 0, 6.2832); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFD98A';
+      ctx.font = '700 15px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('−', ion.x, ion.y + 0.5);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    drawDopedRegion(SOURCE, 'N+ 源区 S', drift > 0.4 ? '低电位' : '提供电子', '#63D2FF');
+    drawDopedRegion(DRAIN, 'N+ 漏区 D', drift > 0.4 ? '高电位' : '收集电子', '#63D2FF');
+
+    rr(ctx, CH_X0, 212, CH_X1 - CH_X0, 14, 3);
+    ctx.fillStyle = 'rgba(190,210,235,0.28)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(205,222,242,0.62)';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    rr(ctx, CH_X0, 160, CH_X1 - CH_X0, 52, 9);
+    var gateGrad = ctx.createLinearGradient(0, 160, 0, 212);
+    gateGrad.addColorStop(0, '#244B86');
+    gateGrad.addColorStop(1, '#152D54');
+    ctx.fillStyle = gateGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#6EA8FF';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = '#EAF2FF';
+    ctx.font = '600 25px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('G 栅极', 540, 187);
+
+    if (vg > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = vg;
+      ctx.fillStyle = '#FFD98A';
+      ctx.font = '700 20px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [400, 470, 540, 610, 680].forEach(function (x) {
+        ctx.fillText('+', x, 207);
+      });
+      [430, 540, 650].forEach(function (x) {
+        arrow(ctx, x, 246, x, 282 + 16 * vg, 'rgba(255,200,87,0.62)', 2.2);
+      });
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#B9CCE6';
+    ctx.font = '400 24px ' + FONT;
+    ctx.fillText('栅氧 SiO₂', 752, 207);
+    ctx.strokeStyle = 'rgba(185,204,230,0.65)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(742, 201); ctx.lineTo(730, 218); ctx.stroke();
+
+    ctx.fillStyle = '#FFB3AA';
+    ctx.font = '600 25px ' + FONT;
+    ctx.fillText('P 型衬底（体 B）', 128, 365);
+    ctx.fillStyle = '#8FA6C6';
+    ctx.font = '400 24px ' + FONT;
+    ctx.fillText('空穴为多数载流子', 128, 398);
+
+    if (t < 4.8) {
+      var offA = 1 - smooth((t - 4.1) / 0.7);
+      if (offA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = offA;
+        drawStatusPill(390, 350, 300, 44, t < 2.3 ? '无连续电子沟道' : '尚未达到强反型', t < 2.3 ? '#FF9B90' : '#FFC857');
+        ctx.restore();
+      }
+    }
+
+    if (inversion > 0.01) drawChannel(inversion, drift, pinch, t);
+
+    if (inversion > 0.2 && drift < 0.95) {
+      ctx.save();
+      ctx.globalAlpha = inversion * (1 - drift);
+      ctx.fillStyle = '#8FE3FF';
+      ctx.font = '600 24px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.fillText('Si/SiO₂ 界面的电子反型层', 540, 354);
+      ctx.restore();
+    }
+
+    if (drift > 0.15) {
+      ctx.save();
+      ctx.globalAlpha = drift;
+      arrow(ctx, 392, 286, 684, 286, '#63D2FF', 3);
+      ctx.fillStyle = '#9DDEFF';
+      ctx.font = '600 24px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.fillText('电子运动：S → D', 540, 318);
+      if (vds > 0.25) {
+        arrow(ctx, 688, 354, 396, 354, '#5BE39A', 3);
+        ctx.fillStyle = '#9AF0C2';
+        ctx.font = '600 24px ' + FONT;
+        ctx.fillText('常规电流 Id：D → S', 540, 386);
+      }
+      if (pinch > 0.05) {
+        drawStatusPill(760, 330, 220, 42, 'Vds 增大：漏端夹断', '#FFC857');
+      }
+      ctx.restore();
+    }
+
+    drawLegend();
+
+    for (var k2 = 0; k2 < STAGES.length; k2++) {
+      var a2 = stageAlpha(k2, t);
+      if (a2 <= 0.005) continue;
+      ctx.save();
+      ctx.globalAlpha = a2;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#D6E3F7';
+      ctx.font = '500 28px ' + FONT;
+      ctx.fillText(STAGES[k2].c1, 48, 522);
+      ctx.fillText(STAGES[k2].c2, 48, 558);
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(48, 594); ctx.lineTo(1032, 594); ctx.stroke();
+    ctx.strokeStyle = stage.accent;
+    ctx.beginPath(); ctx.moveTo(48, 594); ctx.lineTo(48 + 984 * (t / T), 594); ctx.stroke();
+  }
+
+  function drawVoltageBadge(x, y, w, text, color) {
+    rr(ctx, x, y, w, 38, 19);
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    ctx.fill();
+    ctx.strokeStyle = hexA(color, 0.55);
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = '600 24px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w / 2, y + 20);
+  }
+
+  function drawDopedRegion(box, line1, line2, color) {
+    ctx.save();
+    var g = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+    g.addColorStop(0, 'rgba(70,170,255,0.25)');
+    g.addColorStop(1, 'rgba(70,170,255,0.10)');
+    rr(ctx, box.x, box.y, box.w, box.h, 10);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(111,196,255,0.68)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#D9F1FF';
+    ctx.font = '600 24px ' + FONT;
+    ctx.fillText(line1, box.x + box.w / 2, box.y + 29);
+    ctx.fillStyle = color;
+    ctx.font = '400 24px ' + FONT;
+    ctx.fillText(line2, box.x + box.w / 2, box.y + 60);
+    ctx.restore();
+  }
+
+  function drawJunctionDepletion(sign) {
+    var x = sign < 0 ? SOURCE.x + SOURCE.w : DRAIN.x;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,200,120,0.34)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 6]);
+    ctx.beginPath();
+    if (sign < 0) {
+      ctx.moveTo(x + 12, BODY.y + 4);
+      ctx.lineTo(x + 12, BODY.y + 92);
+      ctx.quadraticCurveTo(x + 8, BODY.y + 108, x - 10, BODY.y + 108);
+      ctx.lineTo(SOURCE.x - 14, BODY.y + 108);
+    } else {
+      ctx.moveTo(x - 12, BODY.y + 4);
+      ctx.lineTo(x - 12, BODY.y + 92);
+      ctx.quadraticCurveTo(x - 8, BODY.y + 108, x + 10, BODY.y + 108);
+      ctx.lineTo(DRAIN.x + DRAIN.w + 14, BODY.y + 108);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStatusPill(x, y, w, h, text, color) {
+    rr(ctx, x, y, w, h, 20);
+    ctx.fillStyle = 'rgba(8,18,36,0.92)';
+    ctx.fill();
+    ctx.strokeStyle = hexA(color, 0.72);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = '600 24px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawChannel(alpha, drift, pinch, t) {
+    var end = CH_X1 - 26 * pinch;
+    var sourceThickness = 13;
+    var drainThickness = Math.max(2, 13 * (1 - 0.9 * pinch));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = '#2C7BE5';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = 'rgba(74,190,255,0.78)';
+    ctx.beginPath();
+    ctx.moveTo(CH_X0, CH_Y);
+    ctx.lineTo(end, CH_Y);
+    ctx.lineTo(end, CH_Y + drainThickness);
+    ctx.lineTo(CH_X0, CH_Y + sourceThickness);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (pinch > 0.05) {
+      ctx.strokeStyle = 'rgba(99,210,255,' + (0.55 * (1 - pinch)) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(end, CH_Y + 3); ctx.lineTo(CH_X1, CH_Y + 5); ctx.stroke();
+    }
+
+    for (var i = 0; i < electrons.length; i++) {
+      var e = electrons[i];
+      var p;
+      if (drift > 0.02) {
+        p = ((t * (0.36 + 0.28 * drift) + e.offset) % 1 + 1) % 1;
+      } else {
+        p = e.offset + 0.008 * Math.sin(t * 2 + e.phase);
+      }
+      var x = CH_X0 + 8 + p * Math.max(20, end - CH_X0 - 16);
+      var localThickness = lerp(sourceThickness, drainThickness, clamp((x - CH_X0) / (end - CH_X0), 0, 1));
+      var y = CH_Y + 4 + (e.y - CH_Y - 7) * Math.min(1, localThickness / 10);
+      var edge = smooth(p / 0.05) * smooth((1 - p) / 0.05);
+      orb(ctx, x, y, 'electron', Math.max(0.25, edge) * alpha, 7.5);
+    }
+    ctx.restore();
+  }
+
+  function drawLegend() {
+    var y = 462;
+    orb(ctx, 146, y - 7, 'electron', 1, 8);
+    ctx.fillStyle = '#B9CCE6';
+    ctx.font = '400 24px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('电子（−）', 164, y - 5);
+    orb(ctx, 326, y - 7, 'hole', 1, 8);
+    ctx.fillText('空穴（+）', 344, y - 5);
+    ctx.strokeStyle = '#FFC857';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(520, y - 7, 9, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle = '#FFD98A';
+    ctx.font = '700 15px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.fillText('−', 520, y - 6);
+    ctx.fillStyle = '#B9CCE6';
+    ctx.font = '400 24px ' + FONT;
+    ctx.textAlign = 'left';
+    ctx.fillText('固定受主离子', 538, y - 5);
+    ctx.strokeStyle = '#63D2FF';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(760, y - 7); ctx.lineTo(806, y - 7); ctx.stroke();
+    ctx.fillStyle = '#B9CCE6';
+    ctx.fillText('反型层沟道', 820, y - 5);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  var root = document.documentElement;
+  var status = document.getElementById('status');
+  var toggleButton = document.getElementById('toggle');
+  var stageStarts = STAGES.map(function (s) { return s.t0; });
+
+  function normalizeTime(t) { return ((t % T) + T) % T; }
+  function renderAt(t) {
+    var tt = normalizeTime(t);
+    var stage = stageIndex(tt);
+    draw(tt);
+    root.setAttribute('data-stage', String(stage + 1));
+    root.setAttribute('data-step', String(stage + 1));
+    root.setAttribute('data-scene', STAGES[stage].id);
+    root.setAttribute('data-t', tt.toFixed(3));
+    if (status.getAttribute('data-stage') !== String(stage + 1)) {
+      status.setAttribute('data-stage', String(stage + 1));
+      status.textContent = STAGES[stage].head;
+    }
+    root.setAttribute('data-ready', 'true');
+    return tt;
+  }
+
+  var q = new URLSearchParams(location.search);
+  var sceneMap = { off: 0, deplete: 1, inversion: 2, invert: 2, drift: 3 };
+  var tParam = q.get('t');
+  var sceneParam = q.get('scene');
+  var stepParam = q.get('step');
+  if (tParam !== null || sceneParam !== null || stepParam !== null) {
+    var tv = 0;
+    if (tParam !== null) {
+      tv = parseFloat(tParam);
+      if (!isFinite(tv)) tv = 0;
+    } else if (sceneParam !== null && Object.prototype.hasOwnProperty.call(sceneMap, sceneParam)) {
+      tv = stageStarts[sceneMap[sceneParam]] + 0.45;
+    } else if (stepParam !== null) {
+      var step = parseInt(stepParam, 10);
+      tv = step >= 1 && step <= 4 ? stageStarts[step - 1] + 0.45 : 0;
+    }
+    document.body.classList.add('static-frame');
+    renderAt(tv);
+    if (tParam !== null) root.setAttribute('data-t', String(tv));
+  } else {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var paused = !!reduce;
+    var position = reduce ? 5.35 : 0;
+    var start = performance.now() - position * 1000;
+
+    function syncControls() {
+      toggleButton.textContent = paused ? '播放' : '暂停';
+      toggleButton.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+    }
+    function setPaused(nextPaused) {
+      paused = nextPaused;
+      if (paused) renderAt(position);
+      else start = performance.now() - position * 1000;
+      syncControls();
+    }
+    function seek(t) {
+      position = renderAt(t);
+      paused = true;
+      syncControls();
+    }
+
+    toggleButton.addEventListener('click', function () { setPaused(!paused); });
+    document.getElementById('reset').addEventListener('click', function () { seek(0.02); });
+    document.getElementById('next').addEventListener('click', function () {
+      var nextStage = (stageIndex(position) + 1) % STAGES.length;
+      seek(stageStarts[nextStage] + 0.08);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.target && event.target.tagName === 'BUTTON') return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        setPaused(!paused);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        var nextStage = (stageIndex(position) + 1) % STAGES.length;
+        seek(stageStarts[nextStage] + 0.08);
+      } else if (event.key === 'r' || event.key === 'R') {
+        seek(0.02);
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !paused) start = performance.now() - position * 1000;
+    });
+
+    function tick(now) {
+      if (!paused && !document.hidden) {
+        position = ((now - start) / 1000) % T;
+        renderAt(position);
+      }
+      requestAnimationFrame(tick);
+    }
+    syncControls();
+    renderAt(position);
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
