@@ -1,0 +1,105 @@
+
+XO014_COMMAND phase=trace shell_command=xo014probe make qemu CPUS=1
+XO014_START_NS phase=trace value=1797883642173835252
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+XO014 INFO event=1 phase=exec pid=1 name=init sz=4000 root=87f52000 trapframe_pa=87f56000 userstack=1 n=0 t=0 aux=0
+XO014 MAP event=1 va=0 pa=87f4f000 pte=21fd3c1b flags=1b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=1 va=1000 pa=87f4c000 pte=21fd3017 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=1 va=2000 pa=87f4b000 pte=21fd2c07 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=1 va=3000 pa=87f4a000 pte=21fd2817 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=1 va=3fffffe000 pa=87f56000 pte=21fd5807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=1 va=3ffffff000 pa=80006000 pte=2000180b flags=b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=1 va=4000 pte=0
+XO014 END event=1
+init: starting sh
+XO014 INFO event=2 phase=exec pid=2 name=sh sz=5000 root=87f41000 trapframe_pa=87f55000 userstack=1 n=0 t=0 aux=0
+XO014 MAP event=2 va=0 pa=87f3e000 pte=21fcf81b flags=1b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=2 va=1000 pa=87f3b000 pte=21fcec1b flags=1b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=2 va=2000 pa=87f3a000 pte=21fce817 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=2 va=3000 pa=87f39000 pte=21fce407 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=2 va=4000 pa=87f38000 pte=21fce017 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=2 va=3fffffe000 pa=87f55000 pte=21fd5407 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=2 va=3ffffff000 pa=80006000 pte=2000180b flags=b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=2 va=5000 pte=0
+XO014 END event=2
+$ xo014probe
+XO014 INFO event=3 phase=exec pid=3 name=xo014probe sz=4000 root=87f25000 trapframe_pa=87f42000 userstack=1 n=0 t=0 aux=0
+XO014 MAP event=3 va=0 pa=87f22000 pte=21fc881b flags=1b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=3 va=1000 pa=87f1f000 pte=21fc7c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=3 va=2000 pa=87f1e000 pte=21fc7807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=3 va=3000 pa=87f1d000 pte=21fc7417 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=3 va=3fffffe000 pa=87f42000 pte=21fd0807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=3 va=3ffffff000 pa=80006000 pte=2000180b flags=b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=3 va=4000 pte=0
+XO014 END event=3
+XO014_USER begin pid=3 zero=EC061101
+XO014 INFO event=4 phase=sbrk pid=3 name=xo014probe sz=7000 root=87f25000 trapframe_pa=87f42000 userstack=1 n=12288 t=1 aux=4000
+XO014 MAP event=4 va=0 pa=87f22000 pte=21fc885b flags=5b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=4 va=1000 pa=87f1f000 pte=21fc7c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=4 va=2000 pa=87f1e000 pte=21fc7807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=4 va=3000 pa=87f1d000 pte=21fc74d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=4 va=4000 pa=87f26000 pte=21fc9817 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=4 va=5000 pa=87f54000 pte=21fd5017 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=4 va=6000 pa=87f53000 pte=21fd4c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=4 va=3fffffe000 pa=87f42000 pte=21fd08c7 flags=c7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=4 va=3ffffff000 pa=80006000 pte=2000184b flags=4b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=4 va=7000 pte=0
+XO014 END event=4
+XO014 INFO event=5 phase=sbrk pid=3 name=xo014probe sz=9000 root=87f25000 trapframe_pa=87f42000 userstack=1 n=8192 t=2 aux=7000
+XO014 MAP event=5 va=0 pa=87f22000 pte=21fc885b flags=5b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=5 va=1000 pa=87f1f000 pte=21fc7c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=5 va=2000 pa=87f1e000 pte=21fc7807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=5 va=3000 pa=87f1d000 pte=21fc74d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=5 va=4000 pa=87f26000 pte=21fc98d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=5 va=5000 pa=87f54000 pte=21fd50d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=5 va=6000 pa=87f53000 pte=21fd4cd7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=5 va=3fffffe000 pa=87f42000 pte=21fd08c7 flags=c7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=5 va=3ffffff000 pa=80006000 pte=2000184b flags=4b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=5 va=9000 pte=0
+XO014 END event=5
+XO014_USER ranges eager=0x0000000000004000 lazy=0x0000000000007000
+XO014 INFO event=6 phase=lazy-fault pid=3 name=xo014probe sz=9000 root=87f25000 trapframe_pa=87f42000 userstack=1 n=0 t=0 aux=7000
+XO014 MAP event=6 va=0 pa=87f22000 pte=21fc885b flags=5b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=6 va=1000 pa=87f1f000 pte=21fc7c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=6 va=2000 pa=87f1e000 pte=21fc7807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=6 va=3000 pa=87f1d000 pte=21fc74d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=6 va=4000 pa=87f26000 pte=21fc98d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=6 va=5000 pa=87f54000 pte=21fd50d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=6 va=6000 pa=87f53000 pte=21fd4cd7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=6 va=7000 pa=87f49000 pte=21fd2417 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=6 va=3fffffe000 pa=87f42000 pte=21fd08c7 flags=c7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=6 va=3ffffff000 pa=80006000 pte=2000184b flags=4b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=6 va=9000 pte=0
+XO014 END event=6
+XO014 INFO event=7 phase=lazy-fault pid=3 name=xo014probe sz=9000 root=87f25000 trapframe_pa=87f42000 userstack=1 n=0 t=0 aux=8000
+XO014 MAP event=7 va=0 pa=87f22000 pte=21fc885b flags=5b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=7 va=1000 pa=87f1f000 pte=21fc7c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=2000 pa=87f1e000 pte=21fc7807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=7 va=3000 pa=87f1d000 pte=21fc74d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=4000 pa=87f26000 pte=21fc98d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=5000 pa=87f54000 pte=21fd50d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=6000 pa=87f53000 pte=21fd4cd7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=7000 pa=87f49000 pte=21fd24d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=8000 pa=87f46000 pte=21fd1817 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=7 va=3fffffe000 pa=87f42000 pte=21fd08c7 flags=c7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=7 va=3ffffff000 pa=80006000 pte=2000184b flags=4b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=7 va=9000 pte=0
+XO014 END event=7
+XO014_USER touched lazy pages: XY
+XO014 INFO event=8 phase=sbrk pid=3 name=xo014probe sz=4000 root=87f25000 trapframe_pa=87f42000 userstack=1 n=-20480 t=1 aux=9000
+XO014 MAP event=8 va=0 pa=87f22000 pte=21fc885b flags=5b V=1 R=1 W=0 X=1 U=1
+XO014 MAP event=8 va=1000 pa=87f1f000 pte=21fc7c17 flags=17 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=8 va=2000 pa=87f1e000 pte=21fc7807 flags=7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=8 va=3000 pa=87f1d000 pte=21fc74d7 flags=d7 V=1 R=1 W=1 X=0 U=1
+XO014 MAP event=8 va=3fffffe000 pa=87f42000 pte=21fd08c7 flags=c7 V=1 R=1 W=1 X=0 U=0
+XO014 MAP event=8 va=3ffffff000 pa=80006000 pte=2000184b flags=4b V=1 R=1 W=0 X=1 U=0
+XO014 AT_SZ event=8 va=4000 pte=0
+XO014 END event=8
+XO014_USER done
+$ QEMU: Terminated
+XO014_TIMING phase=trace start_ns=1797883642173835252 end_ns=1797883644184904082 elapsed_ms=2011 qemu_rc=0
+
+[xo014-driver] phase=trace status=completed tests_started=0 tests_ok=0 tests_failed=0 command_phase_seconds=0.221 session_wall_seconds=2.671 docker_exit=0

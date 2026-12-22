@@ -1,0 +1,146 @@
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -16,6 +16,90 @@
+ extern char etext[]; // kernel.ld sets this to end of kernel code.
+
+ extern char trampoline[]; // trampoline.S
++
++// Print the current process's existing user leaf PTEs without allocating.
++void
++xo014_dump(struct proc *p, const char *phase, int n, int t, uint64 aux)
++{
++  static uint64 event;
++  uint64 root = (uint64)p->pagetable;
++  uint64 size_page = PGROUNDDOWN(p->sz);
++  pte_t *size_pte;
++
++  event++;
++  printk("XO014 INFO event=%lx phase=%s pid=%d name=%s sz=%lx "
++         "root=%lx trapframe_pa=%lx userstack=%d n=%d t=%d aux=%lx\n",
++         event, phase, p->pid, p->name, p->sz, root,
++         (uint64)p->trapframe, USERSTACK, n, t, aux);
++
++  for (int l2 = 0; l2 < 512; l2++) {
++    pte_t l2e = p->pagetable[l2];
++    if (!(l2e & PTE_V))
++      continue;
++    if (l2e & (PTE_R | PTE_W | PTE_X)) {
++      printk("XO014 UNEXPECTED_L2 event=%lx index=%d pte=%lx\n",
++             event, l2, l2e);
++      continue;
++    }
++    pagetable_t l1t = (pagetable_t)PTE2PA(l2e);
++    uint64 l2base = (uint64)l2 << 30;
++
++    for (int l1 = 0; l1 < 512; l1++) {
++      pte_t l1e = l1t[l1];
++      if (!(l1e & PTE_V))
++        continue;
++      if (l1e & (PTE_R | PTE_W | PTE_X)) {
++        printk("XO014 UNEXPECTED_L1 event=%lx l2=%d l1=%d pte=%lx\n",
++               event, l2, l1, l1e);
++        continue;
++      }
++      pagetable_t l0t = (pagetable_t)PTE2PA(l1e);
++      uint64 l1base = l2base | ((uint64)l1 << 21);
++
++      for (int l0 = 0; l0 < 512; l0++) {
++        pte_t pte = l0t[l0];
++        if (!(pte & PTE_V))
++          continue;
++        uint64 va = l1base | ((uint64)l0 << 12);
++        uint64 pa = PTE2PA(pte);
++        uint64 flags = pte & 0x3ff;
++        printk("XO014 MAP event=%lx va=%lx pa=%lx pte=%lx flags=%lx "
++               "V=%u R=%u W=%u X=%u U=%u\n",
++               event, va, pa, pte, flags,
++               (flags & PTE_V) ? 1 : 0,
++               (flags & PTE_R) ? 1 : 0,
++               (flags & PTE_W) ? 1 : 0,
++               (flags & PTE_X) ? 1 : 0,
++               (flags & PTE_U) ? 1 : 0);
++      }
++    }
++  }
++
++  size_pte = walk(p->pagetable, size_page, 0);
++  printk("XO014 AT_SZ event=%lx va=%lx pte=%lx\n",
++         event, size_page, size_pte == 0 ? 0 : *size_pte);
++  printk("XO014 END event=%lx\n", event);
++}
+
+ // Make a direct-map page table for the kernel.
+ pagetable_t
+@@ -477,6 +561,8 @@
+     kfree((void *)mem);
+     return 0;
+   }
++  if (myproc()->pagetable == pagetable &&
++      strncmp(myproc()->name, "xo014probe", 16) == 0)
++    xo014_dump(myproc(), "lazy-fault", 0, 0, va);
+   return mem;
+ }
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -170,6 +170,7 @@
+ int             ismapped(pagetable_t, uint64);
+ uint64          vmfault(pagetable_t, uint64, uint64, int);
++void            xo014_dump(struct proc *, const char *, int, int, uint64);
+
+ // plic.c
+ void            plicinit(void);
+--- a/kernel/exec.c
++++ b/kernel/exec.c
+@@ -139,6 +139,10 @@
+   p->trapframe->epc = elf.entry; // initial program counter = ulib.c:start()
+   p->trapframe->sp = sp;         // initial stack pointer
+   proc_freepagetable(oldpagetable, oldsz);
++
++  if (strncmp(p->name, "init", 16) == 0 ||
++      strncmp(p->name, "sh", 16) == 0 ||
++      strncmp(p->name, "xo014probe", 16) == 0)
++    xo014_dump(p, "exec", 0, 0, 0);
+
+   return argc; // this ends up in a0, the first argument to main(argc, argv)
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -37,10 +37,11 @@
+ uint64
+ sys_sbrk(void)
+ {
+   uint64 addr;
+   int t;
+   int n;
++  struct proc *p = myproc();
+
+   argint(0, &n);
+   argint(1, &t);
+-  addr = myproc()->sz;
++  addr = p->sz;
+
+   if (t == SBRK_EAGER || n < 0) {
+     if (growproc(n) < 0) {
+@@ -52,9 +53,12 @@
+     if (addr + n < addr)
+       return -1;
+     if (addr + n > TRAPFRAME)
+       return -1;
+-    myproc()->sz += n;
++    p->sz += n;
+   }
++  if (strncmp(p->name, "xo014probe", 16) == 0)
++    xo014_dump(p, "sbrk", n, t, addr);
+   return addr;
+ }
+--- a/Makefile
++++ b/Makefile
+@@ -142,6 +142,7 @@
+ 	$U/_mkdir\
+ 	$U/_rm\
+ 	$U/_sh\
+ 	$U/_stressfs\
+ 	$U/_usertests\
++	$U/_xo014probe\
+ 	$U/_grind\
+ 	$U/_wc\
+ 	$U/_zombie\
