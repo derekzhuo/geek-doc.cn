@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>掺杂半导体：N 型与 P 型怎样形成</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07111f; overflow: hidden; }
+  body { position: relative; }
+  canvas { display: block; width: 1080px; height: auto; max-width: 100vw; aspect-ratio: 1080 / 608; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .controls { position: fixed; right: 18px; top: 12px; z-index: 2; display: flex; gap: 6px; opacity: .76; transition: opacity 160ms ease; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button { min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid rgba(143,193,255,.38); border-radius: 10px; background: rgba(8,18,36,.9); color: #DCEAFF; font: 600 14px "PingFang SC","Microsoft YaHei",sans-serif; cursor: pointer; }
+  .controls button:hover, .controls button:focus-visible { border-color: #8FC1FF; outline: none; background: rgba(24,45,78,.96); }
+  .controls .compact { display: none; }
+  .static-frame .controls { display: none; }
+  @media (max-width: 640px) {
+    .controls { right: 8px; top: 8px; gap: 4px; }
+    .controls button { width: 40px; padding: 0; font-size: 18px; }
+    .controls .wide { display: none; }
+    .controls .compact { display: inline; }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">掺杂半导体：N 型与 P 型怎样形成</h1>
+<canvas id="c" width="1080" height="608" role="img" aria-label="掺杂半导体教学动画：本征硅晶格、磷施主形成 N 型、硼受主形成 P 型，以及多子少子和电中性">您的浏览器需要支持 Canvas 才能显示掺杂半导体原理动画。</canvas>
+<div class="controls" aria-label="动画控制">
+  <button id="reset" type="button" aria-label="回到第一阶段"><span class="wide">重置</span><span class="compact">↺</span></button>
+  <button id="toggle" type="button" aria-label="暂停动画"><span class="wide">暂停</span><span class="compact">Ⅱ</span></button>
+  <button id="next" type="button" aria-label="进入下一阶段"><span class="wide">下一阶段</span><span class="compact">›</span></button>
+</div>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080, H = 608, T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var COLORS = {
+    text: '#EAF2FF', muted: '#9DB2CE', line: '#2B496D',
+    blue: '#63CFFF', blueDark: '#2C7BE5', blueFill: 'rgba(44,123,229,.16)',
+    hole: '#FF987F', holeDark: '#D9534F', holeFill: 'rgba(255,152,127,.14)',
+    green: '#63D9A0', ion: '#A9C7EE'
+  };
+  var STAGES = [
+    { id: 'intrinsic', start: 0.0, end: 2.3, accent: '#FFC078', head: '① 本征硅：四配位共价键',
+      c1: '每个硅原子与四个相邻原子形成共价键，价电子被束缚在键中；',
+      c2: '热激发可产生自由电子与空穴；本征时电子和空穴浓度相等。' },
+    { id: 'n-type', start: 2.3, end: 5.0, accent: '#75C9FF', head: '② 磷掺杂：形成 N 型',
+      c1: '磷原子替位硅原子，四个电子参与成键，第五个电子受较弱束缚；',
+      c2: '电离后留下固定的 P⁺，电子进入导带；电子是多子，空穴是少子。' },
+    { id: 'p-type', start: 5.0, end: 7.7, accent: '#FFAB87', head: '③ 硼掺杂：形成 P 型',
+      c1: '硼原子只有三个价电子；接受价带电子后成为固定的 B⁻；',
+      c2: '价带中留下可移动空穴；空穴是多子，电子是少子。' },
+    { id: 'neutral', start: 7.7, end: 10.0, accent: '#72DCA8', head: '④ 电中性与载流子对比',
+      c1: 'N 型以电子为多子，P 型以空穴为多子；热激发仍会产生少数载流子。',
+      c2: '可动载流子与电离杂质的电荷相互补偿，均匀材料整体仍然电中性。' }
+  ];
+  var stageStarts = STAGES.map(function (s) { return s.start; });
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].start) return i;
+    return 0;
+  }
+  function stageAlpha(k, t) {
+    if (k === 0) return 1;
+    var s = STAGES[k];
+    return smooth((t - s.start) / .28);
+  }
+
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var root = document.documentElement;
+  var status = document.getElementById('status');
+
+  function setupDPR() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupDPR();
+
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function panel(x, y, w, h, color, fill) {
+    rr(x, y, w, h, 18);
+    ctx.fillStyle = fill || 'rgba(11,25,46,.82)';
+    ctx.fill();
+    ctx.strokeStyle = color || 'rgba(83,122,169,.38)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  function text(str, x, y, size, color, weight, align) {
+    ctx.fillStyle = color || COLORS.text;
+    ctx.font = (weight || 500) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+  }
+  function orb(x, y, kind, alpha, scale) {
+    if (alpha <= .01) return;
+    scale = scale || 1;
+    var isE = kind === 'electron';
+    var main = isE ? COLORS.blue : COLORS.hole;
+    var dark = isE ? '#06304A' : '#4A180F';
+    var radius = 12 * scale;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var glow = ctx.createRadialGradient(x, y, 1, x, y, radius * 2.5);
+    glow.addColorStop(0, isE ? 'rgba(99,207,255,.42)' : 'rgba(255,152,127,.38)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, radius * 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = main;
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark;
+    ctx.font = '700 ' + Math.round(18 * scale) + 'px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isE ? '−' : '+', x, y + 1);
+    ctx.restore();
+  }
+  function atom(x, y, label, tone, alpha) {
+    var isP = tone === 'p';
+    var isB = tone === 'b';
+    var stroke = isP ? '#75C9FF' : (isB ? '#FFAB87' : '#58779E');
+    var fill = isP ? 'rgba(44,123,229,.28)' : (isB ? 'rgba(217,83,79,.20)' : 'rgba(24,45,74,.96)');
+    var r = label === 'Si' ? 25 : 33;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(x, y, r + 7, 0, Math.PI * 2);
+    ctx.fillStyle = isP ? 'rgba(70,160,255,.08)' : (isB ? 'rgba(255,140,100,.08)' : 'rgba(255,255,255,.015)');
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 2.2; ctx.stroke();
+    text(label, x, y + 8, label.length > 2 ? 25 : 23, isP ? '#BFE8FF' : (isB ? '#FFD0BE' : '#C6D6EA'), 700, 'center');
+    ctx.restore();
+  }
+
+  var CENTER = { x: 340, y: 310 };
+  var NEIGHBORS = [
+    { x: 340, y: 205 }, { x: 220, y: 310 },
+    { x: 460, y: 310 }, { x: 340, y: 415 }
+  ];
+
+  function bond(a, b, alpha, missingElectron) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var nx = -dy / len, ny = dx / len;
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(112,145,183,.72)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    var offsets = missingElectron ? [-4] : [-4, 4];
+    for (var i = 0; i < offsets.length; i++) {
+      var off = offsets[i];
+      ctx.beginPath(); ctx.arc(mx + nx * off, my + ny * off, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#B8CCE4'; ctx.fill();
+    }
+    ctx.restore();
+    return { x: mx, y: my, nx: nx, ny: ny };
+  }
+
+  function drawLattice(kind, t, alpha) {
+    if (alpha <= .01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    var topBond = null;
+    for (var i = 0; i < NEIGHBORS.length; i++) {
+      var missing = kind === 'p' && i === 0 && t > 5.55;
+      var bp = bond(CENTER, NEIGHBORS[i], .95, missing);
+      if (i === 0) topBond = bp;
+    }
+    for (var j = 0; j < NEIGHBORS.length; j++) atom(NEIGHBORS[j].x, NEIGHBORS[j].y, 'Si', 'si', .92);
+
+    var centerLabel = 'Si';
+    if (kind === 'n') {
+      var nIon = smooth((t - 2.85) / .75);
+      centerLabel = nIon > .5 ? 'P⁺' : 'P';
+      atom(CENTER.x, CENTER.y, centerLabel, 'p', 1);
+      var nu = smooth((t - 2.75) / .9);
+      if (nu > .01) {
+        var ex = lerp(CENTER.x + 38, 606, nu);
+        var ey = lerp(CENTER.y - 20, 226, nu) - Math.sin(nu * Math.PI) * 42;
+        ctx.save();
+        ctx.setLineDash([6, 7]);
+        ctx.strokeStyle = 'rgba(99,207,255,.48)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(CENTER.x + 34, CENTER.y - 26);
+        ctx.quadraticCurveTo(500, 190, ex, ey); ctx.stroke();
+        ctx.restore();
+        orb(ex, ey, 'electron', nu, 1.15);
+        text('自由电子', 558, 282, 24, '#9FDCFF', 600, 'center');
+      }
+    } else if (kind === 'p') {
+      var pIon = smooth((t - 5.55) / .75);
+      centerLabel = pIon > .5 ? 'B⁻' : 'B';
+      atom(CENTER.x, CENTER.y, centerLabel, 'b', 1);
+      var pu = smooth((t - 5.45) / .9);
+      if (pu > .01) {
+        var hx = lerp(topBond.x, 594, pu);
+        var hy = lerp(topBond.y - 12, 242, pu) - Math.sin(pu * Math.PI) * 24;
+        orb(hx, hy, 'hole', pu, 1.15);
+        text('空穴', 594, 296, 24, '#FFC0AD', 600, 'center');
+      }
+    } else {
+      atom(CENTER.x, CENTER.y, 'Si', 'si', 1);
+      var iu = smooth((t - .85) / 1.0);
+      if (iu > .01) {
+        var eix = lerp(topBond.x + 8, 594, iu);
+        var eiy = lerp(topBond.y, 222, iu) - Math.sin(iu * Math.PI) * 30;
+        orb(eix, eiy, 'electron', iu, 1.05);
+        orb(topBond.x - 12, topBond.y + 4, 'hole', iu, .9);
+        text('电子—空穴对', 570, 292, 24, '#C9D9EC', 600, 'center');
+      }
+    }
+
+    text('局部二维展开：中心原子与四个最近邻', 64, 468, 24, COLORS.muted, 400);
+    ctx.restore();
+  }
+
+  function carrierRow(x, y, kind, label, note, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    orb(x + 14, y - 8, kind, 1, .92);
+    text(label, x + 40, y, 26, kind === 'electron' ? '#BFEAFF' : '#FFD0C2', 600);
+    if (note) text(note, x + 244, y, 24, COLORS.muted, 400, 'right');
+    ctx.restore();
+  }
+
+  function sidePanel(kind, t, alpha) {
+    if (alpha <= .01) return;
+    ctx.save(); ctx.globalAlpha = alpha;
+    var isN = kind === 'n';
+    var isP = kind === 'p';
+    var accent = isN ? '#75C9FF' : (isP ? '#FFAB87' : '#FFC078');
+    panel(720, 154, 312, 306, accent, isN ? 'rgba(12,31,57,.92)' : (isP ? 'rgba(43,24,28,.88)' : 'rgba(24,29,45,.9)'));
+
+    if (kind === 'intrinsic') {
+      text('本征硅', 748, 202, 32, accent, 700);
+      text('没有刻意掺入杂质', 748, 240, 24, COLORS.muted, 400);
+      carrierRow(748, 294, 'electron', '电子', '', 1);
+      carrierRow(748, 342, 'hole', '空穴', '', 1);
+      text('n = p = nᵢ', 748, 402, 30, COLORS.text, 700);
+      text('nᵢ：本征载流子浓度', 748, 438, 24, COLORS.muted, 400);
+    } else if (isN) {
+      text('N 型 · 施主', 748, 202, 30, accent, 700);
+      carrierRow(748, 254, 'electron', '电子', '多子', 1);
+      carrierRow(748, 304, 'hole', '空穴', '少子', 1);
+      text('热平衡：n·p = nᵢ²', 748, 362, 26, COLORS.text, 600);
+      text('固定 P⁺ ＋ 可动 e⁻', 748, 408, 24, COLORS.muted, 400);
+      text('总电荷相抵', 748, 440, 24, COLORS.green, 600);
+    } else {
+      text('P 型 · 受主', 748, 202, 30, accent, 700);
+      carrierRow(748, 254, 'hole', '空穴', '多子', 1);
+      carrierRow(748, 304, 'electron', '电子', '少子', 1);
+      text('热平衡：n·p = nᵢ²', 748, 362, 26, COLORS.text, 600);
+      text('固定 B⁻ ＋ 可动 h⁺', 748, 408, 24, COLORS.muted, 400);
+      text('总电荷相抵', 748, 440, 24, COLORS.green, 600);
+    }
+    ctx.restore();
+  }
+
+  function comparisonCard(x, kind, alpha) {
+    var isN = kind === 'n';
+    var accent = isN ? '#75C9FF' : '#FFAB87';
+    ctx.save(); ctx.globalAlpha = alpha;
+    panel(x, 154, 470, 278, accent, isN ? 'rgba(11,30,55,.92)' : 'rgba(42,24,28,.9)');
+    text(isN ? 'N 型：磷施主' : 'P 型：硼受主', x + 26, 202, 31, accent, 700);
+    carrierRow(x + 28, 254, isN ? 'electron' : 'hole', isN ? '电子' : '空穴', '多子', 1);
+    carrierRow(x + 28, 302, isN ? 'hole' : 'electron', isN ? '空穴' : '电子', '少子', 1);
+    text(isN ? 'n ≈ N_D⁺' : 'p ≈ N_A⁻', x + 28, 354, 29, COLORS.text, 700);
+    text(isN ? '施主电离，且少子可忽略' : '受主电离，且少子可忽略', x + 28, 392, 24, COLORS.muted, 400);
+    text(isN ? 'P⁺ 与电子电荷相抵' : 'B⁻ 与空穴电荷相抵', x + 28, 422, 24, COLORS.green, 500);
+    ctx.restore();
+  }
+
+  function drawNeutral(t, alpha) {
+    if (alpha <= .01) return;
+    comparisonCard(48, 'n', alpha);
+    comparisonCard(562, 'p', alpha);
+    ctx.save(); ctx.globalAlpha = alpha;
+    panel(48, 446, 984, 48, 'rgba(99,217,160,.45)', 'rgba(12,35,31,.9)');
+    text('电中性：p + N_D⁺ = n + N_A⁻（均匀材料体内）', 540, 479, 26, '#BDF2D8', 600, 'center');
+    ctx.restore();
+  }
+
+  function draw(t) {
+    t = ((t % T) + T) % T;
+    var stage = stageIndex(t);
+    ctx.clearRect(0, 0, W, H);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B1729');
+    bg.addColorStop(1, '#060C17');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(360, 300, 20, 360, 300, 430);
+    glow.addColorStop(0, 'rgba(44,123,229,.09)');
+    glow.addColorStop(1, 'rgba(44,123,229,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 100, 720, 390);
+
+    text('掺杂半导体：N 型与 P 型', 48, 47, 32, COLORS.text, 700);
+    text('教学示意 · 非真实晶格比例、载流子计数与实测数据', 48, 82, 24, COLORS.muted, 400);
+
+    var s = STAGES[stage];
+    text(s.head, 48, 128, 36, s.accent, 700);
+
+    if (stage === 0) {
+      var a0 = stageAlpha(0, t);
+      drawLattice('si', t, a0);
+      sidePanel('intrinsic', t, a0);
+    } else if (stage === 1) {
+      var a1 = stageAlpha(1, t);
+      drawLattice('n', t, a1);
+      sidePanel('n', t, a1);
+    } else if (stage === 2) {
+      var a2 = stageAlpha(2, t);
+      drawLattice('p', t, a2);
+      sidePanel('p', t, a2);
+    } else {
+      drawNeutral(t, stageAlpha(3, t));
+    }
+
+    text(s.c1, 48, 526, 28, '#D7E4F5', 500);
+    text(s.c2, 48, 562, 28, '#D7E4F5', 500);
+
+    var y = 592, x0 = 48, x1 = 1032;
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.strokeStyle = s.accent;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * (t / T), y); ctx.stroke();
+
+    return { t: t, stage: stage };
+  }
+
+  function renderAt(t) {
+    var result = draw(t);
+    var stage = result.stage;
+    root.setAttribute('data-ready', 'true');
+    root.setAttribute('data-t', String(result.t));
+    root.setAttribute('data-stage', String(stage + 1));
+    root.setAttribute('data-scene', STAGES[stage].id);
+    if (status.getAttribute('data-stage') !== String(stage + 1)) {
+      status.setAttribute('data-stage', String(stage + 1));
+      status.textContent = '第' + (stage + 1) + '阶段：' + STAGES[stage].head;
+    }
+    return result.t;
+  }
+
+  var q = new URLSearchParams(location.search);
+  var tParam = q.get('t');
+  var sceneParam = q.get('scene') || q.get('step');
+  if (tParam !== null || sceneParam !== null) {
+    var tv = 0;
+    if (tParam !== null) {
+      var parsed = parseFloat(tParam);
+      if (isFinite(parsed)) tv = parsed;
+    } else {
+      var sceneIndex = -1;
+      if (/^\d+$/.test(sceneParam || '')) sceneIndex = parseInt(sceneParam, 10) - 1;
+      else {
+        for (var si = 0; si < STAGES.length; si++) {
+          if (STAGES[si].id === sceneParam) { sceneIndex = si; break; }
+        }
+      }
+      sceneIndex = clamp(sceneIndex < 0 ? 0 : sceneIndex, 0, STAGES.length - 1);
+      tv = stageStarts[sceneIndex] + .35;
+    }
+    document.body.classList.add('static-frame');
+    renderAt(tv);
+  } else {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var paused = !!reduce;
+    var position = reduce ? 8.05 : 0;
+    var start = performance.now() - position * 1000;
+    var toggleButton = document.getElementById('toggle');
+
+    function syncControls() {
+      toggleButton.textContent = paused ? '播放' : '暂停';
+      toggleButton.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+      var compact = toggleButton.querySelector('.compact');
+      if (compact) compact.textContent = paused ? '▶' : 'Ⅱ';
+    }
+    function setPaused(nextPaused) {
+      paused = nextPaused;
+      if (paused) renderAt(position);
+      else start = performance.now() - position * 1000;
+      syncControls();
+    }
+    function seek(t) {
+      position = renderAt(t);
+      paused = true;
+      syncControls();
+    }
+
+    toggleButton.addEventListener('click', function () { setPaused(!paused); });
+    document.getElementById('reset').addEventListener('click', function () { seek(.02); });
+    document.getElementById('next').addEventListener('click', function () {
+      var next = (stageIndex(position) + 1) % STAGES.length;
+      seek(stageStarts[next] + .35);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.target && event.target.tagName === 'BUTTON') return;
+      if (event.code === 'Space') {
+        event.preventDefault(); setPaused(!paused);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        var next = (stageIndex(position) + 1) % STAGES.length;
+        seek(stageStarts[next] + .35);
+      } else if (event.key === 'r' || event.key === 'R') {
+        seek(.02);
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !paused) start = performance.now() - position * 1000;
+    });
+
+    function tick(now) {
+      if (!paused && !document.hidden) {
+        position = ((now - start) / 1000) % T;
+        renderAt(position);
+      }
+      requestAnimationFrame(tick);
+    }
+    syncControls();
+    renderAt(position);
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
