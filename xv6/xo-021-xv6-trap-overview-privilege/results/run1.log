@@ -1,0 +1,370 @@
+$ gdb-multiarch -q -x gdb-trap.gdb
+The target architecture is set to "riscv:rv64".
+s_sstatus (x=2) at kernel/riscv.h:67
+67	  __asm__ __volatile__("csrs sstatus, %0" ::"rK"(x) : "memory");
+
+=== CHECK 0: attach, CPU halted in kernel scheduler ===
+pc             0x80001dec	0x80001dec <scheduler+158>
+sp             0x80008810	0x80008810 <stack0+3968>
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+sstatus        0x200000020	8589934624
+stvec          0x80005570	2147505520
+Breakpoint 1 at 0x3ffffff000
+=== TRIGGER: feed ls + newline to the serial console ===
+
+Breakpoint 1, 0x0000003ffffff000 in ?? ()
+
+=== CHECK 1: uservec entry, hardware trap done, satp still user page table ===
+pc             0x3ffffff000	0x3ffffff000
+sp             0x4f10	0x4f10
+tp             0x505050505050505	0x505050505050505
+a0             0x0	0
+a7             0x5	5
+satp           0x8000000000087f41	-9223372036854218943
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+sepc           0xc48	3144
+scause         0x8	8
+stval          0x0	0
+sscratch       0x0	0
+#0  0x0000003ffffff000 in ?? ()
+=> 0x3ffffff000:	csrw	sscratch,a0
+   0x3ffffff004:	lui	a0,0x2000
+   0x3ffffff008:	addiw	a0,a0,-1
+   0x3ffffff00a:	slli	a0,a0,0xd
+-- trapframe @TRAPFRAME before software save --
+0x3fffffe000:	0x8000000000087fff	0x0000003fffffc000
+0x3fffffe010:	0x000000008000259a	0x0000000000000c4c
+0x3fffffe020:	0x0000000000000000	0x0000000000000a98
+0x3fffffe030:	0x0000000000004f10	0x0505050505050505
+0x3fffffe040:	0x0505050505050505	0x0505050505050505
+0x3fffffe050:	0x0505050505050505	0x0505050505050505
+0x3fffffe060:	0x0000000000004f70	0x0000000000000001
+0x3fffffe070:	0x0000000000000001	0x0000000000004f1f
+0x3fffffe080:	0x0000000000000001	0x0505050505050505
+0x3fffffe090:	0x0000000000002084	0x0000000000002084
+0x3fffffe0a0:	0x0505050505050505	0x0000000000000005
+0x3fffffe0b0:	0x0000000000002020	0x0000000000000000
+0x3fffffe0c0:	0x0000000000000064	0x000000000000000a
+0x3fffffe0d0:	0x000000000000000d	0x0000000000002020
+0x3fffffe0e0:	0x0505050505050505	0x0505050505050505
+0x3fffffe0f0:	0x0505050505050505	0x0505050505050505
+0x3fffffe100:	0x0505050505050505	0x0505050505050505
+0x3fffffe110:	0x0505050505050505	0x0505050505050505
+0x0000003ffffff004 in ?? ()
+
+=== CHECK 2: after csrw sscratch,a0 ===
+pc             0x3ffffff004	0x3ffffff004
+a0             0x0	0
+sscratch       0x0	0
+0x0000003ffffff008 in ?? ()
+0x0000003ffffff00a in ?? ()
+0x0000003ffffff00c in ?? ()
+0x0000003ffffff010 in ?? ()
+0x0000003ffffff014 in ?? ()
+0x0000003ffffff018 in ?? ()
+0x0000003ffffff01c in ?? ()
+0x0000003ffffff020 in ?? ()
+0x0000003ffffff024 in ?? ()
+0x0000003ffffff028 in ?? ()
+0x0000003ffffff02a in ?? ()
+0x0000003ffffff02c in ?? ()
+0x0000003ffffff02e in ?? ()
+0x0000003ffffff030 in ?? ()
+0x0000003ffffff032 in ?? ()
+0x0000003ffffff034 in ?? ()
+0x0000003ffffff036 in ?? ()
+0x0000003ffffff03a in ?? ()
+0x0000003ffffff03e in ?? ()
+0x0000003ffffff042 in ?? ()
+0x0000003ffffff046 in ?? ()
+0x0000003ffffff04a in ?? ()
+0x0000003ffffff04e in ?? ()
+0x0000003ffffff052 in ?? ()
+0x0000003ffffff056 in ?? ()
+0x0000003ffffff05a in ?? ()
+0x0000003ffffff05e in ?? ()
+0x0000003ffffff062 in ?? ()
+0x0000003ffffff066 in ?? ()
+0x0000003ffffff06a in ?? ()
+0x0000003ffffff06e in ?? ()
+0x0000003ffffff072 in ?? ()
+0x0000003ffffff076 in ?? ()
+0x0000003ffffff07a in ?? ()
+0x0000003ffffff07e in ?? ()
+
+=== CHECK 3: uservec after saving 31 regs and a0, before stack switch ===
+pc             0x3ffffff07e	0x3ffffff07e
+a0             0x3fffffe000	274877898752
+sp             0x4f10	0x4f10
+tp             0x505050505050505	0x505050505050505
+t0             0x0	0
+t1             0x505050505050505	361700864190383365
+sscratch       0x0	0
+0x3fffffe000:	0x8000000000087fff	0x0000003fffffc000
+0x3fffffe010:	0x000000008000259a	0x0000000000000c4c
+0x3fffffe020:	0x0000000000000000	0x0000000000000a98
+0x3fffffe030:	0x0000000000004f10	0x0505050505050505
+0x3fffffe040:	0x0505050505050505	0x0505050505050505
+0x3fffffe050:	0x0505050505050505	0x0505050505050505
+0x3fffffe060:	0x0000000000004f70	0x0000000000000002
+0x3fffffe070:	0x0000000000000000	0x0000000000004f1f
+0x3fffffe080:	0x0000000000000001	0x0505050505050505
+0x3fffffe090:	0x0000000000002084	0x000000000000006c
+0x3fffffe0a0:	0x0505050505050505	0x0000000000000005
+0x3fffffe0b0:	0x0000000000002021	0x0000000000000001
+0x3fffffe0c0:	0x0000000000000064	0x000000000000000a
+0x3fffffe0d0:	0x000000000000000d	0x0000000000002020
+0x3fffffe0e0:	0x0505050505050505	0x0505050505050505
+0x3fffffe0f0:	0x0505050505050505	0x0505050505050505
+0x3fffffe100:	0x0505050505050505	0x0505050505050505
+0x3fffffe110:	0x0505050505050505	0x0505050505050505
+0x0000003ffffff082 in ?? ()
+
+=== CHECK 4: after ld sp,8(a0) ===
+pc             0x3ffffff082	0x3ffffff082
+sp             0x3fffffc000	0x3fffffc000
+tp             0x505050505050505	0x505050505050505
+a0             0x3fffffe000	274877898752
+0x0000003ffffff086 in ?? ()
+
+=== CHECK 5: after ld tp,32(a0) ===
+pc             0x3ffffff086	0x3ffffff086
+tp             0x0	0x0
+0x0000003ffffff08a in ?? ()
+
+=== CHECK 6: after ld t0,16(a0) ===
+pc             0x3ffffff08a	0x3ffffff08a
+t0             0x8000259a	2147493274
+0x0000003ffffff08e in ?? ()
+
+=== CHECK 7: after ld t1,0(a0) ===
+pc             0x3ffffff08e	0x3ffffff08e
+t1             0x8000000000087fff	-9223372036854218753
+0x0000003ffffff092 in ?? ()
+
+=== CHECK 8: sfence.vma before satp write ===
+pc             0x3ffffff092	0x3ffffff092
+satp           0x8000000000087f41	-9223372036854218943
+0x0000003ffffff096 in ?? ()
+
+=== CHECK 9: after csrw satp,t1 ===
+pc             0x3ffffff096	0x3ffffff096
+satp           0x8000000000087fff	-9223372036854218753
+0x0000003ffffff09a in ?? ()
+
+=== CHECK 10: after second sfence.vma ===
+pc             0x3ffffff09a	0x3ffffff09a
+satp           0x8000000000087fff	-9223372036854218753
+usertrap () at kernel/trap.c:39
+39	{
+
+=== CHECK 11: after jalr t0, now at usertrap entry ===
+pc             0x8000259a	0x8000259a <usertrap>
+sp             0x3fffffc000	0x3fffffc000
+a0             0x3fffffe000	274877898752
+ra             0x3ffffff09c	0x3ffffff09c
+satp           0x8000000000087fff	-9223372036854218753
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+sepc           0xc48	3144
+scause         0x8	8
+stval          0x0	0
+=> 0x8000259a <usertrap>:	addi	sp,sp,-32
+   0x8000259c <usertrap+2>:	sd	ra,24(sp)
+   0x8000259e <usertrap+4>:	sd	s0,16(sp)
+   0x800025a0 <usertrap+6>:	sd	s1,8(sp)
+pid=2 name=sh
+$1 = 0x87f55000
+$2 = 0x3fffffb000
+$3 = 0x87f41000
+$4 = 0xc4c
+$5 = 0x5
+$6 = 0x0
+$7 = 0x4f1f
+$8 = 0x1
+Breakpoint 2 at 0x8000245e: file kernel/trap.c, line 102.
+
+Breakpoint 2, prepare_return () at kernel/trap.c:102
+102	{
+
+=== CHECK 12: prepare_return entry ===
+pc             0x8000245e	0x8000245e <prepare_return>
+sp             0x3fffffbfe0	0x3fffffbfe0
+a0             0x0	0
+satp           0x8000000000087fff	-9223372036854218753
+sstatus        0x200000022	8589934626
+stvec          0x80005570	2147505520
+sepc           0xc48	3144
+scause         0x8	8
+stval          0x0	0
+$9 = 0xc4c
+$10 = 0x5
+$11 = 0x1
+$12 = 0x4f1f
+$13 = 0x1
+Temporary breakpoint 3 at 0x8000248a: file kernel/riscv.h, line 183.
+
+Temporary breakpoint 3, 0x000000008000248a in w_stvec (x=<optimized out>)
+    at kernel/riscv.h:183
+183	  asm volatile("csrw stvec, %0" : : "r"(x));
+
+=== CHECK 13: prepare_return just before w_stvec ===
+pc             0x8000248a	0x8000248a <prepare_return+44>
+stvec          0x80005570	2147505520
+sstatus        0x200000020	8589934624
+sepc           0xc48	3144
+prepare_return () at kernel/trap.c:116
+116	  p->trapframe->kernel_satp = r_satp();         // kernel page table
+
+=== CHECK 14: after w_stvec ===
+pc             0x8000248e	0x8000248e <prepare_return+48>
+stvec          0x3ffffff000	274877902848
+Temporary breakpoint 4 at 0x800024c6: file kernel/riscv.h, line 137.
+
+Temporary breakpoint 4, 0x00000000800024c6 in w_sepc (x=3148)
+    at kernel/riscv.h:137
+137	  asm volatile("csrw sepc, %0" : : "r"(x));
+
+=== CHECK 15: just before w_sepc ===
+pc             0x800024c6	0x800024c6 <prepare_return+104>
+stvec          0x3ffffff000	274877902848
+sstatus        0x200000020	8589934624
+sepc           0xc48	3144
+0x00000000800024ca in prepare_return () at kernel/trap.c:132
+132	}
+
+=== CHECK 16: after w_sepc ===
+pc             0x800024ca	0x800024ca <prepare_return+108>
+stvec          0x3ffffff000	274877902848
+sstatus        0x200000020	8589934624
+sepc           0xc4c	3148
+-- trapframe kernel fields after prepare_return --
+0x87f55000:	0x8000000000087fff	0x0000003fffffc000
+0x87f55010:	0x000000008000259a	0x0000000000000c4c
+0x87f55020:	0x0000000000000000
+$14 = 0x3fffffc000
+Breakpoint 5 at 0x3ffffff09c
+
+Breakpoint 5, 0x0000003ffffff09c in ?? ()
+
+=== CHECK 17: userret entry, a0 = user satp, kernel page table still active ===
+pc             0x3ffffff09c	0x3ffffff09c
+sp             0x3fffffc000	0x3fffffc000
+a0             0x8000000000087f41	-9223372036854218943
+satp           0x8000000000087fff	-9223372036854218753
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+sepc           0xc4c	3148
+scause         0x8	8
+0x0000003ffffff0a0 in ?? ()
+
+=== CHECK 18: after fence.i ===
+pc             0x3ffffff0a0	0x3ffffff0a0
+satp           0x8000000000087fff	-9223372036854218753
+0x0000003ffffff0a4 in ?? ()
+
+=== CHECK 19: after sfence.vma ===
+pc             0x3ffffff0a4	0x3ffffff0a4
+satp           0x8000000000087fff	-9223372036854218753
+0x0000003ffffff0a8 in ?? ()
+
+=== CHECK 20: after csrw satp,a0 ===
+pc             0x3ffffff0a8	0x3ffffff0a8
+satp           0x8000000000087f41	-9223372036854218943
+0x0000003ffffff0ac in ?? ()
+
+=== CHECK 21: after second sfence.vma ===
+pc             0x3ffffff0ac	0x3ffffff0ac
+satp           0x8000000000087f41	-9223372036854218943
+0x0000003ffffff0b0 in ?? ()
+0x0000003ffffff0b2 in ?? ()
+0x0000003ffffff0b4 in ?? ()
+
+=== CHECK 22: a0 = TRAPFRAME, before register restore ===
+pc             0x3ffffff0b4	0x3ffffff0b4
+a0             0x3fffffe000	274877898752
+sp             0x3fffffc000	0x3fffffc000
+satp           0x8000000000087f41	-9223372036854218943
+-- trapframe at TRAPFRAME from user page table --
+0x3fffffe000:	0x8000000000087fff	0x0000003fffffc000
+0x3fffffe010:	0x000000008000259a	0x0000000000000c4c
+0x3fffffe020:	0x0000000000000000	0x0000000000000a98
+0x3fffffe030:	0x0000000000004f10	0x0505050505050505
+0x3fffffe040:	0x0505050505050505	0x0505050505050505
+0x3fffffe050:	0x0505050505050505	0x0505050505050505
+0x3fffffe060:	0x0000000000004f70	0x0000000000000002
+0x3fffffe070:	0x0000000000000001	0x0000000000004f1f
+0x3fffffe080:	0x0000000000000001	0x0505050505050505
+0x3fffffe090:	0x0000000000002084	0x000000000000006c
+0x3fffffe0a0:	0x0505050505050505	0x0000000000000005
+0x3fffffe0b0:	0x0000000000002021	0x0000000000000001
+0x3fffffe0c0:	0x0000000000000064	0x000000000000000a
+0x3fffffe0d0:	0x000000000000000d	0x0000000000002020
+0x3fffffe0e0:	0x0505050505050505	0x0505050505050505
+0x3fffffe0f0:	0x0505050505050505	0x0505050505050505
+0x3fffffe100:	0x0505050505050505	0x0505050505050505
+0x3fffffe110:	0x0505050505050505	0x0505050505050505
+0x0000003ffffff0b8 in ?? ()
+0x0000003ffffff0bc in ?? ()
+0x0000003ffffff0c0 in ?? ()
+0x0000003ffffff0c4 in ?? ()
+0x0000003ffffff0c8 in ?? ()
+0x0000003ffffff0cc in ?? ()
+0x0000003ffffff0d0 in ?? ()
+0x0000003ffffff0d2 in ?? ()
+0x0000003ffffff0d4 in ?? ()
+0x0000003ffffff0d6 in ?? ()
+0x0000003ffffff0d8 in ?? ()
+0x0000003ffffff0da in ?? ()
+0x0000003ffffff0dc in ?? ()
+0x0000003ffffff0de in ?? ()
+0x0000003ffffff0e2 in ?? ()
+0x0000003ffffff0e6 in ?? ()
+0x0000003ffffff0ea in ?? ()
+0x0000003ffffff0ee in ?? ()
+0x0000003ffffff0f2 in ?? ()
+0x0000003ffffff0f6 in ?? ()
+0x0000003ffffff0fa in ?? ()
+0x0000003ffffff0fe in ?? ()
+0x0000003ffffff102 in ?? ()
+0x0000003ffffff106 in ?? ()
+0x0000003ffffff10a in ?? ()
+0x0000003ffffff10e in ?? ()
+0x0000003ffffff112 in ?? ()
+0x0000003ffffff116 in ?? ()
+0x0000003ffffff11a in ?? ()
+0x0000003ffffff11e in ?? ()
+0x0000003ffffff120 in ?? ()
+
+=== CHECK 23: at sret, registers restored ===
+pc             0x3ffffff120	0x3ffffff120
+sp             0x4f10	0x4f10
+ra             0xa98	0xa98
+gp             0x505050505050505	0x505050505050505
+tp             0x505050505050505	0x505050505050505
+a0             0x1	1
+a7             0x5	5
+sstatus        0x200000020	8589934624
+sepc           0xc4c	3148
+satp           0x8000000000087f41	-9223372036854218943
+stvec          0x3ffffff000	274877902848
+=> 0x3ffffff120:	sret
+Temporary breakpoint 6 at 0xc4c
+
+Temporary breakpoint 6, 0x0000000000000c4c in ?? ()
+
+=== CHECK 24: after sret, back in user mode ===
+pc             0xc4c	0xc4c
+sp             0x4f10	0x4f10
+a0             0x1	1
+a7             0x5	5
+sstatus        0x200000022	8589934626
+sepc           0xc4c	3148
+satp           0x8000000000087f41	-9223372036854218943
+stvec          0x3ffffff000	274877902848
+=> 0xc4c:	ret
+   0xc4e:	li	a7,16
+[Inferior 1 (process 1) detached]
+gdb_rc=0

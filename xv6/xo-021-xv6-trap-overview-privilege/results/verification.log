@@ -1,0 +1,71 @@
+PASS xv6 baseline commit
+PASS QEMU 8.2.2 recorded
+PASS gdb-multiarch 15.1 recorded
+PASS run1 checkpoint 0
+PASS run1 checkpoint 1
+PASS run1 checkpoint 2
+PASS run1 checkpoint 3
+PASS run1 checkpoint 4
+PASS run1 checkpoint 5
+PASS run1 checkpoint 6
+PASS run1 checkpoint 7
+PASS run1 checkpoint 8
+PASS run1 checkpoint 9
+PASS run1 checkpoint 10
+PASS run1 checkpoint 11
+PASS run1 checkpoint 12
+PASS run1 checkpoint 13
+PASS run1 checkpoint 14
+PASS run1 checkpoint 15
+PASS run1 checkpoint 16
+PASS run1 checkpoint 17
+PASS run1 checkpoint 18
+PASS run1 checkpoint 19
+PASS run1 checkpoint 20
+PASS run1 checkpoint 21
+PASS run1 checkpoint 22
+PASS run1 checkpoint 23
+PASS run1 checkpoint 24
+PASS run2 checkpoint 0
+PASS run2 checkpoint 1
+PASS run2 checkpoint 2
+PASS run2 checkpoint 3
+PASS run2 checkpoint 4
+PASS run2 checkpoint 5
+PASS run2 checkpoint 6
+PASS run2 checkpoint 7
+PASS run2 checkpoint 8
+PASS run1 GDB session rc 0
+PASS run2 GDB session rc 0
+PASS run1 uservec entry: stvec and pc at TRAMPOLINE
+PASS run1 uservec entry: sepc/scause/stval/satp
+PASS run1 trapframe before save carries kernel_satp/kernel_sp/kernel_trap/epc
+PASS run1 after ld sp: sp switched to kernel stack top
+PASS run1 after ld tp: tp becomes kernel_hartid 0
+PASS run1 t0 loads usertrap address
+PASS run1 t1 loads kernel satp
+PASS run1 satp switches user -> kernel after csrw satp,t1
+PASS run1 jalr t0 reaches usertrap with kernel stack and a0=TRAPFRAME
+PASS run1 usertrap entry reads current proc sh and its trapframe/kstack/pagetable
+PASS run1 prepare_return entry: trapframe epc already 0xc4c after +4
+PASS run1 prepare_return rewrites stvec to TRAMPOLINE
+PASS run1 prepare_return loads sepc from trapframe->epc (0xc4c), not the live sepc
+PASS run1 userret entry receives user satp in a0 while kernel satp active
+PASS run1 userret switches satp back to user page table
+PASS run1 trapframe a0 holds read return value 1 before restore
+PASS run1 sret: restored a0=1, sepc=0xc4c, user satp
+PASS run1 after sret lands at user pc 0xc4c with SIE set
+PASS run2 uservec entry: a7=7 SYS_exec, a0=0x2020 path pointer, sepc=0xc68
+PASS run2 sscratch holds stale 0x10000 before csrw
+PASS run2 csrw sscratch,a0 rescues user a0=0x2020
+PASS run2 trapframe a0/a1/a7 saved from user registers
+PASS run2 exec changes process name to ls and sets epc to 0x26c
+PASS run2 kernel trap during exec overwrote sepc/scause but trapframe epc survives
+PASS run2 userret gets new post-exec page table satp 0x8000000000087f25
+PASS run2 sret uses sepc 0x26c and lands at user pc 0x26c
+PASS run1 serial shows shell prompt and ls output
+PASS run2 serial shows shell prompt and ls output
+PASS no GDB inspection error in run1
+PASS no GDB inspection error in run2
+PASS upstream xv6 source unchanged before and after
+ALL 70 CHECKS PASSED

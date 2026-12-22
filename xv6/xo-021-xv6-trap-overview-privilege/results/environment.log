@@ -1,0 +1,21 @@
+=== date UTC ===
+2026-12-22T20:52:39Z
+=== source commit ===
+fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+=== versions ===
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+=== QEMU machine ===
+machine virt, -bios none, -m 128M, -smp 1, -display none, -monitor none, virtio-mmio legacy=false, gdbstub -s; serial path per run listed below
+=== source hashes ===
+d25128241860a216209a2d68cebdb8e010d96d2380508aa3e2702b489a9b2e4f  kernel/trampoline.S
+6b7d192e64c49ce729dd3b597d8ba65e452e4c37d15942bab65660a032b3de60  kernel/trap.c
+117f9994f13255bc1422857ff8bcef858ade187881f3f1391d295df237692004  kernel/proc.h
+eb4db448863ecdfb882f581bd3b068f74a937590bbb9cf69333ddf9ce479c506  kernel/proc.c
+f1fefb95e1f2f10979fb4e79eec44b67975f7c37dcc7754f28d26228c81d9067  kernel/riscv.h
+a88f4ea371d9416e9a371ee15a74d5f24b7b2712ac1a1d92ef42015eb2224d3f  kernel/kernelvec.S
+=== QEMU command (run1) ===
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -display none -serial pipe:/tmp/xo021-serial-run1 -monitor none -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -s
+=== QEMU command (run2) ===
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -display none -serial pipe:/tmp/xo021-serial-run2 -monitor none -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0 -s
