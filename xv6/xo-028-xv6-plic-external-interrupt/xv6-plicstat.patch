@@ -1,0 +1,190 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..d223c68 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_plicprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/defs.h b/kernel/defs.h
+index 0ae6896..a3e387b 100644
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -143,6 +143,12 @@ extern uint     ticks;
+ void            trapinit(void);
+ void            trapinithart(void);
+ extern struct spinlock tickslock;
++extern uint64 plic_claim_cnt;
++extern uint64 plic_complete_cnt;
++extern uint64 devintr_ext_cnt;
++extern uint64 devintr_virtio_cnt;
++extern uint64 devintr_uart_cnt;
++extern uint64 virtio_intr_cnt;
+ void            prepare_return(void);
+ 
+ // uart.c
+diff --git a/kernel/plic.c b/kernel/plic.c
+index 84d0002..5e4b2e6 100644
+--- a/kernel/plic.c
++++ b/kernel/plic.c
+@@ -8,6 +8,9 @@
+ // the riscv Platform Level Interrupt Controller (PLIC).
+ //
+ 
++uint64 plic_claim_cnt;
++uint64 plic_complete_cnt;
++
+ void
+ plicinit(void)
+ {
+@@ -36,6 +39,7 @@ plic_claim(void)
+ {
+   int hart = cpuid();
+   int irq = *(volatile uint32 *)PLIC_SCLAIM(hart);
++  plic_claim_cnt++;
+   return irq;
+ }
+ 
+@@ -45,4 +49,5 @@ plic_complete(int irq)
+ {
+   int hart = cpuid();
+   *(volatile uint32 *)PLIC_SCLAIM(hart) = irq;
++  plic_complete_cnt++;
+ }
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..8050302 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_plicstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_plicstat] = sys_plicstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..48fef74 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_plicstat 25
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..cef9336 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,28 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++// read-only PLIC register and interrupt counters for the XO028 experiment.
++uint64
++sys_plicstat(void)
++{
++  int idx;
++  int hart;
++
++  argint(0, &idx);
++  hart = cpuid();
++  switch(idx){
++  case 0: return *(volatile uint32 *)(PLIC_PRIORITY + UART0_IRQ * 4);
++  case 1: return *(volatile uint32 *)(PLIC_PRIORITY + VIRTIO0_IRQ * 4);
++  case 2: return *(volatile uint32 *)(PLIC_PRIORITY + 2 * 4);
++  case 3: return *(volatile uint32 *)PLIC_SENABLE(hart);
++  case 4: return *(volatile uint32 *)PLIC_SPRIORITY(hart);
++  case 5: return plic_claim_cnt;
++  case 6: return plic_complete_cnt;
++  case 7: return devintr_ext_cnt;
++  case 8: return devintr_virtio_cnt;
++  case 9: return devintr_uart_cnt;
++  case 10: return virtio_intr_cnt;
++  }
++  return (uint64)-1;
++}
+diff --git a/kernel/trap.c b/kernel/trap.c
+index 00e99bc..997c160 100644
+--- a/kernel/trap.c
++++ b/kernel/trap.c
+@@ -16,6 +16,10 @@ void kernelvec();
+ 
+ extern int devintr();
+ 
++uint64 devintr_ext_cnt;
++uint64 devintr_virtio_cnt;
++uint64 devintr_uart_cnt;
++
+ void
+ trapinit(void)
+ {
+@@ -191,13 +195,16 @@ devintr()
+ 
+   if (scause == 0x8000000000000009L) {
+     // this is a supervisor external interrupt, via PLIC.
++    devintr_ext_cnt++;
+ 
+     // irq indicates which device interrupted.
+     int irq = plic_claim();
+ 
+     if (irq == UART0_IRQ) {
++      devintr_uart_cnt++;
+       uartintr();
+     } else if (irq == VIRTIO0_IRQ) {
++      devintr_virtio_cnt++;
+       virtio_disk_intr();
+     } else if (irq) {
+       printk("unexpected interrupt irq=%d\n", irq);
+diff --git a/kernel/virtio_disk.c b/kernel/virtio_disk.c
+index 2a00dde..e17ba2c 100644
+--- a/kernel/virtio_disk.c
++++ b/kernel/virtio_disk.c
+@@ -297,9 +297,12 @@ virtio_disk_rw(struct buf *b, int write)
+   release(&disk.vdisk_lock);
+ }
+ 
++uint64 virtio_intr_cnt;
++
+ void
+ virtio_disk_intr()
+ {
++  virtio_intr_cnt++;
+   acquire(&disk.vdisk_lock);
+ 
+   // the device won't raise another interrupt until we tell it
+diff --git a/user/user.h b/user/user.h
+index 29aad59..80f7490 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -24,6 +24,7 @@ int getpid(void);
+ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
++uint64 plicstat(int);
+ int sync(void);
+ 
+ // ulib.c
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..f349ac6 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -42,4 +42,5 @@ entry("getpid");
+ entry("sbrk");
+ entry("pause");
+ entry("uptime");
++entry("plicstat");
+ entry("sync");

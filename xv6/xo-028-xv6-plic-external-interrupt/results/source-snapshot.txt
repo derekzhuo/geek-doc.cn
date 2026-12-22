@@ -1,0 +1,143 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=f7f4c3b6d21dd648bcc560c159643525afabd232af3b92d86fc8ff804b33b02b
+plicprobe_c_sha256=a923362171dbe1693ca025ae42b67190ff239e39480bdb5f6315118bca6f16d5
+--- git diff --stat (instrumented) ---
+ Makefile             |  1 +
+ kernel/defs.h        |  6 ++++++
+ kernel/plic.c        |  5 +++++
+ kernel/syscall.c     |  2 ++
+ kernel/syscall.h     |  1 +
+ kernel/sysproc.c     | 25 +++++++++++++++++++++++++
+ kernel/trap.c        |  7 +++++++
+ kernel/virtio_disk.c |  3 +++
+ user/user.h          |  1 +
+ user/usys.pl         |  1 +
+ 10 files changed, 52 insertions(+)
+--- kernel/plic.c ---
+#include "types.h"
+#include "param.h"
+#include "memlayout.h"
+#include "riscv.h"
+#include "defs.h"
+
+//
+// the riscv Platform Level Interrupt Controller (PLIC).
+//
+
+uint64 plic_claim_cnt;
+uint64 plic_complete_cnt;
+
+void
+plicinit(void)
+{
+  // set desired IRQ priorities non-zero (otherwise disabled).
+  *(volatile uint32 *)(PLIC + UART0_IRQ * 4) = 1;
+  *(volatile uint32 *)(PLIC + VIRTIO0_IRQ * 4) = 1;
+}
+
+void
+plicinithart(void)
+{
+  int hart = cpuid();
+
+  // set enable bits for this hart's S-mode
+  // for the uart and virtio disk.
+  *(volatile uint32 *)PLIC_SENABLE(hart) =
+    (1 << UART0_IRQ) | (1 << VIRTIO0_IRQ);
+
+  // set this hart's S-mode priority threshold to 0.
+  *(volatile uint32 *)PLIC_SPRIORITY(hart) = 0;
+}
+
+// ask the PLIC what interrupt we should serve.
+int
+plic_claim(void)
+{
+  int hart = cpuid();
+  int irq = *(volatile uint32 *)PLIC_SCLAIM(hart);
+  plic_claim_cnt++;
+  return irq;
+}
+
+// tell the PLIC we've served this IRQ.
+void
+plic_complete(int irq)
+{
+  int hart = cpuid();
+  *(volatile uint32 *)PLIC_SCLAIM(hart) = irq;
+  plic_complete_cnt++;
+}
+--- kernel/trap.c: devintr() external branch ---
+17-extern int devintr();
+18-
+19:uint64 devintr_ext_cnt;
+20:uint64 devintr_virtio_cnt;
+21:uint64 devintr_uart_cnt;
+22-
+23-void
+24-trapinit(void)
+--
+196-  if (scause == 0x8000000000000009L) {
+197-    // this is a supervisor external interrupt, via PLIC.
+198:    devintr_ext_cnt++;
+199-
+200-    // irq indicates which device interrupted.
+201-    int irq = plic_claim();
+202-
+203-    if (irq == UART0_IRQ) {
+204:      devintr_uart_cnt++;
+205-      uartintr();
+206-    } else if (irq == VIRTIO0_IRQ) {
+207:      devintr_virtio_cnt++;
+208-      virtio_disk_intr();
+209-    } else if (irq) {
+210-      printk("unexpected interrupt irq=%d\n", irq);
+--- kernel/virtio_disk.c: virtio_disk_intr() ---
+virtio_disk_intr()
+{
+  virtio_intr_cnt++;
+  acquire(&disk.vdisk_lock);
+
+  // the device won't raise another interrupt until we tell it
+  // we've seen this interrupt, which the following line does.
+  // this may race with the device writing new entries to
+  // the "used" ring, in which case we may process the new
+  // completion entries in this interrupt, and have nothing to do
+  // in the next interrupt, which is harmless.
+  *R(VIRTIO_MMIO_INTERRUPT_ACK) = *R(VIRTIO_MMIO_INTERRUPT_STATUS) & 0x3;
+--- kernel/sysproc.c: sys_plicstat() ---
+sys_plicstat(void)
+{
+  int idx;
+  int hart;
+
+  argint(0, &idx);
+  hart = cpuid();
+  switch(idx){
+  case 0: return *(volatile uint32 *)(PLIC_PRIORITY + UART0_IRQ * 4);
+  case 1: return *(volatile uint32 *)(PLIC_PRIORITY + VIRTIO0_IRQ * 4);
+  case 2: return *(volatile uint32 *)(PLIC_PRIORITY + 2 * 4);
+  case 3: return *(volatile uint32 *)PLIC_SENABLE(hart);
+  case 4: return *(volatile uint32 *)PLIC_SPRIORITY(hart);
+  case 5: return plic_claim_cnt;
+  case 6: return plic_complete_cnt;
+  case 7: return devintr_ext_cnt;
+  case 8: return devintr_virtio_cnt;
+  case 9: return devintr_uart_cnt;
+  case 10: return virtio_intr_cnt;
+  }
+  return (uint64)-1;
+}
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_plicstat 25
+--- user/usys.pl tail ---
+entry("pause");
+entry("uptime");
+entry("plicstat");
+entry("sync");
+--- user/user.h plicstat ---
+27:uint64 plicstat(int);
+--- Makefile _plicprobe ---
+154:	$U/_plicprobe\
