@@ -1,0 +1,291 @@
+diff --git a/kernel/defs.h b/kernel/defs.h
+index 0ae6896..3514b04 100644
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -60,6 +60,7 @@ void            ireclaim(int);
+ void*           kalloc(void);
+ void            kfree(void *);
+ void            kinit(void);
++void            kalloc_startup_test(void);
+ 
+ // log.c
+ void            initlog(int, struct superblock*);
+diff --git a/kernel/kalloc.c b/kernel/kalloc.c
+index 2fcec38..f58259f 100644
+--- a/kernel/kalloc.c
++++ b/kernel/kalloc.c
+@@ -23,6 +23,262 @@ struct {
+   struct run *freelist;
+ } kmem;
+ 
++struct xo016_chain {
++  uint64 len;
++  uint64 head;
++  uint64 second;
++  uint64 third;
++};
++
++// Count and inspect the free list while holding its lock, but do not print
++// inside the critical section. This runs on one CPU during early boot.
++static void
++xo016_chain_state(struct xo016_chain *state)
++{
++  struct run *r;
++  uint64 i = 0;
++
++  state->head = 0;
++  state->second = 0;
++  state->third = 0;
++  acquire(&kmem.lock);
++  for (r = kmem.freelist; r != 0; r = r->next) {
++    if (i == 0)
++      state->head = (uint64)r;
++    else if (i == 1)
++      state->second = (uint64)r;
++    else if (i == 2)
++      state->third = (uint64)r;
++    i++;
++  }
++  release(&kmem.lock);
++  state->len = i;
++}
++
++static uint64
++xo016_count_page(uint64 pa)
++{
++  struct run *r;
++  uint64 count = 0;
++
++  acquire(&kmem.lock);
++  for (r = kmem.freelist; r != 0; r = r->next) {
++    if ((uint64)r == pa)
++      count++;
++  }
++  release(&kmem.lock);
++  return count;
++}
++
++// The same predicate used by kfree(); invalid addresses are only evaluated,
++// not passed to kfree(), so a deliberate panic does not stop the boot.
++static int
++xo016_free_rejected(void *pa)
++{
++  return (((uint64)pa % PGSIZE) != 0 ||
++          (char *)pa < end ||
++          (uint64)pa >= PHYSTOP);
++}
++
++static uint64
++xo016_read_word(void *pa)
++{
++  return *(volatile uint64 *)pa;
++}
++
++static uint32
++xo016_read_byte(void *pa)
++{
++  return *(volatile unsigned char *)pa;
++}
++
++void
++kalloc_startup_test(void)
++{
++  struct xo016_chain before;
++  struct xo016_chain after;
++  void *pages[4];
++  void *again[4];
++  void *x0;
++  void *x1;
++  void *y0;
++  void *y1;
++  void *y2;
++  uint64 initial;
++  uint64 expected;
++  uint64 pgend;
++  uint64 failures = 0;
++  uint64 restored;
++  uint64 c0;
++  uint64 c1;
++  uint64 c2;
++  uint64 c3;
++  uint64 freed_next;
++  uint32 freed_byte;
++  uint64 fill0;
++  uint32 fill8;
++  uint64 pa;
++  int i;
++
++  pgend = PGROUNDUP((uint64)end);
++  expected = ((uint64)PHYSTOP - pgend) / PGSIZE;
++  xo016_chain_state(&before);
++  initial = before.len;
++  if (initial != expected)
++    failures++;
++
++  printk("XO016 BOOT end=%p pgend=%p phystop=%p pgsize=%lu\n",
++         (uint64)end, pgend, (uint64)PHYSTOP, (uint64)PGSIZE);
++  printk("XO016 INIT len=%lu expected=%lu head=%p second=%p match=%lu\n",
++         initial, expected, before.head, before.second,
++         (uint64)(initial == expected));
++
++  printk("XO016 GUARD unaligned=%lu below_end=%lu at_phystop=%lu above_phystop=%lu valid_accepted=%lu\n",
++         (uint64)xo016_free_rejected((void *)(before.head + 1)),
++         (uint64)xo016_free_rejected(
++             (void *)(PGROUNDDOWN((uint64)end) - PGSIZE)),
++         (uint64)xo016_free_rejected((void *)PHYSTOP),
++         (uint64)xo016_free_rejected(
++             (void *)((uint64)PHYSTOP + PGSIZE)),
++         (uint64)(!xo016_free_rejected((void *)before.head)));
++
++  for (i = 0; i < 4; i++) {
++    xo016_chain_state(&before);
++    pages[i] = kalloc();
++    xo016_chain_state(&after);
++
++    pa = (uint64)pages[i];
++    fill0 = pages[i] != 0 ? xo016_read_word(pages[i]) : 0;
++    fill8 = pages[i] != 0 ? xo016_read_byte((char *)pages[i] + 8) : 0;
++
++    if (pages[i] == 0 || pa % PGSIZE != 0 ||
++        pa < pgend || pa >= PHYSTOP)
++      failures++;
++    if (after.len != initial - (uint64)i - 1)
++      failures++;
++    if (after.head != before.second)
++      failures++;
++    if (fill0 != 0x0505050505050505UL || fill8 != 5)
++      failures++;
++
++    printk("XO016 ALLOC phase=seq i=%d old=%p pa=%p len=%lu head=%p old_next=%p fill0=%p fill8=%u len_ok=%lu pop_ok=%lu fill_ok=%lu\n",
++           i, before.head, pa, after.len, after.head, before.second,
++           fill0, fill8,
++           (uint64)(after.len == initial - (uint64)i - 1),
++           (uint64)(after.head == before.second),
++           (uint64)(fill0 == 0x0505050505050505UL && fill8 == 5));
++  }
++
++  for (i = 0; i < 4; i++) {
++    xo016_chain_state(&before);
++    kfree(pages[i]);
++    xo016_chain_state(&after);
++
++    pa = (uint64)pages[i];
++    freed_next = xo016_read_word(pages[i]);
++    freed_byte = xo016_read_byte((char *)pages[i] + 8);
++
++    if (after.len != initial - 4 + (uint64)i + 1)
++      failures++;
++    if (after.head != pa || freed_next != before.head)
++      failures++;
++    if (freed_byte != 1)
++      failures++;
++
++    printk("XO016 FREE phase=seq i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u len_ok=%lu link_ok=%lu fill_ok=%lu\n",
++           i, pa, before.head, after.len, after.head, freed_next,
++           freed_byte,
++           (uint64)(after.len == initial - 4 + (uint64)i + 1),
++           (uint64)(after.head == pa && freed_next == before.head),
++           (uint64)(freed_byte == 1));
++  }
++
++  for (i = 0; i < 4; i++) {
++    xo016_chain_state(&before);
++    again[i] = kalloc();
++    xo016_chain_state(&after);
++
++    pa = (uint64)again[i];
++    fill0 = again[i] != 0 ? xo016_read_word(again[i]) : 0;
++    fill8 = again[i] != 0 ? xo016_read_byte((char *)again[i] + 8) : 0;
++
++    if (pa != (uint64)pages[3 - i])
++      failures++;
++    if (after.len != initial - (uint64)i - 1)
++      failures++;
++    if (fill0 != 0x0505050505050505UL || fill8 != 5)
++      failures++;
++
++    printk("XO016 ALLOC phase=lifo i=%d pa=%p expected=%p len=%lu head=%p fill0=%p fill8=%u lifo_match=%lu fill_ok=%lu\n",
++           i, pa, (uint64)pages[3 - i], after.len, after.head,
++           fill0, fill8,
++           (uint64)(pa == (uint64)pages[3 - i]),
++           (uint64)(fill0 == 0x0505050505050505UL && fill8 == 5));
++  }
++
++  for (i = 0; i < 4; i++) {
++    xo016_chain_state(&before);
++    kfree(again[i]);
++    xo016_chain_state(&after);
++
++    pa = (uint64)again[i];
++    freed_next = xo016_read_word(again[i]);
++    freed_byte = xo016_read_byte((char *)again[i] + 8);
++
++    if (after.len != initial - 4 + (uint64)i + 1)
++      failures++;
++    if (after.head != pa || freed_next != before.head)
++      failures++;
++
++    printk("XO016 FREE phase=final i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u link_ok=%lu\n",
++           i, pa, before.head, after.len, after.head, freed_next,
++           freed_byte,
++           (uint64)(after.head == pa && freed_next == before.head));
++  }
++
++  c0 = xo016_count_page((uint64)pages[0]);
++  c1 = xo016_count_page((uint64)pages[1]);
++  c2 = xo016_count_page((uint64)pages[2]);
++  c3 = xo016_count_page((uint64)pages[3]);
++  xo016_chain_state(&after);
++  restored = after.len == initial && c0 == 1 && c1 == 1 &&
++             c2 == 1 && c3 == 1;
++  if (!restored)
++    failures++;
++
++  printk("XO016 RESTORE len=%lu expected=%lu head=%p c0=%lu c1=%lu c2=%lu c3=%lu restored=%lu\n",
++         after.len, initial, after.head, c0, c1, c2, c3,
++         (uint64)restored);
++
++  // A short interleaving changes the local order without sorting or merging.
++  x0 = kalloc();
++  x1 = kalloc();
++  kfree(x0);
++  kfree(x1);
++  xo016_chain_state(&after);
++  freed_next = xo016_read_word(x0);
++  printk("XO016 INTER free_pair low=%p high=%p high_next=%p low_next=%p len=%lu third=%p\n",
++         (uint64)x0, (uint64)x1, xo016_read_word(x1), freed_next,
++         after.len, after.third);
++
++  y0 = kalloc();
++  y1 = kalloc();
++  y2 = kalloc();
++  xo016_chain_state(&after);
++  printk("XO016 INTER alloc0=%p alloc1=%p alloc2=%p len=%lu\n",
++         (uint64)y0, (uint64)y1, (uint64)y2, after.len);
++
++  kfree(y2);
++  kfree(y1);
++  kfree(y0);
++  xo016_chain_state(&after);
++  if (after.len != initial)
++    failures++;
++
++  printk("XO016 DONE initial=%lu final=%lu failures=%lu result=%s\n",
++         initial, after.len, failures, failures == 0 ? "PASS" : "FAIL");
++}
++
+ void
+ kinit()
+ {
+diff --git a/kernel/main.c b/kernel/main.c
+index df58e32..31808c5 100644
+--- a/kernel/main.c
++++ b/kernel/main.c
+@@ -17,6 +17,7 @@ main()
+     printk("xv6 kernel is booting\n");
+     printk("\n");
+     kinit();            // physical page allocator
++    kalloc_startup_test();
+     kvminit();          // create kernel page table
+     kvminithart();      // turn on paging
+     procinit();         // process table

@@ -1,0 +1,323 @@
+riscv64-unknown-elf-gcc -march=rv64gc -g -ffile-prefix-map=/work/xv6=. -c -o kernel/entry.o kernel/entry.S
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/start.o kernel/start.c
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/console.o kernel/console.c
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/printk.o kernel/printk.c
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/uart.o kernel/uart.c
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/kalloc.o kernel/kalloc.c
+kernel/kalloc.c: In function 'kalloc_startup_test':
+kernel/kalloc.c:130:27: error: format '%p' expects argument of type 'void *', but argument 2 has type 'long unsigned int' [-Werror=format=]
+  130 |   printk("XO016 BOOT end=%p pgend=%p phystop=%p pgsize=%lu\n",
+      |                          ~^
+      |                           |
+      |                           void *
+      |                          %ld
+  131 |          (uint64)end, pgend, (uint64)PHYSTOP, (uint64)PGSIZE);
+      |          ~~~~~~~~~~~       
+      |          |
+      |          long unsigned int
+kernel/kalloc.c:130:36: error: format '%p' expects argument of type 'void *', but argument 3 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  130 |   printk("XO016 BOOT end=%p pgend=%p phystop=%p pgsize=%lu\n",
+      |                                   ~^
+      |                                    |
+      |                                    void *
+      |                                   %ld
+  131 |          (uint64)end, pgend, (uint64)PHYSTOP, (uint64)PGSIZE);
+      |                       ~~~~~         
+      |                       |
+      |                       uint64 {aka long unsigned int}
+kernel/kalloc.c:130:47: error: format '%p' expects argument of type 'void *', but argument 4 has type 'long unsigned int' [-Werror=format=]
+  130 |   printk("XO016 BOOT end=%p pgend=%p phystop=%p pgsize=%lu\n",
+      |                                              ~^
+      |                                               |
+      |                                               void *
+      |                                              %ld
+kernel/kalloc.c:132:49: error: format '%p' expects argument of type 'void *', but argument 4 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  132 |   printk("XO016 INIT len=%lu expected=%lu head=%p second=%p match=%lu\n",
+      |                                                ~^
+      |                                                 |
+      |                                                 void *
+      |                                                %ld
+  133 |          initial, expected, before.head, before.second,
+      |                             ~~~~~~~~~~~          
+      |                                   |
+      |                                   uint64 {aka long unsigned int}
+kernel/kalloc.c:132:59: error: format '%p' expects argument of type 'void *', but argument 5 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  132 |   printk("XO016 INIT len=%lu expected=%lu head=%p second=%p match=%lu\n",
+      |                                                          ~^
+      |                                                           |
+      |                                                           void *
+      |                                                          %ld
+  133 |          initial, expected, before.head, before.second,
+      |                                          ~~~~~~~~~~~~~     
+      |                                                |
+      |                                                uint64 {aka long unsigned int}
+kernel/kalloc.c:164:45: error: format '%p' expects argument of type 'void *', but argument 3 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  164 |     printk("XO016 ALLOC phase=seq i=%d old=%p pa=%p len=%lu head=%p old_next=%p fill0=%p fill8=%u len_ok=%lu pop_ok=%lu fill_ok=%lu\n",
+      |                                            ~^
+      |                                             |
+      |                                             void *
+      |                                            %ld
+  165 |            i, before.head, pa, after.len, after.head, before.second,
+      |               ~~~~~~~~~~~                    
+      |                     |
+      |                     uint64 {aka long unsigned int}
+kernel/kalloc.c:164:51: error: format '%p' expects argument of type 'void *', but argument 4 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  164 |     printk("XO016 ALLOC phase=seq i=%d old=%p pa=%p len=%lu head=%p old_next=%p fill0=%p fill8=%u len_ok=%lu pop_ok=%lu fill_ok=%lu\n",
+      |                                                  ~^
+      |                                                   |
+      |                                                   void *
+      |                                                  %ld
+  165 |            i, before.head, pa, after.len, after.head, before.second,
+      |                            ~~                      
+      |                            |
+      |                            uint64 {aka long unsigned int}
+kernel/kalloc.c:164:67: error: format '%p' expects argument of type 'void *', but argument 6 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  164 |     printk("XO016 ALLOC phase=seq i=%d old=%p pa=%p len=%lu head=%p old_next=%p fill0=%p fill8=%u len_ok=%lu pop_ok=%lu fill_ok=%lu\n",
+      |                                                                  ~^
+      |                                                                   |
+      |                                                                   void *
+      |                                                                  %ld
+  165 |            i, before.head, pa, after.len, after.head, before.second,
+      |                                           ~~~~~~~~~~               
+      |                                                |
+      |                                                uint64 {aka long unsigned int}
+kernel/kalloc.c:164:79: error: format '%p' expects argument of type 'void *', but argument 7 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  164 |     printk("XO016 ALLOC phase=seq i=%d old=%p pa=%p len=%lu head=%p old_next=%p fill0=%p fill8=%u len_ok=%lu pop_ok=%lu fill_ok=%lu\n",
+      |                                                                              ~^
+      |                                                                               |
+      |                                                                               void *
+      |                                                                              %ld
+  165 |            i, before.head, pa, after.len, after.head, before.second,
+      |                                                       ~~~~~~~~~~~~~            
+      |                                                             |
+      |                                                             uint64 {aka long unsigned int}
+kernel/kalloc.c:164:88: error: format '%p' expects argument of type 'void *', but argument 8 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  164 |     printk("XO016 ALLOC phase=seq i=%d old=%p pa=%p len=%lu head=%p old_next=%p fill0=%p fill8=%u len_ok=%lu pop_ok=%lu fill_ok=%lu\n",
+      |                                                                                       ~^
+      |                                                                                        |
+      |                                                                                        void *
+      |                                                                                       %ld
+  165 |            i, before.head, pa, after.len, after.head, before.second,
+  166 |            fill0, fill8,
+      |            ~~~~~                                                                        
+      |            |
+      |            uint64 {aka long unsigned int}
+kernel/kalloc.c:188:43: error: format '%p' expects argument of type 'void *', but argument 3 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  188 |     printk("XO016 FREE phase=seq i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u len_ok=%lu link_ok=%lu fill_ok=%lu\n",
+      |                                          ~^
+      |                                           |
+      |                                           void *
+      |                                          %ld
+  189 |            i, pa, before.head, after.len, after.head, freed_next,
+      |               ~~                           
+      |               |
+      |               uint64 {aka long unsigned int}
+kernel/kalloc.c:188:50: error: format '%p' expects argument of type 'void *', but argument 4 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  188 |     printk("XO016 FREE phase=seq i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u len_ok=%lu link_ok=%lu fill_ok=%lu\n",
+      |                                                 ~^
+      |                                                  |
+      |                                                  void *
+      |                                                 %ld
+  189 |            i, pa, before.head, after.len, after.head, freed_next,
+      |                   ~~~~~~~~~~~                     
+      |                         |
+      |                         uint64 {aka long unsigned int}
+kernel/kalloc.c:188:66: error: format '%p' expects argument of type 'void *', but argument 6 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  188 |     printk("XO016 FREE phase=seq i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u len_ok=%lu link_ok=%lu fill_ok=%lu\n",
+      |                                                                 ~^
+      |                                                                  |
+      |                                                                  void *
+      |                                                                 %ld
+  189 |            i, pa, before.head, after.len, after.head, freed_next,
+      |                                           ~~~~~~~~~~              
+      |                                                |
+      |                                                uint64 {aka long unsigned int}
+kernel/kalloc.c:188:74: error: format '%p' expects argument of type 'void *', but argument 7 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  188 |     printk("XO016 FREE phase=seq i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u len_ok=%lu link_ok=%lu fill_ok=%lu\n",
+      |                                                                         ~^
+      |                                                                          |
+      |                                                                          void *
+      |                                                                         %ld
+  189 |            i, pa, before.head, after.len, after.head, freed_next,
+      |                                                       ~~~~~~~~~~          
+      |                                                       |
+      |                                                       uint64 {aka long unsigned int}
+kernel/kalloc.c:212:45: error: format '%p' expects argument of type 'void *', but argument 3 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  212 |     printk("XO016 ALLOC phase=lifo i=%d pa=%p expected=%p len=%lu head=%p fill0=%p fill8=%u lifo_match=%lu fill_ok=%lu\n",
+      |                                            ~^
+      |                                             |
+      |                                             void *
+      |                                            %ld
+  213 |            i, pa, (uint64)pages[3 - i], after.len, after.head,
+      |               ~~                             
+      |               |
+      |               uint64 {aka long unsigned int}
+kernel/kalloc.c:212:57: error: format '%p' expects argument of type 'void *', but argument 4 has type 'long unsigned int' [-Werror=format=]
+  212 |     printk("XO016 ALLOC phase=lifo i=%d pa=%p expected=%p len=%lu head=%p fill0=%p fill8=%u lifo_match=%lu fill_ok=%lu\n",
+      |                                                        ~^
+      |                                                         |
+      |                                                         void *
+      |                                                        %ld
+  213 |            i, pa, (uint64)pages[3 - i], after.len, after.head,
+      |                   ~~~~~~~~~~~~~~~~~~~~                   
+      |                   |
+      |                   long unsigned int
+kernel/kalloc.c:212:73: error: format '%p' expects argument of type 'void *', but argument 6 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  212 |     printk("XO016 ALLOC phase=lifo i=%d pa=%p expected=%p len=%lu head=%p fill0=%p fill8=%u lifo_match=%lu fill_ok=%lu\n",
+      |                                                                        ~^
+      |                                                                         |
+      |                                                                         void *
+      |                                                                        %ld
+  213 |            i, pa, (uint64)pages[3 - i], after.len, after.head,
+      |                                                    ~~~~~~~~~~            
+      |                                                         |
+      |                                                         uint64 {aka long unsigned int}
+kernel/kalloc.c:212:82: error: format '%p' expects argument of type 'void *', but argument 7 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  212 |     printk("XO016 ALLOC phase=lifo i=%d pa=%p expected=%p len=%lu head=%p fill0=%p fill8=%u lifo_match=%lu fill_ok=%lu\n",
+      |                                                                                 ~^
+      |                                                                                  |
+      |                                                                                  void *
+      |                                                                                 %ld
+  213 |            i, pa, (uint64)pages[3 - i], after.len, after.head,
+  214 |            fill0, fill8,
+      |            ~~~~~                                                                  
+      |            |
+      |            uint64 {aka long unsigned int}
+kernel/kalloc.c:233:45: error: format '%p' expects argument of type 'void *', but argument 3 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  233 |     printk("XO016 FREE phase=final i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u link_ok=%lu\n",
+      |                                            ~^
+      |                                             |
+      |                                             void *
+      |                                            %ld
+  234 |            i, pa, before.head, after.len, after.head, freed_next,
+      |               ~~                             
+      |               |
+      |               uint64 {aka long unsigned int}
+kernel/kalloc.c:233:52: error: format '%p' expects argument of type 'void *', but argument 4 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  233 |     printk("XO016 FREE phase=final i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u link_ok=%lu\n",
+      |                                                   ~^
+      |                                                    |
+      |                                                    void *
+      |                                                   %ld
+  234 |            i, pa, before.head, after.len, after.head, freed_next,
+      |                   ~~~~~~~~~~~                       
+      |                         |
+      |                         uint64 {aka long unsigned int}
+kernel/kalloc.c:233:68: error: format '%p' expects argument of type 'void *', but argument 6 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  233 |     printk("XO016 FREE phase=final i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u link_ok=%lu\n",
+      |                                                                   ~^
+      |                                                                    |
+      |                                                                    void *
+      |                                                                   %ld
+  234 |            i, pa, before.head, after.len, after.head, freed_next,
+      |                                           ~~~~~~~~~~                
+      |                                                |
+      |                                                uint64 {aka long unsigned int}
+kernel/kalloc.c:233:76: error: format '%p' expects argument of type 'void *', but argument 7 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  233 |     printk("XO016 FREE phase=final i=%d pa=%p old=%p len=%lu head=%p next=%p byte8=%u link_ok=%lu\n",
+      |                                                                           ~^
+      |                                                                            |
+      |                                                                            void *
+      |                                                                           %ld
+  234 |            i, pa, before.head, after.len, after.head, freed_next,
+      |                                                       ~~~~~~~~~~            
+      |                                                       |
+      |                                                       uint64 {aka long unsigned int}
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/spinlock.o kernel/spinlock.c
+kernel/kalloc.c:249:52: error: format '%p' expects argument of type 'void *', but argument 4 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  249 |   printk("XO016 RESTORE len=%lu expected=%lu head=%p c0=%lu c1=%lu c2=%lu c3=%lu restored=%lu\n",
+      |                                                   ~^
+      |                                                    |
+      |                                                    void *
+      |                                                   %ld
+  250 |          after.len, initial, after.head, c0, c1, c2, c3,
+      |                              ~~~~~~~~~~             
+      |                                   |
+      |                                   uint64 {aka long unsigned int}
+kernel/kalloc.c:260:38: error: format '%p' expects argument of type 'void *', but argument 2 has type 'long unsigned int' [-Werror=format=]
+  260 |   printk("XO016 INTER free_pair low=%p high=%p high_next=%p low_next=%p len=%lu third=%p\n",
+      |                                     ~^
+      |                                      |
+      |                                      void *
+      |                                     %ld
+  261 |          (uint64)x0, (uint64)x1, xo016_read_word(x1), freed_next,
+      |          ~~~~~~~~~~                   
+      |          |
+      |          long unsigned int
+kernel/kalloc.c:260:46: error: format '%p' expects argument of type 'void *', but argument 3 has type 'long unsigned int' [-Werror=format=]
+  260 |   printk("XO016 INTER free_pair low=%p high=%p high_next=%p low_next=%p len=%lu third=%p\n",
+      |                                             ~^
+      |                                              |
+      |                                              void *
+      |                                             %ld
+  261 |          (uint64)x0, (uint64)x1, xo016_read_word(x1), freed_next,
+      |                      ~~~~~~~~~~               
+      |                      |
+      |                      long unsigned int
+kernel/kalloc.c:260:59: error: format '%p' expects argument of type 'void *', but argument 4 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  260 |   printk("XO016 INTER free_pair low=%p high=%p high_next=%p low_next=%p len=%lu third=%p\n",
+      |                                                          ~^
+      |                                                           |
+      |                                                           void *
+      |                                                          %ld
+  261 |          (uint64)x0, (uint64)x1, xo016_read_word(x1), freed_next,
+      |                                  ~~~~~~~~~~~~~~~~~~~       
+      |                                  |
+      |                                  uint64 {aka long unsigned int}
+kernel/kalloc.c:260:71: error: format '%p' expects argument of type 'void *', but argument 5 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  260 |   printk("XO016 INTER free_pair low=%p high=%p high_next=%p low_next=%p len=%lu third=%p\n",
+      |                                                                      ~^
+      |                                                                       |
+      |                                                                       void *
+      |                                                                      %ld
+  261 |          (uint64)x0, (uint64)x1, xo016_read_word(x1), freed_next,
+      |                                                       ~~~~~~~~~~       
+      |                                                       |
+      |                                                       uint64 {aka long unsigned int}
+kernel/kalloc.c:260:88: error: format '%p' expects argument of type 'void *', but argument 7 has type 'uint64' {aka 'long unsigned int'} [-Werror=format=]
+  260 |   printk("XO016 INTER free_pair low=%p high=%p high_next=%p low_next=%p len=%lu third=%p\n",
+      |                                                                                       ~^
+      |                                                                                        |
+      |                                                                                        void *
+      |                                                                                       %ld
+  261 |          (uint64)x0, (uint64)x1, xo016_read_word(x1), freed_next,
+  262 |          after.len, after.third);
+      |                     ~~~~~~~~~~~                                                         
+      |                          |
+      |                          uint64 {aka long unsigned int}
+kernel/kalloc.c:268:31: error: format '%p' expects argument of type 'void *', but argument 2 has type 'long unsigned int' [-Werror=format=]
+  268 |   printk("XO016 INTER alloc0=%p alloc1=%p alloc2=%p len=%lu\n",
+      |                              ~^
+      |                               |
+      |                               void *
+      |                              %ld
+  269 |          (uint64)y0, (uint64)y1, (uint64)y2, after.len);
+      |          ~~~~~~~~~~            
+      |          |
+      |          long unsigned int
+kernel/kalloc.c:268:41: error: format '%p' expects argument of type 'void *', but argument 3 has type 'long unsigned int' [-Werror=format=]
+  268 |   printk("XO016 INTER alloc0=%p alloc1=%p alloc2=%p len=%lu\n",
+      |                                        ~^
+      |                                         |
+      |                                         void *
+      |                                        %ld
+  269 |          (uint64)y0, (uint64)y1, (uint64)y2, after.len);
+      |                      ~~~~~~~~~~          
+      |                      |
+      |                      long unsigned int
+kernel/kalloc.c:268:51: error: format '%p' expects argument of type 'void *', but argument 4 has type 'long unsigned int' [-Werror=format=]
+  268 |   printk("XO016 INTER alloc0=%p alloc1=%p alloc2=%p len=%lu\n",
+      |                                                  ~^
+      |                                                   |
+      |                                                   void *
+      |                                                  %ld
+  269 |          (uint64)y0, (uint64)y1, (uint64)y2, after.len);
+      |                                  ~~~~~~~~~~        
+      |                                  |
+      |                                  long unsigned int
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -ffile-prefix-map=/work/xv6=. -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/string.o kernel/string.c
+At top level:
+cc1: note: unrecognized command-line option '-Wno-unknown-attributes' may have been intended to silence earlier diagnostics
+cc1: all warnings being treated as errors
+make: *** [<builtin>: kernel/kalloc.o] Error 1
+make: *** Waiting for unfinished jobs....
