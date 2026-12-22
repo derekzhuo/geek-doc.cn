@@ -1,0 +1,33 @@
+size cross-check: PASS (text+data=6836, data+bss=2956)
+map: fat.map
+region FLASH origin=0x00000000 length=262144 B
+region RAM   origin=0x20000000 length=65536 B
+Flash allocated: 6836 B (6.68 KiB)
+RAM statically allocated: 2956 B (2.89 KiB) (.data=12, .bss=2944)
+explicit *fill*: Flash=11 B RAM=3 B; unlisted output-section gap=0 B
+_ebss=0x20000b8c _estack=0x20010000 address gap=62580 B
+
+Symbol/input-section ranking
+item                                                      Flash B        RAM B
+--------------------------------------------------------------------------------
+metrics.o :: extra_lut                                       4096            0
+libsupport.a(font.o) :: font_glyphs                          1536            0
+main.o :: main                                                308            0
+main.o :: .rodata.main.str1.1                                 155            0
+metrics.o :: .rodata.calibration                              128            0
+startup.o :: vector_table                                      64            0
+startup.o :: Reset_Handler                                     64            0
+libsupport.a(checksum.o) :: checksum_fletcher16                58            0
+protocol.o :: protocol_build                                   56            0
+metrics.o :: metrics_process                                   52            0
+protocol.o :: protocol_init                                    44            0
+board_uart.o :: uart_put_hex32                                 36            0
+
+Output sections
+section            kind             size B      Flash B        RAM B
+----------------------------------------------------------------------
+.vectors           flash                64           64            0
+.text              flash               808          808            0
+.rodata            flash              5952         5952            0
+.data              data                 12           12           12
+.bss               bss                2944            0         2944

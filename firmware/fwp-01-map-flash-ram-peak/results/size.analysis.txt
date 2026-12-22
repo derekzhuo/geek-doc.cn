@@ -1,0 +1,30 @@
+size cross-check: PASS (text+data=2732, data+bss=908)
+map: size.map
+region FLASH origin=0x00000000 length=262144 B
+region RAM   origin=0x20000000 length=65536 B
+Flash allocated: 2732 B (2.67 KiB)
+RAM statically allocated: 908 B (0.89 KiB) (.data=12, .bss=896)
+explicit *fill*: Flash=14 B RAM=3 B; unlisted output-section gap=0 B
+_ebss=0x2000038c _estack=0x20010000 address gap=64628 B
+
+Object/archive member ranking
+item                                                      Flash B        RAM B
+--------------------------------------------------------------------------------
+libsupport.a(font.o)                                         1564            0
+main.o                                                        464            0
+metrics.o                                                     218          132
+startup.o                                                     132            0
+protocol.o                                                    117          257
+board_uart.o                                                  111            0
+libsupport.a(checksum.o)                                       58            0
+diagnostics.o                                                  54          516
+<fill>                                                         14            3
+
+Output sections
+section            kind             size B      Flash B        RAM B
+----------------------------------------------------------------------
+.vectors           flash                64           64            0
+.text              flash               800          800            0
+.rodata            flash              1856         1856            0
+.data              data                 12           12           12
+.bss               bss                 896            0          896

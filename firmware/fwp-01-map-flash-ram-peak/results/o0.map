@@ -1,0 +1,223 @@
+Archive member included to satisfy reference by file (symbol)
+
+libsupport.a(checksum.o)      main.o (checksum_fletcher16)
+libsupport.a(font.o)          main.o (font_glyph)
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .text          0x00000000        0x0 startup.o
+ .data          0x00000000        0x0 startup.o
+ .bss           0x00000000        0x0 startup.o
+ .text          0x00000000        0x0 main.o
+ .data          0x00000000        0x0 main.o
+ .bss           0x00000000        0x0 main.o
+ .comment       0x00000000       0x13 main.o
+ .text          0x00000000        0x0 metrics.o
+ .data          0x00000000        0x0 metrics.o
+ .bss           0x00000000        0x0 metrics.o
+ .comment       0x00000000       0x13 metrics.o
+ .text          0x00000000        0x0 diagnostics.o
+ .data          0x00000000        0x0 diagnostics.o
+ .bss           0x00000000        0x0 diagnostics.o
+ .comment       0x00000000       0x13 diagnostics.o
+ .text          0x00000000        0x0 protocol.o
+ .data          0x00000000        0x0 protocol.o
+ .bss           0x00000000        0x0 protocol.o
+ .comment       0x00000000       0x13 protocol.o
+ .text          0x00000000        0x0 board_uart.o
+ .data          0x00000000        0x0 board_uart.o
+ .bss           0x00000000        0x0 board_uart.o
+ .comment       0x00000000       0x13 board_uart.o
+ .text          0x00000000        0x0 libsupport.a(checksum.o)
+ .data          0x00000000        0x0 libsupport.a(checksum.o)
+ .bss           0x00000000        0x0 libsupport.a(checksum.o)
+ .text.checksum_crc32
+                0x00000000       0x6c libsupport.a(checksum.o)
+ .comment       0x00000000       0x13 libsupport.a(checksum.o)
+ .text          0x00000000        0x0 libsupport.a(font.o)
+ .data          0x00000000        0x0 libsupport.a(font.o)
+ .bss           0x00000000        0x0 libsupport.a(font.o)
+ .comment       0x00000000       0x13 libsupport.a(font.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x00000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD startup.o
+LOAD main.o
+LOAD metrics.o
+LOAD diagnostics.o
+LOAD protocol.o
+LOAD board_uart.o
+LOAD libsupport.a
+                0x20010000                        _estack = (ORIGIN (RAM) + LENGTH (RAM))
+
+.vectors        0x00000000       0x40
+ *(.vectors)
+ .vectors       0x00000000       0x40 startup.o
+                0x00000000                vector_table
+
+.text           0x00000040      0x4e8
+                0x00000040                        . = ALIGN (0x4)
+ *(.text*)
+ .text.Reset_Handler
+                0x00000040       0x40 startup.o
+                0x00000040                Reset_Handler
+ .text.Default_Handler
+                0x00000080        0x4 startup.o
+                0x00000080                Default_Handler
+ .text.main     0x00000084      0x160 main.o
+                0x00000084                main
+ .text.metrics_init
+                0x000001e4       0x3c metrics.o
+                0x000001e4                metrics_init
+ .text.metrics_process
+                0x00000220       0x64 metrics.o
+                0x00000220                metrics_process
+ .text.metrics_extra_lookup
+                0x00000284       0x26 metrics.o
+                0x00000284                metrics_extra_lookup
+ *fill*         0x000002aa        0x2 
+ .text.diagnostics_init
+                0x000002ac       0x18 diagnostics.o
+                0x000002ac                diagnostics_init
+ .text.diagnostics_record
+                0x000002c4       0x3c diagnostics.o
+                0x000002c4                diagnostics_record
+ .text.diagnostics_snapshot
+                0x00000300       0x1c diagnostics.o
+                0x00000300                diagnostics_snapshot
+ .text.protocol_init
+                0x0000031c       0x48 protocol.o
+                0x0000031c                protocol_init
+ .text.protocol_build
+                0x00000364       0x5c protocol.o
+                0x00000364                protocol_build
+ .text.uart_putc
+                0x000003c0       0x30 board_uart.o
+                0x000003c0                uart_putc
+ .text.uart_puts
+                0x000003f0       0x38 board_uart.o
+                0x000003f0                uart_puts
+ .text.uart_put_hex32
+                0x00000428       0x40 board_uart.o
+                0x00000428                uart_put_hex32
+ .text.qemu_exit
+                0x00000468       0x14 board_uart.o
+                0x00000468                qemu_exit
+ .text.checksum_fletcher16
+                0x0000047c       0x72 libsupport.a(checksum.o)
+                0x0000047c                checksum_fletcher16
+ *fill*         0x000004ee        0x2 
+ .text.font_glyph
+                0x000004f0       0x38 libsupport.a(font.o)
+                0x000004f0                font_glyph
+ *(.glue_7)
+ .glue_7        0x00000528        0x0 linker stubs
+ *(.glue_7t)
+ .glue_7t       0x00000528        0x0 linker stubs
+                0x00000528                        . = ALIGN (0x4)
+                0x00000528                        _etext = .
+
+.vfp11_veneer   0x00000528        0x0
+ .vfp11_veneer  0x00000528        0x0 linker stubs
+
+.v4_bx          0x00000528        0x0
+ .v4_bx         0x00000528        0x0 linker stubs
+
+.iplt           0x00000528        0x0
+ .iplt          0x00000528        0x0 startup.o
+
+.rodata         0x00000528      0x754
+                0x00000528                        . = ALIGN (0x4)
+ *(.rodata*)
+ .rodata        0x00000528       0xaf main.o
+ *fill*         0x000005d7        0x1 
+ .rodata.calibration
+                0x000005d8       0x80 metrics.o
+ .rodata.frame_header
+                0x00000658       0x10 protocol.o
+ .rodata.digits.0
+                0x00000668       0x11 board_uart.o
+ *fill*         0x00000679        0x3 
+ .rodata.font_glyphs
+                0x0000067c      0x600 libsupport.a(font.o)
+                0x0000067c                font_glyphs
+                0x00000c7c                        . = ALIGN (0x4)
+
+.rel.dyn        0x00000c7c        0x0
+ .rel.iplt      0x00000c7c        0x0 startup.o
+
+.data           0x20000000        0xc load address 0x00000c7c
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data.metrics_scale
+                0x20000000        0x4 metrics.o
+                0x20000000                metrics_scale
+ .data.diag_enabled
+                0x20000004        0x4 diagnostics.o
+                0x20000004                diag_enabled
+ .data.protocol_address
+                0x20000008        0x1 protocol.o
+                0x20000008                protocol_address
+                0x2000000c                        . = ALIGN (0x4)
+ *fill*         0x20000009        0x3 
+                0x2000000c                        _edata = .
+                0x00000c7c                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x2000000c        0x0 load address 0x00000c88
+ .igot.plt      0x2000000c        0x0 startup.o
+
+.bss            0x2000000c      0x384 load address 0x00000c88
+                0x2000000c                        . = ALIGN (0x4)
+                0x2000000c                        _sbss = .
+ *(.bss*)
+ .bss.bss_canary
+                0x2000000c        0x4 main.o
+ .bss.metrics_work
+                0x20000010       0x80 metrics.o
+                0x20000010                metrics_work
+ .bss.diag_events
+                0x20000090      0x200 diagnostics.o
+                0x20000090                diag_events
+ .bss.tx_frame  0x20000290      0x100 protocol.o
+                0x20000290                tx_frame
+ *(COMMON)
+                0x20000390                        . = ALIGN (0x4)
+                0x20000390                        _ebss = .
+
+/DISCARD/
+ *(.ARM.exidx*)
+ *(.ARM.extab*)
+ *(.note*)
+ *(.comment*)
+OUTPUT(firmware.elf elf32-littlearm)
+LOAD linker stubs
+
+.ARM.attributes
+                0x00000000       0x2f
+ .ARM.attributes
+                0x00000000       0x21 startup.o
+ .ARM.attributes
+                0x00000021       0x2d main.o
+ .ARM.attributes
+                0x0000004e       0x2d metrics.o
+ .ARM.attributes
+                0x0000007b       0x2d diagnostics.o
+ .ARM.attributes
+                0x000000a8       0x2d protocol.o
+ .ARM.attributes
+                0x000000d5       0x2d board_uart.o
+ .ARM.attributes
+                0x00000102       0x2d libsupport.a(checksum.o)
+ .ARM.attributes
+                0x0000012f       0x2d libsupport.a(font.o)

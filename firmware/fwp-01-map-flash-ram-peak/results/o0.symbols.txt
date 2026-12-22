@@ -1,0 +1,33 @@
+size cross-check: PASS (text+data=3208, data+bss=912)
+map: o0.map
+region FLASH origin=0x00000000 length=262144 B
+region RAM   origin=0x20000000 length=65536 B
+Flash allocated: 3208 B (3.13 KiB)
+RAM statically allocated: 912 B (0.89 KiB) (.data=12, .bss=900)
+explicit *fill*: Flash=11 B RAM=3 B; unlisted output-section gap=0 B
+_ebss=0x20000390 _estack=0x20010000 address gap=64624 B
+
+Symbol/input-section ranking
+item                                                      Flash B        RAM B
+--------------------------------------------------------------------------------
+libsupport.a(font.o) :: font_glyphs                          1536            0
+main.o :: main                                                352            0
+main.o :: .rodata                                             175            0
+metrics.o :: .rodata.calibration                              128            0
+libsupport.a(checksum.o) :: checksum_fletcher16               114            0
+metrics.o :: metrics_process                                  100            0
+protocol.o :: protocol_build                                   92            0
+protocol.o :: protocol_init                                    72            0
+startup.o :: vector_table                                      64            0
+startup.o :: Reset_Handler                                     64            0
+board_uart.o :: uart_put_hex32                                 64            0
+metrics.o :: metrics_init                                      60            0
+
+Output sections
+section            kind             size B      Flash B        RAM B
+----------------------------------------------------------------------
+.vectors           flash                64           64            0
+.text              flash              1256         1256            0
+.rodata            flash              1876         1876            0
+.data              data                 12           12           12
+.bss               bss                 900            0          900
