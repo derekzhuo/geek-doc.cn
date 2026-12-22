@@ -1,0 +1,135 @@
+$ bash run.sh
+date_utc=2026-12-22T17:45:12Z
+kernel=Linux 6.5.11-linuxkit x86_64
+os=Ubuntu 24.04.5 LTS
+container=docker
+gcc_version=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+glibc_version=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+page_size_bytes=4096
+thp_enabled=[always] madvise never 
+cc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE  -o ma_vms_rss_pss ma_vms_rss_pss.c 
+SETUP page_size_bytes=4096 region_bytes=8388608 region_kib=8192 map_len_kb=8200 guard_pages=2 parent_pid=24 heap_req=96 heap_usable=104
+PROC stage=1_baseline slot=parent pid=24 vmsize_kb=6792 vmrss_kb=1408 rollup_rss_kb=1700 rollup_pss_kb=702 rollup_anon_huge_kb=0
+OBS stage=1_baseline slot=parent s_rss=-1 s_pss=-1 p_rss=-1 p_pss=-1
+VMA stage=1_baseline slot=parent pid=24 role=shared mappers=0 found=0
+VMA stage=1_baseline slot=parent pid=24 role=private state=not_mapped found=0
+MAP shared_addr=0x7fb8cf804000 private_addr=0x7fb8cf002000 shared_base=0x7fb8cf803000 private_base=0x7fb8cf001000
+PROC stage=2_mapped_untouched slot=parent pid=24 vmsize_kb=23192 vmrss_kb=1536 rollup_rss_kb=1700 rollup_pss_kb=702 rollup_anon_huge_kb=0
+OBS stage=2_mapped_untouched slot=parent s_rss=0 s_pss=0 p_rss=0 p_pss=0
+VMA stage=2_mapped_untouched slot=parent pid=24 role=shared mappers=1 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=0 pss_kb=0 private_dirty_kb=0 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+VMA stage=2_mapped_untouched slot=parent pid=24 role=private state=untouched start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=0 pss_kb=0 private_dirty_kb=0 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+CHECK name=target_vmas_located result=PASS shared=1 private=1
+CHECK name=shared_vma_exact result=PASS start=0x7fb8cf804000 end=0x7fb8d0004000 expected=0x7fb8cf804000-0x7fb8d0004000
+CHECK name=private_vma_exact result=PASS start=0x7fb8cf002000 end=0x7fb8cf802000 expected=0x7fb8cf002000-0x7fb8cf802000
+CHECK name=untouched_rss_near_zero result=PASS shared_rss=0 private_rss=0 KiB
+CHECK name=mapping_grows_vmsize result=PASS baseline=6792 mapped=23192 delta=16400 KiB
+PROC stage=3_parent_touched slot=parent pid=24 vmsize_kb=23192 vmrss_kb=17920 rollup_rss_kb=18104 rollup_pss_kb=17106 rollup_anon_huge_kb=0
+OBS stage=3_parent_touched slot=parent s_rss=8192 s_pss=8192 p_rss=8192 p_pss=8192
+VMA stage=3_parent_touched slot=parent pid=24 role=shared mappers=1 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+VMA stage=3_parent_touched slot=parent pid=24 role=private state=parent_written start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=touch_makes_pages_resident result=PASS shared_rss=8192 private_rss=8192 KiB
+CHECK name=single_mapper_pss_near_rss result=PASS shared_pss=8192/8192 private_pss=8192/8192
+CHECK name=nohuge_targets result=PASS shared_anon_huge=0 private_anon_huge=0 KiB
+PROC stage=4_fork_before_shared_read slot=parent pid=24 vmsize_kb=23192 vmrss_kb=17920 rollup_rss_kb=18104 rollup_pss_kb=11542 rollup_anon_huge_kb=0
+OBS stage=4_fork_before_shared_read slot=parent s_rss=8192 s_pss=8192 p_rss=8192 p_pss=2730
+VMA stage=4_fork_before_shared_read slot=parent pid=24 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+VMA stage=4_fork_before_shared_read slot=parent pid=24 role=private state=cow_inherited start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=fork_preserves_both_vmas result=PASS slot=parent shared=1 private=1
+CHECK name=fork_private_rss_full result=PASS slot=parent private_rss=8192 KiB
+CHECK name=inherited_private_pss_third result=PASS slot=parent pss=2730 rss=8192 KiB
+PROC stage=4_fork_before_shared_read slot=child1 pid=25 vmsize_kb=23192 vmrss_kb=8348 rollup_rss_kb=8516 rollup_pss_kb=2837 rollup_anon_huge_kb=0
+OBS stage=4_fork_before_shared_read slot=child1 s_rss=0 s_pss=0 p_rss=8192 p_pss=2730
+VMA stage=4_fork_before_shared_read slot=child1 pid=25 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=0 pss_kb=0 private_dirty_kb=0 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+VMA stage=4_fork_before_shared_read slot=child1 pid=25 role=private state=cow_inherited start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=fork_preserves_both_vmas result=PASS slot=child1 shared=1 private=1
+CHECK name=fork_private_rss_full result=PASS slot=child1 private_rss=8192 KiB
+CHECK name=inherited_private_pss_third result=PASS slot=child1 pss=2730 rss=8192 KiB
+PROC stage=4_fork_before_shared_read slot=child2 pid=26 vmsize_kb=23192 vmrss_kb=8348 rollup_rss_kb=8516 rollup_pss_kb=2837 rollup_anon_huge_kb=0
+OBS stage=4_fork_before_shared_read slot=child2 s_rss=0 s_pss=0 p_rss=8192 p_pss=2730
+VMA stage=4_fork_before_shared_read slot=child2 pid=26 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=0 pss_kb=0 private_dirty_kb=0 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+VMA stage=4_fork_before_shared_read slot=child2 pid=26 role=private state=cow_inherited start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=fork_preserves_both_vmas result=PASS slot=child2 shared=1 private=1
+CHECK name=fork_private_rss_full result=PASS slot=child2 private_rss=8192 KiB
+CHECK name=inherited_private_pss_third result=PASS slot=child2 pss=2730 rss=8192 KiB
+PROC stage=5_children_read_shared slot=parent pid=24 vmsize_kb=23192 vmrss_kb=17920 rollup_rss_kb=18104 rollup_pss_kb=6099 rollup_anon_huge_kb=0
+OBS stage=5_children_read_shared slot=parent s_rss=8192 s_pss=2730 p_rss=8192 p_pss=2730
+VMA stage=5_children_read_shared slot=parent pid=24 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=5_children_read_shared slot=parent pid=24 role=private state=cow_inherited start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=read_shared_makes_rss_full result=PASS slot=parent shared=8192 private=8192 KiB
+CHECK name=mapped_pages_pss_third result=PASS slot=parent shared_pss=2730/8192 private_pss=2730/8192
+PROC stage=5_children_read_shared slot=child1 pid=25 vmsize_kb=23192 vmrss_kb=16540 rollup_rss_kb=16708 rollup_pss_kb=5569 rollup_anon_huge_kb=0
+OBS stage=5_children_read_shared slot=child1 s_rss=8192 s_pss=2730 p_rss=8192 p_pss=2730
+VMA stage=5_children_read_shared slot=child1 pid=25 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=5_children_read_shared slot=child1 pid=25 role=private state=cow_inherited start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=read_shared_makes_rss_full result=PASS slot=child1 shared=8192 private=8192 KiB
+CHECK name=mapped_pages_pss_third result=PASS slot=child1 shared_pss=2730/8192 private_pss=2730/8192
+PROC stage=5_children_read_shared slot=child2 pid=26 vmsize_kb=23192 vmrss_kb=16540 rollup_rss_kb=16708 rollup_pss_kb=5569 rollup_anon_huge_kb=0
+OBS stage=5_children_read_shared slot=child2 s_rss=8192 s_pss=2730 p_rss=8192 p_pss=2730
+VMA stage=5_children_read_shared slot=child2 pid=26 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=5_children_read_shared slot=child2 pid=26 role=private state=cow_inherited start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=read_shared_makes_rss_full result=PASS slot=child2 shared=8192 private=8192 KiB
+CHECK name=mapped_pages_pss_third result=PASS slot=child2 shared_pss=2730/8192 private_pss=2730/8192
+PROC stage=6_children_cow slot=parent pid=24 vmsize_kb=23192 vmrss_kb=17920 rollup_rss_kb=18104 rollup_pss_kb=11561 rollup_anon_huge_kb=0
+OBS stage=6_children_cow slot=parent s_rss=8192 s_pss=2730 p_rss=8192 p_pss=8192
+VMA stage=6_children_cow slot=parent pid=24 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=6_children_cow slot=parent pid=24 role=private state=parent_original start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=shared_still_pss_third result=PASS slot=parent pss=2730 rss=8192 KiB
+CHECK name=private_after_cow_pss_near_rss result=PASS slot=parent pss=8192 rss=8192 KiB
+PROC stage=6_children_cow slot=child1 pid=25 vmsize_kb=23192 vmrss_kb=16540 rollup_rss_kb=16708 rollup_pss_kb=11030 rollup_anon_huge_kb=0
+OBS stage=6_children_cow slot=child1 s_rss=8192 s_pss=2730 p_rss=8192 p_pss=8192
+VMA stage=6_children_cow slot=child1 pid=25 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=6_children_cow slot=child1 pid=25 role=private state=child_cow_done start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=shared_still_pss_third result=PASS slot=child1 pss=2730 rss=8192 KiB
+CHECK name=private_after_cow_pss_near_rss result=PASS slot=child1 pss=8192 rss=8192 KiB
+CHECK name=child_cow_private_dirty result=PASS slot=child1 private_dirty=8192 KiB
+PROC stage=6_children_cow slot=child2 pid=26 vmsize_kb=23192 vmrss_kb=16540 rollup_rss_kb=16708 rollup_pss_kb=11030 rollup_anon_huge_kb=0
+OBS stage=6_children_cow slot=child2 s_rss=8192 s_pss=2730 p_rss=8192 p_pss=8192
+VMA stage=6_children_cow slot=child2 pid=26 role=shared mappers=3 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=2730 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=6_children_cow slot=child2 pid=26 role=private state=child_cow_done start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=shared_still_pss_third result=PASS slot=child2 pss=2730 rss=8192 KiB
+CHECK name=private_after_cow_pss_near_rss result=PASS slot=child2 pss=8192 rss=8192 KiB
+CHECK name=child_cow_private_dirty result=PASS slot=child2 private_dirty=8192 KiB
+SUM stage=6_children_cow target=shared pss_sum_kb=8190 region_kib=8192
+SUM stage=6_children_cow target=private pss_sum_kb=24576 region_kib=8192
+CHECK name=three_shared_pss_sum_near_one_region result=PASS sum=8190 region=8192 KiB
+CHECK name=three_private_cow_pss_sum_near_three_regions result=PASS sum=24576 expected_about=24576 KiB
+CHILD_EXIT slot=child1 pid=25 waitpid_reaped=1
+PROC stage=7_one_child_exited slot=parent pid=24 vmsize_kb=23192 vmrss_kb=17920 rollup_rss_kb=18104 rollup_pss_kb=12950 rollup_anon_huge_kb=0
+OBS stage=7_one_child_exited slot=parent s_rss=8192 s_pss=4096 p_rss=8192 p_pss=8192
+VMA stage=7_one_child_exited slot=parent pid=24 role=shared mappers=2 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=4096 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=7_one_child_exited slot=parent pid=24 role=private state=parent_original start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=two_mappers_shared_pss_half result=PASS slot=parent pss=4096 rss=8192 KiB
+CHECK name=survivor_shared_rss_unchanged result=PASS slot=parent before=8192 after=8192 KiB
+PROC stage=7_one_child_exited slot=child2 pid=26 vmsize_kb=23192 vmrss_kb=16540 rollup_rss_kb=16708 rollup_pss_kb=12437 rollup_anon_huge_kb=0
+OBS stage=7_one_child_exited slot=child2 s_rss=8192 s_pss=4096 p_rss=8192 p_pss=8192
+VMA stage=7_one_child_exited slot=child2 pid=26 role=shared mappers=2 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=4096 private_dirty_kb=0 shared_dirty_kb=8192 anonymous_kb=0 anon_huge_kb=0
+VMA stage=7_one_child_exited slot=child2 pid=26 role=private state=child_cow_done start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=two_mappers_shared_pss_half result=PASS slot=child2 pss=4096 rss=8192 KiB
+CHECK name=survivor_shared_rss_unchanged result=PASS slot=child2 before=8192 after=8192 KiB
+CHECK name=parent_shared_pss_grows_after_exit result=PASS before=2730 after=4096 KiB
+SUM stage=7_one_child_exited target=shared pss_sum_kb=8192 region_kib=8192
+CHECK name=two_shared_pss_sum_near_one_region result=PASS sum=8192 region=8192 KiB
+PROC stage=8_parent_detaches_shared slot=parent pid=24 vmsize_kb=15000 vmrss_kb=9744 rollup_rss_kb=9912 rollup_pss_kb=8854 rollup_anon_huge_kb=0
+OBS stage=8_parent_detaches_shared slot=parent s_rss=-1 s_pss=-1 p_rss=8192 p_pss=8192
+VMA stage=8_parent_detaches_shared slot=parent pid=24 role=shared mappers=1 found=0
+VMA stage=8_parent_detaches_shared slot=parent pid=24 role=private state=parent_original start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+PROC stage=8_parent_detaches_shared slot=child2 pid=26 vmsize_kb=23192 vmrss_kb=16540 rollup_rss_kb=16708 rollup_pss_kb=16533 rollup_anon_huge_kb=0
+OBS stage=8_parent_detaches_shared slot=child2 s_rss=8192 s_pss=8192 p_rss=8192 p_pss=8192
+VMA stage=8_parent_detaches_shared slot=child2 pid=26 role=shared mappers=1 start=0x7fb8cf804000 end=0x7fb8d0004000 perms=rw-s rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=0 anon_huge_kb=0
+VMA stage=8_parent_detaches_shared slot=child2 pid=26 role=private state=child_cow_done start=0x7fb8cf002000 end=0x7fb8cf802000 perms=rw-p rss_kb=8192 pss_kb=8192 private_dirty_kb=8192 shared_dirty_kb=0 anonymous_kb=8192 anon_huge_kb=0
+CHECK name=parent_shared_vma_gone result=PASS found=0 vmsize=15000 KiB
+CHECK name=shared_munmap_drops_vmsize result=PASS before=23192 after=15000 delta=8192 KiB
+CHECK name=remaining_child_shared_pss_full result=PASS pss=8192 rss=8192 KiB
+CHECK name=child_shared_pss_doubles_when_sole_mapper result=PASS before=4096 after=8192 KiB
+CHILD_EXIT slot=child2 pid=26 waitpid_reaped=1
+PROC stage=9_all_test_mappings_released slot=parent pid=24 vmsize_kb=6792 vmrss_kb=1680 rollup_rss_kb=1720 rollup_pss_kb=722 rollup_anon_huge_kb=0
+OBS stage=9_all_test_mappings_released slot=parent s_rss=-1 s_pss=-1 p_rss=-1 p_pss=-1
+VMA stage=9_all_test_mappings_released slot=parent pid=24 role=shared mappers=0 found=0
+VMA stage=9_all_test_mappings_released slot=parent pid=24 role=private state=released found=0
+DELTA stage=release from=7_one_child_exited to=9_released vmsize_drop_kb=16400 vmrss_drop_kb=16240 target_two_regions_kib=16384
+DELTA stage=release_private from=8_parent_detaches_shared to=9_released vmsize_drop_kb=8208 vmrss_drop_kb=8064 target_private_region_kib=8192
+CHECK name=test_vmas_gone_after_munmap result=PASS shared=0 private=0
+CHECK name=all_munmap_drops_vmsize result=PASS drop=16400 expected_at_least=16320 KiB
+CHECK name=unrelated_heap_object_survives result=PASS value=0x3c usable=104
+SUMMARY checks=46 failures=0
+ALL_VMS_RSS_PSS_CHECKS_PASSED
