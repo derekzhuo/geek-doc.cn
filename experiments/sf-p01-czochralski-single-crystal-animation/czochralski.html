@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false" data-stage="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>直拉法单晶硅生长过程动画</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07111f; }
+  body { overflow: hidden; }
+  #stage { position: relative; width: 100%; aspect-ratio: 1080 / 608; overflow: hidden; }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .hotspot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 10px; }
+  .hotspot:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 1px; }
+  @media (pointer: coarse) {
+    .hotspot::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; bottom: -6px; }
+  }
+  noscript { position: absolute; left: 4%; right: 4%; top: 40%; color: #eaf2ff; font: 24px sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="直拉法单晶硅生长过程，可选择四个阶段">
+  <h1 class="sr-only">直拉法单晶硅生长过程动画</h1>
+  <canvas id="c" width="1080" height="608" role="img" aria-label="硅熔体、籽晶、缩颈、放肩、等径生长和收尾的教学示意"></canvas>
+  <button class="hotspot" type="button" data-seek="0" aria-label="查看第一阶段：熔化与引晶准备" style="left:4.444%;top:90.132%;width:16.667%;height:6.250%"></button>
+  <button class="hotspot" type="button" data-seek="1" aria-label="查看第二阶段：接触熔体与缩颈" style="left:22.037%;top:90.132%;width:16.667%;height:6.250%"></button>
+  <button class="hotspot" type="button" data-seek="2" aria-label="查看第三阶段：放肩与等径生长" style="left:39.630%;top:90.132%;width:22.222%;height:6.250%"></button>
+  <button class="hotspot" type="button" data-seek="3" aria-label="查看第四阶段：收尾与晶锭" style="left:62.778%;top:90.132%;width:16.667%;height:6.250%"></button>
+  <button class="hotspot" id="play" type="button" aria-label="暂停动画" style="left:80.370%;top:90.132%;width:15.185%;height:6.250%"></button>
+  <noscript>请启用 JavaScript 查看直拉法单晶生长的四个阶段。</noscript>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080;
+  var H = 608;
+  var T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+
+  var STAGES = [
+    {
+      id: 'melting', t0: 0.0, t1: 2.0, accent: '#FFB26B',
+      head: '① 多晶硅熔化，籽晶准备引晶',
+      c1: '高纯多晶硅在石英坩埚中熔成硅熔体；',
+      c2: '籽晶具有目标晶向，此时尚未接触液面。',
+      notes: ['多晶硅熔成熔体，', '籽晶悬在液面上方。']
+    },
+    {
+      id: 'necking', t0: 2.0, t1: 4.2, accent: '#8FC1FF',
+      head: '② 接触熔体，拉出一段细颈',
+      c1: '籽晶接触熔体表面后缓慢上拉并旋转；',
+      c2: '缩颈让初始位错走向侧壁，不进入晶锭主体。',
+      notes: ['细颈让初始位错', '到达侧壁而终止。']
+    },
+    {
+      id: 'body', t0: 4.2, t1: 7.8, accent: '#5BE39A',
+      head: '③ 放肩扩径，进入等径生长',
+      c1: '先让直径逐渐增大到目标值，再维持圆柱状主体；',
+      c2: '固液界面不断结晶，晶格朝向由籽晶延续。',
+      notes: ['先放肩扩径，', '再等径生长；', '旋转改善热对称。']
+    },
+    {
+      id: 'tail', t0: 7.8, t1: 10.0, accent: '#C7B6FF',
+      head: '④ 收尾提离，得到单晶硅锭',
+      c1: '尾部逐渐收细并离开熔体，降低热应力造成损伤的风险；',
+      c2: '产物是晶锭，还需滚磨、切片和抛光才能成为晶圆。',
+      notes: ['尾部收细后提离，', '得到整根晶锭。']
+    }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function keyframes(t, points) {
+    if (t <= points[0][0]) return points[0][1];
+    for (var i = 1; i < points.length; i++) {
+      if (t <= points[i][0]) {
+        var u = (t - points[i - 1][0]) / (points[i][0] - points[i - 1][0]);
+        return lerp(points[i - 1][1], points[i][1], smooth(u));
+      }
+    }
+    return points[points.length - 1][1];
+  }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) {
+      if (t >= STAGES[i].t0) return i;
+    }
+    return 0;
+  }
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function text(str, x, y, size, color, weight, align) {
+    ctx.fillStyle = color;
+    ctx.font = (weight || 400) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+  }
+  function arrow(x1, y1, x2, y2, color, width) {
+    var angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 12 * Math.cos(angle - 0.55), y2 - 12 * Math.sin(angle - 0.55));
+    ctx.lineTo(x2 - 12 * Math.cos(angle + 0.55), y2 - 12 * Math.sin(angle + 0.55));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function leader(x1, y1, x2, y2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(159,183,216,0.58)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  var doping = [];
+  (function () {
+    var seed = 20261222;
+    function random() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    for (var i = 0; i < 22; i++) {
+      doping.push({
+        x: 238 + random() * 244,
+        y: 344 + random() * 22,
+        phase: random() * 6.28,
+        r: 2.4 + random() * 1.5
+      });
+    }
+  })();
+
+  function setupCanvas() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupCanvas();
+
+  function drawBackground(accent) {
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B172B');
+    bg.addColorStop(1, '#060C17');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var glow = ctx.createRadialGradient(360, 350, 20, 360, 350, 340);
+    glow.addColorStop(0, 'rgba(255,145,66,0.12)');
+    glow.addColorStop(0.55, 'rgba(44,123,229,0.055)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(40, 110, 640, 370);
+
+    text('直拉法（CZ）单晶硅生长', 48, 47, 30, '#EAF2FF', 650);
+    text('教学示意 · 非真实热场/流体仿真与实际比例', 1032, 45, 22, '#7F95B4', 400, 'right');
+    text(STAGES[stageIndex(currentT)].head, 48, 101, 36, accent, 700);
+  }
+
+  function drawCrucible(meltY, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    ctx.strokeStyle = 'rgba(116,146,184,0.28)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 7]);
+    ctx.beginPath();
+    ctx.moveTo(190, 350);
+    ctx.bezierCurveTo(198, 438, 246, 466, 360, 466);
+    ctx.bezierCurveTo(474, 466, 522, 438, 530, 350);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var bodyGlow = ctx.createLinearGradient(0, 340, 0, 458);
+    bodyGlow.addColorStop(0, 'rgba(255,143,65,0.30)');
+    bodyGlow.addColorStop(1, 'rgba(255,111,45,0.05)');
+    ctx.fillStyle = bodyGlow;
+    ctx.beginPath();
+    ctx.moveTo(216, meltY);
+    ctx.bezierCurveTo(224, 423, 264, 447, 360, 447);
+    ctx.bezierCurveTo(456, 447, 496, 423, 504, meltY);
+    ctx.closePath();
+    ctx.fill();
+
+    var surface = ctx.createRadialGradient(330, meltY - 7, 8, 360, meltY, 158);
+    surface.addColorStop(0, '#FFD39B');
+    surface.addColorStop(0.48, '#FFA34F');
+    surface.addColorStop(1, '#D9682E');
+    ctx.fillStyle = surface;
+    ctx.beginPath();
+    ctx.ellipse(360, meltY, 144, 23, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(360, meltY, 140, 20, 0, 0, Math.PI * 2);
+    ctx.clip();
+    for (var i = 0; i < doping.length; i++) {
+      var d = doping[i];
+      var dx = d.x + Math.sin(currentT * 1.4 + d.phase) * 4;
+      var dy = d.y + Math.cos(currentT * 1.1 + d.phase) * 1.5;
+      ctx.globalAlpha = alpha * (0.45 + 0.35 * Math.sin(currentT * 2 + d.phase));
+      ctx.fillStyle = '#E7D9FF';
+      ctx.beginPath();
+      ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = '#8DA3C2';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(206, meltY - 2);
+    ctx.bezierCurveTo(214, 432, 254, 456, 360, 456);
+    ctx.bezierCurveTo(466, 456, 506, 432, 514, meltY - 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(196,215,239,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(360, meltY, 154, 27, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    text('硅熔体', 122, 405, 24, '#FFC078', 600);
+    leader(196, 397, 246, 378);
+    text('石英坩埚', 526, 438, 24, '#A9BED9', 500);
+    leader(518, 428, 492, 414);
+    ctx.restore();
+  }
+
+  function drawCrystal(top, bottom, radius, stage, alpha) {
+    if (bottom <= top + 2) return;
+    var cx = 360;
+    var points = [];
+    function add(y, r) {
+      y = Math.min(y, bottom);
+      if (points.length && y <= points[points.length - 1][0] + 0.2) return;
+      points.push([y, Math.max(0.8, r)]);
+    }
+
+    add(top, 7);
+    add(top + 9, 10);
+    add(top + 43, 9);
+    add(top + 58, 7);
+
+    if (stage > 0) {
+      add(top + 112, 7);
+      if (stage === 1) {
+        add(bottom, 7);
+      } else {
+        var shoulderEnd = top + 164;
+        if (shoulderEnd < bottom - 1) {
+          add(shoulderEnd, radius);
+          var tail = stage === 3 ? smooth((currentT - 7.8) / 1.0) : 0;
+          if (tail > 0.01) {
+            var tailStart = Math.max(shoulderEnd + 1, bottom - 42 * tail);
+            add(tailStart, radius);
+            add(bottom, Math.max(1, radius * (1 - tail)));
+          } else {
+            add(bottom, radius);
+          }
+        } else {
+          add(bottom, radius);
+        }
+      }
+    }
+
+    if (points.length < 2) return;
+    var grad = ctx.createLinearGradient(cx - radius, 0, cx + radius, 0);
+    grad.addColorStop(0, '#4C83B5');
+    grad.addColorStop(0.22, '#B8E2FA');
+    grad.addColorStop(0.52, '#E3F4FF');
+    grad.addColorStop(0.78, '#83BDE4');
+    grad.addColorStop(1, '#356B9E');
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = 'rgba(100,190,255,0.35)';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.moveTo(cx - points[0][1], points[0][0]);
+    for (var i = 1; i < points.length; i++) {
+      ctx.lineTo(cx - points[i][1], points[i][0]);
+    }
+    for (var j = points.length - 1; j >= 0; j--) {
+      ctx.lineTo(cx + points[j][1], points[j][0]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(210,239,255,0.82)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 3, top + 14);
+    ctx.lineTo(cx - 3, Math.min(bottom - 8, top + 150));
+    ctx.stroke();
+
+    if (stage === 1 && currentT < 3.55) {
+      var disAlpha = smooth((currentT - 2.05) / 0.3) * smooth((3.55 - currentT) / 0.35);
+      ctx.globalAlpha = alpha * disAlpha;
+      ctx.strokeStyle = '#FF7D86';
+      ctx.lineWidth = 2.4;
+      for (var k = 0; k < 3; k++) {
+        var yy = top + 18 + k * 17;
+        if (yy > bottom - 8) continue;
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, yy);
+        ctx.lineTo(cx + 4, yy + 6);
+        ctx.lineTo(cx - 3, yy + 12);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawApparatus(t) {
+    var stage = stageIndex(t);
+    var apparatusAlpha = 1 - smooth((t - 9.0) / 0.5);
+    if (apparatusAlpha <= 0.01) return;
+
+    var baseTop = keyframes(t, [
+      [0.0, 218], [1.25, 218], [2.0, 308],
+      [4.2, 238], [7.8, 142], [8.8, 142], [10.0, 142]
+    ]);
+    var lift = smooth((t - 8.8) / 0.45) * 20;
+    var top = baseTop - lift;
+    var meltY = 366;
+    var bottom = t < 2.0 ? top + 58 : meltY - lift;
+    var shoulder = smooth((t - 4.2) / 1.7);
+    var radius = stage >= 2 ? lerp(7, 64, shoulder) : 7;
+
+    ctx.save();
+    ctx.globalAlpha = apparatusAlpha;
+
+    ctx.strokeStyle = '#A8BCD5';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(360, 128);
+    ctx.lineTo(360, top);
+    ctx.stroke();
+    ctx.fillStyle = '#C7D6E8';
+    roundRect(344, top - 8, 32, 12, 5);
+    ctx.fill();
+
+    drawCrucible(meltY, apparatusAlpha);
+    drawCrystal(top, bottom, radius, stage, apparatusAlpha);
+
+    if (t >= 2.0) {
+      ctx.strokeStyle = 'rgba(255,190,116,0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(360, meltY, Math.max(10, radius + 8), 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    arrow(132, 306, 132, 181, '#7FB7F2', 3);
+    text('提拉', 132, 164, 24, '#9DC9F7', 600, 'center');
+
+    ctx.save();
+    ctx.translate(548, 190);
+    ctx.strokeStyle = '#8FC1FF';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 25, 0.25, Math.PI * 1.65);
+    ctx.stroke();
+    var a = Math.PI * 1.65;
+    var ax = Math.cos(a) * 25;
+    var ay = Math.sin(a) * 25;
+    ctx.fillStyle = '#8FC1FF';
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - 12, ay - 2);
+    ctx.lineTo(ax - 5, ay - 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    text('旋转', 548, 239, 24, '#9DC9F7', 600, 'center');
+
+    text('籽晶', 548, 291, 24, '#D8E8F8', 500, 'center');
+    leader(518, 283, 374, Math.min(292, top + 30));
+    if (t >= 2.0) {
+      text('固液界面', 548, 340, 24, '#FFD09A', 500, 'center');
+      leader(500, 333, 424, meltY);
+    }
+    ctx.restore();
+  }
+
+  function drawFinishedIngot(t) {
+    var a = smooth((t - 9.05) / 0.55);
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    text('单晶硅锭', 402, 184, 28, '#DCEFFF', 650, 'center');
+    text('晶向由籽晶决定', 402, 218, 24, '#8FAACB', 400, 'center');
+
+    var x0 = 142;
+    var y = 306;
+    var bodyTop = y - 57;
+    var bodyBottom = y + 57;
+    var g = ctx.createLinearGradient(0, bodyTop, 0, bodyBottom);
+    g.addColorStop(0, '#3E78A9');
+    g.addColorStop(0.22, '#A8D8F4');
+    g.addColorStop(0.5, '#E6F5FF');
+    g.addColorStop(0.78, '#78B3DB');
+    g.addColorStop(1, '#315F8D');
+
+    ctx.shadowColor = 'rgba(91,174,235,0.28)';
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.moveTo(x0, y - 8);
+    ctx.lineTo(196, y - 8);
+    ctx.lineTo(246, y - 10);
+    ctx.lineTo(306, bodyTop);
+    ctx.lineTo(596, bodyTop);
+    ctx.lineTo(646, y - 24);
+    ctx.quadraticCurveTo(666, y, 646, y + 24);
+    ctx.lineTo(596, bodyBottom);
+    ctx.lineTo(306, bodyBottom);
+    ctx.lineTo(246, y + 10);
+    ctx.lineTo(196, y + 8);
+    ctx.lineTo(x0, y + 8);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(211,239,255,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(320, y - 35);
+    ctx.lineTo(584, y - 35);
+    ctx.stroke();
+
+    text('细颈', 214, 366, 24, '#9DC9F7', 500, 'center');
+    leader(214, 344, 214, 316);
+    text('放肩', 286, 405, 24, '#9DC9F7', 500, 'center');
+    leader(286, 382, 286, 356);
+    text('等径主体', 454, 405, 24, '#D8E8F8', 500, 'center');
+    leader(454, 382, 454, 365);
+    text('收尾', 638, 366, 24, '#C7B6FF', 500, 'center');
+    leader(638, 344, 638, 326);
+    ctx.restore();
+  }
+
+  function drawInfoPanel(stage) {
+    var x = 690;
+    var y = 132;
+    ctx.save();
+    roundRect(x, y, 342, 310, 16);
+    ctx.fillStyle = 'rgba(13,28,51,0.88)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(104,137,179,0.34)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    text('本阶段观察', 716, 169, 25, STAGES[stage].accent, 650);
+    var notes = STAGES[stage].notes;
+    for (var i = 0; i < notes.length; i++) {
+      text(notes[i], 716, 207 + i * 33, 24, '#D6E3F5', 400);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath();
+    ctx.moveTo(716, 289);
+    ctx.lineTo(1006, 289);
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFA34F';
+    ctx.beginPath(); ctx.arc(724, 322, 7, 0, Math.PI * 2); ctx.fill();
+    text('硅熔体', 744, 330, 24, '#C9D8EC', 400);
+
+    ctx.fillStyle = '#A8D8F4';
+    ctx.beginPath(); ctx.arc(724, 356, 7, 0, Math.PI * 2); ctx.fill();
+    text('固态硅 / 晶锭', 744, 364, 24, '#C9D8EC', 400);
+
+    ctx.strokeStyle = '#8DA3C2';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(724, 390, 8, 0, Math.PI * 2); ctx.stroke();
+    text('石英坩埚', 744, 398, 24, '#C9D8EC', 400);
+
+    text('硼 → P 型；磷 → N 型', 716, 430, 24, '#C7B6FF', 500);
+    ctx.restore();
+  }
+
+  function drawBottom(stage) {
+    var s = STAGES[stage];
+    text(s.c1, 48, 482, 28, '#DCE8F8', 500);
+    text(s.c2, 48, 518, 28, '#B8C9E0', 400);
+
+    var labels = ['1  熔化', '2  缩颈', '3  放肩 / 等径', '4  收尾'];
+    var xs = [48, 238, 428, 678];
+    var ws = [180, 180, 240, 180];
+    for (var i = 0; i < 4; i++) {
+      var active = i === stage;
+      roundRect(xs[i], 548, ws[i], 38, 10);
+      ctx.fillStyle = active ? 'rgba(44,123,229,0.24)' : 'rgba(255,255,255,0.035)';
+      ctx.fill();
+      ctx.strokeStyle = active ? STAGES[i].accent : 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = active ? 1.6 : 1;
+      ctx.stroke();
+      text(labels[i], xs[i] + ws[i] / 2, 575, 24, active ? STAGES[i].accent : '#8FA6C6', active ? 650 : 400, 'center');
+    }
+
+    roundRect(868, 548, 164, 38, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.055)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    text(playing ? '暂停' : '播放', 950, 575, 24, '#DCE8F8', 500, 'center');
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(48, 601);
+    ctx.lineTo(1032, 601);
+    ctx.stroke();
+    ctx.strokeStyle = s.accent;
+    ctx.beginPath();
+    ctx.moveTo(48, 601);
+    ctx.lineTo(48 + 984 * (currentT / T), 601);
+    ctx.stroke();
+  }
+
+  var currentT = 0;
+  var playing = false;
+  var lastNow = 0;
+
+  function draw(t) {
+    currentT = t % T;
+    if (currentT < 0) currentT += T;
+    var stage = stageIndex(currentT);
+    var accent = STAGES[stage].accent;
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(accent);
+    drawApparatus(currentT);
+    drawFinishedIngot(currentT);
+    drawInfoPanel(stage);
+    drawBottom(stage);
+    document.documentElement.setAttribute('data-ready', 'true');
+    document.documentElement.setAttribute('data-t', currentT.toFixed(3).replace(/0+$/, '').replace(/\.$/, ''));
+    document.documentElement.setAttribute('data-stage', String(stage + 1));
+    var playButton = document.getElementById('play');
+    playButton.setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var tParam = params.get('t');
+  if (tParam !== null) {
+    var parsed = parseFloat(tParam);
+    if (isFinite(parsed) && parsed >= 0) currentT = parsed % T;
+  } else {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      currentT = 3.2;
+      playing = false;
+    } else {
+      playing = true;
+      lastNow = performance.now();
+    }
+  }
+
+  var seekButtons = document.querySelectorAll('[data-seek]');
+  for (var i = 0; i < seekButtons.length; i++) {
+    seekButtons[i].addEventListener('click', function () {
+      var index = Number(this.getAttribute('data-seek'));
+      currentT = STAGES[index].t0 + (index === 3 ? 9.35 - STAGES[index].t0 : 0.55);
+      playing = false;
+      draw(currentT);
+    });
+  }
+  document.getElementById('play').addEventListener('click', function () {
+    playing = !playing;
+    lastNow = performance.now();
+    draw(currentT);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.code === 'Space') {
+      event.preventDefault();
+      playing = !playing;
+      lastNow = performance.now();
+      draw(currentT);
+    } else if (event.code === 'ArrowRight' || event.code === 'ArrowLeft') {
+      var delta = event.code === 'ArrowRight' ? 1 : -1;
+      var next = clamp(stageIndex(currentT) + delta, 0, STAGES.length - 1);
+      currentT = STAGES[next].t0 + 0.55;
+      playing = false;
+      draw(currentT);
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    lastNow = performance.now();
+  });
+
+  function tick(now) {
+    if (playing && !document.hidden) {
+      currentT = (currentT + (now - lastNow) / 1000) % T;
+      draw(currentT);
+    }
+    lastNow = now;
+    requestAnimationFrame(tick);
+  }
+
+  draw(currentT);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
