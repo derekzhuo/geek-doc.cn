@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PN 结二极管原理：耗尽层、内建电场与单向导电</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #070d19; overflow: hidden; }
+  body { position: relative; }
+  canvas { display: block; width: 1080px; height: 608px; max-width: 100vw; height: auto; aspect-ratio: 1080 / 608; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .controls { position: fixed; right: 18px; bottom: 62px; z-index: 2; display: flex; gap: 6px; opacity: 0.72; transition: opacity 160ms ease; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button { min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid rgba(143, 193, 255, 0.38); border-radius: 10px; background: rgba(8, 18, 36, 0.88); color: #DCEAFF; font: 600 14px "PingFang SC", "Microsoft YaHei", sans-serif; cursor: pointer; }
+  .controls button:hover, .controls button:focus-visible { border-color: #8FC1FF; outline: none; background: rgba(24, 45, 78, 0.96); }
+  .static-frame .controls { display: none; }
+  @media (max-width: 640px) {
+    .controls { right: 8px; bottom: 24px; gap: 4px; }
+    .controls button { padding: 0 8px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">PN 结二极管原理：耗尽层、内建电场与单向导电</h1>
+<canvas id="c" width="1080" height="608" role="img" aria-label="PN 结与二极管单向导电原理动画：扩散、耗尽层、正偏导通和反偏截止">您的浏览器需要支持 Canvas 才能显示 PN 结原理动画。</canvas>
+<div class="controls" aria-label="动画控制">
+  <button id="reset" type="button" aria-label="回到第一阶段">重置</button>
+  <button id="toggle" type="button" aria-label="暂停动画">暂停</button>
+  <button id="next" type="button" aria-label="进入下一阶段">下一阶段</button>
+</div>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var W = 1080, H = 608, T = 9.0;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function keyframes(t, pts) {
+    if (t <= pts[0][0]) return pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      if (t <= pts[i][0]) {
+        var u = (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
+        return lerp(pts[i - 1][1], pts[i][1], smooth(u));
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+  function alphaInOut(t, t0, t1, fade) {
+    if (t < t0 || t > t1) return 0;
+    var a = smooth((t - t0) / fade);
+    var b = smooth((t1 - t) / fade);
+    return Math.min(a, b);
+  }
+
+  // ---------- 布局常量 ----------
+  var BAR = { x0: 150, x1: 930, y0: 128, y1: 398 };
+  var XJ = 540;
+  var WIRE_Y = 478;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+  // ---------- 阶段定义 ----------
+  var STAGES = [
+    { id: 's1', t0: 0.0, t1: 1.8, accent: '#FFC078',
+      head: '① 接触瞬间：多子扩散',
+      c1: 'P 区空穴多、N 区电子多，浓度差把它们推向对方；',
+      c2: '在界面附近相遇、复合，界面两侧开始变“空”。' },
+    { id: 's2', t0: 1.8, t1: 3.8, accent: '#8FC1FF',
+      head: '② 耗尽层与内建电场',
+      c1: '界面两侧留下固定离子：P 侧带负电、N 侧带正电；',
+      c2: '内建电场从 N 指向 P，扩散与漂移相抵，达到动态平衡。' },
+    { id: 's3', t0: 3.8, t1: 6.2, accent: '#5BE39A',
+      head: '③ 正向偏置：耗尽层变窄，导通',
+      c1: 'P 接正、N 接负，外加电场抵消部分内建电场；',
+      c2: '耗尽层变窄，多数载流子持续越过结区，形成正向电流。' },
+    { id: 's4', t0: 6.2, t1: 9.0, accent: '#FF8FA3',
+      head: '④ 反向偏置：耗尽层变宽，截止',
+      c1: 'P 接负、N 接正，外加电场与内建电场同向叠加；',
+      c2: '势垒更高、耗尽层更宽，电流几乎为零 —— 这就是单向导电。' }
+  ];
+  function stageAlpha(k, t) {
+    var s = STAGES[k];
+    if (k === 0) {
+      return (t <= s.t1 - 0.25 ? 1 : smooth((s.t1 - t) / 0.25));
+    }
+    return alphaInOut(t, s.t0, s.t1, 0.28);
+  }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].t0) return i;
+    return 0;
+  }
+
+  // 耗尽层半宽 w(t)：形成→平衡→正偏变窄→反偏变宽→复位
+  var W_PTS = [[0, 0], [0.5, 0], [1.8, 34], [3.1, 86], [3.8, 86], [4.5, 28], [6.2, 28], [7.0, 124], [8.55, 124], [9.0, 0]];
+  function depletionW(t) { return keyframes(t, W_PTS); }
+
+  // ---------- 粒子（确定性随机） ----------
+  var rnd = mulberry32(20261222);
+  var HOLES = [], ELECTRONS = [], STREAM_H = [], STREAM_E = [], IONS = [];
+  (function () {
+    var i;
+    for (i = 0; i < 20; i++) {
+      HOLES.push({ r: (i + 0.15 + rnd() * 0.7) / 20, y: 214 + rnd() * 166, ph: rnd() * 6.28, ph2: rnd() * 6.28 });
+    }
+    for (i = 0; i < 20; i++) {
+      ELECTRONS.push({ r: (i + 0.15 + rnd() * 0.7) / 20, y: 214 + rnd() * 166, ph: rnd() * 6.28, ph2: rnd() * 6.28 });
+    }
+    for (i = 0; i < 9; i++) {
+      STREAM_H.push({ off: i / 9 + rnd() * 0.04, y: 230 + (i / 8) * 148 + (rnd() - 0.5) * 10 });
+      STREAM_E.push({ off: i / 9 + rnd() * 0.04, y: 254 + (i / 8) * 120 + (rnd() - 0.5) * 10 });
+    }
+    // 固定离子：按列排布，距结的距离 22, 40, 58 ... 到 150
+    for (i = 0; i < 8; i++) {
+      var d = 22 + i * 18;
+      var rows = [224, 278, 332, 380];
+      for (var j = 0; j < rows.length; j++) {
+        var stagger = (j % 2 === 0) ? 0 : 8;
+        IONS.push({ d: d + stagger, y: rows[j], row: j });
+      }
+    }
+  })();
+
+  // ---------- 绘图小工具 ----------
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawOrb(ctx, x, y, type, alpha, scale) {
+    if (alpha <= 0.01) return;
+    scale = scale || 1;
+    var col = type === 'hole' ? '#FF8E7A' : '#63D2FF';
+    var glyph = type === 'hole' ? '+' : '−';
+    var glyphCol = type === 'hole' ? '#46120D' : '#04283C';
+    var R = 9.2 * scale;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var g = ctx.createRadialGradient(x, y, 1, x, y, R * 2.6);
+    g.addColorStop(0, type === 'hole' ? 'rgba(255,120,102,0.55)' : 'rgba(80,200,255,0.5)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, R * 2.6, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = glyphCol;
+    ctx.font = '700 ' + (13 * scale) + 'px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, x, y + 0.5);
+    ctx.restore();
+  }
+  function drawIon(ctx, x, y, sign, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (sign < 0) {
+      ctx.fillStyle = 'rgba(255,107,107,0.16)';
+      ctx.strokeStyle = 'rgba(255,138,138,0.78)';
+    } else {
+      ctx.fillStyle = 'rgba(79,216,255,0.14)';
+      ctx.strokeStyle = 'rgba(127,184,255,0.8)';
+    }
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = sign < 0 ? '#FFB3B3' : '#BFE6FF';
+    ctx.font = '700 15px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(sign < 0 ? '−' : '+', x, y + 0.5);
+    ctx.restore();
+  }
+  function roundRectPath(ctx, x, y, w, h, r) { rr(ctx, x, y, w, h, r); }
+
+  // ---------- 主绘制 ----------
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var dpr = 1;
+  function setupDPR() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (dpr !== 1) {
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } else {
+      canvas.width = W; canvas.height = H;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+  }
+  setupDPR();
+
+  function draw(t) {
+    t = ((t % T) + T) % T;
+    ctx.clearRect(0, 0, W, H);
+    var w = depletionW(t);
+    var si = stageIndex(t);
+    var a3 = stageAlpha(2, t);
+    var a4 = stageAlpha(3, t);
+    var forward = a3 > 0.5;
+    var reverse = a4 > 0.5;
+
+    // 背景
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B152B');
+    bg.addColorStop(1, '#060B16');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // 两侧柔光
+    var glowL = ctx.createRadialGradient(230, 270, 10, 230, 270, 340);
+    glowL.addColorStop(0, 'rgba(255,98,86,0.10)');
+    glowL.addColorStop(1, 'rgba(255,98,86,0)');
+    ctx.fillStyle = glowL; ctx.fillRect(0, 100, 540, 380);
+    var glowR = ctx.createRadialGradient(850, 270, 10, 850, 270, 340);
+    glowR.addColorStop(0, 'rgba(60,150,255,0.12)');
+    glowR.addColorStop(1, 'rgba(60,150,255,0)');
+    ctx.fillStyle = glowR; ctx.fillRect(540, 100, 540, 380);
+
+    // 标题与右上角标注
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#EAF2FF';
+    ctx.font = '600 30px ' + FONT;
+    ctx.fillText('PN 结：二极管为什么只让电流走一边', 48, 52);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7C93B5';
+    ctx.font = '400 17px ' + FONT;
+    ctx.fillText('教学示意 · 非真实器件比例与实测数据', 1032, 48);
+
+    // 阶段标题：取当前权重最大的阶段，避免切换瞬间空白
+    var bestK = 0, bestA = -1;
+    for (var kk = 0; kk < STAGES.length; kk++) {
+      var akk = stageAlpha(kk, t);
+      if (akk > bestA) { bestA = akk; bestK = kk; }
+    }
+    if (bestA > 0.005) {
+      var sBest = STAGES[bestK];
+      ctx.save();
+      ctx.globalAlpha = bestA;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = sBest.accent;
+      ctx.font = '700 38px ' + FONT;
+      ctx.fillText(sBest.head, 48, 104);
+      ctx.restore();
+    }
+
+    // 右上 4 个阶段 chip
+    (function () {
+      var labels = ['接触', '耗尽层', '正偏', '反偏'];
+      var widths = [80, 98, 80, 80];
+      var gap = 10;
+      var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * 3;
+      var x = 1032 - total, cy = 90, h = 34;
+      for (var i = 0; i < 4; i++) {
+        var ak = stageAlpha(i, t);
+        var acc = STAGES[i].accent;
+        rr(ctx, x, cy - h / 2, widths[i], h, 17);
+        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        if (ak > 0.01) {
+          ctx.save(); ctx.globalAlpha = ak;
+          rr(ctx, x, cy - h / 2, widths[i], h, 17);
+          ctx.fillStyle = hexA(acc, 0.16);
+          ctx.fill();
+          ctx.strokeStyle = acc; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save(); ctx.globalAlpha = 0.55 + 0.45 * ak;
+        ctx.fillStyle = ak > 0.5 ? acc : '#8FA6C6';
+        ctx.font = (ak > 0.5 ? '600 ' : '400 ') + '18px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i], x + widths[i] / 2, cy + 0.5);
+        ctx.restore();
+        x += widths[i] + gap;
+      }
+    })();
+
+    // 器件主体
+    ctx.save();
+    roundRectPath(ctx, BAR.x0, BAR.y0, BAR.x1 - BAR.x0, BAR.y1 - BAR.y0, 16);
+    ctx.fillStyle = 'rgba(10,20,40,0.65)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,150,200,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.clip();
+
+    // P 区 / N 区底色
+    var pGrad = ctx.createLinearGradient(BAR.x0, 0, XJ, 0);
+    pGrad.addColorStop(0, 'rgba(255,95,85,0.12)');
+    pGrad.addColorStop(1, 'rgba(255,95,85,0.22)');
+    ctx.fillStyle = pGrad;
+    ctx.fillRect(BAR.x0, BAR.y0, XJ - BAR.x0, BAR.y1 - BAR.y0);
+    var nGrad = ctx.createLinearGradient(XJ, 0, BAR.x1, 0);
+    nGrad.addColorStop(0, 'rgba(70,150,255,0.22)');
+    nGrad.addColorStop(1, 'rgba(70,150,255,0.12)');
+    ctx.fillStyle = nGrad;
+    ctx.fillRect(XJ, BAR.y0, BAR.x1 - XJ, BAR.y1 - BAR.y0);
+
+    // 耗尽层区域（界面两侧半宽 w）
+    if (w > 1) {
+      var dgL = ctx.createLinearGradient(XJ - w, 0, XJ, 0);
+      dgL.addColorStop(0, 'rgba(255,120,120,0.05)');
+      dgL.addColorStop(1, 'rgba(255,120,120,0.16)');
+      ctx.fillStyle = dgL;
+      ctx.fillRect(XJ - w, BAR.y0, w, BAR.y1 - BAR.y0);
+      var dgR = ctx.createLinearGradient(XJ, 0, XJ + w, 0);
+      dgR.addColorStop(0, 'rgba(90,170,255,0.18)');
+      dgR.addColorStop(1, 'rgba(90,170,255,0.05)');
+      ctx.fillStyle = dgR;
+      ctx.fillRect(XJ, BAR.y0, w, BAR.y1 - BAR.y0);
+    }
+
+    // 内建电场箭头（N → P，向左），随 w 变化
+    (function () {
+      var fieldA = smooth((w - 34) / 26);
+      if (fieldA <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = fieldA * 0.85;
+      ctx.strokeStyle = '#FFC857';
+      ctx.fillStyle = '#FFC857';
+      ctx.lineWidth = 3;
+      var half = Math.max(10, w - 14);
+      var ys = [252, 356];
+      for (var i = 0; i < ys.length; i++) {
+        var xa = XJ + half, xb = XJ - half, y = ys[i];
+        ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb + 10, y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(xb, y); ctx.lineTo(xb + 14, y - 8); ctx.lineTo(xb + 14, y + 8);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    })();
+
+    // 固定离子
+    for (var ii = 0; ii < IONS.length; ii++) {
+      var ion = IONS[ii];
+      var alphaIon = clamp((w - ion.d) / 14, 0, 1);
+      if (alphaIon <= 0.01) continue;
+      var xL = XJ - ion.d, xR = XJ + ion.d;
+      if (xL > BAR.x0 + 12) drawIon(ctx, xL, ion.y, -1, alphaIon * 0.9);
+      if (xR < BAR.x1 - 12) drawIon(ctx, xR, ion.y, +1, alphaIon * 0.9);
+    }
+
+    // 区域标签
+    ctx.font = '600 24px ' + FONT;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FF9B90';
+    ctx.fillText('P 区', BAR.x0 + 22, 166);
+    ctx.fillStyle = '#9DB6D8';
+    ctx.font = '400 17px ' + FONT;
+    ctx.fillText('空穴为多数载流子', BAR.x0 + 86, 164);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#7FC4FF';
+    ctx.font = '600 24px ' + FONT;
+    ctx.fillText('N 区', BAR.x1 - 22, 166);
+    ctx.fillStyle = '#9DB6D8';
+    ctx.font = '400 17px ' + FONT;
+    ctx.fillText('电子为多数载流子', BAR.x1 - 86, 164);
+
+    // 自由载流子（按耗尽层挤压到两侧）
+    var leftLo = BAR.x0 + 26, leftHi = XJ - w - 14;
+    var rightLo = XJ + w + 14, rightHi = BAR.x1 - 26;
+    var i2;
+    for (i2 = 0; i2 < HOLES.length; i2++) {
+      var h = HOLES[i2];
+      if (leftHi - leftLo < 20) break;
+      var hx = leftLo + h.r * (leftHi - leftLo) + 6 * Math.sin(2.1 * t + h.ph);
+      var hy = h.y + 5 * Math.cos(1.6 * t + h.ph2);
+      if (hx < BAR.x0 + 14 || hx > XJ - w - 8) continue;
+      drawOrb(ctx, hx, clamp(hy, BAR.y0 + 44, BAR.y1 - 20), 'hole', 0.95, 1);
+    }
+    for (i2 = 0; i2 < ELECTRONS.length; i2++) {
+      var e = ELECTRONS[i2];
+      if (rightHi - rightLo < 20) break;
+      var ex = rightLo + e.r * (rightHi - rightLo) + 6 * Math.sin(1.9 * t + e.ph);
+      var ey = e.y + 5 * Math.cos(1.7 * t + e.ph2);
+      if (ex < XJ + w + 8 || ex > BAR.x1 - 14) continue;
+      drawOrb(ctx, ex, clamp(ey, BAR.y0 + 44, BAR.y1 - 20), 'electron', 0.95, 1);
+    }
+
+    // 正向导通：穿越结区的载流子流
+    if (a3 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a3;
+      var span = BAR.x1 - BAR.x0 - 40;
+      for (i2 = 0; i2 < STREAM_H.length; i2++) {
+        var sh = STREAM_H[i2];
+        var p = ((t * 0.62 + sh.off) % 1 + 1) % 1;
+        var sx = BAR.x0 + 20 + p * span;
+        var edge = smooth(p / 0.06) * smooth((1 - p) / 0.06);
+        drawOrb(ctx, sx, clamp(sh.y, BAR.y0 + 46, BAR.y1 - 22), 'hole', edge * 0.98, 1);
+      }
+      for (i2 = 0; i2 < STREAM_E.length; i2++) {
+        var se = STREAM_E[i2];
+        var pe = 1 - ((t * 0.62 + se.off) % 1 + 1) % 1;
+        var ex2 = BAR.x0 + 20 + pe * span;
+        var edge2 = smooth(pe / 0.06) * smooth((1 - pe) / 0.06);
+        drawOrb(ctx, ex2, clamp(se.y, BAR.y0 + 46, BAR.y1 - 22), 'electron', edge2 * 0.98, 1);
+      }
+      ctx.restore();
+    }
+
+    // 复合闪点（阶段 1 末）
+    if (t > 0.75 && t < 2.0) {
+      ctx.save();
+      for (var fi = 0; fi < 5; fi++) {
+        var ft = 0.85 + fi * 0.16;
+        var u = (t - ft) / 0.55;
+        if (u <= 0 || u >= 1) continue;
+        var fy = 236 + ((fi * 73) % 140);
+        var fx = XJ + ((fi % 2) ? 8 : -8);
+        var r = 6 + u * 22;
+        ctx.globalAlpha = (1 - u) * 0.8;
+        ctx.strokeStyle = '#FFD7A8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(fx, fy, r, 0, 6.2832); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 结线
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(XJ, BAR.y0); ctx.lineTo(XJ, BAR.y1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.restore(); // 解除 clip
+
+    // 电极触点
+    ctx.fillStyle = '#93A6C4';
+    rr(ctx, BAR.x0 - 12, 250, 12, 76, 3); ctx.fill();
+    rr(ctx, BAR.x1, 250, 12, 76, 3); ctx.fill();
+
+    // 外电路导线
+    ctx.strokeStyle = '#6D84A6';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(BAR.x0 - 12, 288); ctx.lineTo(72, 288); ctx.lineTo(72, WIRE_Y); ctx.lineTo(412, WIRE_Y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(BAR.x1 + 12, 288); ctx.lineTo(1008, 288); ctx.lineTo(1008, WIRE_Y); ctx.lineTo(668, WIRE_Y);
+    ctx.stroke();
+
+    // 电源 / 偏置胶囊
+    (function () {
+      var px = 412, py = 450, pw = 256, ph = 56, cx = 540, cy = 478;
+      rr(ctx, px, py, pw, ph, 16);
+      ctx.fillStyle = '#101E3A'; ctx.fill();
+      ctx.strokeStyle = '#2C4A7A'; ctx.lineWidth = 1.5; ctx.stroke();
+      var mode = 'none';
+      if (si === 2) mode = 'fwd';
+      else if (si === 3) mode = 'rev';
+      var leftSign = '', rightSign = '', leftCol = '#8FA6C6', rightCol = '#8FA6C6';
+      var label = '未加偏置', labelCol = '#8FA6C6';
+      if (mode === 'fwd') {
+        leftSign = '+'; rightSign = '−';
+        leftCol = '#FF8A7A'; rightCol = '#6CCBFF';
+        label = '正向偏置'; labelCol = '#5BE39A';
+      } else if (mode === 'rev') {
+        leftSign = '−'; rightSign = '+';
+        leftCol = '#6CCBFF'; rightCol = '#FF8A7A';
+        label = '反向偏置'; labelCol = '#FF8FA3';
+      }
+      // 端子圆
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [[434, leftSign, leftCol], [646, rightSign, rightCol]].forEach(function (tm) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(tm[0], cy, 15, 0, 6.2832);
+        ctx.fillStyle = tm[1] ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.03)';
+        ctx.fill();
+        ctx.strokeStyle = tm[1] ? tm[2] : 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.6; ctx.stroke();
+        if (tm[1]) {
+          ctx.fillStyle = tm[2];
+          ctx.font = '700 21px ' + FONT;
+          ctx.fillText(tm[1], tm[0], cy + 1);
+        }
+        ctx.restore();
+      });
+      ctx.fillStyle = '#9DB6D8';
+      ctx.font = '400 15px ' + FONT;
+      ctx.fillText('外加偏置电压', cx, 466);
+      ctx.fillStyle = labelCol;
+      ctx.font = '700 22px ' + FONT;
+      ctx.fillText(label, cx, 490);
+    })();
+
+    // 外电路电流点（正向导通）
+    (function () {
+      if (a3 <= 0.02) return;
+      var paths = [
+        [[412, WIRE_Y], [72, WIRE_Y], [72, 288], [136, 288]],
+        [[946, 288], [1008, 288], [1008, WIRE_Y], [668, WIRE_Y]]
+      ];
+      ctx.save();
+      ctx.globalAlpha = a3;
+      paths.forEach(function (pts, idx) {
+        var segs = [], total = 0;
+        for (var i = 1; i < pts.length; i++) {
+          var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
+          var len = Math.sqrt(dx * dx + dy * dy);
+          segs.push({ x: pts[i - 1][0], y: pts[i - 1][1], dx: dx, dy: dy, len: len, acc: total });
+          total += len;
+        }
+        for (var n = 0; n < 4; n++) {
+          var u = ((n / 4 + (idx === 0 ? 0.15 : 0.65) + t * 0.42) % 1 + 1) % 1;
+          var dist = u * total;
+          for (var q = 0; q < segs.length; q++) {
+            var sg = segs[q];
+            if (dist <= sg.acc + sg.len || q === segs.length - 1) {
+              var f = (dist - sg.acc) / sg.len;
+              f = clamp(f, 0, 1);
+              var x = sg.x + sg.dx * f, y = sg.y + sg.dy * f;
+              var g = ctx.createRadialGradient(x, y, 1, x, y, 12);
+              g.addColorStop(0, 'rgba(91,227,154,0.6)');
+              g.addColorStop(1, 'rgba(91,227,154,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath(); ctx.arc(x, y, 12, 0, 6.2832); ctx.fill();
+              ctx.fillStyle = '#8CF0B8';
+              ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.2832); ctx.fill();
+              break;
+            }
+          }
+        }
+      });
+      ctx.restore();
+    })();
+
+    // 反向时 I ≈ 0 提示
+    (function () {
+      if (a4 <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = a4;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      rr(ctx, 908, 313, 146, 36, 18);
+      ctx.fillStyle = 'rgba(12,21,40,0.97)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,143,163,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#FFB1C0';
+      ctx.font = '600 17px ' + FONT;
+      ctx.fillText('I ≈ 0（截止）', 981, 332);
+      ctx.restore();
+    })();
+
+    // 内建电场标识
+    (function () {
+      var fieldA = smooth((w - 34) / 26);
+      if (fieldA <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = fieldA;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#FFC857';
+      ctx.font = '600 19px ' + FONT;
+      ctx.fillText('← 内建电场 E（N 指向 P）', XJ, 425);
+      ctx.restore();
+    })();
+
+    // 说明文字（两行）
+    for (var k2 = 0; k2 < STAGES.length; k2++) {
+      var al2 = stageAlpha(k2, t);
+      if (al2 <= 0.005) continue;
+      var st = STAGES[k2];
+      ctx.save();
+      ctx.globalAlpha = al2;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#D6E3F7';
+      ctx.font = '500 29px ' + FONT;
+      ctx.fillText(st.c1, 48, 545);
+      ctx.fillText(st.c2, 48, 580);
+      ctx.restore();
+    }
+
+    // 底部进度线
+    (function () {
+      var y = 597, xa = 48, xb = 1032;
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+      var u = t / T;
+      ctx.strokeStyle = STAGES[si].accent;
+      ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xa + (xb - xa) * u, y); ctx.stroke();
+    })();
+  }
+
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    var r = parseInt(h.substring(0, 2), 16), g = parseInt(h.substring(2, 4), 16), b = parseInt(h.substring(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  // ---------- 运行模式：?t= 确定帧 / 自动循环与阶段控制 ----------
+  var root = document.documentElement;
+  var status = document.getElementById('status');
+  var toggleButton = document.getElementById('toggle');
+  var stageStarts = [0, 1.8, 3.8, 6.2];
+
+  function normalizeTime(t) { return ((t % T) + T) % T; }
+  function renderAt(t) {
+    var tt = normalizeTime(t);
+    var stage = stageIndex(tt);
+    draw(tt);
+    root.setAttribute('data-stage', String(stage + 1));
+    if (status.getAttribute('data-stage') !== String(stage + 1)) {
+      status.setAttribute('data-stage', String(stage + 1));
+      status.textContent = STAGES[stage].head;
+    }
+    root.setAttribute('data-ready', 'true');
+    return tt;
+  }
+
+  var q = new URLSearchParams(location.search);
+  var tParam = q.get('t');
+  if (tParam !== null) {
+    var tv = parseFloat(tParam);
+    if (!isFinite(tv)) tv = 0;
+    document.body.classList.add('static-frame');
+    renderAt(tv);
+    root.setAttribute('data-t', String(tv));
+  } else {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var paused = !!reduce;
+    var position = reduce ? 3.0 : 0;
+    var start = performance.now() - position * 1000;
+
+    function syncControls() {
+      toggleButton.textContent = paused ? '播放' : '暂停';
+      toggleButton.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+    }
+    function setPaused(nextPaused) {
+      paused = nextPaused;
+      if (paused) {
+        renderAt(position);
+      } else {
+        start = performance.now() - position * 1000;
+      }
+      syncControls();
+    }
+    function seek(t) {
+      position = renderAt(t);
+      paused = true;
+      syncControls();
+    }
+
+    toggleButton.addEventListener('click', function () { setPaused(!paused); });
+    document.getElementById('reset').addEventListener('click', function () { seek(0.02); });
+    document.getElementById('next').addEventListener('click', function () {
+      var nextStage = (stageIndex(position) + 1) % STAGES.length;
+      seek(stageStarts[nextStage] + 0.08);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.target && event.target.tagName === 'BUTTON') return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        setPaused(!paused);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        var nextStage = (stageIndex(position) + 1) % STAGES.length;
+        seek(stageStarts[nextStage] + 0.08);
+      } else if (event.key === 'r' || event.key === 'R') {
+        seek(0.02);
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !paused) start = performance.now() - position * 1000;
+    });
+
+    function tick(now) {
+      if (!paused && !document.hidden) {
+        position = ((now - start) / 1000) % T;
+        renderAt(position);
+      }
+      requestAnimationFrame(tick);
+    }
+    syncControls();
+    renderAt(position);
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
