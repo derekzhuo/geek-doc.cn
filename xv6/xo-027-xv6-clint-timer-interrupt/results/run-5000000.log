@@ -1,0 +1,48 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17480
+grep           2 6 40280
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36536
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35024
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+timerprobe     2 23 37664
+console        3 24 0
+$ timerprobe 4
+XO027_CNT tag=before id=0 name=clockintr value=2
+XO027_CNT tag=before id=1 name=devintr_timer value=2
+XO027_CNT tag=before id=2 name=ut_timer value=0
+XO027_CNT tag=before id=3 name=kt_timer value=0
+XO027_CNT tag=before id=4 name=yield value=0
+XO027_CNT tag=before id=5 name=ticks value=2
+XO027_RUN pause_ticks=4
+XO027_CNT tag=after id=0 name=clockintr value=8
+XO027_CNT tag=after id=1 name=devintr_timer value=8
+XO027_CNT tag=after id=2 name=ut_timer value=4
+XO027_CNT tag=after id=3 name=kt_timer value=0
+XO027_CNT tag=after id=4 name=yield value=4
+XO027_CNT tag=after id=5 name=ticks value=8
+XO027_DONE
+$ echo xo027-session-end
+xo027-session-end
+$ 

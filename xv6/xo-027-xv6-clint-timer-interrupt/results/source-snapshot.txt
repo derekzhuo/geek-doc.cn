@@ -1,0 +1,133 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=6010eefa8b105fff53085495b3926576dc21a9d8c5617e44d462e00fb25fb14e
+timerprobe_c_sha256=876f18b87b03f0e28a99d307add769ba61db16b70d1d99021b0c359f84629333
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/defs.h    |  5 +++++
+ kernel/proc.c    |  3 +++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 23 +++++++++++++++++++++++
+ kernel/trap.c    | 15 +++++++++++++--
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 9 files changed, 50 insertions(+), 2 deletions(-)
+--- kernel/trap.c: timer counters ---
+19:uint64 clockintr_cnt;
+20:uint64 devintr_timer_cnt;
+21:uint64 ut_timer_cnt;
+22:uint64 kt_timer_cnt;
+--- kernel/trap.c: usertrap timer branch ---
+18-
+19-uint64 clockintr_cnt;
+20-uint64 devintr_timer_cnt;
+21:uint64 ut_timer_cnt;
+22-uint64 kt_timer_cnt;
+23-
+24-void
+25-trapinit(void)
+--
+88-
+89-  // give up the CPU if this is a timer interrupt.
+90-  if (which_dev == 2) {
+91:    ut_timer_cnt++;
+92-    yield();
+93-  }
+94-
+95-  prepare_return();
+--- kernel/trap.c: kerneltrap timer branch ---
+19-uint64 clockintr_cnt;
+20-uint64 devintr_timer_cnt;
+21-uint64 ut_timer_cnt;
+22:uint64 kt_timer_cnt;
+23-
+24-void
+25-trapinit(void)
+26-{
+--
+162-
+163-  // give up the CPU if this is a timer interrupt.
+164-  if (which_dev == 2 && myproc() != 0) {
+165:    kt_timer_cnt++;
+166-    yield();
+167-  }
+168-
+169-  // the yield() may have caused some traps to occur,
+--- kernel/trap.c: clockintr() ---
+clockintr()
+{
+  clockintr_cnt++;
+  if (cpuid() == 0) {
+    acquire(&tickslock);
+    ticks++;
+    wakeup(&ticks);
+    release(&tickslock);
+  }
+
+  // ask for the next timer interrupt. this also clears
+  // the interrupt request. 1000000 is about a tenth
+  // of a second.
+  w_stimecmp(r_time() + 1000000);
+}
+--- kernel/trap.c: devintr() timer branch ---
+17-extern int devintr();
+18-
+19-uint64 clockintr_cnt;
+20:uint64 devintr_timer_cnt;
+21-uint64 ut_timer_cnt;
+22-uint64 kt_timer_cnt;
+23-
+24-void
+--
+222-    return 1;
+223-  } else if (scause == 0x8000000000000005L) {
+224-    // timer interrupt.
+225:    devintr_timer_cnt++;
+226-    clockintr();
+227-    return 2;
+228-  } else {
+229-    return 0;
+--- kernel/proc.c: yield() ---
+yield(void)
+{
+  struct proc *p = myproc();
+  yield_cnt++;
+  acquire(&p->lock);
+  p->state = RUNNABLE;
+  sched();
+  release(&p->lock);
+}
+--- kernel/sysproc.c: sys_tickcnt() ---
+sys_tickcnt(void)
+{
+  int idx;
+  uint64 xticks;
+
+  argint(0, &idx);
+  switch(idx){
+  case 0: return clockintr_cnt;
+  case 1: return devintr_timer_cnt;
+  case 2: return ut_timer_cnt;
+  case 3: return kt_timer_cnt;
+  case 4: return yield_cnt;
+  case 5:
+    acquire(&tickslock);
+    xticks = ticks;
+    release(&tickslock);
+    return xticks;
+  }
+  return (uint64)-1;
+}
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_tickcnt 24
+--- user/usys.pl tail ---
+entry("pause");
+entry("uptime");
+entry("tickcnt");
+entry("sync");
+--- user/user.h tickcnt ---
+27:uint64 tickcnt(int);
+--- Makefile _timerprobe ---
+154:	$U/_timerprobe\
