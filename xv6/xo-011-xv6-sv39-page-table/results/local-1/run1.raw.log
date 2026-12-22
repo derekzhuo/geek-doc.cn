@@ -1,0 +1,223 @@
+(gdb) set pagination off
+(gdb) set confirm off
+(gdb) set width 0
+(gdb) set height 0
+(gdb) target remote 127.0.0.1:1234
+Remote debugging using 127.0.0.1:1234
+s_sstatus (x=2) at kernel/riscv.h:67
+67	  __asm__ __volatile__("csrs sstatus, %0" ::"rK"(x) : "memory");
+(gdb) info registers pc sp tp satp mstatus
+pc             0x80001dec	0x80001dec <scheduler+158>
+sp             0x80008810	0x80008810 <stack0+3968>
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+mstatus        0xa000000a0	SD:0 VM:00 MXR:0 PUM:0 MPRV:0 XS:0 FS:0 MPP:0 HPP:0 SPP:0 MPIE:1 HPIE:0 SPIE:1 UPIE:0 MIE:0 HIE:0 SIE:0 UIE:0
+(gdb) p/x kernel_pagetable
+$1 = 0x87fff000
+(gdb) set $ksatp = $satp
+(gdb) p/x ((unsigned long)8 << 60) | ((unsigned long)kernel_pagetable >> 12)
+$2 = 0x8000000000087fff
+(gdb) p/x $ksatp == (((unsigned long)8 << 60) | ((unsigned long)kernel_pagetable >> 12))
+$3 = 0x1
+(gdb) printf "GDBMARK attach kernel_satp=0x%lx kernel_pagetable=0x%lx\n", $ksatp, (unsigned long)kernel_pagetable
+GDBMARK attach kernel_satp=0x8000000000087fff kernel_pagetable=0x87fff000
+(gdb) break usertrap if cpus[0].proc && cpus[0].proc->pid == 2
+Breakpoint 1 at 0x8000259a: file kernel/trap.c, line 39.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, usertrap () at kernel/trap.c:39
+39	{
+(gdb) p/x cpus[0].proc
+$4 = 0x8000ff20
+(gdb) p cpus[0].proc->pid
+$5 = 2
+(gdb) p cpus[0].proc->name
+$6 = "sh", '\000' <repeats 13 times>
+(gdb) p/x cpus[0].proc->pagetable
+$7 = 0x87f41000
+(gdb) p/x cpus[0].proc->sz
+$8 = 0x5000
+(gdb) p/x cpus[0].proc->trapframe
+$9 = 0x87f55000
+(gdb) info registers pc satp
+pc             0x8000259a	0x8000259a <usertrap>
+satp           0x8000000000087fff	-9223372036854218753
+(gdb) set $p = cpus[0].proc
+(gdb) set $usatp = ((unsigned long)8 << 60) | ((unsigned long)$p->pagetable >> 12)
+(gdb) p/x $usatp
+$10 = 0x8000000000087f41
+(gdb) printf "GDBMARK usertrap pid=%d name=%s pagetable=0x%lx sz=0x%lx trapframe=0x%lx kernel_satp=0x%lx user_satp_expected=0x%lx\n", cpus[0].proc->pid, cpus[0].proc->name, (unsigned long)cpus[0].proc->pagetable, cpus[0].proc->sz, (unsigned long)cpus[0].proc->trapframe, $satp, $usatp
+GDBMARK usertrap pid=2 name=sh pagetable=0x87f41000 sz=0x5000 trapframe=0x87f55000 kernel_satp=0x8000000000087fff user_satp_expected=0x8000000000087f41
+(gdb) tbreak *0x3ffffff09c
+Temporary breakpoint 2 at 0x3ffffff09c
+(gdb) continue
+Continuing.
+
+Temporary breakpoint 2, 0x0000003ffffff09c in ?? ()
+(gdb) info registers pc sp satp a0
+pc             0x3ffffff09c	0x3ffffff09c
+sp             0x3fffffc000	0x3fffffc000
+satp           0x8000000000087fff	-9223372036854218753
+a0             0x8000000000087f41	-9223372036854218943
+(gdb) x/6i $pc
+=> 0x3ffffff09c:	fence.i
+   0x3ffffff0a0:	sfence.vma
+   0x3ffffff0a4:	csrw	satp,a0
+   0x3ffffff0a8:	sfence.vma
+   0x3ffffff0ac:	lui	a0,0x2000
+   0x3ffffff0b0:	addiw	a0,a0,-1
+(gdb) printf "GDBMARK userret_before pc=0x%lx satp=0x%lx a0=0x%lx\n", $pc, $satp, $a0
+GDBMARK userret_before pc=0x3ffffff09c satp=0x8000000000087fff a0=0x8000000000087f41
+(gdb) si
+0x0000003ffffff0a0 in ?? ()
+(gdb) si
+0x0000003ffffff0a4 in ?? ()
+(gdb) si
+0x0000003ffffff0a8 in ?? ()
+(gdb) si
+0x0000003ffffff0ac in ?? ()
+(gdb) info registers pc satp a0
+pc             0x3ffffff0ac	0x3ffffff0ac
+satp           0x8000000000087f41	-9223372036854218943
+a0             0x8000000000087f41	-9223372036854218943
+(gdb) x/i $pc
+=> 0x3ffffff0ac:	lui	a0,0x2000
+(gdb) p/x $satp
+$11 = 0x8000000000087f41
+(gdb) p/x $a0
+$12 = 0x8000000000087f41
+(gdb) p/x $satp == $usatp
+$13 = 0x1
+(gdb) printf "GDBMARK userret_after pc=0x%lx satp=0x%lx a0=0x%lx equal_expected=%d\n", $pc, $satp, $a0, ($satp == $usatp)
+GDBMARK userret_after pc=0x3ffffff0ac satp=0x8000000000087f41 a0=0x8000000000087f41 equal_expected=1
+(gdb) continue
+Continuing.
+
+Breakpoint 1, usertrap () at kernel/trap.c:39
+39	{
+(gdb) info registers pc satp
+pc             0x8000259a	0x8000259a <usertrap>
+satp           0x8000000000087fff	-9223372036854218753
+(gdb) p cpus[0].proc->pid
+$14 = 2
+(gdb) p cpus[0].proc->name
+$15 = "sh", '\000' <repeats 13 times>
+(gdb) p/x $satp == $ksatp
+$16 = 0x1
+(gdb) printf "GDBMARK kernel_again satp=0x%lx pid=%d kernel_satp_match=%d\n", $satp, cpus[0].proc->pid, ($satp == $ksatp)
+GDBMARK kernel_again satp=0x8000000000087fff pid=2 kernel_satp_match=1
+(gdb) set $root_pa = ($usatp & 0xFFFFFFFFFFF) << 12
+(gdb) p/x $root_pa
+$17 = 0x87f41000
+(gdb) p/x $p->pagetable
+$18 = 0x87f41000
+(gdb) p/x $root_pa == (unsigned long)$p->pagetable
+$19 = 0x1
+(gdb) printf "GDBMARK root root_pa=0x%lx proc_pagetable=0x%lx equal=%d\n", $root_pa, (unsigned long)$p->pagetable, ($root_pa == (unsigned long)$p->pagetable)
+GDBMARK root root_pa=0x87f41000 proc_pagetable=0x87f41000 equal=1
+(gdb) set $va = (unsigned long)0x4000
+(gdb) set $off = $va & 0xfff
+(gdb) set $vpn2 = ($va >> 30) & 0x1ff
+(gdb) set $vpn1 = ($va >> 21) & 0x1ff
+(gdb) set $vpn0 = ($va >> 12) & 0x1ff
+(gdb) set $a2 = $root_pa + $vpn2 * 8
+(gdb) x/gx $a2
+0x87f41000:	0x0000000021fcf401
+(gdb) set $pte2 = *(unsigned long*)$a2
+(gdb) set $tbl1 = (($pte2 >> 10) & 0xFFFFFFFFFFF) << 12
+(gdb) set $a1 = $tbl1 + $vpn1 * 8
+(gdb) x/gx $a1
+0x87f3d000:	0x0000000021fcf001
+(gdb) set $pte1 = *(unsigned long*)$a1
+(gdb) set $tbl0 = (($pte1 >> 10) & 0xFFFFFFFFFFF) << 12
+(gdb) set $a0p = $tbl0 + $vpn0 * 8
+(gdb) x/gx $a0p
+0x87f3c020:	0x0000000021fce0d7
+(gdb) set $pte0 = *(unsigned long*)$a0p
+(gdb) set $leaf_ppn = ($pte0 >> 10) & 0xFFFFFFFFFFF
+(gdb) set $pa = ($leaf_ppn << 12) | $off
+(gdb) printf "GDBWALK[sh_stack] va=0x%lx vpn2=%lu vpn1=%lu vpn0=%lu off=0x%lx\n", $va, $vpn2, $vpn1, $vpn0, $off
+GDBWALK[sh_stack] va=0x4000 vpn2=0 vpn1=0 vpn0=4 off=0x0
+(gdb) printf "GDBWALK[sh_stack] a2=0x%lx pte2=0x%lx tbl1=0x%lx\n", $a2, $pte2, $tbl1
+GDBWALK[sh_stack] a2=0x87f41000 pte2=0x21fcf401 tbl1=0x87f3d000
+(gdb) printf "GDBWALK[sh_stack] a1=0x%lx pte1=0x%lx tbl0=0x%lx\n", $a1, $pte1, $tbl0
+GDBWALK[sh_stack] a1=0x87f3d000 pte1=0x21fcf001 tbl0=0x87f3c000
+(gdb) printf "GDBWALK[sh_stack] a0=0x%lx pte0=0x%lx flags=0x%lx leaf_ppn=0x%lx pa=0x%lx\n", $a0p, $pte0, ($pte0 & 0x3ff), $leaf_ppn, $pa
+GDBWALK[sh_stack] a0=0x87f3c020 pte0=0x21fce0d7 flags=0xd7 leaf_ppn=0x87f38 pa=0x87f38000
+(gdb) x/4gx $pa
+0x87f38000:	0x0000000000000000	0x0000000000000000
+0x87f38010:	0x0000000000000000	0x0000000000000000
+(gdb) x/8gx $pa + 0xfe0
+0x87f38fe0:	0x0000000000004ff0	0x0000000000000000
+0x87f38ff0:	0x0000000000006873	0x0000000000000000
+0x87f39000:	0x0000000000000000	0x0000000000000000
+0x87f39010:	0x0000000000000000	0x0000000000000000
+(gdb) set $va = (unsigned long)0x3fffffe000
+(gdb) set $off = $va & 0xfff
+(gdb) set $vpn2 = ($va >> 30) & 0x1ff
+(gdb) set $vpn1 = ($va >> 21) & 0x1ff
+(gdb) set $vpn0 = ($va >> 12) & 0x1ff
+(gdb) set $a2 = $root_pa + $vpn2 * 8
+(gdb) x/gx $a2
+0x87f417f8:	0x0000000021fd0001
+(gdb) set $pte2 = *(unsigned long*)$a2
+(gdb) set $tbl1 = (($pte2 >> 10) & 0xFFFFFFFFFFF) << 12
+(gdb) set $a1 = $tbl1 + $vpn1 * 8
+(gdb) x/gx $a1
+0x87f40ff8:	0x0000000021fcfc01
+(gdb) set $pte1 = *(unsigned long*)$a1
+(gdb) set $tbl0 = (($pte1 >> 10) & 0xFFFFFFFFFFF) << 12
+(gdb) set $a0p = $tbl0 + $vpn0 * 8
+(gdb) x/gx $a0p
+0x87f3fff0:	0x0000000021fd54c7
+(gdb) set $pte0 = *(unsigned long*)$a0p
+(gdb) set $leaf_ppn = ($pte0 >> 10) & 0xFFFFFFFFFFF
+(gdb) set $pa = ($leaf_ppn << 12) | $off
+(gdb) printf "GDBWALK[trapframe] va=0x%lx vpn2=%lu vpn1=%lu vpn0=%lu off=0x%lx\n", $va, $vpn2, $vpn1, $vpn0, $off
+GDBWALK[trapframe] va=0x3fffffe000 vpn2=255 vpn1=511 vpn0=510 off=0x0
+(gdb) printf "GDBWALK[trapframe] a2=0x%lx pte2=0x%lx tbl1=0x%lx\n", $a2, $pte2, $tbl1
+GDBWALK[trapframe] a2=0x87f417f8 pte2=0x21fd0001 tbl1=0x87f40000
+(gdb) printf "GDBWALK[trapframe] a1=0x%lx pte1=0x%lx tbl0=0x%lx\n", $a1, $pte1, $tbl0
+GDBWALK[trapframe] a1=0x87f40ff8 pte1=0x21fcfc01 tbl0=0x87f3f000
+(gdb) printf "GDBWALK[trapframe] a0=0x%lx pte0=0x%lx flags=0x%lx leaf_ppn=0x%lx pa=0x%lx\n", $a0p, $pte0, ($pte0 & 0x3ff), $leaf_ppn, $pa
+GDBWALK[trapframe] a0=0x87f3fff0 pte0=0x21fd54c7 flags=0xc7 leaf_ppn=0x87f55 pa=0x87f55000
+(gdb) x/4gx $pa
+0x87f55000:	0x8000000000087fff	0x0000003fffffc000
+0x87f55010:	0x000000008000259a	0x0000000000000c4c
+(gdb) p/x $p->trapframe == $pa
+$20 = 0x1
+(gdb) printf "GDBMARK trapframe_check proc_trapframe=0x%lx walked_pa=0x%lx equal=%d\n", (unsigned long)$p->trapframe, $pa, ($pa == (unsigned long)$p->trapframe)
+GDBMARK trapframe_check proc_trapframe=0x87f55000 walked_pa=0x87f55000 equal=1
+(gdb) set $va = (unsigned long)0x0
+(gdb) set $off = $va & 0xfff
+(gdb) set $vpn2 = ($va >> 30) & 0x1ff
+(gdb) set $vpn1 = ($va >> 21) & 0x1ff
+(gdb) set $vpn0 = ($va >> 12) & 0x1ff
+(gdb) set $a2 = $root_pa + $vpn2 * 8
+(gdb) x/gx $a2
+0x87f41000:	0x0000000021fcf401
+(gdb) set $pte2 = *(unsigned long*)$a2
+(gdb) set $tbl1 = (($pte2 >> 10) & 0xFFFFFFFFFFF) << 12
+(gdb) set $a1 = $tbl1 + $vpn1 * 8
+(gdb) x/gx $a1
+0x87f3d000:	0x0000000021fcf001
+(gdb) set $pte1 = *(unsigned long*)$a1
+(gdb) set $tbl0 = (($pte1 >> 10) & 0xFFFFFFFFFFF) << 12
+(gdb) set $a0p = $tbl0 + $vpn0 * 8
+(gdb) x/gx $a0p
+0x87f3c000:	0x0000000021fcf85b
+(gdb) set $pte0 = *(unsigned long*)$a0p
+(gdb) set $leaf_ppn = ($pte0 >> 10) & 0xFFFFFFFFFFF
+(gdb) set $pa = ($leaf_ppn << 12) | $off
+(gdb) printf "GDBWALK[sh_text0] va=0x%lx vpn2=%lu vpn1=%lu vpn0=%lu off=0x%lx\n", $va, $vpn2, $vpn1, $vpn0, $off
+GDBWALK[sh_text0] va=0x0 vpn2=0 vpn1=0 vpn0=0 off=0x0
+(gdb) printf "GDBWALK[sh_text0] a2=0x%lx pte2=0x%lx tbl1=0x%lx\n", $a2, $pte2, $tbl1
+GDBWALK[sh_text0] a2=0x87f41000 pte2=0x21fcf401 tbl1=0x87f3d000
+(gdb) printf "GDBWALK[sh_text0] a1=0x%lx pte1=0x%lx tbl0=0x%lx\n", $a1, $pte1, $tbl0
+GDBWALK[sh_text0] a1=0x87f3d000 pte1=0x21fcf001 tbl0=0x87f3c000
+(gdb) printf "GDBWALK[sh_text0] a0=0x%lx pte0=0x%lx flags=0x%lx leaf_ppn=0x%lx pa=0x%lx\n", $a0p, $pte0, ($pte0 & 0x3ff), $leaf_ppn, $pa
+GDBWALK[sh_text0] a0=0x87f3c000 pte0=0x21fcf85b flags=0x5b leaf_ppn=0x87f3e pa=0x87f3e000
+(gdb) x/4gx $pa
+0x87f3e000:	0xe426e822ec061101	0x892e84aa1000e04a
+0x87f3e010:	0x8593000015974609	0x433000ef45091fe5

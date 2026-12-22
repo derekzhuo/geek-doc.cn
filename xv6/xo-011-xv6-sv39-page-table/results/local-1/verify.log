@@ -1,0 +1,111 @@
+PASS  files_present                              missing=[]
+PASS  source_commit                              fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+PASS  environment_image_id                       image ID recorded
+PASS  environment_commit                         
+PASS  environment_platform                       
+PASS  build_ok_marker                            
+PASS  source_hashes_unchanged                    read-only session left tree unchanged
+PASS  run1_first_line_command                    $ gdb-multiarch -q -nx kernel/kernel    (QEMU: make qemu CPUS=1 
+PASS  run1_last_line_exit                        [gdb exit=0]
+PASS  run1_line_count                            226 lines
+PASS  run1_no_Cannot_access_memory               
+PASS  run1_no_Wrong_number                       
+PASS  run1_no_No_symbol                          
+PASS  run1_no_gdb_prompt_timeout                 
+PASS  qemu_token_-machine                        
+PASS  qemu_token_virt                            
+PASS  qemu_token_-bios                           
+PASS  qemu_token_none                            
+PASS  qemu_token_-m                              
+PASS  qemu_token_128M                            
+PASS  qemu_token_-smp                            
+PASS  qemu_token_1                               
+PASS  qemu_token_-nographic                      
+PASS  qemu_token_-s                              
+PASS  qemu_no_startup_halt                       
+PASS  marker_attach                              
+PASS  kernel_satp_formula                        satp=0x8000000000087fff pagetable=0x87fff000
+PASS  marker_usertrap                            
+PASS  usertrap_process_sh                        pid=2 name=sh
+PASS  proc_pagetable_aligned                     0x87f41000
+PASS  proc_sz_value                              0x5000
+PASS  usertrap_satp_is_kernel                    0x8000000000087fff
+PASS  user_satp_formula                          0x8000000000087f41
+PASS  user_satp_differs_from_kernel              
+PASS  user_satp_mode_sv39                        
+PASS  user_satp_asid_zero                        
+PASS  user_satp_ppn_matches_root                 
+PASS  marker_userret_before                      
+PASS  userret_entry_pc                           0x3ffffff09c
+PASS  userret_entry_satp_kernel                  0x8000000000087fff
+PASS  userret_entry_a0_user_satp                 0x8000000000087f41
+PASS  marker_userret_after                       
+PASS  userret_after_pc                           0x3ffffff0ac
+PASS  userret_after_satp_is_user                 0x8000000000087f41
+PASS  userret_after_a0_is_user                   0x8000000000087f41
+PASS  userret_after_equal_flag                   
+PASS  gdb_info_registers_has_user_satp           info registers satp shows 0x8000000000087f41
+PASS  gdb_disassembly_csrw_satp                  
+PASS  marker_kernel_again                        
+PASS  kernel_again_satp                          0x8000000000087fff
+PASS  kernel_again_pid                           
+PASS  kernel_again_match_flag                    
+PASS  marker_root                                
+PASS  root_pa_is_proc_pagetable                  0x87f41000
+PASS  root_pa_from_satp_ppn                      
+PASS  gdbwalk_three_targets                      tags=['sh_stack', 'sh_text0', 'trapframe']
+PASS  handwalk_three_targets                     
+PASS  handwalk_all_match_flag                    
+PASS  handwalk_satp                              
+PASS  handwalk_root                              
+PASS  handlog_result_line                        
+PASS  handlog_exit_line                          
+PASS  gdbwalk_sh_stack_va                        0x4000
+PASS  gdbwalk_sh_stack_indices                   vpn=[0,0,4] off=0x0
+PASS  gdbwalk_sh_stack_l2                        pte2@0x87f41000=0x21fcf401
+PASS  gdbwalk_sh_stack_l1                        pte1@0x87f3d000=0x21fcf001
+PASS  gdbwalk_sh_stack_l0_decoded                pte0@0x87f3c020=0x21fce0d7 pa=0x87f38000
+PASS  gdbwalk_sh_stack_leaf_flags                flags=0x0d7 V=1 R=1 W=1 X=0 U=1 A=1 D=1
+PASS  gdbwalk_sh_stack_pte2_reserved_zero        
+PASS  gdbwalk_sh_stack_pte1_reserved_zero        
+PASS  gdbwalk_sh_stack_pte0_reserved_zero        
+PASS  handwalk_sh_stack_present                  
+PASS  handwalk_sh_stack_equals_gdb               va=0x4000 -> pa=0x87f38000
+PASS  handwalk_sh_stack_match_flag               
+PASS  gdbwalk_trapframe_va                       0x3fffffe000
+PASS  gdbwalk_trapframe_indices                  vpn=[255,511,510] off=0x0
+PASS  gdbwalk_trapframe_l2                       pte2@0x87f417f8=0x21fd0001
+PASS  gdbwalk_trapframe_l1                       pte1@0x87f40ff8=0x21fcfc01
+PASS  gdbwalk_trapframe_l0_decoded               pte0@0x87f3fff0=0x21fd54c7 pa=0x87f55000
+PASS  gdbwalk_trapframe_leaf_flags               flags=0x0c7 V=1 R=1 W=1 X=0 U=0 A=1 D=1
+PASS  gdbwalk_trapframe_pte2_reserved_zero       
+PASS  gdbwalk_trapframe_pte1_reserved_zero       
+PASS  gdbwalk_trapframe_pte0_reserved_zero       
+PASS  handwalk_trapframe_present                 
+PASS  handwalk_trapframe_equals_gdb              va=0x3fffffe000 -> pa=0x87f55000
+PASS  handwalk_trapframe_match_flag              
+PASS  gdbwalk_sh_text0_va                        0x0
+PASS  gdbwalk_sh_text0_indices                   vpn=[0,0,0] off=0x0
+PASS  gdbwalk_sh_text0_l2                        pte2@0x87f41000=0x21fcf401
+PASS  gdbwalk_sh_text0_l1                        pte1@0x87f3d000=0x21fcf001
+PASS  gdbwalk_sh_text0_l0_decoded                pte0@0x87f3c000=0x21fcf85b pa=0x87f3e000
+PASS  gdbwalk_sh_text0_leaf_flags                flags=0x05b V=1 R=1 W=0 X=1 U=1 A=1 D=0
+PASS  gdbwalk_sh_text0_pte2_reserved_zero        
+PASS  gdbwalk_sh_text0_pte1_reserved_zero        
+PASS  gdbwalk_sh_text0_pte0_reserved_zero        
+PASS  handwalk_sh_text0_present                  
+PASS  handwalk_sh_text0_equals_gdb               va=0x0 -> pa=0x87f3e000
+PASS  handwalk_sh_text0_match_flag               
+PASS  marker_trapframe_check                     
+PASS  trapframe_pa_equals_proc_trapframe         0x87f55000
+PASS  walked_trapframe_pa_matches_gdbmark        
+PASS  trapframe_content_kernel_satp_and_sp       first two quads of walked TRAPFRAME page
+PASS  text_page_content_word                     first 64-bit word at walked sh_text0 PA
+PASS  stack_top_argv_word                        0x6873 is little-endian 'sh' near top of walked stack page
+PASS  obs_satp                                   
+PASS  obs_root                                   
+PASS  obs_vas_count                              
+PASS  console_boot                               
+PASS  console_shell_ls                           typed ls returned the root directory listing
+
+ALL 109 CHECKS PASSED
