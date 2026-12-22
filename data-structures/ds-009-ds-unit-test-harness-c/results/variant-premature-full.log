@@ -1,0 +1,44 @@
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+PASS test_single_push_pop_top assertions=12
+FAIL test_push_to_capacity
+  src/test_stack.c:61: REQUIRE_INT (fatal)
+    actual:   stack_push(&s, 40) = -2
+    expected: STACK_OK = 0
+  END test_push_to_capacity assertions=4 failures=1 stopped_by_fatal
+FAIL test_full_push_is_atomic
+  src/test_stack.c:83: CHECK_INT
+    actual:   stack_push(&s, 40) = -2
+    expected: STACK_OK = 0
+  src/test_stack.c:86: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 4
+  src/test_stack.c:87: CHECK_INT
+    actual:   stack_is_full(&s) = 0
+    expected: 1
+  src/test_stack.c:89: CHECK_INT
+    actual:   value = 30
+    expected: 40
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 30
+    expected: expected[i] = 40
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 20
+    expected: expected[i] = 30
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 10
+    expected: expected[i] = 20
+  src/test_stack.c:93: CHECK_INT
+    actual:   stack_pop(&s, &value) = -3
+    expected: STACK_OK = 0
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = -1
+    expected: expected[i] = 10
+  END test_full_push_is_atomic assertions=19 failures=9
+PASS test_lifo_pop_until_empty assertions=14
+PASS test_duplicate_values assertions=13
+PASS test_pop_then_reuse assertions=14
+PASS test_null_arguments assertions=13
+PASS test_top_reflects_latest assertions=13
+TEST_SUMMARY tests=10 passed=8 failed=2 assertions=111 failures=10
+RESULT=FAILED

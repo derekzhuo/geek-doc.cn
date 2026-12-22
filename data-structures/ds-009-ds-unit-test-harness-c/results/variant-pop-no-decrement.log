@@ -1,0 +1,90 @@
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+FAIL test_single_push_pop_top
+  src/test_stack.c:46: CHECK_INT
+    actual:   stack_size(&s) = 1
+    expected: 0
+  src/test_stack.c:47: CHECK_INT
+    actual:   stack_is_empty(&s) = 0
+    expected: 1
+  src/test_stack.c:49: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_single_push_pop_top assertions=12 failures=3
+PASS test_push_to_capacity assertions=10
+FAIL test_full_push_is_atomic
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 40
+    expected: expected[i] = 30
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 40
+    expected: expected[i] = 20
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 40
+    expected: expected[i] = 10
+  src/test_stack.c:96: CHECK_INT
+    actual:   stack_size(&s) = 4
+    expected: 0
+  src/test_stack.c:97: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_full_push_is_atomic assertions=19 failures=5
+FAIL test_lifo_pop_until_empty
+  src/test_stack.c:112: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 2
+  src/test_stack.c:116: CHECK_INT
+    actual:   value = 33
+    expected: 22
+  src/test_stack.c:117: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 1
+  src/test_stack.c:121: CHECK_INT
+    actual:   value = 33
+    expected: 11
+  src/test_stack.c:122: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 0
+  src/test_stack.c:123: CHECK_INT
+    actual:   stack_is_empty(&s) = 0
+    expected: 1
+  src/test_stack.c:124: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_lifo_pop_until_empty assertions=14 failures=7
+FAIL test_duplicate_values
+  src/test_stack.c:144: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 0
+  src/test_stack.c:145: CHECK_INT
+    actual:   stack_is_empty(&s) = 0
+    expected: 1
+  src/test_stack.c:146: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_duplicate_values assertions=13 failures=3
+FAIL test_pop_then_reuse
+  src/test_stack.c:159: CHECK_INT
+    actual:   stack_size(&s) = 2
+    expected: 1
+  src/test_stack.c:162: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 2
+  src/test_stack.c:169: CHECK_INT
+    actual:   value = 3
+    expected: 1
+  src/test_stack.c:170: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 0
+  END test_pop_then_reuse assertions=14 failures=4
+PASS test_null_arguments assertions=13
+FAIL test_top_reflects_latest
+  src/test_stack.c:220: CHECK_INT
+    actual:   value = 6
+    expected: 5
+  src/test_stack.c:221: CHECK_INT
+    actual:   stack_size(&s) = 2
+    expected: 1
+  END test_top_reflects_latest assertions=13 failures=2
+TEST_SUMMARY tests=10 passed=4 failed=6 assertions=117 failures=24
+RESULT=FAILED

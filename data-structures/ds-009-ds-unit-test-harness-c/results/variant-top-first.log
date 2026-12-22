@@ -1,0 +1,31 @@
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+PASS test_single_push_pop_top assertions=12
+FAIL test_push_to_capacity
+  src/test_stack.c:68: CHECK_INT
+    actual:   value = 10
+    expected: 40
+  END test_push_to_capacity assertions=10 failures=1
+FAIL test_full_push_is_atomic
+  src/test_stack.c:89: CHECK_INT
+    actual:   value = 10
+    expected: 40
+  END test_full_push_is_atomic assertions=19 failures=1
+PASS test_lifo_pop_until_empty assertions=14
+PASS test_duplicate_values assertions=13
+FAIL test_pop_then_reuse
+  src/test_stack.c:164: CHECK_INT
+    actual:   value = 1
+    expected: 3
+  END test_pop_then_reuse assertions=14 failures=1
+PASS test_null_arguments assertions=13
+FAIL test_top_reflects_latest
+  src/test_stack.c:208: CHECK_INT
+    actual:   value = 5
+    expected: 6
+  src/test_stack.c:213: CHECK_INT
+    actual:   value = 5
+    expected: 6
+  END test_top_reflects_latest assertions=13 failures=2
+TEST_SUMMARY tests=10 passed=6 failed=4 assertions=117 failures=5
+RESULT=FAILED

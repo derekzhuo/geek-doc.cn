@@ -1,0 +1,216 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-22T18:02:03Z
+Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+CFLAGS: -std=c11 -O2 -Wall -Wextra -Werror
+SANITIZERS: address,undefined
+===== FIXED_NATIVE =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc src/stack.c src/test_harness.c src/test_stack.c
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+PASS test_single_push_pop_top assertions=12
+PASS test_push_to_capacity assertions=10
+PASS test_full_push_is_atomic assertions=19
+PASS test_lifo_pop_until_empty assertions=14
+PASS test_duplicate_values assertions=13
+PASS test_pop_then_reuse assertions=14
+PASS test_null_arguments assertions=13
+PASS test_top_reflects_latest assertions=13
+TEST_SUMMARY tests=10 passed=10 failed=0 assertions=117 failures=0
+RESULT=PASSED
+FIXED_NATIVE: PASS rc=0 tests=10 assertions=117 failures=0
+===== FIXED_ASAN_UBSAN =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+PASS test_single_push_pop_top assertions=12
+PASS test_push_to_capacity assertions=10
+PASS test_full_push_is_atomic assertions=19
+PASS test_lifo_pop_until_empty assertions=14
+PASS test_duplicate_values assertions=13
+PASS test_pop_then_reuse assertions=14
+PASS test_null_arguments assertions=13
+PASS test_top_reflects_latest assertions=13
+TEST_SUMMARY tests=10 passed=10 failed=0 assertions=117 failures=0
+RESULT=PASSED
+FIXED_ASAN_UBSAN: CLEAN rc=0 tests=10 assertions=117 failures=0 no_report=asan,ubsan,lsan
+===== DEFECT_premature-full =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc variants/stack_premature_full.c src/test_harness.c src/test_stack.c
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+PASS test_single_push_pop_top assertions=12
+FAIL test_push_to_capacity
+  src/test_stack.c:61: REQUIRE_INT (fatal)
+    actual:   stack_push(&s, 40) = -2
+    expected: STACK_OK = 0
+  END test_push_to_capacity assertions=4 failures=1 stopped_by_fatal
+FAIL test_full_push_is_atomic
+  src/test_stack.c:83: CHECK_INT
+    actual:   stack_push(&s, 40) = -2
+    expected: STACK_OK = 0
+  src/test_stack.c:86: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 4
+  src/test_stack.c:87: CHECK_INT
+    actual:   stack_is_full(&s) = 0
+    expected: 1
+  src/test_stack.c:89: CHECK_INT
+    actual:   value = 30
+    expected: 40
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 30
+    expected: expected[i] = 40
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 20
+    expected: expected[i] = 30
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 10
+    expected: expected[i] = 20
+  src/test_stack.c:93: CHECK_INT
+    actual:   stack_pop(&s, &value) = -3
+    expected: STACK_OK = 0
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = -1
+    expected: expected[i] = 10
+  END test_full_push_is_atomic assertions=19 failures=9
+PASS test_lifo_pop_until_empty assertions=14
+PASS test_duplicate_values assertions=13
+PASS test_pop_then_reuse assertions=14
+PASS test_null_arguments assertions=13
+PASS test_top_reflects_latest assertions=13
+TEST_SUMMARY tests=10 passed=8 failed=2 assertions=111 failures=10
+RESULT=FAILED
+NEGATIVE_CONTROL variant=premature-full expected_test=test_push_to_capacity line=61 rc=1 detected=yes scope=same_failure_block
+===== DEFECT_pop-no-decrement =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc variants/stack_pop_no_dec.c src/test_harness.c src/test_stack.c
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+FAIL test_single_push_pop_top
+  src/test_stack.c:46: CHECK_INT
+    actual:   stack_size(&s) = 1
+    expected: 0
+  src/test_stack.c:47: CHECK_INT
+    actual:   stack_is_empty(&s) = 0
+    expected: 1
+  src/test_stack.c:49: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_single_push_pop_top assertions=12 failures=3
+PASS test_push_to_capacity assertions=10
+FAIL test_full_push_is_atomic
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 40
+    expected: expected[i] = 30
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 40
+    expected: expected[i] = 20
+  src/test_stack.c:94: CHECK_INT
+    actual:   value = 40
+    expected: expected[i] = 10
+  src/test_stack.c:96: CHECK_INT
+    actual:   stack_size(&s) = 4
+    expected: 0
+  src/test_stack.c:97: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_full_push_is_atomic assertions=19 failures=5
+FAIL test_lifo_pop_until_empty
+  src/test_stack.c:112: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 2
+  src/test_stack.c:116: CHECK_INT
+    actual:   value = 33
+    expected: 22
+  src/test_stack.c:117: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 1
+  src/test_stack.c:121: CHECK_INT
+    actual:   value = 33
+    expected: 11
+  src/test_stack.c:122: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 0
+  src/test_stack.c:123: CHECK_INT
+    actual:   stack_is_empty(&s) = 0
+    expected: 1
+  src/test_stack.c:124: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_lifo_pop_until_empty assertions=14 failures=7
+FAIL test_duplicate_values
+  src/test_stack.c:144: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 0
+  src/test_stack.c:145: CHECK_INT
+    actual:   stack_is_empty(&s) = 0
+    expected: 1
+  src/test_stack.c:146: CHECK_INT
+    actual:   stack_pop(&s, &value) = 0
+    expected: STACK_ERR_EMPTY = -3
+  END test_duplicate_values assertions=13 failures=3
+FAIL test_pop_then_reuse
+  src/test_stack.c:159: CHECK_INT
+    actual:   stack_size(&s) = 2
+    expected: 1
+  src/test_stack.c:162: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 2
+  src/test_stack.c:169: CHECK_INT
+    actual:   value = 3
+    expected: 1
+  src/test_stack.c:170: CHECK_INT
+    actual:   stack_size(&s) = 3
+    expected: 0
+  END test_pop_then_reuse assertions=14 failures=4
+PASS test_null_arguments assertions=13
+FAIL test_top_reflects_latest
+  src/test_stack.c:220: CHECK_INT
+    actual:   value = 6
+    expected: 5
+  src/test_stack.c:221: CHECK_INT
+    actual:   stack_size(&s) = 2
+    expected: 1
+  END test_top_reflects_latest assertions=13 failures=2
+TEST_SUMMARY tests=10 passed=4 failed=6 assertions=117 failures=24
+RESULT=FAILED
+NEGATIVE_CONTROL variant=pop-no-decrement expected_test=test_lifo_pop_until_empty line=112 rc=1 detected=yes scope=same_failure_block
+===== DEFECT_top-first =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc variants/stack_top_first.c src/test_harness.c src/test_stack.c
+PASS test_init_and_empty assertions=3
+PASS test_empty_pop_and_top assertions=6
+PASS test_single_push_pop_top assertions=12
+FAIL test_push_to_capacity
+  src/test_stack.c:68: CHECK_INT
+    actual:   value = 10
+    expected: 40
+  END test_push_to_capacity assertions=10 failures=1
+FAIL test_full_push_is_atomic
+  src/test_stack.c:89: CHECK_INT
+    actual:   value = 10
+    expected: 40
+  END test_full_push_is_atomic assertions=19 failures=1
+PASS test_lifo_pop_until_empty assertions=14
+PASS test_duplicate_values assertions=13
+FAIL test_pop_then_reuse
+  src/test_stack.c:164: CHECK_INT
+    actual:   value = 1
+    expected: 3
+  END test_pop_then_reuse assertions=14 failures=1
+PASS test_null_arguments assertions=13
+FAIL test_top_reflects_latest
+  src/test_stack.c:208: CHECK_INT
+    actual:   value = 5
+    expected: 6
+  src/test_stack.c:213: CHECK_INT
+    actual:   value = 5
+    expected: 6
+  END test_top_reflects_latest assertions=13 failures=2
+TEST_SUMMARY tests=10 passed=6 failed=4 assertions=117 failures=5
+RESULT=FAILED
+NEGATIVE_CONTROL variant=top-first expected_test=test_top_reflects_latest line=208 rc=1 detected=yes scope=same_failure_block
+===== RUN_SUMMARY =====
+FIXED_NATIVE_RC=0 SUMMARY_VERIFIED=1
+FIXED_ASAN_UBSAN_RC=0 CLEAN=1
+NEGATIVE_CONTROLS_EXPECTED=3 MATCHED=3
+RUN_RESULT=PASS
