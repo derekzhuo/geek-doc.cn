@@ -1,0 +1,157 @@
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .ARM.attributes
+                0x00000000       0x21 build/bad-sp/startup.o
+ .group         0x00000000        0xc build/bad-sp/main.o
+ .group         0x00000000        0xc build/bad-sp/main.o
+ .comment       0x00000000       0x13 build/bad-sp/main.o
+ .ARM.attributes
+                0x00000000       0x2d build/bad-sp/main.o
+ .group         0x00000000        0xc build/bad-sp/uart.o
+ .group         0x00000000        0xc build/bad-sp/uart.o
+ .debug_macro   0x00000000      0xaf0 build/bad-sp/uart.o
+ .debug_macro   0x00000000      0x523 build/bad-sp/uart.o
+ .comment       0x00000000       0x13 build/bad-sp/uart.o
+ .ARM.attributes
+                0x00000000       0x2d build/bad-sp/uart.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x00000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.vectors        0x00000000       0x40
+ *(.vectors)
+ .vectors       0x00000000       0x40 build/bad-sp/startup.o
+                0x00000000                vector_table
+
+.text           0x00000040      0x3dc
+ *(.text*)
+ .text          0x00000040        0x0 build/bad-sp/startup.o
+ .text.Reset_Handler
+                0x00000040       0x54 build/bad-sp/startup.o
+                0x00000040                Reset_Handler
+ .text.uart_puts_asm
+                0x00000094       0x20 build/bad-sp/startup.o
+ .text.HardFault_Handler
+                0x000000b4        0xc build/bad-sp/startup.o
+                0x000000b4                HardFault_Handler
+ .text.Default_Handler
+                0x000000c0        0xc build/bad-sp/startup.o
+                0x000000c0                Default_Handler
+ .text          0x000000cc      0x2a8 build/bad-sp/main.o
+                0x00000118                main
+ .text          0x00000374       0xa8 build/bad-sp/uart.o
+                0x00000374                uart_putc
+                0x000003a4                uart_puts
+                0x000003dc                uart_put_hex32
+
+.glue_7         0x0000041c        0x0
+ .glue_7        0x0000041c        0x0 linker stubs
+
+.glue_7t        0x0000041c        0x0
+ .glue_7t       0x0000041c        0x0 linker stubs
+
+.vfp11_veneer   0x0000041c        0x0
+ .vfp11_veneer  0x0000041c        0x0 linker stubs
+
+.v4_bx          0x0000041c        0x0
+ .v4_bx         0x0000041c        0x0 linker stubs
+
+.iplt           0x0000041c        0x0
+ .iplt          0x0000041c        0x0 build/bad-sp/startup.o
+
+.rodata         0x0000041c      0x1d0
+ *(.rodata*)
+ .rodata        0x0000041c       0x1c build/bad-sp/startup.o
+ .rodata        0x00000438      0x1a0 build/bad-sp/main.o
+ .rodata        0x000005d8       0x11 build/bad-sp/uart.o
+                0x000005ec                        . = ALIGN (0x4)
+ *fill*         0x000005e9        0x3 
+
+.rel.dyn        0x000005ec        0x0
+ .rel.iplt      0x000005ec        0x0 build/bad-sp/startup.o
+
+.data           0x20000000        0xc load address 0x000005ec
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data          0x20000000        0x0 build/bad-sp/startup.o
+ .data          0x20000000        0xc build/bad-sp/main.o
+                0x20000000                data_a
+                0x20000004                data_b
+                0x20000008                data_c
+ .data          0x2000000c        0x0 build/bad-sp/uart.o
+                0x2000000c                        . = ALIGN (0x4)
+                0x2000000c                        _edata = .
+                0x000005ec                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x2000000c        0x0 load address 0x000005f8
+ .igot.plt      0x2000000c        0x0 build/bad-sp/startup.o
+
+.bss            0x2000000c       0x10 load address 0x000005f8
+                0x2000000c                        . = ALIGN (0x4)
+                0x2000000c                        _sbss = .
+ *(.bss*)
+ .bss           0x2000000c        0x0 build/bad-sp/startup.o
+ .bss           0x2000000c       0x10 build/bad-sp/main.o
+                0x2000000c                bss_a
+                0x20000010                bss_array
+ .bss           0x2000001c        0x0 build/bad-sp/uart.o
+ *(COMMON)
+                0x2000001c                        . = ALIGN (0x4)
+                0x2000001c                        _ebss = .
+                0x20010000                        _estack = (ORIGIN (RAM) + LENGTH (RAM))
+                0x00000001                        ASSERT ((_ebss <= (_estack - 0x400)), RAM overflowed or stack reserve is too small)
+
+/DISCARD/
+ *(.comment)
+ *(.ARM.attributes)
+LOAD build/bad-sp/startup.o
+LOAD build/bad-sp/main.o
+LOAD build/bad-sp/uart.o
+OUTPUT(build/bad-sp/firmware.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x358
+ .debug_info    0x00000000      0x222 build/bad-sp/main.o
+ .debug_info    0x00000222      0x136 build/bad-sp/uart.o
+
+.debug_abbrev   0x00000000      0x211
+ .debug_abbrev  0x00000000      0x142 build/bad-sp/main.o
+ .debug_abbrev  0x00000142       0xcf build/bad-sp/uart.o
+
+.debug_aranges  0x00000000       0x40
+ .debug_aranges
+                0x00000000       0x20 build/bad-sp/main.o
+ .debug_aranges
+                0x00000020       0x20 build/bad-sp/uart.o
+
+.debug_macro    0x00000000     0x108d
+ .debug_macro   0x00000000       0x3a build/bad-sp/main.o
+ .debug_macro   0x0000003a      0xaf0 build/bad-sp/main.o
+ .debug_macro   0x00000b2a      0x523 build/bad-sp/main.o
+ .debug_macro   0x0000104d       0x40 build/bad-sp/uart.o
+
+.debug_line     0x00000000      0x28e
+ .debug_line    0x00000000      0x172 build/bad-sp/main.o
+ .debug_line    0x00000172      0x11c build/bad-sp/uart.o
+
+.debug_str      0x00000000     0x3d7d
+ .debug_str     0x00000000     0x3d7d build/bad-sp/main.o
+                               0x40cd (size before relaxing)
+ .debug_str     0x00003d7d        0x0 build/bad-sp/uart.o
+                               0x405b (size before relaxing)
+
+.debug_frame    0x00000000       0xfc
+ .debug_frame   0x00000000       0x7c build/bad-sp/main.o
+ .debug_frame   0x0000007c       0x80 build/bad-sp/uart.o

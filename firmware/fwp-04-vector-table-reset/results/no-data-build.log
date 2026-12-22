@@ -1,0 +1,9 @@
+mkdir -p build/no-data
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -DPREFILL_RAM -DSKIP_DATA_COPY -x assembler-with-cpp -c src/startup.S -o build/no-data/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DSKIP_DATA_COPY -DVARIANT_NAME='"no-data"' -c src/main.c -o build/no-data/main.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DSKIP_DATA_COPY -DVARIANT_NAME='"no-data"' -c src/uart.c -o build/no-data/uart.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DSKIP_DATA_COPY -DVARIANT_NAME='"no-data"' -nostdlib -Wl,-T,src/linker.ld -Wl,-Map=build/no-data/firmware.map build/no-data/startup.o build/no-data/main.o build/no-data/uart.o -o build/no-data/firmware.elf
+arm-none-eabi-objdump -d build/no-data/firmware.elf > build/no-data/disassembly.txt
+arm-none-eabi-objdump -s -j .vectors build/no-data/firmware.elf > build/no-data/vectors-hexdump.txt
+arm-none-eabi-objdump -h build/no-data/firmware.elf > build/no-data/section-headers.txt
+arm-none-eabi-size build/no-data/firmware.elf > build/no-data/size.txt

@@ -1,0 +1,9 @@
+mkdir -p build/reset-even
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -DPREFILL_RAM -DBAD_RESET_EVEN -x assembler-with-cpp -c src/startup.S -o build/reset-even/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_RESET_EVEN -DVARIANT_NAME='"reset-even"' -c src/main.c -o build/reset-even/main.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_RESET_EVEN -DVARIANT_NAME='"reset-even"' -c src/uart.c -o build/reset-even/uart.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_RESET_EVEN -DVARIANT_NAME='"reset-even"' -nostdlib -Wl,-T,src/linker.ld -Wl,-Map=build/reset-even/firmware.map build/reset-even/startup.o build/reset-even/main.o build/reset-even/uart.o -o build/reset-even/firmware.elf
+arm-none-eabi-objdump -d build/reset-even/firmware.elf > build/reset-even/disassembly.txt
+arm-none-eabi-objdump -s -j .vectors build/reset-even/firmware.elf > build/reset-even/vectors-hexdump.txt
+arm-none-eabi-objdump -h build/reset-even/firmware.elf > build/reset-even/section-headers.txt
+arm-none-eabi-size build/reset-even/firmware.elf > build/reset-even/size.txt

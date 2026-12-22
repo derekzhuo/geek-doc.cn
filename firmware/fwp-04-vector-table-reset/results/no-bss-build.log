@@ -1,0 +1,9 @@
+mkdir -p build/no-bss
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -DPREFILL_RAM -DSKIP_BSS_CLEAR -x assembler-with-cpp -c src/startup.S -o build/no-bss/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DSKIP_BSS_CLEAR -DVARIANT_NAME='"no-bss"' -c src/main.c -o build/no-bss/main.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DSKIP_BSS_CLEAR -DVARIANT_NAME='"no-bss"' -c src/uart.c -o build/no-bss/uart.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DSKIP_BSS_CLEAR -DVARIANT_NAME='"no-bss"' -nostdlib -Wl,-T,src/linker.ld -Wl,-Map=build/no-bss/firmware.map build/no-bss/startup.o build/no-bss/main.o build/no-bss/uart.o -o build/no-bss/firmware.elf
+arm-none-eabi-objdump -d build/no-bss/firmware.elf > build/no-bss/disassembly.txt
+arm-none-eabi-objdump -s -j .vectors build/no-bss/firmware.elf > build/no-bss/vectors-hexdump.txt
+arm-none-eabi-objdump -h build/no-bss/firmware.elf > build/no-bss/section-headers.txt
+arm-none-eabi-size build/no-bss/firmware.elf > build/no-bss/size.txt

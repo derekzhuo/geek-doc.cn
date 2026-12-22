@@ -1,0 +1,9 @@
+mkdir -p build/reset-wrong
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -DPREFILL_RAM -DBAD_RESET_WRONG -x assembler-with-cpp -c src/startup.S -o build/reset-wrong/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_RESET_WRONG -DVARIANT_NAME='"reset-wrong"' -c src/main.c -o build/reset-wrong/main.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_RESET_WRONG -DVARIANT_NAME='"reset-wrong"' -c src/uart.c -o build/reset-wrong/uart.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_RESET_WRONG -DVARIANT_NAME='"reset-wrong"' -nostdlib -Wl,-T,src/linker.ld -Wl,-Map=build/reset-wrong/firmware.map build/reset-wrong/startup.o build/reset-wrong/main.o build/reset-wrong/uart.o -o build/reset-wrong/firmware.elf
+arm-none-eabi-objdump -d build/reset-wrong/firmware.elf > build/reset-wrong/disassembly.txt
+arm-none-eabi-objdump -s -j .vectors build/reset-wrong/firmware.elf > build/reset-wrong/vectors-hexdump.txt
+arm-none-eabi-objdump -h build/reset-wrong/firmware.elf > build/reset-wrong/section-headers.txt
+arm-none-eabi-size build/reset-wrong/firmware.elf > build/reset-wrong/size.txt

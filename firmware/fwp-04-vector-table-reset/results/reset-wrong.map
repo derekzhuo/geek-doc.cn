@@ -1,0 +1,157 @@
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .ARM.attributes
+                0x00000000       0x21 build/reset-wrong/startup.o
+ .group         0x00000000        0xc build/reset-wrong/main.o
+ .group         0x00000000        0xc build/reset-wrong/main.o
+ .comment       0x00000000       0x13 build/reset-wrong/main.o
+ .ARM.attributes
+                0x00000000       0x2d build/reset-wrong/main.o
+ .group         0x00000000        0xc build/reset-wrong/uart.o
+ .group         0x00000000        0xc build/reset-wrong/uart.o
+ .debug_macro   0x00000000      0xaf0 build/reset-wrong/uart.o
+ .debug_macro   0x00000000      0x523 build/reset-wrong/uart.o
+ .comment       0x00000000       0x13 build/reset-wrong/uart.o
+ .ARM.attributes
+                0x00000000       0x2d build/reset-wrong/uart.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x00000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.vectors        0x00000000       0x40
+ *(.vectors)
+ .vectors       0x00000000       0x40 build/reset-wrong/startup.o
+                0x00000000                vector_table
+
+.text           0x00000040      0x3dc
+ *(.text*)
+ .text          0x00000040        0x0 build/reset-wrong/startup.o
+ .text.Reset_Handler
+                0x00000040       0x54 build/reset-wrong/startup.o
+                0x00000040                Reset_Handler
+ .text.uart_puts_asm
+                0x00000094       0x20 build/reset-wrong/startup.o
+ .text.HardFault_Handler
+                0x000000b4        0xc build/reset-wrong/startup.o
+                0x000000b4                HardFault_Handler
+ .text.Default_Handler
+                0x000000c0        0xc build/reset-wrong/startup.o
+                0x000000c0                Default_Handler
+ .text          0x000000cc      0x2a8 build/reset-wrong/main.o
+                0x00000118                main
+ .text          0x00000374       0xa8 build/reset-wrong/uart.o
+                0x00000374                uart_putc
+                0x000003a4                uart_puts
+                0x000003dc                uart_put_hex32
+
+.glue_7         0x0000041c        0x0
+ .glue_7        0x0000041c        0x0 linker stubs
+
+.glue_7t        0x0000041c        0x0
+ .glue_7t       0x0000041c        0x0 linker stubs
+
+.vfp11_veneer   0x0000041c        0x0
+ .vfp11_veneer  0x0000041c        0x0 linker stubs
+
+.v4_bx          0x0000041c        0x0
+ .v4_bx         0x0000041c        0x0 linker stubs
+
+.iplt           0x0000041c        0x0
+ .iplt          0x0000041c        0x0 build/reset-wrong/startup.o
+
+.rodata         0x0000041c      0x1d8
+ *(.rodata*)
+ .rodata        0x0000041c       0x1c build/reset-wrong/startup.o
+ .rodata        0x00000438      0x1a8 build/reset-wrong/main.o
+ .rodata        0x000005e0       0x11 build/reset-wrong/uart.o
+                0x000005f4                        . = ALIGN (0x4)
+ *fill*         0x000005f1        0x3 
+
+.rel.dyn        0x000005f4        0x0
+ .rel.iplt      0x000005f4        0x0 build/reset-wrong/startup.o
+
+.data           0x20000000        0xc load address 0x000005f4
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data          0x20000000        0x0 build/reset-wrong/startup.o
+ .data          0x20000000        0xc build/reset-wrong/main.o
+                0x20000000                data_a
+                0x20000004                data_b
+                0x20000008                data_c
+ .data          0x2000000c        0x0 build/reset-wrong/uart.o
+                0x2000000c                        . = ALIGN (0x4)
+                0x2000000c                        _edata = .
+                0x000005f4                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x2000000c        0x0 load address 0x00000600
+ .igot.plt      0x2000000c        0x0 build/reset-wrong/startup.o
+
+.bss            0x2000000c       0x10 load address 0x00000600
+                0x2000000c                        . = ALIGN (0x4)
+                0x2000000c                        _sbss = .
+ *(.bss*)
+ .bss           0x2000000c        0x0 build/reset-wrong/startup.o
+ .bss           0x2000000c       0x10 build/reset-wrong/main.o
+                0x2000000c                bss_a
+                0x20000010                bss_array
+ .bss           0x2000001c        0x0 build/reset-wrong/uart.o
+ *(COMMON)
+                0x2000001c                        . = ALIGN (0x4)
+                0x2000001c                        _ebss = .
+                0x20010000                        _estack = (ORIGIN (RAM) + LENGTH (RAM))
+                0x00000001                        ASSERT ((_ebss <= (_estack - 0x400)), RAM overflowed or stack reserve is too small)
+
+/DISCARD/
+ *(.comment)
+ *(.ARM.attributes)
+LOAD build/reset-wrong/startup.o
+LOAD build/reset-wrong/main.o
+LOAD build/reset-wrong/uart.o
+OUTPUT(build/reset-wrong/firmware.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x358
+ .debug_info    0x00000000      0x222 build/reset-wrong/main.o
+ .debug_info    0x00000222      0x136 build/reset-wrong/uart.o
+
+.debug_abbrev   0x00000000      0x211
+ .debug_abbrev  0x00000000      0x142 build/reset-wrong/main.o
+ .debug_abbrev  0x00000142       0xcf build/reset-wrong/uart.o
+
+.debug_aranges  0x00000000       0x40
+ .debug_aranges
+                0x00000000       0x20 build/reset-wrong/main.o
+ .debug_aranges
+                0x00000020       0x20 build/reset-wrong/uart.o
+
+.debug_macro    0x00000000     0x108d
+ .debug_macro   0x00000000       0x3a build/reset-wrong/main.o
+ .debug_macro   0x0000003a      0xaf0 build/reset-wrong/main.o
+ .debug_macro   0x00000b2a      0x523 build/reset-wrong/main.o
+ .debug_macro   0x0000104d       0x40 build/reset-wrong/uart.o
+
+.debug_line     0x00000000      0x28e
+ .debug_line    0x00000000      0x172 build/reset-wrong/main.o
+ .debug_line    0x00000172      0x11c build/reset-wrong/uart.o
+
+.debug_str      0x00000000     0x3d8b
+ .debug_str     0x00000000     0x3d8b build/reset-wrong/main.o
+                               0x40db (size before relaxing)
+ .debug_str     0x00003d8b        0x0 build/reset-wrong/uart.o
+                               0x4069 (size before relaxing)
+
+.debug_frame    0x00000000       0xfc
+ .debug_frame   0x00000000       0x7c build/reset-wrong/main.o
+ .debug_frame   0x0000007c       0x80 build/reset-wrong/uart.o

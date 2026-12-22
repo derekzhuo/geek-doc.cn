@@ -1,0 +1,336 @@
+{
+  "variants": [
+    {
+      "variant": "correct",
+      "vector_sp": 536936448,
+      "vector_reset": 65,
+      "reset_handler": 64,
+      "default_handler": 192,
+      "hardfault_handler": 180,
+      "sdata": 536870912,
+      "edata": 536870924,
+      "sidata": 1520,
+      "sbss": 536870924,
+      "ebss": 536870940,
+      "estack": 536936448,
+      "status": "MARKER RUN_DONE",
+      "elapsed_ms": 134,
+      "serial_nonempty_lines": 25,
+      "main_reached": true,
+      "hardfault_seen": false,
+      "default_seen": false,
+      "data_bad_words": 0,
+      "bss_bad_words": 0,
+      "data_check": "PASS",
+      "bss_check": "PASS",
+      "init_result": "PASS"
+    },
+    {
+      "variant": "bad-sp",
+      "vector_sp": 536870912,
+      "vector_reset": 65,
+      "reset_handler": 64,
+      "default_handler": 192,
+      "hardfault_handler": 180,
+      "sdata": 536870912,
+      "edata": 536870924,
+      "sidata": 1516,
+      "sbss": 536870924,
+      "ebss": 536870940,
+      "estack": 536936448,
+      "status": "MARKER HARDFAULT",
+      "elapsed_ms": 167,
+      "serial_nonempty_lines": 1,
+      "main_reached": false,
+      "hardfault_seen": true,
+      "default_seen": false,
+      "data_bad_words": null,
+      "bss_bad_words": null,
+      "data_check": null,
+      "bss_check": null,
+      "init_result": null
+    },
+    {
+      "variant": "reset-even",
+      "vector_sp": 536936448,
+      "vector_reset": 64,
+      "reset_handler": 64,
+      "default_handler": 192,
+      "hardfault_handler": 180,
+      "sdata": 536870912,
+      "edata": 536870924,
+      "sidata": 1520,
+      "sbss": 536870924,
+      "ebss": 536870940,
+      "estack": 536936448,
+      "status": "MARKER HARDFAULT",
+      "elapsed_ms": 108,
+      "serial_nonempty_lines": 1,
+      "main_reached": false,
+      "hardfault_seen": true,
+      "default_seen": false,
+      "data_bad_words": null,
+      "bss_bad_words": null,
+      "data_check": null,
+      "bss_check": null,
+      "init_result": null
+    },
+    {
+      "variant": "reset-wrong",
+      "vector_sp": 536936448,
+      "vector_reset": 193,
+      "reset_handler": 64,
+      "default_handler": 192,
+      "hardfault_handler": 180,
+      "sdata": 536870912,
+      "edata": 536870924,
+      "sidata": 1524,
+      "sbss": 536870924,
+      "ebss": 536870940,
+      "estack": 536936448,
+      "status": "MARKER DEFAULT_HANDLER",
+      "elapsed_ms": 103,
+      "serial_nonempty_lines": 1,
+      "main_reached": false,
+      "hardfault_seen": false,
+      "default_seen": true,
+      "data_bad_words": null,
+      "bss_bad_words": null,
+      "data_check": null,
+      "bss_check": null,
+      "init_result": null
+    },
+    {
+      "variant": "no-data",
+      "vector_sp": 536936448,
+      "vector_reset": 65,
+      "reset_handler": 64,
+      "default_handler": 164,
+      "hardfault_handler": 152,
+      "sdata": 536870912,
+      "edata": 536870924,
+      "sidata": 1492,
+      "sbss": 536870924,
+      "ebss": 536870940,
+      "estack": 536936448,
+      "status": "MARKER RUN_DONE",
+      "elapsed_ms": 128,
+      "serial_nonempty_lines": 25,
+      "main_reached": true,
+      "hardfault_seen": false,
+      "default_seen": false,
+      "data_bad_words": 3,
+      "bss_bad_words": 0,
+      "data_check": "FAIL",
+      "bss_check": "PASS",
+      "init_result": "FAIL"
+    },
+    {
+      "variant": "no-bss",
+      "vector_sp": 536936448,
+      "vector_reset": 65,
+      "reset_handler": 64,
+      "default_handler": 172,
+      "hardfault_handler": 160,
+      "sdata": 536870912,
+      "edata": 536870924,
+      "sidata": 1496,
+      "sbss": 536870924,
+      "ebss": 536870940,
+      "estack": 536936448,
+      "status": "MARKER RUN_DONE",
+      "elapsed_ms": 116,
+      "serial_nonempty_lines": 25,
+      "main_reached": true,
+      "hardfault_seen": false,
+      "default_seen": false,
+      "data_bad_words": 0,
+      "bss_bad_words": 4,
+      "data_check": "PASS",
+      "bss_check": "FAIL",
+      "init_result": "FAIL"
+    }
+  ],
+  "checks": [
+    {
+      "ok": true,
+      "message": "correct: vector table has 16 words"
+    },
+    {
+      "ok": true,
+      "message": "correct: vector SP captured"
+    },
+    {
+      "ok": true,
+      "message": "correct: reset vector captured"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: vector table has 16 words"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: vector SP captured"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: reset vector captured"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: vector table has 16 words"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: vector SP captured"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: reset vector captured"
+    },
+    {
+      "ok": true,
+      "message": "reset-wrong: vector table has 16 words"
+    },
+    {
+      "ok": true,
+      "message": "reset-wrong: vector SP captured"
+    },
+    {
+      "ok": true,
+      "message": "reset-wrong: reset vector captured"
+    },
+    {
+      "ok": true,
+      "message": "no-data: vector table has 16 words"
+    },
+    {
+      "ok": true,
+      "message": "no-data: vector SP captured"
+    },
+    {
+      "ok": true,
+      "message": "no-data: reset vector captured"
+    },
+    {
+      "ok": true,
+      "message": "no-bss: vector table has 16 words"
+    },
+    {
+      "ok": true,
+      "message": "no-bss: vector SP captured"
+    },
+    {
+      "ok": true,
+      "message": "no-bss: reset vector captured"
+    },
+    {
+      "ok": true,
+      "message": "correct: vector[0] == _estack"
+    },
+    {
+      "ok": true,
+      "message": "correct: _estack is RAM top 0x20010000"
+    },
+    {
+      "ok": true,
+      "message": "correct: initial SP is 8-byte aligned"
+    },
+    {
+      "ok": true,
+      "message": "correct: vector[1] == Reset_Handler with Thumb bit set"
+    },
+    {
+      "ok": true,
+      "message": "correct: .data VMA range is 0x20000000..0x2000000c"
+    },
+    {
+      "ok": true,
+      "message": "correct: .bss VMA range is 0x2000000c..0x2000001c"
+    },
+    {
+      "ok": true,
+      "message": "correct: .data LMA is aligned at 0x5f0"
+    },
+    {
+      "ok": true,
+      "message": "correct: all data and bss runtime words pass"
+    },
+    {
+      "ok": true,
+      "message": "correct: QEMU reached RUN_DONE"
+    },
+    {
+      "ok": true,
+      "message": "correct: map contains .data VMA/size/LMA line"
+    },
+    {
+      "ok": true,
+      "message": "correct: map .data VMA and size agree with symbols"
+    },
+    {
+      "ok": true,
+      "message": "correct: map .data LMA agrees with _sidata"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: vector[0] intentionally points to RAM bottom"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: HardFault handler printed and was detected"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: main never reached its completion marker"
+    },
+    {
+      "ok": true,
+      "message": "bad-sp: QEMU trace records exception stacking STKERR"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: vector[1] is exact even address 0x40"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: invalid Thumb entry reaches HardFault handler"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: Reset_Handler body never runs"
+    },
+    {
+      "ok": true,
+      "message": "reset-even: QEMU trace records INVSTATE UsageFault"
+    },
+    {
+      "ok": true,
+      "message": "reset-wrong: vector[1] points to Default_Handler"
+    },
+    {
+      "ok": true,
+      "message": "reset-wrong: Default_Handler printed and was detected"
+    },
+    {
+      "ok": true,
+      "message": "reset-wrong: main never starts"
+    },
+    {
+      "ok": true,
+      "message": "no-data: main runs and all three initialized data words are stale"
+    },
+    {
+      "ok": true,
+      "message": "no-data: bss clearing still works and overall init check fails"
+    },
+    {
+      "ok": true,
+      "message": "no-bss: .data copying still works"
+    },
+    {
+      "ok": true,
+      "message": "no-bss: bss_a plus three array words remain stale and check fails"
+    }
+  ]
+}

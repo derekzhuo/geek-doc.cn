@@ -1,0 +1,9 @@
+mkdir -p build/bad-sp
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -DPREFILL_RAM -DBAD_SP -x assembler-with-cpp -c src/startup.S -o build/bad-sp/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_SP -DVARIANT_NAME='"bad-sp"' -c src/main.c -o build/bad-sp/main.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_SP -DVARIANT_NAME='"bad-sp"' -c src/uart.c -o build/bad-sp/uart.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DBAD_SP -DVARIANT_NAME='"bad-sp"' -nostdlib -Wl,-T,src/linker.ld -Wl,-Map=build/bad-sp/firmware.map build/bad-sp/startup.o build/bad-sp/main.o build/bad-sp/uart.o -o build/bad-sp/firmware.elf
+arm-none-eabi-objdump -d build/bad-sp/firmware.elf > build/bad-sp/disassembly.txt
+arm-none-eabi-objdump -s -j .vectors build/bad-sp/firmware.elf > build/bad-sp/vectors-hexdump.txt
+arm-none-eabi-objdump -h build/bad-sp/firmware.elf > build/bad-sp/section-headers.txt
+arm-none-eabi-size build/bad-sp/firmware.elf > build/bad-sp/size.txt

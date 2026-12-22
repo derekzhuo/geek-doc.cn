@@ -1,0 +1,46 @@
+PASS correct: vector table has 16 words
+PASS correct: vector SP captured
+PASS correct: reset vector captured
+PASS bad-sp: vector table has 16 words
+PASS bad-sp: vector SP captured
+PASS bad-sp: reset vector captured
+PASS reset-even: vector table has 16 words
+PASS reset-even: vector SP captured
+PASS reset-even: reset vector captured
+PASS reset-wrong: vector table has 16 words
+PASS reset-wrong: vector SP captured
+PASS reset-wrong: reset vector captured
+PASS no-data: vector table has 16 words
+PASS no-data: vector SP captured
+PASS no-data: reset vector captured
+PASS no-bss: vector table has 16 words
+PASS no-bss: vector SP captured
+PASS no-bss: reset vector captured
+PASS correct: vector[0] == _estack
+PASS correct: _estack is RAM top 0x20010000
+PASS correct: initial SP is 8-byte aligned
+PASS correct: vector[1] == Reset_Handler with Thumb bit set
+PASS correct: .data VMA range is 0x20000000..0x2000000c
+PASS correct: .bss VMA range is 0x2000000c..0x2000001c
+PASS correct: .data LMA is aligned at 0x5f0
+PASS correct: all data and bss runtime words pass
+PASS correct: QEMU reached RUN_DONE
+PASS correct: map contains .data VMA/size/LMA line
+PASS correct: map .data VMA and size agree with symbols
+PASS correct: map .data LMA agrees with _sidata
+PASS bad-sp: vector[0] intentionally points to RAM bottom
+PASS bad-sp: HardFault handler printed and was detected
+PASS bad-sp: main never reached its completion marker
+PASS bad-sp: QEMU trace records exception stacking STKERR
+PASS reset-even: vector[1] is exact even address 0x40
+PASS reset-even: invalid Thumb entry reaches HardFault handler
+PASS reset-even: Reset_Handler body never runs
+PASS reset-even: QEMU trace records INVSTATE UsageFault
+PASS reset-wrong: vector[1] points to Default_Handler
+PASS reset-wrong: Default_Handler printed and was detected
+PASS reset-wrong: main never starts
+PASS no-data: main runs and all three initialized data words are stale
+PASS no-data: bss clearing still works and overall init check fails
+PASS no-bss: .data copying still works
+PASS no-bss: bss_a plus three array words remain stale and check fails
+CHECKS_TOTAL=45 CHECKS_FAILED=0

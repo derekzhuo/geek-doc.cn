@@ -1,0 +1,9 @@
+mkdir -p build/correct
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -DPREFILL_RAM -x assembler-with-cpp -c src/startup.S -o build/correct/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DVARIANT_NAME='"correct"' -c src/main.c -o build/correct/main.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DVARIANT_NAME='"correct"' -c src/uart.c -o build/correct/uart.o
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -O0 -g3 -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -Wall -Wextra -DPREFILL_RAM -DVARIANT_NAME='"correct"' -nostdlib -Wl,-T,src/linker.ld -Wl,-Map=build/correct/firmware.map build/correct/startup.o build/correct/main.o build/correct/uart.o -o build/correct/firmware.elf
+arm-none-eabi-objdump -d build/correct/firmware.elf > build/correct/disassembly.txt
+arm-none-eabi-objdump -s -j .vectors build/correct/firmware.elf > build/correct/vectors-hexdump.txt
+arm-none-eabi-objdump -h build/correct/firmware.elf > build/correct/section-headers.txt
+arm-none-eabi-size build/correct/firmware.elf > build/correct/size.txt
