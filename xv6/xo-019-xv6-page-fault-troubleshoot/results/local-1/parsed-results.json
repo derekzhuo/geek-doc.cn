@@ -1,0 +1,210 @@
+{
+  "log": "run1.log",
+  "scenarios": [
+    {
+      "name": "high-trapframe-load",
+      "begin_line": 8,
+      "parent_line": 14,
+      "child_pid": 4,
+      "parent_status": -1,
+      "va": "0x3fffffe000",
+      "vmfault": {
+        "va": "0x3fffffe000",
+        "psz": "0x4000",
+        "read": 1,
+        "ismapped": 1,
+        "ret": "0x0"
+      },
+      "traps": [
+        {
+          "line": 12,
+          "scause": 13,
+          "pid": 4,
+          "sepc": 268,
+          "stval": 274877898752
+        }
+      ],
+      "scause": "0xd",
+      "sepc": "0x10c",
+      "stval": "0x3fffffe000"
+    },
+    {
+      "name": "high-trapframe-store",
+      "begin_line": 15,
+      "parent_line": 21,
+      "child_pid": 5,
+      "parent_status": -1,
+      "va": "0x3fffffe000",
+      "vmfault": {
+        "va": "0x3fffffe000",
+        "psz": "0x4000",
+        "read": 0,
+        "ismapped": 1,
+        "ret": "0x0"
+      },
+      "traps": [
+        {
+          "line": 19,
+          "scause": 15,
+          "pid": 5,
+          "sepc": 348,
+          "stval": 274877898752
+        }
+      ],
+      "scause": "0xf",
+      "sepc": "0x15c",
+      "stval": "0x3fffffe000"
+    },
+    {
+      "name": "lazy-heap-load",
+      "begin_line": 22,
+      "parent_line": 27,
+      "child_pid": 6,
+      "parent_status": 0,
+      "va": "0x4000",
+      "vmfault": {
+        "va": "0x4000",
+        "psz": "0x5000",
+        "read": 1,
+        "ismapped": 0,
+        "ret": "0x87f2b000"
+      },
+      "traps": [],
+      "access": "after=0x0",
+      "after": "0x0"
+    },
+    {
+      "name": "above-sz-load",
+      "begin_line": 28,
+      "parent_line": 34,
+      "child_pid": 7,
+      "parent_status": -1,
+      "va": "0x5000",
+      "vmfault": {
+        "va": "0x5000",
+        "psz": "0x5000",
+        "read": 1,
+        "ismapped": 0,
+        "ret": "0x0"
+      },
+      "traps": [
+        {
+          "line": 32,
+          "scause": 13,
+          "pid": 7,
+          "sepc": 468,
+          "stval": 20480
+        }
+      ],
+      "scause": "0xd",
+      "sepc": "0x1d4",
+      "stval": "0x5000"
+    },
+    {
+      "name": "stack-guard-overflow",
+      "begin_line": 35,
+      "parent_line": 41,
+      "child_pid": 8,
+      "parent_status": -1,
+      "guard": "0x2000",
+      "sp": "0x3f80",
+      "vmfault": {
+        "va": "0x2f00",
+        "psz": "0x4000",
+        "read": 0,
+        "ismapped": 1,
+        "ret": "0x0"
+      },
+      "traps": [
+        {
+          "line": 39,
+          "scause": 15,
+          "pid": 8,
+          "sepc": 24,
+          "stval": 12032
+        }
+      ],
+      "scause": "0xf",
+      "sepc": "0x18",
+      "stval": "0x2f00"
+    },
+    {
+      "name": "syscall-write-lazy",
+      "begin_line": 42,
+      "parent_line": 47,
+      "child_pid": 9,
+      "parent_status": 0,
+      "fd": 3,
+      "va": "0x4000",
+      "vmfault": {
+        "va": "0x4000",
+        "psz": "0x5000",
+        "read": 1,
+        "ismapped": 0,
+        "ret": "0x87f53000"
+      },
+      "traps": [],
+      "access": "rc=8 after=0x0",
+      "rc": 8,
+      "after": "0x0"
+    },
+    {
+      "name": "syscall-write-trapframe",
+      "begin_line": 48,
+      "parent_line": 53,
+      "child_pid": 10,
+      "parent_status": 0,
+      "fd": 3,
+      "va": "0x3fffffe000",
+      "vmfault": {
+        "va": "0x3fffffe000",
+        "psz": "0x4000",
+        "read": 1,
+        "ismapped": 1,
+        "ret": "0x0"
+      },
+      "traps": [],
+      "access": "rc=-1",
+      "rc": -1
+    },
+    {
+      "name": "syscall-read-trapframe",
+      "begin_line": 54,
+      "parent_line": 59,
+      "child_pid": 11,
+      "parent_status": 0,
+      "fd": 3,
+      "va": "0x3fffffe000",
+      "vmfault": {
+        "va": "0x3fffffe000",
+        "psz": "0x4000",
+        "read": 0,
+        "ismapped": 1,
+        "ret": "0x0"
+      },
+      "traps": [],
+      "access": "rc=-1",
+      "rc": -1
+    },
+    {
+      "name": "syscall-read-lazy",
+      "begin_line": 60,
+      "parent_line": 65,
+      "child_pid": 12,
+      "parent_status": 0,
+      "fd": 3,
+      "va": "0x4000",
+      "vmfault": {
+        "va": "0x4000",
+        "psz": "0x5000",
+        "read": 0,
+        "ismapped": 0,
+        "ret": "0x87f2a000"
+      },
+      "traps": [],
+      "access": "rc=8 after=0x6120736920367678",
+      "rc": 8,
+      "after": "0x6120736920367678"
+    }
+  ]
+}

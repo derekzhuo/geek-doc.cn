@@ -1,0 +1,68 @@
+XO019_QEMU_START cpus=1 memory_mib=128
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ pfaulttest
+XO019 BEGIN name=high-trapframe-load
+XO019 SCENARIO=high-trapframe-load STEP=target va=0x3FFFFFE000
+XO019_VMFAULT va=0x3fffffe000 psz=0x4000 read=1 ismapped=1
+XO019_VMFAULT_RESULT ret=0x0
+usertrap(): unexpected scause 0xd pid=4
+            sepc=0x10c stval=0x3fffffe000
+XO019 PARENT name=high-trapframe-load child=4 status=-1
+XO019 BEGIN name=high-trapframe-store
+XO019 SCENARIO=high-trapframe-store STEP=target va=0x3FFFFFE000
+XO019_VMFAULT va=0x3fffffe000 psz=0x4000 read=0 ismapped=1
+XO019_VMFAULT_RESULT ret=0x0
+usertrap(): unexpected scause 0xf pid=5
+            sepc=0x15c stval=0x3fffffe000
+XO019 PARENT name=high-trapframe-store child=5 status=-1
+XO019 BEGIN name=lazy-heap-load
+XO019 SCENARIO=lazy-heap-load STEP=base va=0x4000
+XO019_VMFAULT va=0x4000 psz=0x5000 read=1 ismapped=0
+XO019_VMFAULT_RESULT ret=0x87f2b000
+XO019 SCENARIO=lazy-heap-load STEP=access after=0x0
+XO019 PARENT name=lazy-heap-load child=6 status=0
+XO019 BEGIN name=above-sz-load
+XO019 SCENARIO=above-sz-load STEP=target va=0x5000
+XO019_VMFAULT va=0x5000 psz=0x5000 read=1 ismapped=0
+XO019_VMFAULT_RESULT ret=0x0
+usertrap(): unexpected scause 0xd pid=7
+            sepc=0x1d4 stval=0x5000
+XO019 PARENT name=above-sz-load child=7 status=-1
+XO019 BEGIN name=stack-guard-overflow
+XO019 SCENARIO=stack-guard-overflow STEP=guard va=0x2000 sp=0x3F80
+XO019_VMFAULT va=0x2f00 psz=0x4000 read=0 ismapped=1
+XO019_VMFAULT_RESULT ret=0x0
+usertrap(): unexpected scause 0xf pid=8
+            sepc=0x18 stval=0x2f00
+XO019 PARENT name=stack-guard-overflow child=8 status=-1
+XO019 BEGIN name=syscall-write-lazy
+XO019 SCENARIO=syscall-write-lazy STEP=base va=0x4000 fd=3
+XO019_VMFAULT va=0x4000 psz=0x5000 read=1 ismapped=0
+XO019_VMFAULT_RESULT ret=0x87f53000
+XO019 SCENARIO=syscall-write-lazy STEP=access rc=8 after=0x0
+XO019 PARENT name=syscall-write-lazy child=9 status=0
+XO019 BEGIN name=syscall-write-trapframe
+XO019 SCENARIO=syscall-write-trapframe STEP=base va=0x3FFFFFE000 fd=3
+XO019_VMFAULT va=0x3fffffe000 psz=0x4000 read=1 ismapped=1
+XO019_VMFAULT_RESULT ret=0x0
+XO019 SCENARIO=syscall-write-trapframe STEP=access rc=-1
+XO019 PARENT name=syscall-write-trapframe child=10 status=0
+XO019 BEGIN name=syscall-read-trapframe
+XO019 SCENARIO=syscall-read-trapframe STEP=base va=0x3FFFFFE000 fd=3
+XO019_VMFAULT va=0x3fffffe000 psz=0x4000 read=0 ismapped=1
+XO019_VMFAULT_RESULT ret=0x0
+XO019 SCENARIO=syscall-read-trapframe STEP=access rc=-1
+XO019 PARENT name=syscall-read-trapframe child=11 status=0
+XO019 BEGIN name=syscall-read-lazy
+XO019 SCENARIO=syscall-read-lazy STEP=base va=0x4000 fd=3
+XO019_VMFAULT va=0x4000 psz=0x5000 read=0 ismapped=0
+XO019_VMFAULT_RESULT ret=0x87f2a000
+XO019 SCENARIO=syscall-read-lazy STEP=access rc=8 after=0x6120736920367678
+XO019 PARENT name=syscall-read-lazy child=12 status=0
+XO019 ALL_SCENARIOS_DONE
+$ QEMU: Terminated
+XO019_QEMU start_ns=1797968486058429309 end_ns=1797968488303082703 elapsed_ms=2244 qemu_rc=0

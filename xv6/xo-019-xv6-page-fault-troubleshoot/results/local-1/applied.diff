@@ -1,0 +1,53 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..ac0763b 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_pfaulttest\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/vm.c b/kernel/vm.c
+index f50650b..e3e341c 100644
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -458,22 +458,29 @@ copyinstr(pagetable_t pagetable, uint64 psz, char *dst, uint64 srcva,
+ uint64
+ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
+ {
+-  uint64 mem;
++  uint64 mem = 0;
++  int mapped = (va < MAXVA) ? ismapped(pagetable, PGROUNDDOWN(va)) : -1;
++
++  // XO019 diagnostic: expose the branch decision to the serial log.
++  printk("XO019_VMFAULT va=0x%lx psz=0x%lx read=%d ismapped=%d\n",
++         va, psz, read, mapped);
+ 
+   if (va >= psz)
+-    return 0;
++    goto done;
+   va = PGROUNDDOWN(va);
+-  if (ismapped(pagetable, va)) {
+-    return 0;
+-  }
++  if (ismapped(pagetable, va))
++    goto done;
+   mem = (uint64)kalloc();
+   if (mem == 0)
+-    return 0;
++    goto done;
+   memset((void *)mem, 0, PGSIZE);
+   if (mappages(pagetable, va, PGSIZE, mem, PTE_W | PTE_U | PTE_R) != 0) {
+     kfree((void *)mem);
+-    return 0;
++    mem = 0;
++    goto done;
+   }
++done:
++  printk("XO019_VMFAULT_RESULT ret=0x%lx\n", mem);
+   return mem;
+ }
+ 
