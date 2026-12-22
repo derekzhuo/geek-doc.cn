@@ -1,0 +1,242 @@
+$ ./run.sh
+DATE=2026-12-22
+HOST=Darwin 25.5.0 x86_64
+MACOS_PRODUCT_VERSION=26.5.2
+arm-none-eabi-gcc (GCC) 16.2.0
+GNU objdump (GNU Binutils) 2.47.20260726
+QEMU emulator version 11.1.2
+Python 3.15.2
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -g3 -O0 -ffreestanding -fno-builtin -std=c11 -Wall -Wextra -Wshadow -DSCENARIO=1 -DUSE_PSP=0 \
+		-DENABLE_BUSFAULT=0 -DENABLE_USAGEFAULT=0 -DENABLE_MEMFAULT=0 \
+		src/main.c src/startup.S src/fault_entry.S \
+		-T link.ld -Wl,-Map=build/udf-forced.map -mcpu=cortex-m3 -mthumb -nostdlib -Wl,--build-id=none -lgcc -o build/udf-forced.elf
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -g3 -O0 -ffreestanding -fno-builtin -std=c11 -Wall -Wextra -Wshadow -DSCENARIO=1 -DUSE_PSP=1 \
+		-DENABLE_BUSFAULT=0 -DENABLE_USAGEFAULT=1 -DENABLE_MEMFAULT=0 \
+		src/main.c src/startup.S src/fault_entry.S \
+		-T link.ld -Wl,-Map=build/usage-psp.map -mcpu=cortex-m3 -mthumb -nostdlib -Wl,--build-id=none -lgcc -o build/usage-psp.elf
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -g3 -O0 -ffreestanding -fno-builtin -std=c11 -Wall -Wextra -Wshadow -DSCENARIO=2 -DUSE_PSP=0 -DFAULT_ADDR=0x20008000 \
+		-DENABLE_BUSFAULT=0 -DENABLE_USAGEFAULT=0 -DENABLE_MEMFAULT=1 \
+		src/main.c src/startup.S src/fault_entry.S \
+		-T link.ld -Wl,-Map=build/mpu-handler.map -mcpu=cortex-m3 -mthumb -nostdlib -Wl,--build-id=none -lgcc -o build/mpu-handler.elf
+
+===== RUN udf-forced =====
++ qemu-system-arm -M lm3s6965evb -nographic -kernel build/udf-forced.elf
+
+=== FWP-02 HardFault frame probe ===
+SCENARIO=usage-udf
+ENABLE_BUSFAULT=0x00000000
+ENABLE_USAGEFAULT=0x00000000
+ENABLE_MEMFAULT=0x00000000
+USE_PSP=0x00000000
+SCB_SHCSR_AFTER=0x00000000
+SCB_CCR=0x00000200
+FAULT_ADDR=0xDEADBEEF
+ABOUT_TO_FAULT
+
+----- FAULT ENTRY -----
+EXC_RETURN=0xFFFFFFF9
+FRAME_STACK=MSP
+FRAME_PTR=0x2000FFC8
+PSP=0x00000000
+HANDLER_XPSR=0x40000003
+HANDLER_IPSR=0x00000003
+FRAME_R0=0x11111111
+FRAME_R1=0x22222222
+FRAME_R2=0x33333333
+FRAME_R3=0x44444444
+FRAME_R12=0x55555555
+FRAME_LR=0x00000435
+FRAME_PC=0x000001AC
+FRAME_XPSR=0x01000200
+SCB_CFSR=0x00010000
+SCB_HFSR=0x40000000
+SCB_DFSR=0x00000000
+SCB_BFAR=0x00000000
+SCB_MMFAR=0x00000000
+SCB_SHCSR=0x00000000
+SCB_CCR=0x00000200
+MPU_TYPE=0x00000800
+CFSR_MMFSR=0x00000000
+CFSR_BFSR=0x00000000
+CFSR_UFSR=0x00000001
+FWP_DONE
+QEMU_RUN_RESULT=marker_seen
+----- SYMBOLIZE udf-forced -----
+SYMBOLIZE_ELF=build/udf-forced.elf
++ arm-none-eabi-addr2line -f -C -s -e build/udf-forced.elf 0x1ac
+trigger_usage_fault
+main.c:126
++ arm-none-eabi-addr2line -f -C -s -e build/udf-forced.elf 0x434
+main
+main.c:281
++ arm-none-eabi-objdump -d --start-address 0x19c --stop-address 0x1b8 build/udf-forced.elf
+
+build/udf-forced.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+0000019c <trigger_usage_fault+0x8>:
+ 19c:	f04f 3122 	mov.w	r1, #572662306	@ 0x22222222
+ 1a0:	f04f 3233 	mov.w	r2, #858993459	@ 0x33333333
+ 1a4:	f04f 3344 	mov.w	r3, #1145324612	@ 0x44444444
+ 1a8:	f04f 3c55 	mov.w	ip, #1431655765	@ 0x55555555
+
+000001ac <fault_udf>:
+ 1ac:	0000de00 	.word	0x0000de00
+ 1b0:	bf00      	nop
+ 1b2:	46bd      	mov	sp, r7
+ 1b4:	bc80      	pop	{r7}
+ 1b6:	4770      	bx	lr
+
+===== RUN usage-psp =====
++ qemu-system-arm -M lm3s6965evb -nographic -kernel build/usage-psp.elf
+
+=== FWP-02 HardFault frame probe ===
+SCENARIO=usage-udf
+ENABLE_BUSFAULT=0x00000000
+ENABLE_USAGEFAULT=0x00000001
+ENABLE_MEMFAULT=0x00000000
+USE_PSP=0x00000001
+SCB_SHCSR_AFTER=0x00040000
+SCB_CCR=0x00000200
+THREAD_PSP_TOP=0x20000400
+THREAD_STACK=PSP
+FAULT_ADDR=0xDEADBEEF
+ABOUT_TO_FAULT
+
+----- FAULT ENTRY -----
+EXC_RETURN=0xFFFFFFFD
+FRAME_STACK=PSP
+FRAME_PTR=0x200003D8
+PSP=0x200003D8
+HANDLER_XPSR=0x00000006
+HANDLER_IPSR=0x00000006
+FRAME_R0=0x11111111
+FRAME_R1=0x22222222
+FRAME_R2=0x33333333
+FRAME_R3=0x44444444
+FRAME_R12=0x55555555
+FRAME_LR=0x00000457
+FRAME_PC=0x000001AC
+FRAME_XPSR=0x01000200
+SCB_CFSR=0x00010000
+SCB_HFSR=0x00000000
+SCB_DFSR=0x00000000
+SCB_BFAR=0x00000000
+SCB_MMFAR=0x00000000
+SCB_SHCSR=0x00040008
+SCB_CCR=0x00000200
+MPU_TYPE=0x00000800
+CFSR_MMFSR=0x00000000
+CFSR_BFSR=0x00000000
+CFSR_UFSR=0x00000001
+FWP_DONE
+QEMU_RUN_RESULT=marker_seen
+----- SYMBOLIZE usage-psp -----
+SYMBOLIZE_ELF=build/usage-psp.elf
++ arm-none-eabi-addr2line -f -C -s -e build/usage-psp.elf 0x1ac
+trigger_usage_fault
+main.c:126
++ arm-none-eabi-addr2line -f -C -s -e build/usage-psp.elf 0x456
+main
+main.c:281
++ arm-none-eabi-objdump -d --start-address 0x19c --stop-address 0x1b8 build/usage-psp.elf
+
+build/usage-psp.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+0000019c <trigger_usage_fault+0x8>:
+ 19c:	f04f 3122 	mov.w	r1, #572662306	@ 0x22222222
+ 1a0:	f04f 3233 	mov.w	r2, #858993459	@ 0x33333333
+ 1a4:	f04f 3344 	mov.w	r3, #1145324612	@ 0x44444444
+ 1a8:	f04f 3c55 	mov.w	ip, #1431655765	@ 0x55555555
+
+000001ac <fault_udf>:
+ 1ac:	0000de00 	.word	0x0000de00
+ 1b0:	bf00      	nop
+ 1b2:	46bd      	mov	sp, r7
+ 1b4:	bc80      	pop	{r7}
+ 1b6:	4770      	bx	lr
+
+===== RUN mpu-handler =====
++ qemu-system-arm -M lm3s6965evb -nographic -kernel build/mpu-handler.elf
+
+=== FWP-02 HardFault frame probe ===
+SCENARIO=mpu-denied-read
+ENABLE_BUSFAULT=0x00000000
+ENABLE_USAGEFAULT=0x00000000
+ENABLE_MEMFAULT=0x00000001
+USE_PSP=0x00000000
+SCB_SHCSR_AFTER=0x00010000
+SCB_CCR=0x00000200
+MPU_CTRL=0x00000005
+MPU_RNR=0x00000000
+MPU_RBAR=0x20008000
+MPU_RASR=0x10000017
+FAULT_ADDR=0x20008000
+ABOUT_TO_FAULT
+
+----- FAULT ENTRY -----
+EXC_RETURN=0xFFFFFFF9
+FRAME_STACK=MSP
+FRAME_PTR=0x2000FFC8
+PSP=0x00000000
+HANDLER_XPSR=0x40000004
+HANDLER_IPSR=0x00000004
+FRAME_R0=0x11111111
+FRAME_R1=0x22222222
+FRAME_R2=0x33333333
+FRAME_R3=0x44444444
+FRAME_R12=0x20008000
+FRAME_LR=0x000004BF
+FRAME_PC=0x00000188
+FRAME_XPSR=0x01000200
+SCB_CFSR=0x00000082
+SCB_HFSR=0x00000000
+SCB_DFSR=0x00000000
+SCB_BFAR=0x00000000
+SCB_MMFAR=0x20008000
+SCB_SHCSR=0x00010001
+SCB_CCR=0x00000200
+MPU_TYPE=0x00000800
+CFSR_MMFSR=0x00000082
+CFSR_BFSR=0x00000000
+CFSR_UFSR=0x00000000
+FWP_DONE
+QEMU_RUN_RESULT=marker_seen
+----- SYMBOLIZE mpu-handler -----
+SYMBOLIZE_ELF=build/mpu-handler.elf
++ arm-none-eabi-addr2line -f -C -s -e build/mpu-handler.elf 0x188
+trigger_data_read_fault
+main.c:111
++ arm-none-eabi-addr2line -f -C -s -e build/mpu-handler.elf 0x4be
+main
+main.c:281
++ arm-none-eabi-objdump -d --start-address 0x178 --stop-address 0x194 build/mpu-handler.elf
+
+build/mpu-handler.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000178 <trigger_data_read_fault+0x8>:
+ 178:	f04f 3122 	mov.w	r1, #572662306	@ 0x22222222
+ 17c:	f04f 3233 	mov.w	r2, #858993459	@ 0x33333333
+ 180:	f04f 3344 	mov.w	r3, #1145324612	@ 0x44444444
+ 184:	f8df c398 	ldr.w	ip, [pc, #920]	@ 520 <main+0x124>
+
+00000188 <fault_data_read>:
+ 188:	f8dc c000 	ldr.w	ip, [ip]
+ 18c:	bf00      	nop
+ 18e:	46bd      	mov	sp, r7
+ 190:	bc80      	pop	{r7}
+ 192:	4770      	bx	lr
+mkdir -p results
+for v in udf-forced usage-psp mpu-handler; do \
+		arm-none-eabi-objdump -d -S build/$v.elf > results/disasm-$v.txt; \
+	done
+
+RUN_ALL_DONE
