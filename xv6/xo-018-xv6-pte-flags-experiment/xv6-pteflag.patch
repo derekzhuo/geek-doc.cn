@@ -1,0 +1,205 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..d5e1dd3 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_pteflagtest\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/defs.h b/kernel/defs.h
+index 0ae6896..abe86da 100644
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -136,6 +136,7 @@ int             argstr(int, char*, int);
+ void            argaddr(int, uint64 *);
+ int             fetchstr(uint64, char*, int);
+ int             fetchaddr(uint64, uint64*);
++uint64          sys_pteflag(void);
+ void            syscall();
+ 
+ // trap.c
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..2aaad64 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_pteflag(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_pteflag] = sys_pteflag,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..bb68bf1 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_pteflag 23
+diff --git a/kernel/sysfile.c b/kernel/sysfile.c
+index 7781287..ed6ec95 100644
+--- a/kernel/sysfile.c
++++ b/kernel/sysfile.c
+@@ -528,3 +528,38 @@ sys_pipe(void)
+   }
+   return 0;
+ }
++
++// Clear one permission bit (PTE_U, PTE_W, or PTE_V) of the mapped user page
++// at va in the calling process. op: 1=PTE_U, 2=PTE_W, 3=PTE_V.
++uint64
++sys_pteflag(void)
++{
++  uint64 va;
++  int op;
++  struct proc *p = myproc();
++  pte_t *pte;
++
++  argaddr(0, &va);
++  argint(1, &op);
++  if (va >= p->sz || (va % PGSIZE) != 0)
++    return -1;
++  pte = walk(p->pagetable, va, 0);
++  if (pte == 0 || (*pte & PTE_V) == 0)
++    return -1;
++
++  switch (op) {
++  case 1:
++    *pte &= ~PTE_U;
++    break;
++  case 2:
++    *pte &= ~PTE_W;
++    break;
++  case 3:
++    *pte &= ~PTE_V;
++    break;
++  default:
++    return -1;
++  }
++  sfence_vma();
++  return 0;
++}
+diff --git a/user/pteflagtest.c b/user/pteflagtest.c
+new file mode 100644
+index 0000000..8691e8d
+--- /dev/null
++++ b/user/pteflagtest.c
+@@ -0,0 +1,82 @@
++//
++// Exercise PTE_U / PTE_W / PTE_V clearing on a mapped user page.
++// Each scenario runs in its own child so a killed child cannot stop the run.
++//
++
++#include "kernel/param.h"
++#include "kernel/types.h"
++#include "user/user.h"
++
++#define PGSIZE 4096
++#define OP_U 1
++#define OP_W 2
++#define OP_V 3
++#define MAGIC 0x5a5a5a5a5a5a5a5aULL
++#define REWRITE 0x1111111111111111ULL
++
++struct scenario {
++  char *name;
++  int op;
++  int store;
++};
++
++static struct scenario cases[] = {
++  {"baseline",      0,    0},
++  {"clear-U-load",  OP_U, 0},
++  {"clear-W-store", OP_W, 1},
++  {"clear-V-load",  OP_V, 0},
++  {"clear-U-store", OP_U, 1},
++};
++
++int
++main(void)
++{
++  int i, status;
++
++  for (i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
++    struct scenario *c = &cases[i];
++    int pid;
++    printf("XO018 BEGIN name=%s\n", c->name);
++    pid = fork();
++    if (pid < 0) {
++      printf("XO018 FORK_FAIL name=%s\n", c->name);
++      exit(1);
++    }
++    if (pid == 0) {
++      char *base = sbrk(PGSIZE);
++      uint64 va = (uint64)base;
++      uint64 before, after;
++      int rc;
++
++      if (base == SBRK_ERROR) {
++        printf("XO018 SCENARIO=%s STEP=sbrk RESULT=FAIL\n", c->name);
++        exit(2);
++      }
++      *(uint64 *)base = MAGIC;
++      before = *(uint64 *)base;
++      printf("XO018 SCENARIO=%s STEP=base va=0x%lx before=0x%lx\n",
++             c->name, va, before);
++
++      if (c->op != 0) {
++        rc = pteflag(va, c->op);
++        printf("XO018 SCENARIO=%s STEP=clear op=%d rc=%d\n",
++               c->name, c->op, rc);
++        if (rc != 0)
++          exit(3);
++      }
++
++      if (c->store)
++        *(uint64 *)base = REWRITE;
++      after = *(uint64 *)base;
++      printf("XO018 SCENARIO=%s STEP=access kind=%s after=0x%lx\n",
++             c->name, c->store ? "store+load" : "load", after);
++      exit(0);
++    }
++
++    pid = wait(&status);
++    printf("XO018 PARENT name=%s child=%d status=%d\n", c->name, pid, status);
++  }
++
++  printf("XO018 ALL_SCENARIOS_DONE\n");
++  exit(0);
++}
+diff --git a/user/user.h b/user/user.h
+index 29aad59..0d8f7c7 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int pteflag(uint64, int);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..950c24c 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("pteflag");

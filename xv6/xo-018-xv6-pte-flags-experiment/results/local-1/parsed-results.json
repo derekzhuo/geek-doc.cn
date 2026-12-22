@@ -1,0 +1,139 @@
+{
+  "log": "run1.log",
+  "scenarios": [
+    {
+      "name": "baseline",
+      "begin_line": 8,
+      "parent_line": 11,
+      "expected": {
+        "name": "baseline",
+        "op": 0,
+        "store": false,
+        "scause": null,
+        "parent_status": 0,
+        "after": 6510615555426900570,
+        "reason": "PTE_U|PTE_W|PTE_V intact; load returns the written magic"
+      },
+      "va": "0x4000",
+      "before": "0x5a5a5a5a5a5a5a5a",
+      "child_pid": 4,
+      "parent_status": 0,
+      "traps": [],
+      "after": "0x5a5a5a5a5a5a5a5a",
+      "access_kind": "load"
+    },
+    {
+      "name": "clear-U-load",
+      "begin_line": 12,
+      "parent_line": 17,
+      "expected": {
+        "name": "clear-U-load",
+        "op": 1,
+        "store": false,
+        "scause": 13,
+        "parent_status": -1,
+        "after": null,
+        "reason": "PTE_U cleared, load page fault, ismapped() true, usertrap kills process"
+      },
+      "va": "0x4000",
+      "before": "0x5a5a5a5a5a5a5a5a",
+      "child_pid": 5,
+      "parent_status": -1,
+      "clear_op": 1,
+      "clear_rc": 0,
+      "traps": [
+        {
+          "line": 15,
+          "scause": 13,
+          "pid": 5,
+          "stval": 16384
+        }
+      ],
+      "observed_scause": "0xd",
+      "stval": "0x4000"
+    },
+    {
+      "name": "clear-W-store",
+      "begin_line": 18,
+      "parent_line": 23,
+      "expected": {
+        "name": "clear-W-store",
+        "op": 2,
+        "store": true,
+        "scause": 15,
+        "parent_status": -1,
+        "after": null,
+        "reason": "PTE_W cleared, store page fault, ismapped() true, usertrap kills process"
+      },
+      "va": "0x4000",
+      "before": "0x5a5a5a5a5a5a5a5a",
+      "child_pid": 6,
+      "parent_status": -1,
+      "clear_op": 2,
+      "clear_rc": 0,
+      "traps": [
+        {
+          "line": 21,
+          "scause": 15,
+          "pid": 6,
+          "stval": 16384
+        }
+      ],
+      "observed_scause": "0xf",
+      "stval": "0x4000"
+    },
+    {
+      "name": "clear-V-load",
+      "begin_line": 24,
+      "parent_line": 28,
+      "expected": {
+        "name": "clear-V-load",
+        "op": 3,
+        "store": false,
+        "scause": null,
+        "parent_status": 0,
+        "after": 0,
+        "reason": "PTE_V cleared, load page fault, ismapped() false, vmfault installs a zero page"
+      },
+      "va": "0x4000",
+      "before": "0x5a5a5a5a5a5a5a5a",
+      "child_pid": 7,
+      "parent_status": 0,
+      "clear_op": 3,
+      "clear_rc": 0,
+      "traps": [],
+      "after": "0x0",
+      "access_kind": "load"
+    },
+    {
+      "name": "clear-U-store",
+      "begin_line": 29,
+      "parent_line": 34,
+      "expected": {
+        "name": "clear-U-store",
+        "op": 1,
+        "store": true,
+        "scause": 15,
+        "parent_status": -1,
+        "after": null,
+        "reason": "PTE_U cleared, store page fault, ismapped() true, usertrap kills process"
+      },
+      "va": "0x4000",
+      "before": "0x5a5a5a5a5a5a5a5a",
+      "child_pid": 8,
+      "parent_status": -1,
+      "clear_op": 1,
+      "clear_rc": 0,
+      "traps": [
+        {
+          "line": 32,
+          "scause": 15,
+          "pid": 8,
+          "stval": 16384
+        }
+      ],
+      "observed_scause": "0xf",
+      "stval": "0x4000"
+    }
+  ]
+}

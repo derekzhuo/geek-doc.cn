@@ -1,0 +1,38 @@
+XO018_QEMU_START cpus=1 memory_mib=128
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ pteflagtest
+XO018 BEGIN name=baseline
+XO018 SCENARIO=baseline STEP=base va=0x4000 before=0x5A5A5A5A5A5A5A5A
+XO018 SCENARIO=baseline STEP=access kind=load after=0x5A5A5A5A5A5A5A5A
+XO018 PARENT name=baseline child=4 status=0
+XO018 BEGIN name=clear-U-load
+XO018 SCENARIO=clear-U-load STEP=base va=0x4000 before=0x5A5A5A5A5A5A5A5A
+XO018 SCENARIO=clear-U-load STEP=clear op=1 rc=0
+usertrap(): unexpected scause 0xd pid=5
+            sepc=0x13a stval=0x4000
+XO018 PARENT name=clear-U-load child=5 status=-1
+XO018 BEGIN name=clear-W-store
+XO018 SCENARIO=clear-W-store STEP=base va=0x4000 before=0x5A5A5A5A5A5A5A5A
+XO018 SCENARIO=clear-W-store STEP=clear op=2 rc=0
+usertrap(): unexpected scause 0xf pid=6
+            sepc=0xe0 stval=0x4000
+XO018 PARENT name=clear-W-store child=6 status=-1
+XO018 BEGIN name=clear-V-load
+XO018 SCENARIO=clear-V-load STEP=base va=0x4000 before=0x5A5A5A5A5A5A5A5A
+XO018 SCENARIO=clear-V-load STEP=clear op=3 rc=0
+XO018 SCENARIO=clear-V-load STEP=access kind=load after=0x0
+XO018 PARENT name=clear-V-load child=7 status=0
+XO018 BEGIN name=clear-U-store
+XO018 SCENARIO=clear-U-store STEP=base va=0x4000 before=0x5A5A5A5A5A5A5A5A
+XO018 SCENARIO=clear-U-store STEP=clear op=1 rc=0
+usertrap(): unexpected scause 0xf pid=8
+            sepc=0xe0 stval=0x4000
+XO018 PARENT name=clear-U-store child=8 status=-1
+XO018 ALL_SCENARIOS_DONE
+$ QEMU: Terminated
+
+XO018_QEMU start_ns=1797967767357934796 end_ns=1797967769562145368 elapsed_ms=2204 qemu_rc=0
