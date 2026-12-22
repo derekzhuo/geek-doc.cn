@@ -1,0 +1,50 @@
+===== SCENARIO switch target=SWITCH =====
+[host] boot1 new process pid=44997: qemu-system-arm -M lm3s6965evb -nographic -semihosting-config enable=on,target=native -kernel ../../ota-boot.elf
+[host] POWER_CUT after SWITCH, written=256, SIGKILL qemu
+
+=== FWP06 A/B OTA POWER-LOSS BOOT ===
+STORAGE_INIT slots=A:confirmed-v1,B:empty meta_seq=1
+META_RECORD index=0 crc=OK
+META_RECORD index=1 crc=OK
+META_SELECT source=0 seq=1 active=A pending=none max_attempts=2
+SLOT_META slot=A state=CONFIRMED version=1 len=256 crc=0xbe26b004 attempts=0
+SLOT_META slot=B state=EMPTY version=0 len=0 crc=0x00000000 attempts=0
+VERIFY slot=A version=1 len=256 meta_crc=0xbe26b004 calc_crc=0xbe26b004 header=OK result=OK
+BOOT_DECISION slot=A reason=active-confirmed pending=none attempts=0
+APP_RUNNING slot=A version=1 build=101
+AWAIT_COMMAND slot=A
+UPGRADE start target=B
+PKG_HEADER version=2 len=256 image_crc=0x051a1423
+META_COMMIT seq=2 index=1 why=download-meta
+STAGE:DOWNLOAD_META written=0 b_state=WRITING
+STAGE_WAIT stage=DOWNLOAD_META
+STAGE:ERASE erased=2048 written=0 b_state=WRITING
+STAGE_WAIT stage=ERASE
+WRITE_PROGRESS chunk=1 written=64
+WRITE_PROGRESS chunk=2 written=128
+STAGE:WRITE_2 written=128 b_state=WRITING
+STAGE_WAIT stage=WRITE_2
+WRITE_PROGRESS chunk=3 written=192
+WRITE_PROGRESS chunk=4 written=256
+META_COMMIT seq=3 index=0 why=verified
+STAGE:VERIFY result=OK written=256 calc_crc=0x051a1423 b_state=READY
+STAGE_WAIT stage=VERIFY
+META_COMMIT seq=4 index=1 why=switch-b
+STAGE:SWITCH written=256 active=A pending=B attempts=0
+STAGE_WAIT stage=SWITCH
+[host] boot2 new process pid=44998: qemu-system-arm -M lm3s6965evb -nographic -semihosting-config enable=on,target=native -kernel ../../ota-boot.elf
+[host] observation complete, SIGKILL qemu
+
+=== FWP06 A/B OTA POWER-LOSS BOOT ===
+META_RECORD index=0 crc=OK
+META_RECORD index=1 crc=OK
+META_SELECT source=1 seq=4 active=A pending=B max_attempts=2
+SLOT_META slot=A state=CONFIRMED version=1 len=256 crc=0xbe26b004 attempts=0
+SLOT_META slot=B state=PENDING version=2 len=256 crc=0x051a1423 attempts=0
+VERIFY slot=B version=2 len=256 meta_crc=0x051a1423 calc_crc=0x051a1423 header=OK result=OK
+META_COMMIT seq=5 index=0 why=pending-attempt
+PENDING_TRY slot=B attempt=1 max=2
+BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=1
+APP_RUNNING slot=B version=2 build=202
+B_SELFTEST result=ok
+AWAIT_CONFIRM slot=B

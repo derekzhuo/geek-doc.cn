@@ -1,0 +1,412 @@
+{
+  "machine": "lm3s6965evb",
+  "storage": "semihosting file storage.bin; dual metadata records at 0x0/0x100; slots A=0x400, B=0x1400; slot size 0x800; image length 256",
+  "max_attempts": 2,
+  "scenarios": [
+    {
+      "name": "download-meta",
+      "target": "DOWNLOAD_META",
+      "cut": {
+        "stage": "DOWNLOAD_META",
+        "written": 0
+      },
+      "boot_chain": [
+        "A"
+      ],
+      "boots": [
+        {
+          "slot": "A",
+          "app_version": "1",
+          "app_build": "101",
+          "reason": "active-confirmed",
+          "attempts": "0",
+          "meta_seq": "2",
+          "meta_source": "1",
+          "b_state": "WRITING",
+          "b_version": "2",
+          "b_verify_result": "",
+          "b_verify_calc_crc": "",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=A reason=active-confirmed pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=A version=1 build=101"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "erase",
+      "target": "ERASE",
+      "cut": {
+        "stage": "ERASE",
+        "written": 0
+      },
+      "boot_chain": [
+        "A"
+      ],
+      "boots": [
+        {
+          "slot": "A",
+          "app_version": "1",
+          "app_build": "101",
+          "reason": "active-confirmed",
+          "attempts": "0",
+          "meta_seq": "2",
+          "meta_source": "1",
+          "b_state": "WRITING",
+          "b_version": "2",
+          "b_verify_result": "",
+          "b_verify_calc_crc": "",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=A reason=active-confirmed pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=A version=1 build=101"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "write-128",
+      "target": "WRITE_2",
+      "cut": {
+        "stage": "WRITE_2",
+        "written": 128
+      },
+      "boot_chain": [
+        "A"
+      ],
+      "boots": [
+        {
+          "slot": "A",
+          "app_version": "1",
+          "app_build": "101",
+          "reason": "active-confirmed",
+          "attempts": "0",
+          "meta_seq": "2",
+          "meta_source": "1",
+          "b_state": "WRITING",
+          "b_version": "2",
+          "b_verify_result": "",
+          "b_verify_calc_crc": "",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=A reason=active-confirmed pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=A version=1 build=101"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "verify",
+      "target": "VERIFY",
+      "cut": {
+        "stage": "VERIFY",
+        "written": 256
+      },
+      "boot_chain": [
+        "A"
+      ],
+      "boots": [
+        {
+          "slot": "A",
+          "app_version": "1",
+          "app_build": "101",
+          "reason": "active-confirmed",
+          "attempts": "0",
+          "meta_seq": "3",
+          "meta_source": "0",
+          "b_state": "READY",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=A reason=active-confirmed pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=A version=1 build=101"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "switch",
+      "target": "SWITCH",
+      "cut": {
+        "stage": "SWITCH",
+        "written": 256
+      },
+      "boot_chain": [
+        "B"
+      ],
+      "boots": [
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "pending-new-image",
+          "attempts": "1",
+          "meta_seq": "4",
+          "meta_source": "1",
+          "b_state": "PENDING",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "PENDING_TRY slot=B attempt=1 max=2",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=1",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "torn-meta",
+      "target": "TORN_META",
+      "cut": {
+        "stage": "TORN_META",
+        "written": 256
+      },
+      "boot_chain": [
+        "A"
+      ],
+      "boots": [
+        {
+          "slot": "A",
+          "app_version": "1",
+          "app_build": "101",
+          "reason": "active-confirmed",
+          "attempts": "0",
+          "meta_seq": "3",
+          "meta_source": "0",
+          "b_state": "READY",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "",
+          "bad_meta_records": [
+            "META_RECORD index=1 crc=BAD"
+          ],
+          "decision_line": "BOOT_DECISION slot=A reason=active-confirmed pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=A version=1 build=101"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "first-boot",
+      "target": "FIRST_BOOT",
+      "cut": {
+        "stage": "FIRST_BOOT",
+        "written": 256
+      },
+      "boot_chain": [
+        "B",
+        "B"
+      ],
+      "boots": [
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "pending-new-image",
+          "attempts": "1",
+          "meta_seq": "4",
+          "meta_source": "1",
+          "b_state": "PENDING",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "PENDING_TRY slot=B attempt=1 max=2",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=1",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        },
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "pending-new-image",
+          "attempts": "2",
+          "meta_seq": "5",
+          "meta_source": "0",
+          "b_state": "PENDING",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "PENDING_TRY slot=B attempt=2 max=2",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=2",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "unconfirmed-twice",
+      "target": "UNCONFIRMED_TWICE",
+      "cut": {
+        "stage": "SECOND_BOOT_UNCONFIRMED",
+        "written": 256
+      },
+      "boot_chain": [
+        "B",
+        "B",
+        "A"
+      ],
+      "boots": [
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "pending-new-image",
+          "attempts": "1",
+          "meta_seq": "4",
+          "meta_source": "1",
+          "b_state": "PENDING",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "PENDING_TRY slot=B attempt=1 max=2",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=1",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        },
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "pending-new-image",
+          "attempts": "2",
+          "meta_seq": "5",
+          "meta_source": "0",
+          "b_state": "PENDING",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "PENDING_TRY slot=B attempt=2 max=2",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=2",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        },
+        {
+          "slot": "A",
+          "app_version": "1",
+          "app_build": "101",
+          "reason": "attempts-exhausted",
+          "attempts": "0",
+          "meta_seq": "6",
+          "meta_source": "1",
+          "b_state": "INVALID",
+          "b_version": "2",
+          "b_verify_result": "",
+          "b_verify_calc_crc": "",
+          "rollback_reason": "attempts-exhausted",
+          "rollback_attempts": "2",
+          "rollback_done": "ROLLBACK_DONE from=B to=A failed_state=INVALID",
+          "pending_attempts_line": "PENDING_ATTEMPTS slot=B attempts=2 max=2",
+          "pending_try_line": "",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=A reason=attempts-exhausted pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=A version=1 build=101"
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "confirmed",
+      "target": "CONFIRMED",
+      "cut": {
+        "stage": "CONFIRMED",
+        "written": 256
+      },
+      "boot_chain": [
+        "B",
+        "B"
+      ],
+      "boots": [
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "pending-new-image",
+          "attempts": "1",
+          "meta_seq": "4",
+          "meta_source": "1",
+          "b_state": "PENDING",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "PENDING_TRY slot=B attempt=1 max=2",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=pending-new-image pending=B attempts=1",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        },
+        {
+          "slot": "B",
+          "app_version": "2",
+          "app_build": "202",
+          "reason": "active-confirmed",
+          "attempts": "0",
+          "meta_seq": "6",
+          "meta_source": "1",
+          "b_state": "CONFIRMED",
+          "b_version": "2",
+          "b_verify_result": "OK",
+          "b_verify_calc_crc": "0x051a1423",
+          "rollback_reason": "",
+          "rollback_attempts": "",
+          "rollback_done": "",
+          "pending_attempts_line": "",
+          "pending_try_line": "",
+          "bad_meta_records": [],
+          "decision_line": "BOOT_DECISION slot=B reason=active-confirmed pending=none attempts=0",
+          "app_line": "APP_RUNNING slot=B version=2 build=202"
+        }
+      ],
+      "status": "PASS"
+    }
+  ]
+}

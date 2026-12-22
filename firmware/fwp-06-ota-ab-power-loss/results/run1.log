@@ -1,0 +1,71 @@
+$ ./run.sh
+DATE=2026-12-22
+HOST=Darwin 25.5.0 x86_64
+MACOS_PRODUCT_VERSION=26.5.2
+arm-none-eabi-gcc (GCC) 16.2.0
+QEMU emulator version 11.1.2
+Python 3.15.2
+QEMU_MACHINE=lm3s6965evb CORTEX_M3 IMAGE_LEN=256 CHUNK=64 MAX_ATTEMPTS=2
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -fno-builtin -nostdlib -Os -g -Wall -Wextra -Werror -std=c17 -Isrc -T linker.ld -Wl,-Map=build/ota-boot.map,--gc-sections -o build/ota-boot.elf src/main.c src/startup.S src/semihost.S -lgcc
+arm-none-eabi-size build/ota-boot.elf
+   text	   data	    bss	    dec	    hex	filename
+   5436	      4	   7260	  12700	   319c	build/ota-boot.elf
+arm-none-eabi-objdump -d build/ota-boot.elf > build/ota-boot.disasm.txt
+PKG_BUILD version=2 image_len=256 image_crc=0x051a1423
+PKG_FILE_BYTES=288
+
+===== SCENARIO download-meta cut=DOWNLOAD_META =====
+BOOT[1] slot=A reason=active-confirmed attempts=0 b_state=WRITING b_verify= rollback=- rollback_attempts=-
+SCENARIO_RESULT download-meta cut=DOWNLOAD_META written=0 chain=A status=PASS
+
+===== SCENARIO erase cut=ERASE =====
+BOOT[1] slot=A reason=active-confirmed attempts=0 b_state=WRITING b_verify= rollback=- rollback_attempts=-
+SCENARIO_RESULT erase cut=ERASE written=0 chain=A status=PASS
+
+===== SCENARIO write-128 cut=WRITE_2 =====
+BOOT[1] slot=A reason=active-confirmed attempts=0 b_state=WRITING b_verify= rollback=- rollback_attempts=-
+SCENARIO_RESULT write-128 cut=WRITE_2 written=128 chain=A status=PASS
+
+===== SCENARIO verify cut=VERIFY =====
+BOOT[1] slot=A reason=active-confirmed attempts=0 b_state=READY b_verify=OK rollback=- rollback_attempts=-
+SCENARIO_RESULT verify cut=VERIFY written=256 chain=A status=PASS
+
+===== SCENARIO switch cut=SWITCH =====
+BOOT[1] slot=B reason=pending-new-image attempts=1 b_state=PENDING b_verify=OK rollback=- rollback_attempts=-
+SCENARIO_RESULT switch cut=SWITCH written=256 chain=B status=PASS
+
+===== SCENARIO torn-meta cut=TORN_META =====
+BOOT[1] slot=A reason=active-confirmed attempts=0 b_state=READY b_verify=OK rollback=- rollback_attempts=-
+SCENARIO_RESULT torn-meta cut=TORN_META written=256 chain=A status=PASS
+
+===== SCENARIO first-boot cut=FIRST_BOOT =====
+BOOT[1] slot=B reason=pending-new-image attempts=1 b_state=PENDING b_verify=OK rollback=- rollback_attempts=-
+BOOT[2] slot=B reason=pending-new-image attempts=2 b_state=PENDING b_verify=OK rollback=- rollback_attempts=-
+SCENARIO_RESULT first-boot cut=FIRST_BOOT written=256 chain=B->B status=PASS
+
+===== SCENARIO unconfirmed-twice cut=UNCONFIRMED_TWICE =====
+BOOT[1] slot=B reason=pending-new-image attempts=1 b_state=PENDING b_verify=OK rollback=- rollback_attempts=-
+BOOT[2] slot=B reason=pending-new-image attempts=2 b_state=PENDING b_verify=OK rollback=- rollback_attempts=-
+BOOT[3] slot=A reason=attempts-exhausted attempts=0 b_state=INVALID b_verify= rollback=attempts-exhausted rollback_attempts=2
+SCENARIO_RESULT unconfirmed-twice cut=SECOND_BOOT_UNCONFIRMED written=256 chain=B->B->A status=PASS
+
+===== SCENARIO confirmed cut=CONFIRMED =====
+BOOT[1] slot=B reason=pending-new-image attempts=1 b_state=PENDING b_verify=OK rollback=- rollback_attempts=-
+BOOT[2] slot=B reason=active-confirmed attempts=0 b_state=CONFIRMED b_verify=OK rollback=- rollback_attempts=-
+SCENARIO_RESULT confirmed cut=CONFIRMED written=256 chain=B->B status=PASS
+
+===== POWER-CUT SUMMARY =====
+scenario,cut_stage,b_written,boot_chain,final_reason,selected_attempts,b_final_state,b_verify,rollback_reason,rollback_attempts
+download-meta,DOWNLOAD_META,0,A,active-confirmed,0,WRITING,-,-,-
+erase,ERASE,0,A,active-confirmed,0,WRITING,-,-,-
+write-128,WRITE_2,128,A,active-confirmed,0,WRITING,-,-,-
+verify,VERIFY,256,A,active-confirmed,0,READY,OK,-,-
+switch,SWITCH,256,B,pending-new-image,1,PENDING,OK,-,-
+torn-meta,TORN_META,256,A,active-confirmed,0,READY,OK,-,-
+first-boot,FIRST_BOOT,256,B->B,pending-new-image,2,PENDING,OK,-,-
+unconfirmed-twice,SECOND_BOOT_UNCONFIRMED,256,B->B->A,attempts-exhausted,0,INVALID,-,attempts-exhausted,2
+confirmed,CONFIRMED,256,B->B,active-confirmed,0,CONFIRMED,OK,-,-
+
+ALL_SCENARIOS_PASS
+
+RUN_ALL_DONE

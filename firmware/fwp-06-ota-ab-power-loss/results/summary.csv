@@ -1,0 +1,10 @@
+scenario,cut_stage,b_written,boot_chain,final_reason,selected_attempts,b_final_state,b_verify,rollback_reason,rollback_attempts
+download-meta,DOWNLOAD_META,0,A,active-confirmed,0,WRITING,-,-,-
+erase,ERASE,0,A,active-confirmed,0,WRITING,-,-,-
+write-128,WRITE_2,128,A,active-confirmed,0,WRITING,-,-,-
+verify,VERIFY,256,A,active-confirmed,0,READY,OK,-,-
+switch,SWITCH,256,B,pending-new-image,1,PENDING,OK,-,-
+torn-meta,TORN_META,256,A,active-confirmed,0,READY,OK,-,-
+first-boot,FIRST_BOOT,256,B->B,pending-new-image,2,PENDING,OK,-,-
+unconfirmed-twice,SECOND_BOOT_UNCONFIRMED,256,B->B->A,attempts-exhausted,0,INVALID,-,attempts-exhausted,2
+confirmed,CONFIRMED,256,B->B,active-confirmed,0,CONFIRMED,OK,-,-
