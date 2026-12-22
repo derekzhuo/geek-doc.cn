@@ -1,0 +1,43 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-22T18:17:35Z
+Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+CFLAGS: -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+SANITIZERS: address,undefined,leak
+===== native =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  src/int_array.c src/test_int_array.c
+PASS create_empty_and_free assertions=10 failures=0
+PASS create_with_reserve assertions=18 failures=0
+PASS first_allocation_and_growth assertions=61 failures=0
+PASS full_capacity_preserves_values assertions=18 failures=0
+PASS get_set_and_invalid_indices assertions=17 failures=0
+PASS pop_order_and_empty assertions=19 failures=0
+PASS pop_then_reuse assertions=20 failures=0
+PASS duplicate_values assertions=21 failures=0
+PASS null_arguments assertions=15 failures=0
+PASS create_overflow assertions=4 failures=0
+PASS large_sequence assertions=5006 failures=0
+PASS free_clears_handle assertions=5 failures=0
+TEST_SUMMARY tests=12 passed=12 failed=0 assertions=5214 failures=0
+RESULT=PASSED
+===== sanitize =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined src/int_array.c src/test_int_array.c
+PASS create_empty_and_free assertions=10 failures=0
+PASS create_with_reserve assertions=18 failures=0
+PASS first_allocation_and_growth assertions=61 failures=0
+PASS full_capacity_preserves_values assertions=18 failures=0
+PASS get_set_and_invalid_indices assertions=17 failures=0
+PASS pop_order_and_empty assertions=19 failures=0
+PASS pop_then_reuse assertions=20 failures=0
+PASS duplicate_values assertions=21 failures=0
+PASS null_arguments assertions=15 failures=0
+PASS create_overflow assertions=4 failures=0
+PASS large_sequence assertions=5006 failures=0
+PASS free_clears_handle assertions=5 failures=0
+TEST_SUMMARY tests=12 passed=12 failed=0 assertions=5214 failures=0
+RESULT=PASSED
+===== RUN_SUMMARY =====
+NATIVE_RC=0 VERIFIED=1
+SANITIZE_RC=0 CLEAN=1
+RUN_RESULT=PASS
