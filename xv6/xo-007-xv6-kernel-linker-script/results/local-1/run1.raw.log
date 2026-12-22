@@ -1,0 +1,33 @@
+XO007_QEMU_START cpus=1 memory_mib=128
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36792
+echo           2 4 35640
+forktest       2 5 17416
+grep           2 6 40224
+init           2 7 36096
+kill           2 8 35584
+ln             2 9 35376
+ls             2 10 38920
+mkdir          2 11 35624
+rm             2 12 35616
+sh             2 13 58608
+stressfs       2 14 36488
+usertests      2 15 205112
+grind          2 16 52048
+wc             2 17 37776
+zombie         2 18 34976
+logstress      2 19 37560
+forphan        2 20 36376
+dorphan        2 21 35824
+sync           2 22 35040
+console        3 23 0
+$ QEMU: Terminated
+XO007_QEMU start_ns=1797969545437972516 end_ns=1797969546964606486 elapsed_ms=1526 qemu_rc=0

@@ -1,0 +1,18 @@
+
+kernel/kernel:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000080000000 <_entry>:
+    80000000:	00008117          	auipc	sp,0x8
+    80000004:	89010113          	addi	sp,sp,-1904 # 80007890 <stack0>
+    80000008:	6505                	lui	a0,0x1
+    8000000a:	f14025f3          	csrr	a1,mhartid
+    8000000e:	0585                	addi	a1,a1,1
+    80000010:	02b50533          	mul	a0,a0,a1
+    80000014:	912a                	add	sp,sp,a0
+    80000016:	03e000ef          	jal	80000054 <start>
+
+000000008000001a <spin>:
+    8000001a:	a001                	j	8000001a <spin>

@@ -1,0 +1,127 @@
+{
+  "source": "kernel.ld + objdump -h + readelf -h/-l + nm -n + run1.log",
+  "data": {
+    "linker_script": {
+      "entry_symbol": "_entry",
+      "base": 2147483648,
+      "base_assignments": 1,
+      "section_order": [
+        ".text",
+        ".rodata",
+        ".data",
+        ".bss"
+      ],
+      "entry_object_symbol": "_entry",
+      "has_trampoline_align": true,
+      "has_trampoline_assert": true,
+      "provides_etext": true,
+      "provides_end": true,
+      "has_at_override": false
+    },
+    "elf_header": {
+      "entry": "0x80000000",
+      "type": "EXEC",
+      "machine": "RISC-V"
+    },
+    "load_segment": {
+      "offset": "0x00001000",
+      "vaddr": "0x80000000",
+      "paddr": "0x80000000",
+      "filesz": "0x00007860",
+      "memsz": "0x00020b98",
+      "flags": "RWE",
+      "align": "0x00001000"
+    },
+    "symbols": {
+      "_entry": {
+        "addr": "0x80000000",
+        "type": "T"
+      },
+      "start": {
+        "addr": "0x80000054",
+        "type": "T"
+      },
+      "_trampoline": {
+        "addr": "0x80006000",
+        "type": "T"
+      },
+      "etext": {
+        "addr": "0x80007000",
+        "type": "T"
+      },
+      "end": {
+        "addr": "0x80020b98",
+        "type": "B"
+      }
+    },
+    "recomputed_layout": [
+      {
+        "name": ".text",
+        "size": 28672,
+        "size_hex": "0x00007000",
+        "vma": 2147483648,
+        "vma_hex": "0x80000000",
+        "lma": 2147483648,
+        "lma_hex": "0x80000000",
+        "file_off": 4096,
+        "align": 16,
+        "expected_vma": 2147483648,
+        "expected_vma_hex": "0x80000000",
+        "flags": "CONTENTS,ALLOC,LOAD,READONLY,CODE"
+      },
+      {
+        "name": ".rodata",
+        "size": 2120,
+        "size_hex": "0x00000848",
+        "vma": 2147512320,
+        "vma_hex": "0x80007000",
+        "lma": 2147512320,
+        "lma_hex": "0x80007000",
+        "file_off": 32768,
+        "align": 8,
+        "expected_vma": 2147512320,
+        "expected_vma_hex": "0x80007000",
+        "flags": "CONTENTS,ALLOC,LOAD,READONLY,DATA"
+      },
+      {
+        "name": ".data",
+        "size": 24,
+        "size_hex": "0x00000018",
+        "vma": 2147514440,
+        "vma_hex": "0x80007848",
+        "lma": 2147514440,
+        "lma_hex": "0x80007848",
+        "file_off": 34888,
+        "align": 4,
+        "expected_vma": 2147514440,
+        "expected_vma_hex": "0x80007848",
+        "flags": "CONTENTS,ALLOC,LOAD,DATA"
+      },
+      {
+        "name": ".bss",
+        "size": 103224,
+        "size_hex": "0x00019338",
+        "vma": 2147514464,
+        "vma_hex": "0x80007860",
+        "lma": 2147514464,
+        "lma_hex": "0x80007860",
+        "file_off": 34912,
+        "align": 16,
+        "expected_vma": 2147514464,
+        "expected_vma_hex": "0x80007860",
+        "flags": "ALLOC"
+      }
+    ],
+    "recomputed_end": "0x80020b98",
+    "boot": {
+      "status": "completed",
+      "docker_exit_status": 0,
+      "timing": {
+        "start_ns": 1797969545437972516,
+        "end_ns": 1797969546964606486,
+        "qemu_wall_ms": 1526,
+        "qemu_rc": 0
+      }
+    }
+  }
+}
