@@ -1,0 +1,17 @@
+$ env -i PATH=/tmp/xo-010-minpath HOME=/root make CPUS=1
+***
+*** Error: Couldn't find a riscv64 version of GCC/binutils.
+*** To turn off this error, run 'gmake TOOLPREFIX= ...'.
+***
+/bin/sh: 1: qemu-system-riscv64: not found
+gcc -march=rv64gc -g -ffile-prefix-map=/work/xo-010-xv6=. -c -o kernel/entry.o kernel/entry.S
+cc1: error: bad value 'rv64gc' for '-march=' switch
+cc1: note: valid arguments to '-march=' switch are: nocona core2 nehalem corei7 westmere sandybridge corei7-avx ivybridge core-avx-i haswell core-avx2 broadwell skylake skylake-avx512 cannonlake icelake-client rocketlake icelake-server cascadelake tigerlake cooperlake sapphirerapids emeraldrapids alderlake raptorlake meteorlake graniterapids graniterapids-d bonnell atom silvermont slm goldmont goldmont-plus tremont gracemont sierraforest grandridge knl knm x86-64 x86-64-v2 x86-64-v3 x86-64-v4 eden-x2 nano nano-1000 nano-2000 nano-3000 nano-x2 eden-x4 nano-x4 lujiazui k8 k8-sse3 opteron opteron-sse3 athlon64 athlon64-sse3 athlon-fx amdfam10 barcelona bdver1 bdver2 bdver3 bdver4 znver1 znver2 znver3 znver4 btver1 btver2 native
+make: *** [Makefile:100: kernel/entry.o] Error 1
+[exit=2]
+$ env -i PATH=/tmp/xo-010-minpath HOME=/root make TOOLPREFIX=riscv64-unknown-elf- CPUS=1
+/bin/sh: 1: qemu-system-riscv64: not found
+riscv64-unknown-elf-gcc -march=rv64gc -g -ffile-prefix-map=/work/xo-010-xv6=. -c -o kernel/entry.o kernel/entry.S
+make: riscv64-unknown-elf-gcc: No such file or directory
+make: *** [Makefile:100: kernel/entry.o] Error 127
+[exit=2]

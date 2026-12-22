@@ -1,0 +1,343 @@
+$ make clean && make CFLAGS="-Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -march=rv64gc -std=c99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -I." CPUS=1
+rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
+*/*.o */*.d */*.asm */*.sym \
+kernel/kernel fs.img \
+mkfs/mkfs .gdbinit \
+        user/usys.S \
+user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync 
+riscv64-unknown-elf-gcc -march=rv64gc -g -ffile-prefix-map=/work/xo-010-xv6=. -c -o kernel/entry.o kernel/entry.S
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -march=rv64gc -std=c99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -I.   -c -o kernel/start.o kernel/start.c
+In file included from kernel/start.c:4:
+kernel/riscv.h: In function 'r_mhartid':
+kernel/riscv.h:8:3: error: 'asm' undeclared (first use in this function)
+    8 |   asm volatile("csrr %0, mhartid" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:8:3: note: each undeclared identifier is reported only once for each function it appears in
+kernel/riscv.h:8:6: error: expected ';' before 'volatile'
+    8 |   asm volatile("csrr %0, mhartid" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_mstatus':
+kernel/riscv.h:23:3: error: 'asm' undeclared (first use in this function)
+   23 |   asm volatile("csrr %0, mstatus" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:23:6: error: expected ';' before 'volatile'
+   23 |   asm volatile("csrr %0, mstatus" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_mstatus':
+kernel/riscv.h:30:3: error: 'asm' undeclared (first use in this function)
+   30 |   asm volatile("csrw mstatus, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:30:6: error: expected ';' before 'volatile'
+   30 |   asm volatile("csrw mstatus, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_mepc':
+kernel/riscv.h:39:3: error: 'asm' undeclared (first use in this function)
+   39 |   asm volatile("csrw mepc, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:39:6: error: expected ';' before 'volatile'
+   39 |   asm volatile("csrw mepc, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_sstatus':
+kernel/riscv.h:54:3: error: 'asm' undeclared (first use in this function)
+   54 |   asm volatile("csrr %0, sstatus" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:54:6: error: expected ';' before 'volatile'
+   54 |   asm volatile("csrr %0, sstatus" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_sstatus':
+kernel/riscv.h:61:3: error: 'asm' undeclared (first use in this function)
+   61 |   asm volatile("csrw sstatus, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:61:6: error: expected ';' before 'volatile'
+   61 |   asm volatile("csrw sstatus, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_sip':
+kernel/riscv.h:88:3: error: 'asm' undeclared (first use in this function)
+   88 |   asm volatile("csrr %0, sip" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:88:6: error: expected ';' before 'volatile'
+   88 |   asm volatile("csrr %0, sip" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_sip':
+kernel/riscv.h:95:3: error: 'asm' undeclared (first use in this function)
+   95 |   asm volatile("csrw sip, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:95:6: error: expected ';' before 'volatile'
+   95 |   asm volatile("csrw sip, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_sie':
+kernel/riscv.h:105:3: error: 'asm' undeclared (first use in this function)
+  105 |   asm volatile("csrr %0, sie" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:105:6: error: expected ';' before 'volatile'
+  105 |   asm volatile("csrr %0, sie" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_sie':
+kernel/riscv.h:112:3: error: 'asm' undeclared (first use in this function)
+  112 |   asm volatile("csrw sie, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:112:6: error: expected ';' before 'volatile'
+  112 |   asm volatile("csrw sie, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_mie':
+kernel/riscv.h:121:3: error: 'asm' undeclared (first use in this function)
+  121 |   asm volatile("csrr %0, mie" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:121:6: error: expected ';' before 'volatile'
+  121 |   asm volatile("csrr %0, mie" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_mie':
+kernel/riscv.h:128:3: error: 'asm' undeclared (first use in this function)
+  128 |   asm volatile("csrw mie, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:128:6: error: expected ';' before 'volatile'
+  128 |   asm volatile("csrw mie, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_sepc':
+kernel/riscv.h:137:3: error: 'asm' undeclared (first use in this function)
+  137 |   asm volatile("csrw sepc, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:137:6: error: expected ';' before 'volatile'
+  137 |   asm volatile("csrw sepc, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_sepc':
+kernel/riscv.h:144:3: error: 'asm' undeclared (first use in this function)
+  144 |   asm volatile("csrr %0, sepc" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:144:6: error: expected ';' before 'volatile'
+  144 |   asm volatile("csrr %0, sepc" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_medeleg':
+kernel/riscv.h:153:3: error: 'asm' undeclared (first use in this function)
+  153 |   asm volatile("csrr %0, medeleg" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:153:6: error: expected ';' before 'volatile'
+  153 |   asm volatile("csrr %0, medeleg" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_medeleg':
+kernel/riscv.h:160:3: error: 'asm' undeclared (first use in this function)
+  160 |   asm volatile("csrw medeleg, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:160:6: error: expected ';' before 'volatile'
+  160 |   asm volatile("csrw medeleg, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_mideleg':
+kernel/riscv.h:168:3: error: 'asm' undeclared (first use in this function)
+  168 |   asm volatile("csrr %0, mideleg" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:168:6: error: expected ';' before 'volatile'
+  168 |   asm volatile("csrr %0, mideleg" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_mideleg':
+kernel/riscv.h:175:3: error: 'asm' undeclared (first use in this function)
+  175 |   asm volatile("csrw mideleg, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:175:6: error: expected ';' before 'volatile'
+  175 |   asm volatile("csrw mideleg, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_stvec':
+kernel/riscv.h:183:3: error: 'asm' undeclared (first use in this function)
+  183 |   asm volatile("csrw stvec, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:183:6: error: expected ';' before 'volatile'
+  183 |   asm volatile("csrw stvec, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_stvec':
+kernel/riscv.h:190:3: error: 'asm' undeclared (first use in this function)
+  190 |   asm volatile("csrr %0, stvec" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:190:6: error: expected ';' before 'volatile'
+  190 |   asm volatile("csrr %0, stvec" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_stimecmp':
+kernel/riscv.h:200:3: error: 'asm' undeclared (first use in this function)
+  200 |   asm volatile("csrr %0, 0x14d" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:200:6: error: expected ';' before 'volatile'
+  200 |   asm volatile("csrr %0, 0x14d" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_stimecmp':
+kernel/riscv.h:208:3: error: 'asm' undeclared (first use in this function)
+  208 |   asm volatile("csrw 0x14d, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:208:6: error: expected ';' before 'volatile'
+  208 |   asm volatile("csrw 0x14d, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_menvcfg':
+kernel/riscv.h:221:3: error: 'asm' undeclared (first use in this function)
+  221 |   asm volatile("csrr %0, 0x30a" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:221:6: error: expected ';' before 'volatile'
+  221 |   asm volatile("csrr %0, 0x30a" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_menvcfg':
+kernel/riscv.h:229:3: error: 'asm' undeclared (first use in this function)
+  229 |   asm volatile("csrw 0x30a, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:229:6: error: expected ';' before 'volatile'
+  229 |   asm volatile("csrw 0x30a, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_pmpcfg0':
+kernel/riscv.h:236:3: error: 'asm' undeclared (first use in this function)
+  236 |   asm volatile("csrw pmpcfg0, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:236:6: error: expected ';' before 'volatile'
+  236 |   asm volatile("csrw pmpcfg0, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_pmpaddr0':
+kernel/riscv.h:242:3: error: 'asm' undeclared (first use in this function)
+  242 |   asm volatile("csrw pmpaddr0, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:242:6: error: expected ';' before 'volatile'
+  242 |   asm volatile("csrw pmpaddr0, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_satp':
+kernel/riscv.h:255:3: error: 'asm' undeclared (first use in this function)
+  255 |   asm volatile("csrw satp, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:255:6: error: expected ';' before 'volatile'
+  255 |   asm volatile("csrw satp, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_satp':
+kernel/riscv.h:262:3: error: 'asm' undeclared (first use in this function)
+  262 |   asm volatile("csrr %0, satp" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:262:6: error: expected ';' before 'volatile'
+  262 |   asm volatile("csrr %0, satp" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_scause':
+kernel/riscv.h:271:3: error: 'asm' undeclared (first use in this function)
+  271 |   asm volatile("csrr %0, scause" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:271:6: error: expected ';' before 'volatile'
+  271 |   asm volatile("csrr %0, scause" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_stval':
+kernel/riscv.h:280:3: error: 'asm' undeclared (first use in this function)
+  280 |   asm volatile("csrr %0, stval" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:280:6: error: expected ';' before 'volatile'
+  280 |   asm volatile("csrr %0, stval" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_mcounteren':
+kernel/riscv.h:288:3: error: 'asm' undeclared (first use in this function)
+  288 |   asm volatile("csrw mcounteren, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:288:6: error: expected ';' before 'volatile'
+  288 |   asm volatile("csrw mcounteren, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_mcounteren':
+kernel/riscv.h:295:3: error: 'asm' undeclared (first use in this function)
+  295 |   asm volatile("csrr %0, mcounteren" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:295:6: error: expected ';' before 'volatile'
+  295 |   asm volatile("csrr %0, mcounteren" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_time':
+kernel/riscv.h:304:3: error: 'asm' undeclared (first use in this function)
+  304 |   asm volatile("csrr %0, time" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:304:6: error: expected ';' before 'volatile'
+  304 |   asm volatile("csrr %0, time" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_sp':
+kernel/riscv.h:334:3: error: 'asm' undeclared (first use in this function)
+  334 |   asm volatile("mv %0, sp" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:334:6: error: expected ';' before 'volatile'
+  334 |   asm volatile("mv %0, sp" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_tp':
+kernel/riscv.h:344:3: error: 'asm' undeclared (first use in this function)
+  344 |   asm volatile("mv %0, tp" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:344:6: error: expected ';' before 'volatile'
+  344 |   asm volatile("mv %0, tp" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'w_tp':
+kernel/riscv.h:351:3: error: 'asm' undeclared (first use in this function)
+  351 |   asm volatile("mv tp, %0" : : "r"(x));
+      |   ^~~
+kernel/riscv.h:351:6: error: expected ';' before 'volatile'
+  351 |   asm volatile("mv tp, %0" : : "r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'r_ra':
+kernel/riscv.h:358:3: error: 'asm' undeclared (first use in this function)
+  358 |   asm volatile("mv %0, ra" : "=r"(x));
+      |   ^~~
+kernel/riscv.h:358:6: error: expected ';' before 'volatile'
+  358 |   asm volatile("mv %0, ra" : "=r"(x));
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'sfence_vma':
+kernel/riscv.h:367:3: error: 'asm' undeclared (first use in this function)
+  367 |   asm volatile("sfence.vma zero, zero" ::: "memory");
+      |   ^~~
+kernel/riscv.h:367:6: error: expected ';' before 'volatile'
+  367 |   asm volatile("sfence.vma zero, zero" ::: "memory");
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'io_fence':
+kernel/riscv.h:374:3: error: 'asm' undeclared (first use in this function)
+  374 |   asm volatile("fence iorw, iorw" ::: "memory");
+      |   ^~~
+kernel/riscv.h:374:6: error: expected ';' before 'volatile'
+  374 |   asm volatile("fence iorw, iorw" ::: "memory");
+      |      ^~~~~~~~~
+      |      ;
+kernel/riscv.h: In function 'icache_fence':
+kernel/riscv.h:381:3: error: 'asm' undeclared (first use in this function)
+  381 |   asm volatile("fence.i" ::: "memory");
+      |   ^~~
+kernel/riscv.h:381:6: error: expected ';' before 'volatile'
+  381 |   asm volatile("fence.i" ::: "memory");
+      |      ^~~~~~~~~
+      |      ;
+kernel/start.c: In function 'start':
+kernel/start.c:51:3: error: 'asm' undeclared (first use in this function)
+   51 |   asm volatile("mret");
+      |   ^~~
+kernel/start.c:51:6: error: expected ';' before 'volatile'
+   51 |   asm volatile("mret");
+      |      ^~~~~~~~~
+      |      ;
+At top level:
+cc1: note: unrecognized command-line option '-Wno-unknown-attributes' may have been intended to silence earlier diagnostics
+make: *** [<builtin>: kernel/start.o] Error 1
+[exit=2]

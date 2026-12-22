@@ -1,0 +1,61 @@
+$ make clean && make CFLAGS="-Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -march=rv32g -mabi=ilp32 -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -I." CPUS=1
+rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
+*/*.o */*.d */*.asm */*.sym \
+kernel/kernel fs.img \
+mkfs/mkfs .gdbinit \
+        user/usys.S \
+user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync 
+riscv64-unknown-elf-gcc -march=rv64gc -g -ffile-prefix-map=/work/xo-010-xv6=. -c -o kernel/entry.o kernel/entry.S
+riscv64-unknown-elf-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -march=rv32g -mabi=ilp32 -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -I.   -c -o kernel/start.o kernel/start.c
+kernel/start.c: In function 'start':
+kernel/start.c:37:14: error: conversion from 'long long unsigned int' to 'uint64' {aka 'long unsigned int'} changes value from '18014398509481983' to '4294967295' [-Werror=overflow]
+   37 |   w_pmpaddr0(0x3fffffffffffffull);
+      |              ^~~~~~~~~~~~~~~~~~~
+In file included from kernel/start.c:4:
+kernel/riscv.h:214:26: error: left shift count >= width of type [-Werror=shift-count-overflow]
+  214 | #define MENVCFG_ADUE (1L << 61)
+      |                          ^~
+kernel/start.c:41:27: note: in expansion of macro 'MENVCFG_ADUE'
+   41 |   w_menvcfg(r_menvcfg() | MENVCFG_ADUE);
+      |                           ^~~~~~~~~~~~
+kernel/start.c: In function 'timerinit':
+kernel/riscv.h:213:26: error: left shift count >= width of type [-Werror=shift-count-overflow]
+  213 | #define MENVCFG_STCE (1L << 63)
+      |                          ^~
+kernel/start.c:59:27: note: in expansion of macro 'MENVCFG_STCE'
+   59 |   w_menvcfg(r_menvcfg() | MENVCFG_STCE);
+      |                           ^~~~~~~~~~~~
+At top level:
+cc1: note: unrecognized command-line option '-Wno-unknown-attributes' may have been intended to silence earlier diagnostics
+cc1: all warnings being treated as errors
+make: *** [<builtin>: kernel/start.o] Error 1
+[exit=2]
+$ riscv64-unknown-elf-gcc -march=rv32g -mabi=ilp32 -O -ffreestanding -fno-common -nostdlib -I. -c -o /tmp/start32.o kernel/start.c
+kernel/start.c: In function 'start':
+kernel/start.c:37:14: warning: conversion from 'long long unsigned int' to 'uint64' {aka 'long unsigned int'} changes value from '18014398509481983' to '4294967295' [-Woverflow]
+   37 |   w_pmpaddr0(0x3fffffffffffffull);
+      |              ^~~~~~~~~~~~~~~~~~~
+In file included from kernel/start.c:4:
+kernel/riscv.h:214:26: warning: left shift count >= width of type [-Wshift-count-overflow]
+  214 | #define MENVCFG_ADUE (1L << 61)
+      |                          ^~
+kernel/start.c:41:27: note: in expansion of macro 'MENVCFG_ADUE'
+   41 |   w_menvcfg(r_menvcfg() | MENVCFG_ADUE);
+      |                           ^~~~~~~~~~~~
+kernel/start.c: In function 'timerinit':
+kernel/riscv.h:213:26: warning: left shift count >= width of type [-Wshift-count-overflow]
+  213 | #define MENVCFG_STCE (1L << 63)
+      |                          ^~
+kernel/start.c:59:27: note: in expansion of macro 'MENVCFG_STCE'
+   59 |   w_menvcfg(r_menvcfg() | MENVCFG_STCE);
+      |                           ^~~~~~~~~~~~
+[exit=0]
+$ riscv64-unknown-elf-ld -z max-page-size=4096 -T kernel/kernel.ld -o /tmp/kernel-abi-test kernel/entry.o /tmp/start32.o
+riscv64-unknown-elf-ld: /tmp/start32.o: ABI is incompatible with that of the selected emulation:
+  target emulation `elf32-littleriscv' does not match `elf64-littleriscv'
+riscv64-unknown-elf-ld: failed to merge target specific data of file /tmp/start32.o
+riscv64-unknown-elf-ld: error: trampoline larger than one page
+riscv64-unknown-elf-ld: /tmp/start32.o: in function `start':
+start.c:(.text+0x54): undefined reference to `main'
+riscv64-unknown-elf-ld: start.c:(.text+0x58): undefined reference to `main'
+[exit=1]

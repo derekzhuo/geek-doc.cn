@@ -1,0 +1,14 @@
+$ timeout 5 qemu-system-riscv64 -machine none -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false
+QEMU 8.2.2 monitor - type 'help' for more information
+qemu-system-riscv64: The -kernel parameter is not supported (use the generic 'loader' device instead).
+[exit=1]
+$ (sleep 2; printf "ls\n"; sleep 2) | timeout 10 qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=virtio
+WARNING: Image format was not specified for 'fs.img' and probing guessed raw.
+         Automatically detecting the format is dangerous for raw images, write operations on block 0 will be restricted.
+         Specify the 'raw' format explicitly to remove the restrictions.
+
+xv6 kernel is booting
+
+panic: could not find virtio disk
+qemu-system-riscv64: terminating on signal 15 from pid 1612 (timeout)
+[exit=124]
