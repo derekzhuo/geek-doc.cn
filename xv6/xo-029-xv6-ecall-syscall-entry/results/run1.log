@@ -1,0 +1,215 @@
+$ gdb-multiarch -q -x gdb-ecall.gdb
+The target architecture is set to "riscv:rv64".
+s_sstatus (x=2) at kernel/riscv.h:67
+67	  __asm__ __volatile__("csrs sstatus, %0" ::"rK"(x) : "memory");
+
+=== CHECK 0: attach, CPU halted in kernel ===
+pc             0x80001dec	0x80001dec <scheduler+158>
+sp             0x80008810	0x80008810 <stack0+3968>
+satp           0x8000000000087fff	-9223372036854218753
+sstatus        0x200000020	8589934624
+stvec          0x80005570	2147505520
+Breakpoint 1 at 0x80004778: file kernel/exec.c, line 29.
+=== TRIGGER: feed ecallprobe to serial ===
+
+Breakpoint 1, kexec (path=path@entry=0x3fffff9f10 "ecallprobe", 
+    argv=argv@entry=0x3fffff9e10) at kernel/exec.c:29
+29	{
+
+=== STAGE: at kernel kexec entry, arming user ecall breakpoints ===
+pc             0x80004778	0x80004778 <kexec>
+a0             0x3fffff9f10	274877882128
+Breakpoint 2 at 0x35e
+Breakpoint 3 at 0x2fe
+Breakpoint 4 at 0x31e
+Breakpoint 5 at 0x306
+Breakpoint 6 at 0x3ffffff000
+Breakpoint 7 at 0x80002886: file kernel/syscall.c, line 138.
+
+Breakpoint 2, 0x000000000000035e in ?? ()
+
+=== CHECK 1: at getpid stub ecall, before trap ===
+pc             0x35e	0x35e
+a0             0x1	1
+a1             0x3fe0	16352
+a2             0x202b	8235
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0xb	11
+sepc           0x48	72
+scause         0x8000000000000009	-9223372036854775799
+sstatus        0x200000022	8589934626
+satp           0x8000000000087f25	-9223372036854218971
+=> 0x35e:	ecall
+
+Breakpoint 6, 0x0000003ffffff000 in ?? ()
+
+=== CHECK 2: at uservec entry, hardware trap done ===
+pc             0x3ffffff000	0x3ffffff000
+a0             0x1	1
+a1             0x3fe0	16352
+a2             0x202b	8235
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0xb	11
+sepc           0x35e	862
+scause         0x8	8
+stval          0x0	0
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+satp           0x8000000000087f25	-9223372036854218971
+
+Breakpoint 7, syscall () at kernel/syscall.c:138
+138	{
+
+=== CHECK 3: at kernel syscall() entry ===
+pid=3 name=ecallprobe
+$1 = 0x362
+$2 = 0xb
+$3 = 0x1
+$4 = 0x3fe0
+$5 = 0x202b
+
+Breakpoint 3, 0x00000000000002fe in ?? ()
+
+=== CHECK 4: at write stub ecall, before trap ===
+pc             0x2fe	0x2fe
+a0             0x1	1
+a1             0x8c0	2240
+a2             0x6	6
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0x10	16
+sepc           0x362	866
+scause         0x8	8
+sstatus        0x200000022	8589934626
+satp           0x8000000000087f25	-9223372036854218971
+=> 0x2fe:	ecall
+0x8c0:	"XO029\n"
+
+Breakpoint 6, 0x0000003ffffff000 in ?? ()
+
+=== CHECK 5: at uservec entry, hardware trap done ===
+pc             0x3ffffff000	0x3ffffff000
+a0             0x1	1
+a1             0x8c0	2240
+a2             0x6	6
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0x10	16
+sepc           0x2fe	766
+scause         0x8	8
+stval          0x0	0
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+satp           0x8000000000087f25	-9223372036854218971
+
+Breakpoint 7, syscall () at kernel/syscall.c:138
+138	{
+
+=== CHECK 6: at kernel syscall() entry ===
+pid=3 name=ecallprobe
+$6 = 0x302
+$7 = 0x10
+$8 = 0x1
+$9 = 0x8c0
+$10 = 0x6
+
+Breakpoint 4, 0x000000000000031e in ?? ()
+
+=== CHECK 7: at open stub ecall, before trap ===
+pc             0x31e	0x31e
+a0             0x8c8	2248
+a1             0x202	514
+a2             0x6	6
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0xf	15
+sepc           0x302	770
+scause         0x8000000000000009	-9223372036854775799
+sstatus        0x200000022	8589934626
+satp           0x8000000000087f25	-9223372036854218971
+=> 0x31e:	ecall
+0x8c8:	"xo029tmp"
+
+Breakpoint 6, 0x0000003ffffff000 in ?? ()
+
+=== CHECK 8: at uservec entry, hardware trap done ===
+pc             0x3ffffff000	0x3ffffff000
+a0             0x8c8	2248
+a1             0x202	514
+a2             0x6	6
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0xf	15
+sepc           0x31e	798
+scause         0x8	8
+stval          0x0	0
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+satp           0x8000000000087f25	-9223372036854218971
+
+Breakpoint 7, syscall () at kernel/syscall.c:138
+138	{
+
+=== CHECK 9: at kernel syscall() entry ===
+pid=3 name=ecallprobe
+$11 = 0x322
+$12 = 0xf
+$13 = 0x8c8
+$14 = 0x202
+$15 = 0x6
+
+Breakpoint 5, 0x0000000000000306 in ?? ()
+
+=== CHECK 10: at close stub ecall, before trap ===
+pc             0x306	0x306
+a0             0x3	3
+a1             0x202	514
+a2             0x6	6
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0x15	21
+sepc           0x322	802
+scause         0x8000000000000009	-9223372036854775799
+sstatus        0x200000022	8589934626
+satp           0x8000000000087f25	-9223372036854218971
+=> 0x306:	ecall
+
+Breakpoint 6, 0x0000003ffffff000 in ?? ()
+
+=== CHECK 11: at uservec entry, hardware trap done ===
+pc             0x3ffffff000	0x3ffffff000
+a0             0x3	3
+a1             0x202	514
+a2             0x6	6
+a3             0x4e90	20112
+a4             0x1328	4904
+a5             0xce	206
+a7             0x15	21
+sepc           0x306	774
+scause         0x8	8
+stval          0x0	0
+sstatus        0x200000020	8589934624
+stvec          0x3ffffff000	274877902848
+satp           0x8000000000087f25	-9223372036854218971
+
+Breakpoint 7, syscall () at kernel/syscall.c:138
+138	{
+
+=== CHECK 12: at kernel syscall() entry ===
+pid=3 name=ecallprobe
+$16 = 0x30a
+$17 = 0x15
+$18 = 0x3
+$19 = 0x202
+$20 = 0x6
+[Inferior 1 (process 1) detached]
+gdb_rc=0

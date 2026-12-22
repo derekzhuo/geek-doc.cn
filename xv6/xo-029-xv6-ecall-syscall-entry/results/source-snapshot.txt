@@ -1,0 +1,118 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=1afbccbecf93f239268b9d6b383f6da9bde0f4d711682d4885a6213c1f7628b5
+ecallprobe_c_sha256=437698b957eaf97105913f7c0e00f917ea1d3313c934580f46ef75dd2617ab29
+getpid_ecall=0x35e
+write_ecall=0x2fe
+open_ecall=0x31e
+close_ecall=0x306
+--- git diff -- Makefile ---
+diff --git a/Makefile b/Makefile
+index a26f3db..43cb8c3 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_ecallprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+--- gdb script ---
+set pagination off
+set confirm off
+set architecture riscv:rv64
+file kernel/kernel
+target remote 127.0.0.1:1234
+
+printf "\n=== CHECK 0: attach, CPU halted in kernel ===\n"
+info registers pc sp satp sstatus stvec
+
+break kexec
+
+printf "=== TRIGGER: feed ecallprobe to serial ===\n"
+shell sh -c 'printf "ecallprobe\n" > /tmp/xo029-ser.in'
+continue
+
+printf "\n=== STAGE: at kernel kexec entry, arming user ecall breakpoints ===\n"
+info registers pc a0
+delete 1
+break *0x35e
+break *0x2fe
+break *0x31e
+break *0x306
+break *0x3ffffff000
+break syscall
+continue
+
+printf "\n=== CHECK 1: at getpid stub ecall, before trap ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause sstatus satp
+x/i $pc
+continue
+printf "\n=== CHECK 2: at uservec entry, hardware trap done ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause stval sstatus stvec satp
+continue
+printf "\n=== CHECK 3: at kernel syscall() entry ===\n"
+set $p = cpus[0].proc
+printf "pid=%d name=%s\n", $p->pid, $p->name
+p/x $p->trapframe->epc
+p/x $p->trapframe->a7
+p/x $p->trapframe->a0
+p/x $p->trapframe->a1
+p/x $p->trapframe->a2
+continue
+
+printf "\n=== CHECK 4: at write stub ecall, before trap ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause sstatus satp
+x/i $pc
+x/s $a1
+continue
+printf "\n=== CHECK 5: at uservec entry, hardware trap done ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause stval sstatus stvec satp
+continue
+printf "\n=== CHECK 6: at kernel syscall() entry ===\n"
+set $p = cpus[0].proc
+printf "pid=%d name=%s\n", $p->pid, $p->name
+p/x $p->trapframe->epc
+p/x $p->trapframe->a7
+p/x $p->trapframe->a0
+p/x $p->trapframe->a1
+p/x $p->trapframe->a2
+continue
+
+printf "\n=== CHECK 7: at open stub ecall, before trap ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause sstatus satp
+x/i $pc
+x/s $a0
+continue
+printf "\n=== CHECK 8: at uservec entry, hardware trap done ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause stval sstatus stvec satp
+continue
+printf "\n=== CHECK 9: at kernel syscall() entry ===\n"
+set $p = cpus[0].proc
+printf "pid=%d name=%s\n", $p->pid, $p->name
+p/x $p->trapframe->epc
+p/x $p->trapframe->a7
+p/x $p->trapframe->a0
+p/x $p->trapframe->a1
+p/x $p->trapframe->a2
+continue
+
+printf "\n=== CHECK 10: at close stub ecall, before trap ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause sstatus satp
+x/i $pc
+continue
+printf "\n=== CHECK 11: at uservec entry, hardware trap done ===\n"
+info registers pc a0 a1 a2 a3 a4 a5 a7 sepc scause stval sstatus stvec satp
+continue
+printf "\n=== CHECK 12: at kernel syscall() entry ===\n"
+set $p = cpus[0].proc
+printf "pid=%d name=%s\n", $p->pid, $p->name
+p/x $p->trapframe->epc
+p/x $p->trapframe->a7
+p/x $p->trapframe->a0
+p/x $p->trapframe->a1
+p/x $p->trapframe->a2
+disable 2 3 4 5 6 7
+detach
+quit
