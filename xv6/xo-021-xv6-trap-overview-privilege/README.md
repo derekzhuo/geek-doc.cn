@@ -52,4 +52,4 @@ run2 的 `prepare_return` 入口处，`sepc` 为 `0x80001df0`、`scause` 为 `0x
 - `gdb-exec.gdb`：run2 的 GDB 命令文件（按 `$a7 == 7` 条件拦截 exec 陷入）。
 - `experiment.sh`：容器内构建、串口管道与两次 GDB 会话的驱动脚本。
 - `verify_results.py`：对保存的日志做 70 项核对（`ALL 70 CHECKS PASSED`）。
-- `results/`：本次原始输出（`run1.log`、`run2.log`、串口日志、构建环境、符号表、trampoline 页反汇编、源码快照）。
+- `results/`：本次原始输出（`run1.log`、`run2.log`、串口日志、构建环境、符号表、trampoline 页反汇编、源码快照，以及前后均为空的 `upstream-before.diff`/`upstream-after.diff`）。
