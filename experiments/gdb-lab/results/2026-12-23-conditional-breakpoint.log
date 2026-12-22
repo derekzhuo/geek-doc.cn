@@ -1,0 +1,463 @@
+$ bash scripts/run-conditional-breakpoint.sh
+UTC_START=2026-12-22T18:53:40Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+PERF_ITERATIONS=3000 PERF_ROUNDS=5
+ASSERT_OK observe source line=16
+OBSERVE_LOC=src/conditional_breakpoint.c:16
+
+--- src/conditional_breakpoint.c ---
+     1	#include <stdio.h>
+     2	#include <stdlib.h>
+     3	
+     4	static int gdb_eval_calls;
+     5	
+     6	__attribute__((used, noinline)) static int eval_probe(int i)
+     7	{
+     8	    ++gdb_eval_calls;
+     9	    return i;
+    10	}
+    11	
+    12	__attribute__((noinline)) static int observe(int i)
+    13	{
+    14	    int value = i * 3;
+    15	
+    16	    return value + 1;
+    17	}
+    18	
+    19	int main(int argc, char **argv)
+    20	{
+    21	    int iterations = argc > 1 ? atoi(argv[1]) : 8;
+    22	    int caller_only = 41;
+    23	    long total = 0;
+    24	
+    25	    if (iterations < 0) {
+    26	        return 2;
+    27	    }
+    28	
+    29	    setbuf(stdout, NULL);
+    30	    for (int iteration = 0; iteration < iterations; ++iteration) {
+    31	        total += observe(iteration);
+    32	    }
+    33	
+    34	    printf("CONDITION_DONE iterations=%d total=%ld gdb_eval_calls=%d caller_only=%d\n",
+    35	           iterations, total, gdb_eval_calls, caller_only);
+    36	    long expected = 3L * iterations * (iterations - 1) / 2 + iterations;
+    37	
+    38	    return total == expected ? 0 : 1;
+    39	}
+
+===== SCENARIO evaluation_mode =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex show\ breakpoint\ condition-evaluation
++show breakpoint condition-evaluation
+Breakpoint condition evaluation mode is auto (currently host).
+[gdb_exit=0]
+ASSERT_OK evaluation_mode gdb_exit=0
+ASSERT_OK evaluation_mode contains=auto \(currently host\)
+
+===== SCENARIO modify =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ 1\ i\ ==\ 3 -ex info\ breakpoints -ex run -ex printf\ \"MODIFY_FIRST\ i=%d\ value=%d\\n\"\,\ i\,\ value -ex condition\ 1\ i\ ==\ 5 -ex info\ breakpoints -ex continue -ex printf\ \"MODIFY_SECOND\ i=%d\ value=%d\\n\"\,\ i\,\ value -ex info\ breakpoints -ex disable\ 1 -ex continue
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition 1 i == 3
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000011bf in observe at src/conditional_breakpoint.c:16
+	stop only if i == 3
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe (i=3) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "MODIFY_FIRST i=%d value=%d\n", i, value
+MODIFY_FIRST i=3 value=9
++condition 1 i == 5
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+	stop only if i == 5
+	breakpoint already hit 1 time
++continue
+
+Breakpoint 1, observe (i=5) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "MODIFY_SECOND i=%d value=%d\n", i, value
+MODIFY_SECOND i=5 value=15
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+	stop only if i == 5
+	breakpoint already hit 2 times
++disable 1
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 61) exited normally]
+[gdb_exit=0]
+ASSERT_OK modify gdb_exit=0
+ASSERT_OK modify fixed=MODIFY_FIRST i=3 value=9
+ASSERT_OK modify fixed=MODIFY_SECOND i=5 value=15
+ASSERT_OK modify count=2 pattern=^Breakpoint 1, observe 
+ASSERT_OK modify count=1 pattern=stop only if i == 3
+ASSERT_OK modify count=2 pattern=stop only if i == 5
+ASSERT_OK modify contains=breakpoint already hit 2 times
+ASSERT_OK modify fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK modify contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO clear =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ 1\ i\ ==\ 3 -ex run -ex condition\ 1 -ex info\ breakpoints -ex continue -ex printf\ \"CLEAR_NEXT_STOP\ i=%d\\n\"\,\ i -ex info\ breakpoints -ex disable\ 1 -ex continue
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition 1 i == 3
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe (i=3) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++condition 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+	breakpoint already hit 1 time
++continue
+
+Breakpoint 1, observe (i=4) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "CLEAR_NEXT_STOP i=%d\n", i
+CLEAR_NEXT_STOP i=4
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+	breakpoint already hit 2 times
++disable 1
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 95) exited normally]
+[gdb_exit=0]
+ASSERT_OK clear gdb_exit=0
+ASSERT_OK clear fixed=CLEAR_NEXT_STOP i=4
+ASSERT_OK clear count=2 pattern=^Breakpoint 1, observe 
+ASSERT_OK clear absent_after marker=+condition 1 pattern=stop only if
+ASSERT_OK clear contains=breakpoint already hit 2 times
+ASSERT_OK clear fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK clear contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO eval_count =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex set\ \$eval_count\ =\ 0 -ex condition\ 1\ \(\$eval_count\ =\ \$eval_count\ +\ 1\,\ i\ ==\ 3\) -ex run -ex printf\ \"EVAL_AT_TRUE\ i=%d\ count=%d\\n\"\,\ i\,\ \$eval_count -ex continue -ex printf\ \"EVAL_AT_EXIT\ count=%d\\n\"\,\ \$eval_count -ex info\ breakpoints
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++set $eval_count = 0
++condition 1 ($eval_count = $eval_count + 1, i == 3)
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe (i=3) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "EVAL_AT_TRUE i=%d count=%d\n", i, $eval_count
+EVAL_AT_TRUE i=3 count=4
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 120) exited normally]
++printf "EVAL_AT_EXIT count=%d\n", $eval_count
+EVAL_AT_EXIT count=8
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+	stop only if ($eval_count = $eval_count + 1, i == 3)
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK eval_count gdb_exit=0
+ASSERT_OK eval_count fixed=EVAL_AT_TRUE i=3 count=4
+ASSERT_OK eval_count fixed=EVAL_AT_EXIT count=8
+ASSERT_OK eval_count count=1 pattern=^Breakpoint 1, observe 
+ASSERT_OK eval_count contains=breakpoint already hit 1 time
+ASSERT_OK eval_count fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK eval_count contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO target_side_effect =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ 1\ eval_probe\(i\)\ ==\ 3 -ex run -ex printf\ \"SIDE_EFFECT_STOP\ i=%d\ target_eval_calls=%d\\n\"\,\ i\,\ gdb_eval_calls -ex disable\ 1 -ex continue
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition 1 eval_probe(i) == 3
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe (i=3) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "SIDE_EFFECT_STOP i=%d target_eval_calls=%d\n", i, gdb_eval_calls
+SIDE_EFFECT_STOP i=3 target_eval_calls=4
++disable 1
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=4 caller_only=41
+[Inferior 1 (process 144) exited normally]
+[gdb_exit=0]
+ASSERT_OK target_side_effect gdb_exit=0
+ASSERT_OK target_side_effect fixed=SIDE_EFFECT_STOP i=3 target_eval_calls=4
+ASSERT_OK target_side_effect count=1 pattern=^Breakpoint 1, observe 
+ASSERT_OK target_side_effect fixed=CONDITION_DONE iterations=8 total=92 gdb_eval_calls=4
+ASSERT_OK target_side_effect contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO invalid_definition =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ 1\ i\ ==\ 3 -ex condition\ 1\ no_such_symbol_xyz\ ==\ 1 -ex info\ breakpoints -ex run -ex printf\ \"INVALID_OLD_CONDITION_STOP\ i=%d\\n\"\,\ i -ex disable\ 1 -ex continue
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition 1 i == 3
++condition 1 no_such_symbol_xyz == 1
+No symbol "no_such_symbol_xyz" in current context.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000011bf in observe at src/conditional_breakpoint.c:16
+	stop only if i == 3
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe (i=3) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "INVALID_OLD_CONDITION_STOP i=%d\n", i
+INVALID_OLD_CONDITION_STOP i=3
++disable 1
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 166) exited normally]
+[gdb_exit=0]
+ASSERT_OK invalid_definition gdb_exit=0
+ASSERT_OK invalid_definition fixed=No symbol "no_such_symbol_xyz" in current context.
+ASSERT_OK invalid_definition fixed=INVALID_OLD_CONDITION_STOP i=3
+ASSERT_OK invalid_definition count=1 pattern=stop only if i == 3
+ASSERT_OK invalid_definition absent=stop only if no_such_symbol_xyz
+ASSERT_OK invalid_definition fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK invalid_definition contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO scope =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ 1\ caller_only\ ==\ 41 -ex condition\ 1\ iteration\ ==\ 3 -ex condition\ 1\ i\ ==\ 0 -ex run -ex frame\ 1 -ex printf\ \"CALLER_FRAME\ caller_only=%d\\n\"\,\ caller_only -ex condition\ 1\ caller_only\ ==\ 41 -ex info\ breakpoints -ex disable\ 1 -ex continue
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition 1 caller_only == 41
+No symbol "caller_only" in current context.
++condition 1 iteration == 3
+No symbol "iteration" in current context.
++condition 1 i == 0
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, observe (i=0) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++frame 1
+#1  0x0000555555555243 in main (argc=1, argv=0x7fffffffec28) at src/conditional_breakpoint.c:31
+31	        total += observe(iteration);
++printf "CALLER_FRAME caller_only=%d\n", caller_only
+CALLER_FRAME caller_only=41
++condition 1 caller_only == 41
+No symbol "caller_only" in current context.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+	stop only if i == 0
+	breakpoint already hit 1 time
++disable 1
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 190) exited normally]
+[gdb_exit=0]
+ASSERT_OK scope gdb_exit=0
+ASSERT_OK scope count=2 pattern=No symbol "caller_only" in current context\.
+ASSERT_OK scope fixed=No symbol "iteration" in current context.
+ASSERT_OK scope fixed=CALLER_FRAME caller_only=41
+ASSERT_OK scope contains=#1 .* in main .* at src/conditional_breakpoint\.c:31
+ASSERT_OK scope count=1 pattern=stop only if i == 0
+ASSERT_OK scope fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK scope contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO runtime_error =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ 1\ i\ /\ \(i\ -\ i\)\ ==\ 1 -ex run -ex printf\ \"RUNTIME_ERROR_STOP\ i=%d\\n\"\,\ i -ex condition\ 1 -ex disable\ 1 -ex continue
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition 1 i / (i - i) == 1
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Error in testing condition for breakpoint 1:
+Division by zero
+
+Breakpoint 1, observe (i=0) at src/conditional_breakpoint.c:16
+16	    return value + 1;
++printf "RUNTIME_ERROR_STOP i=%d\n", i
+RUNTIME_ERROR_STOP i=0
++condition 1
++disable 1
++continue
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 219) exited normally]
+[gdb_exit=0]
+ASSERT_OK runtime_error gdb_exit=0
+ASSERT_OK runtime_error fixed=Error in testing condition for breakpoint 1:
+ASSERT_OK runtime_error fixed=Division by zero
+ASSERT_OK runtime_error fixed=RUNTIME_ERROR_STOP i=0
+ASSERT_OK runtime_error count=1 pattern=^Breakpoint 1, observe 
+ASSERT_OK runtime_error fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK runtime_error contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO forced_invalid =====
+$ gdb -q -nx -batch /work/gdb-lab/build/conditional-breakpoint/conditional_breakpoint -ex break\ src/conditional_breakpoint.c:16 -ex condition\ -force\ 1\ caller_only\ ==\ 41 -ex info\ breakpoints -ex run -ex info\ breakpoints -ex condition\ 1 -ex info\ breakpoints
++break src/conditional_breakpoint.c:16
+Breakpoint 1 at 0x11bf: file src/conditional_breakpoint.c, line 16.
++condition -force 1 caller_only == 41
+warning: failed to validate condition at location 1.1, disabling:
+  No symbol "caller_only" in current context.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+	stop only if caller_only == 41
+1.1                         N*  0x00000000000011bf in observe at src/conditional_breakpoint.c:16
+(*): Breakpoint condition is invalid at this location.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CONDITION_DONE iterations=8 total=92 gdb_eval_calls=0 caller_only=41
+[Inferior 1 (process 243) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+	stop only if caller_only == 41
+1.1                         N*  0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+(*): Breakpoint condition is invalid at this location.
++condition 1
+Breakpoint 1's condition is now valid at location 1, enabling.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551bf in observe at src/conditional_breakpoint.c:16
+[gdb_exit=0]
+ASSERT_OK forced_invalid gdb_exit=0
+ASSERT_OK forced_invalid contains=warning: failed to validate condition at location 1\.1, disabling:
+ASSERT_OK forced_invalid fixed=No symbol "caller_only" in current context.
+ASSERT_OK forced_invalid contains=1\.1[[:space:]]+N\*[[:space:]]+0x[0-9a-f]+ in observe
+ASSERT_OK forced_invalid fixed=(*): Breakpoint condition is invalid at this location.
+ASSERT_OK forced_invalid count=0 pattern=^Breakpoint 1, observe 
+ASSERT_OK forced_invalid fixed=CONDITION_DONE iterations=8 total=92
+ASSERT_OK forced_invalid contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK forced_invalid fixed=Breakpoint 1's condition is now valid at location 1, enabling.
+
+===== WALL_CLOCK_ROUNDS iterations=3000 rounds=5 =====
+PERF_SAMPLE mode=none round=1 elapsed_ms=153 gdb_exit=0
+ASSERT_OK perf none round=1 gdb_exit=0
+ASSERT_OK perf none round=1 program_done
+ASSERT_OK perf none round=1 inferior_exited
+ASSERT_OK perf none round=1 stops=0
+PERF_SAMPLE mode=unconditional round=1 elapsed_ms=2344 gdb_exit=0
+ASSERT_OK perf unconditional round=1 gdb_exit=0
+ASSERT_OK perf unconditional round=1 program_done
+ASSERT_OK perf unconditional round=1 inferior_exited
+ASSERT_OK perf unconditional round=1 stops=0
+PERF_SAMPLE mode=false round=1 elapsed_ms=2344 gdb_exit=0
+ASSERT_OK perf false round=1 gdb_exit=0
+ASSERT_OK perf false round=1 program_done
+ASSERT_OK perf false round=1 inferior_exited
+ASSERT_OK perf false round=1 stops=0
+PERF_SAMPLE mode=last round=1 elapsed_ms=2396 gdb_exit=0
+ASSERT_OK perf last round=1 gdb_exit=0
+ASSERT_OK perf last round=1 program_done
+ASSERT_OK perf last round=1 inferior_exited
+ASSERT_OK perf last round=1 stops=1
+PERF_SAMPLE mode=none round=2 elapsed_ms=146 gdb_exit=0
+ASSERT_OK perf none round=2 gdb_exit=0
+ASSERT_OK perf none round=2 program_done
+ASSERT_OK perf none round=2 inferior_exited
+ASSERT_OK perf none round=2 stops=0
+PERF_SAMPLE mode=unconditional round=2 elapsed_ms=2075 gdb_exit=0
+ASSERT_OK perf unconditional round=2 gdb_exit=0
+ASSERT_OK perf unconditional round=2 program_done
+ASSERT_OK perf unconditional round=2 inferior_exited
+ASSERT_OK perf unconditional round=2 stops=0
+PERF_SAMPLE mode=false round=2 elapsed_ms=2079 gdb_exit=0
+ASSERT_OK perf false round=2 gdb_exit=0
+ASSERT_OK perf false round=2 program_done
+ASSERT_OK perf false round=2 inferior_exited
+ASSERT_OK perf false round=2 stops=0
+PERF_SAMPLE mode=last round=2 elapsed_ms=1970 gdb_exit=0
+ASSERT_OK perf last round=2 gdb_exit=0
+ASSERT_OK perf last round=2 program_done
+ASSERT_OK perf last round=2 inferior_exited
+ASSERT_OK perf last round=2 stops=1
+PERF_SAMPLE mode=none round=3 elapsed_ms=138 gdb_exit=0
+ASSERT_OK perf none round=3 gdb_exit=0
+ASSERT_OK perf none round=3 program_done
+ASSERT_OK perf none round=3 inferior_exited
+ASSERT_OK perf none round=3 stops=0
+PERF_SAMPLE mode=unconditional round=3 elapsed_ms=1900 gdb_exit=0
+ASSERT_OK perf unconditional round=3 gdb_exit=0
+ASSERT_OK perf unconditional round=3 program_done
+ASSERT_OK perf unconditional round=3 inferior_exited
+ASSERT_OK perf unconditional round=3 stops=0
+PERF_SAMPLE mode=false round=3 elapsed_ms=2190 gdb_exit=0
+ASSERT_OK perf false round=3 gdb_exit=0
+ASSERT_OK perf false round=3 program_done
+ASSERT_OK perf false round=3 inferior_exited
+ASSERT_OK perf false round=3 stops=0
+PERF_SAMPLE mode=last round=3 elapsed_ms=1743 gdb_exit=0
+ASSERT_OK perf last round=3 gdb_exit=0
+ASSERT_OK perf last round=3 program_done
+ASSERT_OK perf last round=3 inferior_exited
+ASSERT_OK perf last round=3 stops=1
+PERF_SAMPLE mode=none round=4 elapsed_ms=97 gdb_exit=0
+ASSERT_OK perf none round=4 gdb_exit=0
+ASSERT_OK perf none round=4 program_done
+ASSERT_OK perf none round=4 inferior_exited
+ASSERT_OK perf none round=4 stops=0
+PERF_SAMPLE mode=unconditional round=4 elapsed_ms=1777 gdb_exit=0
+ASSERT_OK perf unconditional round=4 gdb_exit=0
+ASSERT_OK perf unconditional round=4 program_done
+ASSERT_OK perf unconditional round=4 inferior_exited
+ASSERT_OK perf unconditional round=4 stops=0
+PERF_SAMPLE mode=false round=4 elapsed_ms=2842 gdb_exit=0
+ASSERT_OK perf false round=4 gdb_exit=0
+ASSERT_OK perf false round=4 program_done
+ASSERT_OK perf false round=4 inferior_exited
+ASSERT_OK perf false round=4 stops=0
+PERF_SAMPLE mode=last round=4 elapsed_ms=2276 gdb_exit=0
+ASSERT_OK perf last round=4 gdb_exit=0
+ASSERT_OK perf last round=4 program_done
+ASSERT_OK perf last round=4 inferior_exited
+ASSERT_OK perf last round=4 stops=1
+PERF_SAMPLE mode=none round=5 elapsed_ms=133 gdb_exit=0
+ASSERT_OK perf none round=5 gdb_exit=0
+ASSERT_OK perf none round=5 program_done
+ASSERT_OK perf none round=5 inferior_exited
+ASSERT_OK perf none round=5 stops=0
+PERF_SAMPLE mode=unconditional round=5 elapsed_ms=1800 gdb_exit=0
+ASSERT_OK perf unconditional round=5 gdb_exit=0
+ASSERT_OK perf unconditional round=5 program_done
+ASSERT_OK perf unconditional round=5 inferior_exited
+ASSERT_OK perf unconditional round=5 stops=0
+PERF_SAMPLE mode=false round=5 elapsed_ms=2070 gdb_exit=0
+ASSERT_OK perf false round=5 gdb_exit=0
+ASSERT_OK perf false round=5 program_done
+ASSERT_OK perf false round=5 inferior_exited
+ASSERT_OK perf false round=5 stops=0
+PERF_SAMPLE mode=last round=5 elapsed_ms=2235 gdb_exit=0
+ASSERT_OK perf last round=5 gdb_exit=0
+ASSERT_OK perf last round=5 program_done
+ASSERT_OK perf last round=5 inferior_exited
+ASSERT_OK perf last round=5 stops=1
+PERF_SUMMARY mode=none rounds=5 min_ms=97 median_ms=138 max_ms=153
+PERF_SUMMARY mode=unconditional rounds=5 min_ms=1777 median_ms=1900 max_ms=2344
+PERF_SUMMARY mode=false rounds=5 min_ms=2070 median_ms=2190 max_ms=2842
+PERF_SUMMARY mode=last rounds=5 min_ms=1743 median_ms=2235 max_ms=2396
+
+ALL_CONDITIONAL_BREAKPOINT_ASSERTIONS checks=142 failures=0
+UTC_END=2026-12-22T18:54:15Z
+FAILURE_COUNT=0 CHECK_COUNT=142
+SUMMARY evaluation_count target_side_effect modify clear invalid_definition scope runtime_error force perf_rounds=5

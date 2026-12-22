@@ -1,0 +1,73 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-22T18:43:30Z
+Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+CFLAGS: -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+ELEMENT: uint64_t (8 bytes)
+INITIAL_CAPACITY: 8 slots; initial malloc excluded from growth_count
+N=1000000 ROUNDS=5 PHASE_START=100000
+===== BUILD_NATIVE =====
+===== SWEEP_NATIVE =====
+SELF_TEST rounding factor=1.5 rational=3/2 steps=9 PASS
+SELF_TEST rounding factor=2 rational=2/1 steps=9 PASS
+SELF_TEST rounding factor=phi rational=809/500 steps=9 PASS
+SELF_TEST push1000 factor=1.5 growth=12 moved=2109 capacity=1065 PASS
+SELF_TEST push1000 factor=2 growth=7 moved=1016 capacity=1024 PASS
+SELF_TEST push1000 factor=phi growth=10 moved=1717 capacity=1075 PASS
+SELF_TEST overflow all factors PASS
+SELF_TEST=PASS
+PARAMETERS n=1000000 rounds=5 initial_capacity=8 phase_start=100000 element_bytes=8
+RULE growth=new_capacity=ceil(old_capacity*p/q); initial allocation excluded from growth_count; explicit malloc+memcpy+free
+ROUND factor=1.5 round=1 n=1000000 growth=29 moved=2099708 peak=1049868 final=1049868 unused=49868 unused_fraction=0.047499 transient=1749780 verify=PASS
+PHASE factor=1.5 round=1 stops=900001 mean_unused=119776.255 mean_fraction=0.173381 max_unused=349955 max_at=699913 moved_per_push_min=1.999805@138254 moved_per_push_max=2.999956@699913
+ROUND factor=1.5 round=2 n=1000000 growth=29 moved=2099708 peak=1049868 final=1049868 unused=49868 unused_fraction=0.047499 transient=1749780 verify=PASS
+PHASE factor=1.5 round=2 stops=900001 mean_unused=119776.255 mean_fraction=0.173381 max_unused=349955 max_at=699913 moved_per_push_min=1.999805@138254 moved_per_push_max=2.999956@699913
+ROUND factor=1.5 round=3 n=1000000 growth=29 moved=2099708 peak=1049868 final=1049868 unused=49868 unused_fraction=0.047499 transient=1749780 verify=PASS
+PHASE factor=1.5 round=3 stops=900001 mean_unused=119776.255 mean_fraction=0.173381 max_unused=349955 max_at=699913 moved_per_push_min=1.999805@138254 moved_per_push_max=2.999956@699913
+ROUND factor=1.5 round=4 n=1000000 growth=29 moved=2099708 peak=1049868 final=1049868 unused=49868 unused_fraction=0.047499 transient=1749780 verify=PASS
+PHASE factor=1.5 round=4 stops=900001 mean_unused=119776.255 mean_fraction=0.173381 max_unused=349955 max_at=699913 moved_per_push_min=1.999805@138254 moved_per_push_max=2.999956@699913
+ROUND factor=1.5 round=5 n=1000000 growth=29 moved=2099708 peak=1049868 final=1049868 unused=49868 unused_fraction=0.047499 transient=1749780 verify=PASS
+PHASE factor=1.5 round=5 stops=900001 mean_unused=119776.255 mean_fraction=0.173381 max_unused=349955 max_at=699913 moved_per_push_min=1.999805@138254 moved_per_push_max=2.999956@699913
+SUMMARY factor=1.5 rounds=5 growth_mean=29.0 growth_range=29-29 moved_mean=2099708 moved_range=2099708-2099708 final_capacity_mean=1049868 unused_mean=49868 unused_range=49868-49868 transient_range=1749780-1749780
+ROUND factor=2 round=1 n=1000000 growth=17 moved=1048568 peak=1048576 final=1048576 unused=48576 unused_fraction=0.046326 transient=1572864 verify=PASS
+PHASE factor=2 round=1 stops=900001 mean_unused=199656.587 mean_fraction=0.257703 max_unused=524287 max_at=524289 moved_per_push_min=0.999939@131072 moved_per_push_max=1.999981@524289
+ROUND factor=2 round=2 n=1000000 growth=17 moved=1048568 peak=1048576 final=1048576 unused=48576 unused_fraction=0.046326 transient=1572864 verify=PASS
+PHASE factor=2 round=2 stops=900001 mean_unused=199656.587 mean_fraction=0.257703 max_unused=524287 max_at=524289 moved_per_push_min=0.999939@131072 moved_per_push_max=1.999981@524289
+ROUND factor=2 round=3 n=1000000 growth=17 moved=1048568 peak=1048576 final=1048576 unused=48576 unused_fraction=0.046326 transient=1572864 verify=PASS
+PHASE factor=2 round=3 stops=900001 mean_unused=199656.587 mean_fraction=0.257703 max_unused=524287 max_at=524289 moved_per_push_min=0.999939@131072 moved_per_push_max=1.999981@524289
+ROUND factor=2 round=4 n=1000000 growth=17 moved=1048568 peak=1048576 final=1048576 unused=48576 unused_fraction=0.046326 transient=1572864 verify=PASS
+PHASE factor=2 round=4 stops=900001 mean_unused=199656.587 mean_fraction=0.257703 max_unused=524287 max_at=524289 moved_per_push_min=0.999939@131072 moved_per_push_max=1.999981@524289
+ROUND factor=2 round=5 n=1000000 growth=17 moved=1048568 peak=1048576 final=1048576 unused=48576 unused_fraction=0.046326 transient=1572864 verify=PASS
+PHASE factor=2 round=5 stops=900001 mean_unused=199656.587 mean_fraction=0.257703 max_unused=524287 max_at=524289 moved_per_push_min=0.999939@131072 moved_per_push_max=1.999981@524289
+SUMMARY factor=2 rounds=5 growth_mean=17.0 growth_range=17-17 moved_mean=1048568 moved_range=1048568-1048568 final_capacity_mean=1048576 unused_mean=48576 unused_range=48576-48576 transient_range=1572864-1572864
+ROUND factor=phi round=1 n=1000000 growth=25 moved=2374271 peak=1467321 final=1467321 unused=467321 unused_fraction=0.318486 transient=2374194 verify=PASS
+PHASE factor=phi round=1 stops=900001 mean_unused=159312.264 mean_fraction=0.204981 max_unused=560447 max_at=906874 moved_per_push_min=1.617872@132322 moved_per_push_max=2.618083@906874
+ROUND factor=phi round=2 n=1000000 growth=25 moved=2374271 peak=1467321 final=1467321 unused=467321 unused_fraction=0.318486 transient=2374194 verify=PASS
+PHASE factor=phi round=2 stops=900001 mean_unused=159312.264 mean_fraction=0.204981 max_unused=560447 max_at=906874 moved_per_push_min=1.617872@132322 moved_per_push_max=2.618083@906874
+ROUND factor=phi round=3 n=1000000 growth=25 moved=2374271 peak=1467321 final=1467321 unused=467321 unused_fraction=0.318486 transient=2374194 verify=PASS
+PHASE factor=phi round=3 stops=900001 mean_unused=159312.264 mean_fraction=0.204981 max_unused=560447 max_at=906874 moved_per_push_min=1.617872@132322 moved_per_push_max=2.618083@906874
+ROUND factor=phi round=4 n=1000000 growth=25 moved=2374271 peak=1467321 final=1467321 unused=467321 unused_fraction=0.318486 transient=2374194 verify=PASS
+PHASE factor=phi round=4 stops=900001 mean_unused=159312.264 mean_fraction=0.204981 max_unused=560447 max_at=906874 moved_per_push_min=1.617872@132322 moved_per_push_max=2.618083@906874
+ROUND factor=phi round=5 n=1000000 growth=25 moved=2374271 peak=1467321 final=1467321 unused=467321 unused_fraction=0.318486 transient=2374194 verify=PASS
+PHASE factor=phi round=5 stops=900001 mean_unused=159312.264 mean_fraction=0.204981 max_unused=560447 max_at=906874 moved_per_push_min=1.617872@132322 moved_per_push_max=2.618083@906874
+SUMMARY factor=phi rounds=5 growth_mean=25.0 growth_range=25-25 moved_mean=2374271 moved_range=2374271-2374271 final_capacity_mean=1467321 unused_mean=467321 unused_range=467321-467321 transient_range=2374194-2374194
+RUN_RESULT=PASS
+===== BUILD_SANITIZE =====
+===== SELF_TEST_SANITIZE =====
+SELF_TEST rounding factor=1.5 rational=3/2 steps=9 PASS
+SELF_TEST rounding factor=2 rational=2/1 steps=9 PASS
+SELF_TEST rounding factor=phi rational=809/500 steps=9 PASS
+SELF_TEST push1000 factor=1.5 growth=12 moved=2109 capacity=1065 PASS
+SELF_TEST push1000 factor=2 growth=7 moved=1016 capacity=1024 PASS
+SELF_TEST push1000 factor=phi growth=10 moved=1717 capacity=1075 PASS
+SELF_TEST overflow all factors PASS
+SELF_TEST=PASS
+===== CSV_CHECK =====
+round_rows=15 phase_rows=15 event_rows=355
+CSV_CHECK=PASS
+===== FACTOR_SUMMARY =====
+factor=1.5 rounds=5 growth_mean=29.000000 moved_mean=2099708.000000 final_capacity_mean=1049868.000000 unused_mean=49868.000000
+factor=2 rounds=5 growth_mean=17.000000 moved_mean=1048568.000000 final_capacity_mean=1048576.000000 unused_mean=48576.000000
+factor=phi rounds=5 growth_mean=25.000000 moved_mean=2374271.000000 final_capacity_mean=1467321.000000 unused_mean=467321.000000
+RUN_SH_RESULT=PASS

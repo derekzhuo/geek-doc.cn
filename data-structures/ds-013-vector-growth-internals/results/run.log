@@ -1,0 +1,220 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-22T18:54:30Z
+Linux 6.5.11-linuxkit x86_64
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+OS: Ubuntu 24.04.5 LTS
+CXXFLAGS: -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic
+c4d4d95e5f60ea1b349e1a7568edef381621c38b430826e2d669ffeb2a2eb1b7  /usr/include/c++/13/bits/stl_vector.h
+0e85373cebbdf670db23f7b930f6c040f1ddbc7f5d7390d20ad07382a50a4061  /usr/include/c++/13/bits/vector.tcc
+521477c85630a35b51851bda766bec0363196a33c6fa56b56f02d42fa26d9987  /usr/include/c++/13/bits/stl_uninitialized.h
+5e41f80bc11328a0d38f80dfefc2a2347a44c1a2e28da99e64cdaf3dceb5ccbc  /usr/include/c++/13/bits/move.h
+===== NATIVE BUILD AND RUN =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic /work/src/vector_probe.cpp -o /work/build/vector_probe
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+INT_ROUND round=1 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=1 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=2 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=2 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=3 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=3 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=4 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=4 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=5 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=5 alloc_calls=7 dealloc_calls=7
+PROBE_OK mode=int
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+SIZE std_vector_int=24 probe_vector_int=24
+LAYOUT empty size=0 capacity=0 start=0x0 finish=0x0 end_of_storage=0x0 layout_ok=1
+LAYOUT reserve_8 size=0 capacity=8 start=0x55b25d8232c0 finish=0x55b25d8232c0 end_of_storage=0x55b25d8232e0 layout_ok=1
+LAYOUT push_8 size=8 capacity=8 start=0x55b25d8232c0 finish=0x55b25d8232e0 end_of_storage=0x55b25d8232e0 layout_ok=1
+LAYOUT pop_all size=0 capacity=8 start=0x55b25d8232c0 finish=0x55b25d8232c0 end_of_storage=0x55b25d8232e0 layout_ok=1
+LAYOUT reuse_after_pop size=4 capacity=8 start=0x55b25d8232c0 finish=0x55b25d8232d0 end_of_storage=0x55b25d8232e0 layout_ok=1
+LAYOUT clear size=0 capacity=8 start=0x55b25d8232c0 finish=0x55b25d8232c0 end_of_storage=0x55b25d8232e0 layout_ok=1
+BULK_INSERT before_size=2 before_capacity=4 add=3
+BULK_INSERT after_size=5 after_capacity=5
+PROBE_OK mode=layout
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+TRAIT type=nothrow_resource nothrow_move=1 copy_constructible=1 move_if_noexcept=rvalue sizeof=16
+TRAIT type=throwing_move_copyable nothrow_move=0 copy_constructible=1 move_if_noexcept=const_lvalue sizeof=16
+TRAIT type=throwing_move_only nothrow_move=0 copy_constructible=0 sizeof=16
+VALUE_GROWTH type=nothrow_resource round=1 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=1 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=1 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=1 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=1 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=1 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=1 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=1 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=1 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=1 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=1 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=1 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=2 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=2 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=2 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=2 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=2 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=2 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=2 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=2 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=2 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=2 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=2 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=2 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=3 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=3 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=3 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=3 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=3 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=3 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=3 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=3 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=3 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=3 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=3 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=3 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=4 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=4 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=4 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=4 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=4 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=4 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=4 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=4 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=4 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=4 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=4 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=4 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=5 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=5 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=5 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=5 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=5 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=5 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=5 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=5 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=5 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=5 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=5 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=5 destructions=25 alloc_calls=5 dealloc_calls=5
+PROBE_OK mode=values
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+COPY_EXCEPTION caught=1 what="injected copy-constructor failure"
+COPY_AFTER_THROW size=4 capacity=4 same_three_pointers=1 originals_resource_ok=1 alloc_delta=1 dealloc_delta=1 copy_attempts_total=5 copy_completed_total=4
+COPY_RETRY size=5 capacity=8 ids_and_resources_ok=1
+MOVE_EXCEPTION caught=1 what="injected move-only failure"
+MOVE_ELEMENT_STATE index=0 id=0 has_resource=0
+MOVE_ELEMENT_STATE index=1 id=1 has_resource=1
+MOVE_ELEMENT_STATE index=2 id=2 has_resource=1
+MOVE_ELEMENT_STATE index=3 id=3 has_resource=1
+MOVE_AFTER_THROW size=4 capacity=4 same_three_pointers=1 null_resources=1 move_attempts_total=5 move_completed_total=4
+PROBE_OK mode=exceptions
+===== SANITIZER BUILD AND RUN =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined /work/src/vector_probe.cpp -o /work/build/vector_probe_sanitize
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+INT_ROUND round=1 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=1 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=2 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=2 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=3 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=3 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=4 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=4 alloc_calls=7 dealloc_calls=7
+INT_ROUND round=5 pushes=40 final_size=40 final_capacity=64 alloc_calls=7 dealloc_calls_before_destruction=6 growth_after_first=6 relocated_total=63 sizeof_vector=24 layout_checks=40 value_checks=40
+INT_DESTRUCTOR round=5 alloc_calls=7 dealloc_calls=7
+PROBE_OK mode=int
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+SIZE std_vector_int=24 probe_vector_int=24
+LAYOUT empty size=0 capacity=0 start=0x0 finish=0x0 end_of_storage=0x0 layout_ok=1
+LAYOUT reserve_8 size=0 capacity=8 start=0x503000000040 finish=0x503000000040 end_of_storage=0x503000000060 layout_ok=1
+LAYOUT push_8 size=8 capacity=8 start=0x503000000040 finish=0x503000000060 end_of_storage=0x503000000060 layout_ok=1
+LAYOUT pop_all size=0 capacity=8 start=0x503000000040 finish=0x503000000040 end_of_storage=0x503000000060 layout_ok=1
+LAYOUT reuse_after_pop size=4 capacity=8 start=0x503000000040 finish=0x503000000050 end_of_storage=0x503000000060 layout_ok=1
+LAYOUT clear size=0 capacity=8 start=0x503000000040 finish=0x503000000040 end_of_storage=0x503000000060 layout_ok=1
+BULK_INSERT before_size=2 before_capacity=4 add=3
+BULK_INSERT after_size=5 after_capacity=5
+PROBE_OK mode=layout
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+TRAIT type=nothrow_resource nothrow_move=1 copy_constructible=1 move_if_noexcept=rvalue sizeof=16
+TRAIT type=throwing_move_copyable nothrow_move=0 copy_constructible=1 move_if_noexcept=const_lvalue sizeof=16
+TRAIT type=throwing_move_only nothrow_move=0 copy_constructible=0 sizeof=16
+VALUE_GROWTH type=nothrow_resource round=1 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=1 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=1 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=1 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=1 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=1 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=1 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=1 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=1 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=1 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=1 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=1 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=2 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=2 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=2 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=2 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=2 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=2 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=2 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=2 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=2 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=2 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=2 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=2 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=3 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=3 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=3 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=3 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=3 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=3 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=3 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=3 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=3 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=3 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=3 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=3 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=4 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=4 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=4 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=4 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=4 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=4 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=4 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=4 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=4 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=4 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=4 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=4 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=nothrow_resource round=5 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=0 move_attempts=1 old_destructions=1
+VALUE_GROWTH type=nothrow_resource round=5 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=0 move_attempts=2 old_destructions=2
+VALUE_GROWTH type=nothrow_resource round=5 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=0 move_attempts=4 old_destructions=4
+VALUE_GROWTH type=nothrow_resource round=5 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=0 move_attempts=8 old_destructions=8
+VALUE_SUMMARY type=nothrow_resource round=5 size=10 capacity=16 copy_attempts_total=0 copy_completed_total=0 move_attempts_total=15 move_completed_total=15 growth_copies=0 growth_moves=15 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=nothrow_resource round=5 destructions=25 alloc_calls=5 dealloc_calls=5
+VALUE_GROWTH type=throwing_move_copyable round=5 push=2 old_size=1 old_capacity=1 new_capacity=2 copy_attempts=1 move_attempts=0 old_destructions=1
+VALUE_GROWTH type=throwing_move_copyable round=5 push=3 old_size=2 old_capacity=2 new_capacity=4 copy_attempts=2 move_attempts=0 old_destructions=2
+VALUE_GROWTH type=throwing_move_copyable round=5 push=5 old_size=4 old_capacity=4 new_capacity=8 copy_attempts=4 move_attempts=0 old_destructions=4
+VALUE_GROWTH type=throwing_move_copyable round=5 push=9 old_size=8 old_capacity=8 new_capacity=16 copy_attempts=8 move_attempts=0 old_destructions=8
+VALUE_SUMMARY type=throwing_move_copyable round=5 size=10 capacity=16 copy_attempts_total=15 copy_completed_total=15 move_attempts_total=0 move_completed_total=0 growth_copies=15 growth_moves=0 destructions_before_destruction=15 alloc_calls=5 dealloc_calls=4
+VALUE_DESTRUCTOR type=throwing_move_copyable round=5 destructions=25 alloc_calls=5 dealloc_calls=5
+PROBE_OK mode=values
+PROBE_BUILD cplusplus=201703 glibcxx=20240904 compiler=gcc
+COPY_EXCEPTION caught=1 what="injected copy-constructor failure"
+COPY_AFTER_THROW size=4 capacity=4 same_three_pointers=1 originals_resource_ok=1 alloc_delta=1 dealloc_delta=1 copy_attempts_total=5 copy_completed_total=4
+COPY_RETRY size=5 capacity=8 ids_and_resources_ok=1
+MOVE_EXCEPTION caught=1 what="injected move-only failure"
+MOVE_ELEMENT_STATE index=0 id=0 has_resource=0
+MOVE_ELEMENT_STATE index=1 id=1 has_resource=1
+MOVE_ELEMENT_STATE index=2 id=2 has_resource=1
+MOVE_ELEMENT_STATE index=3 id=3 has_resource=1
+MOVE_AFTER_THROW size=4 capacity=4 same_three_pointers=1 null_resources=1 move_attempts_total=5 move_completed_total=4
+PROBE_OK mode=exceptions
+===== RUN_SUMMARY =====
+INT_CSV_LINES=201 (expected 201: header + 5 rounds x 40 pushes)
+INT_ROUND_SUMMARIES=10 (expected 10: native + sanitizer)
+COPY_RETRY=2 (expected 2: native + sanitizer)
+MOVE_EXCEPTION_SCENARIOS=2 (expected 2: native + sanitizer)
+SANITIZER_REPORTS=0
+RUN_RESULT=PASS
