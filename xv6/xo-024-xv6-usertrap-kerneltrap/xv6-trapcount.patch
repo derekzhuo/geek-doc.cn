@@ -1,0 +1,206 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..380d418 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_trapstats\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/defs.h b/kernel/defs.h
+index 0ae6896..5072507 100644
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -145,6 +145,25 @@ void            trapinithart(void);
+ extern struct spinlock tickslock;
+ void            prepare_return(void);
+ 
++// trap.c read-only instrumentation counters (xo-024)
++#define TRAPCNT_N 16
++#define TRAPCNT_UT_ECALL       0
++#define TRAPCNT_UT_ECALL_KILLED 1
++#define TRAPCNT_UT_DEV1        2
++#define TRAPCNT_UT_DEV2        3
++#define TRAPCNT_UT_VMFAULT     4
++#define TRAPCNT_UT_UNEXPECTED  5
++#define TRAPCNT_UT_KILL        6
++#define TRAPCNT_KT_DEV1        7
++#define TRAPCNT_KT_DEV2        8
++#define TRAPCNT_KT_YIELD       9
++#define TRAPCNT_KT_TIMER_NOPROC 10
++#define TRAPCNT_KT_UNKNOWN     11
++#define TRAPCNT_DEV_UART_IRQ   12
++#define TRAPCNT_DEV_VIRTIO_IRQ 13
++#define TRAPCNT_DEV_OTHER_IRQ  14
++extern uint64   trapcnt[TRAPCNT_N];
++
+ // uart.c
+ void            uartinit(void);
+ void            uartintr(void);
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..a1769f7 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_trapcnt(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_trapcnt] = sys_trapcnt,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..692c959 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_trapcnt 23
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..20e0264 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,15 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++// xo-024: read-only trap counters for a user test program.
++uint64
++sys_trapcnt(void)
++{
++  int idx;
++
++  argint(0, &idx);
++  if (idx < 0 || idx >= TRAPCNT_N)
++    return (uint64)-1;
++  return trapcnt[idx];
++}
+diff --git a/kernel/trap.c b/kernel/trap.c
+index 00e99bc..16478aa 100644
+--- a/kernel/trap.c
++++ b/kernel/trap.c
+@@ -8,6 +8,7 @@
+ 
+ struct spinlock tickslock;
+ uint ticks;
++uint64 trapcnt[TRAPCNT_N];
+ 
+ extern char trampoline[], uservec[];
+ 
+@@ -53,9 +54,12 @@ usertrap(void)
+ 
+   if (r_scause() == 8) {
+     // system call
++    trapcnt[TRAPCNT_UT_ECALL]++;
+ 
+-    if (killed(p))
++    if (killed(p)) {
++      trapcnt[TRAPCNT_UT_ECALL_KILLED]++;
+       kexit(-1);
++    }
+ 
+     // sepc points to the ecall instruction,
+     // but we want to return to the next instruction.
+@@ -68,18 +72,26 @@ usertrap(void)
+     syscall();
+   } else if ((which_dev = devintr()) != 0) {
+     // ok
++    if (which_dev == 1)
++      trapcnt[TRAPCNT_UT_DEV1]++;
++    else if (which_dev == 2)
++      trapcnt[TRAPCNT_UT_DEV2]++;
+   } else if ((r_scause() == 15 || r_scause() == 13) &&
+              vmfault(p->pagetable, p->sz, r_stval(),
+                      (r_scause() == 13) ? 1 : 0) != 0) {
+     // page fault on lazily-allocated page
++    trapcnt[TRAPCNT_UT_VMFAULT]++;
+   } else {
++    trapcnt[TRAPCNT_UT_UNEXPECTED]++;
+     printk("usertrap(): unexpected scause 0x%lx pid=%d\n", r_scause(), p->pid);
+     printk("            sepc=0x%lx stval=0x%lx\n", r_sepc(), r_stval());
+     setkilled(p);
+   }
+ 
+-  if (killed(p))
++  if (killed(p)) {
++    trapcnt[TRAPCNT_UT_KILL]++;
+     kexit(-1);
++  }
+ 
+   // give up the CPU if this is a timer interrupt.
+   if (which_dev == 2)
+@@ -148,14 +160,24 @@ kerneltrap()
+ 
+   if ((which_dev = devintr()) == 0) {
+     // interrupt or trap from an unknown source
++    trapcnt[TRAPCNT_KT_UNKNOWN]++;
+     printk("scause=0x%lx sepc=0x%lx stval=0x%lx\n", scause, r_sepc(),
+            r_stval());
+     panic("kerneltrap");
+   }
+ 
++  if (which_dev == 1)
++    trapcnt[TRAPCNT_KT_DEV1]++;
++  else if (which_dev == 2)
++    trapcnt[TRAPCNT_KT_DEV2]++;
++
+   // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2 && myproc() != 0)
++  if (which_dev == 2 && myproc() != 0) {
++    trapcnt[TRAPCNT_KT_YIELD]++;
+     yield();
++  } else if (which_dev == 2) {
++    trapcnt[TRAPCNT_KT_TIMER_NOPROC]++;
++  }
+ 
+   // the yield() may have caused some traps to occur,
+   // so restore trap registers for use by kernelvec.S's sepc instruction.
+@@ -196,10 +218,13 @@ devintr()
+     int irq = plic_claim();
+ 
+     if (irq == UART0_IRQ) {
++      trapcnt[TRAPCNT_DEV_UART_IRQ]++;
+       uartintr();
+     } else if (irq == VIRTIO0_IRQ) {
++      trapcnt[TRAPCNT_DEV_VIRTIO_IRQ]++;
+       virtio_disk_intr();
+     } else if (irq) {
++      trapcnt[TRAPCNT_DEV_OTHER_IRQ]++;
+       printk("unexpected interrupt irq=%d\n", irq);
+     }
+ 
+diff --git a/user/user.h b/user/user.h
+index 29aad59..49dc902 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -22,6 +22,7 @@ int chdir(const char *);
+ int dup(int);
+ int getpid(void);
+ char *sys_sbrk(int, int);
++uint64 trapcnt(int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..916d1c3 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("trapcnt");

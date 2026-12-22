@@ -1,0 +1,148 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17480
+grep           2 6 40280
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36536
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35024
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+trapstats      2 23 39336
+console        3 24 0
+$ cat README
+xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
+Version 6 (v6).  xv6 loosely follows the structure and style of v6,
+but is implemented for a modern RISC-V multiprocessor using ANSI C.
+
+ACKNOWLEDGMENTS
+
+xv6 is inspired by John Lions's Commentary on UNIX 6th Edition (Peer
+to Peer Communications; ISBN: 1-57398-013-7; 1st edition (June 14,
+2000)).  See also https://pdos.csail.mit.edu/6.1810/, which provides
+pointers to on-line resources for v6.
+
+The following people have made contributions: Russ Cox (context switching,
+locking), Cliff Frey (MP), Xiao Yu (MP), Nickolai Zeldovich, and Austin
+Clements.
+
+We are also grateful for the bug reports and patches contributed by
+Abhinavpatel00, Takahiro Aoyagi, Marcelo Arroyo, Hirbod Behnam, Silas
+Boyd-Wickizer, Anton Burtsev, carlclone, Ian Chen, clivezeng, Dan
+Cross, Cody Cutler, Mike CAT, Tej Chajed, Asami Doi,Wenyang Duan,
+echtwerner, eyalz800, Nelson Elhage, Saar Ettinger, Alice Ferrazzi,
+Nathaniel Filardo, flespark, Peter Froehlich, Yakir Goaron, Shivam
+Handa, Matt Harvey, Bryan Henry, jaichenhengjie, Jim Huang, Matúš
+Jókay, John Jolly, Alexander Kapshuk, Anders Kaseorg, kehao95,
+Wolfgang Keller, Jungwoo Kim, Jonathan Kimmitt, Eddie Kohler, Vadim
+Kolontsov, Austin Liew, Bruce Lowekamp, l0stman, Pavan Maddamsetti,
+Imbar Marinescu, Yandong Mao, Matan Shabtay, Hitoshi Mitake, Carmi
+Merimovich, mes900903, Mark Morrissey, mtasm, Joel Nider, Hayato Ohhashi,
+OptimisticSide, papparapa, phosphagos, Harry Porter, Greg Price, Zheng
+qhuo, Quancheng, RayAndrew, Jude Rich, segfault, Ayan Shafqat, Eldar
+Sehayek, Yongming Shen, Fumiya Shigemitsu, snoire, Taojie, Cam Tenny,
+tyfkda, Warren Toomey, Stephen Tu, Alissa Tung, Rafael Ubal, unicornx,
+Amane Uehara, Pablo Ventura, Luc Videau, Xi Wang, WaheedHafez, Keiichi
+Watanabe, Lucas Wolf, Nicolas Wolovick, wxdao, Grant Wu, x653, Andy
+Zhang, Jindong Zhang, Icenowy Zheng, ZhUyU1997, and Zou Chang Wei.
+
+ERROR REPORTS
+
+Please send errors and suggestions to Frans Kaashoek and Robert Morris
+(kaashoek,rtm@mit.edu).  The main purpose of xv6 is as a teaching
+operating system for MIT's 6.1810, so we are more interested in
+simplifications and clarifications than new features.
+
+BUILDING AND RUNNING XV6
+
+You will need a RISC-V "newlib" tool chain from
+https://github.com/riscv/riscv-gnu-toolchain, and qemu compiled for
+riscv64-softmmu.  Once they are installed, and in your shell
+search path, you can run "make qemu".
+$ trapstats
+XO024_TRAPSTATS pid=5
+XO024_CNT tag=pre id=0 name=ut_ecall value=883
+XO024_CNT tag=pre id=1 name=ut_ecall_killed value=0
+XO024_CNT tag=pre id=2 name=ut_dev1 value=0
+XO024_CNT tag=pre id=3 name=ut_dev2 value=0
+XO024_CNT tag=pre id=4 name=ut_vmfault value=0
+XO024_CNT tag=pre id=5 name=ut_unexpected value=0
+XO024_CNT tag=pre id=6 name=ut_kill value=0
+XO024_CNT tag=pre id=7 name=kt_dev1 value=3532
+XO024_CNT tag=pre id=8 name=kt_dev2 value=9
+XO024_CNT tag=pre id=9 name=kt_yield value=8
+XO024_CNT tag=pre id=10 name=kt_timer_noproc value=1
+XO024_CNT tag=pre id=11 name=kt_unknown value=0
+XO024_CNT tag=pre id=12 name=dev_uart_irq value=3712
+XO024_CNT tag=pre id=13 name=dev_virtio_irq value=57
+XO024_CNT tag=pre id=14 name=dev_other_irq value=0
+XO024_CNT tag=pre id=15 name=reserved value=0
+XO024_SPIN_BEGIN
+
+
+
+
+
+
+
+
+
+
+
+
+XO024_SPIN_END
+XO024_CNT tag=postspin id=0 name=ut_ecall value=947
+XO024_CNT tag=postspin id=1 name=ut_ecall_killed value=0
+XO024_CNT tag=postspin id=2 name=ut_dev1 value=24
+XO024_CNT tag=postspin id=3 name=ut_dev2 value=27
+XO024_CNT tag=postspin id=4 name=ut_vmfault value=0
+XO024_CNT tag=postspin id=5 name=ut_unexpected value=0
+XO024_CNT tag=postspin id=6 name=ut_kill value=0
+XO024_CNT tag=postspin id=7 name=kt_dev1 value=4369
+XO024_CNT tag=postspin id=8 name=kt_dev2 value=9
+XO024_CNT tag=postspin id=9 name=kt_yield value=9
+XO024_CNT tag=postspin id=10 name=kt_timer_noproc value=1
+XO024_CNT tag=postspin id=11 name=kt_unknown value=0
+XO024_CNT tag=postspin id=12 name=dev_uart_irq value=4598
+XO024_CNT tag=postspin id=13 name=dev_virtio_irq value=57
+XO024_CNT tag=postspin id=14 name=dev_other_irq value=0
+XO024_CNT tag=postspin id=15 name=reserved value=0
+XO024_LAZY addr=0x4000 ok=1
+XO024_CNT tag=post id=0 name=ut_ecall value=1008
+XO024_CNT tag=post id=1 name=ut_ecall_killed value=0
+XO024_CNT tag=post id=2 name=ut_dev1 value=24
+XO024_CNT tag=post id=3 name=ut_dev2 value=28
+XO024_CNT tag=post id=4 name=ut_vmfault value=1
+XO024_CNT tag=post id=5 name=ut_unexpected value=0
+XO024_CNT tag=post id=6 name=ut_kill value=0
+XO024_CNT tag=post id=7 name=kt_dev1 value=5220
+XO024_CNT tag=post id=8 name=kt_dev2 value=10
+XO024_CNT tag=post id=9 name=kt_yield value=9
+XO024_CNT tag=post id=10 name=kt_timer_noproc value=1
+XO024_CNT tag=post id=11 name=kt_unknown value=0
+XO024_CNT tag=post id=12 name=dev_uart_irq value=5430
+XO024_CNT tag=post id=13 name=dev_virtio_irq value=57
+XO024_CNT tag=post id=14 name=dev_other_irq value=0
+XO024_CNT tag=post id=15 name=reserved value=0
+XO024_DONE
+$ $ $ $ $ $ $ $ $ $ $ $ $ echo xo024-session-end
+xo024-session-end
+$ 

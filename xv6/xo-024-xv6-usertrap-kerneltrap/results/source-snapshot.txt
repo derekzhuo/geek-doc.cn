@@ -1,0 +1,225 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=41ec5180361e9c73d8cdc4a5ec264474bec16c4a15bbe11fe297ec4cb62d4744
+trapstats_c_sha256=cc53ffed8489712b4fda7ddd9aa3daad5cbc2aa3babf05f16483a1d1f8e6948b
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/defs.h    | 19 +++++++++++++++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 12 ++++++++++++
+ kernel/trap.c    | 31 ++++++++++++++++++++++++++++---
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 8 files changed, 65 insertions(+), 3 deletions(-)
+--- kernel/trap.c: usertrap() ---
+usertrap(void)
+{
+  int which_dev = 0;
+
+  if ((r_sstatus() & SSTATUS_SPP) != 0)
+    panic("usertrap: not from user mode");
+
+  // send interrupts and exceptions to kerneltrap(),
+  // since we're now in the kernel.
+  w_stvec((uint64)kernelvec); //DOC: kernelvec
+
+  struct proc *p = myproc();
+
+  // save user program counter.
+  p->trapframe->epc = r_sepc();
+
+  if (r_scause() == 8) {
+    // system call
+    trapcnt[TRAPCNT_UT_ECALL]++;
+
+    if (killed(p)) {
+      trapcnt[TRAPCNT_UT_ECALL_KILLED]++;
+      kexit(-1);
+    }
+
+    // sepc points to the ecall instruction,
+    // but we want to return to the next instruction.
+    p->trapframe->epc += 4;
+
+    // an interrupt will change sepc, scause, and sstatus,
+    // so enable only now that we're done with those registers.
+    intr_on();
+
+    syscall();
+  } else if ((which_dev = devintr()) != 0) {
+    // ok
+    if (which_dev == 1)
+      trapcnt[TRAPCNT_UT_DEV1]++;
+    else if (which_dev == 2)
+      trapcnt[TRAPCNT_UT_DEV2]++;
+  } else if ((r_scause() == 15 || r_scause() == 13) &&
+             vmfault(p->pagetable, p->sz, r_stval(),
+                     (r_scause() == 13) ? 1 : 0) != 0) {
+    // page fault on lazily-allocated page
+    trapcnt[TRAPCNT_UT_VMFAULT]++;
+  } else {
+    trapcnt[TRAPCNT_UT_UNEXPECTED]++;
+    printk("usertrap(): unexpected scause 0x%lx pid=%d\n", r_scause(), p->pid);
+    printk("            sepc=0x%lx stval=0x%lx\n", r_sepc(), r_stval());
+    setkilled(p);
+  }
+
+  if (killed(p)) {
+    trapcnt[TRAPCNT_UT_KILL]++;
+    kexit(-1);
+  }
+
+  // give up the CPU if this is a timer interrupt.
+  if (which_dev == 2)
+    yield();
+
+  prepare_return();
+
+  // the user page table to switch to, for trampoline.S
+  uint64 satp = MAKE_SATP(p->pagetable);
+
+  // return to trampoline.S; satp value in a0.
+  return satp;
+}
+--- kernel/trap.c: kerneltrap() ---
+kerneltrap()
+{
+  int which_dev = 0;
+  uint64 sepc = r_sepc();
+  uint64 sstatus = r_sstatus();
+  uint64 scause = r_scause();
+
+  if ((sstatus & SSTATUS_SPP) == 0)
+    panic("kerneltrap: not from supervisor mode");
+  if (intr_get() != 0)
+    panic("kerneltrap: interrupts enabled");
+
+  if ((which_dev = devintr()) == 0) {
+    // interrupt or trap from an unknown source
+    trapcnt[TRAPCNT_KT_UNKNOWN]++;
+    printk("scause=0x%lx sepc=0x%lx stval=0x%lx\n", scause, r_sepc(),
+           r_stval());
+    panic("kerneltrap");
+  }
+
+  if (which_dev == 1)
+    trapcnt[TRAPCNT_KT_DEV1]++;
+  else if (which_dev == 2)
+    trapcnt[TRAPCNT_KT_DEV2]++;
+
+  // give up the CPU if this is a timer interrupt.
+  if (which_dev == 2 && myproc() != 0) {
+    trapcnt[TRAPCNT_KT_YIELD]++;
+    yield();
+  } else if (which_dev == 2) {
+    trapcnt[TRAPCNT_KT_TIMER_NOPROC]++;
+  }
+
+  // the yield() may have caused some traps to occur,
+  // so restore trap registers for use by kernelvec.S's sepc instruction.
+  w_sepc(sepc);
+  w_sstatus(sstatus);
+}
+--- kernel/trap.c: devintr() ---
+devintr()
+{
+  uint64 scause = r_scause();
+
+  if (scause == 0x8000000000000009L) {
+    // this is a supervisor external interrupt, via PLIC.
+
+    // irq indicates which device interrupted.
+    int irq = plic_claim();
+
+    if (irq == UART0_IRQ) {
+      trapcnt[TRAPCNT_DEV_UART_IRQ]++;
+      uartintr();
+    } else if (irq == VIRTIO0_IRQ) {
+      trapcnt[TRAPCNT_DEV_VIRTIO_IRQ]++;
+      virtio_disk_intr();
+    } else if (irq) {
+      trapcnt[TRAPCNT_DEV_OTHER_IRQ]++;
+      printk("unexpected interrupt irq=%d\n", irq);
+    }
+
+    // the PLIC allows each device to raise at most one
+    // interrupt at a time; tell the PLIC the device is
+    // now allowed to interrupt again.
+    if (irq)
+      plic_complete(irq);
+
+    return 1;
+  } else if (scause == 0x8000000000000005L) {
+    // timer interrupt.
+    clockintr();
+    return 2;
+  } else {
+    return 0;
+  }
+}
+--- kernel/defs.h: counter ids ---
+// trap.c read-only instrumentation counters (xo-024)
+#define TRAPCNT_N 16
+#define TRAPCNT_UT_ECALL       0
+#define TRAPCNT_UT_ECALL_KILLED 1
+#define TRAPCNT_UT_DEV1        2
+#define TRAPCNT_UT_DEV2        3
+#define TRAPCNT_UT_VMFAULT     4
+#define TRAPCNT_UT_UNEXPECTED  5
+#define TRAPCNT_UT_KILL        6
+#define TRAPCNT_KT_DEV1        7
+#define TRAPCNT_KT_DEV2        8
+#define TRAPCNT_KT_YIELD       9
+#define TRAPCNT_KT_TIMER_NOPROC 10
+#define TRAPCNT_KT_UNKNOWN     11
+#define TRAPCNT_DEV_UART_IRQ   12
+#define TRAPCNT_DEV_VIRTIO_IRQ 13
+#define TRAPCNT_DEV_OTHER_IRQ  14
+extern uint64   trapcnt[TRAPCNT_N];
+--- kernel/syscall.c: sys_trapcnt references ---
+105-extern uint64 sys_sync(void);
+106:extern uint64 sys_trapcnt(void);
+107-
+--
+133-  [SYS_sync]    = sys_sync,
+134:  [SYS_trapcnt] = sys_trapcnt,
+135-  // clang-format on
+--- kernel/syscall.c: syscall() ---
+syscall(void)
+{
+  int num;
+  struct proc *p = myproc();
+
+  num = p->trapframe->a7;
+  if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+    // Use num to lookup the system call function for num, call it,
+    // and store its return value in p->trapframe->a0
+    p->trapframe->a0 = syscalls[num]();
+  } else {
+    printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
+    p->trapframe->a0 = -1;
+  }
+}
+--- kernel/sysproc.c: sys_trapcnt() ---
+sys_trapcnt(void)
+{
+  int idx;
+
+  argint(0, &idx);
+  if (idx < 0 || idx >= TRAPCNT_N)
+    return (uint64)-1;
+  return trapcnt[idx];
+}
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_trapcnt 23
+--- user/usys.pl tail ---
+entry("pause");
+entry("uptime");
+entry("sync");
+entry("trapcnt");
+--- user/user.h trapcnt ---
+25:uint64 trapcnt(int);
+--- Makefile _trapstats ---
+154:	$U/_trapstats\
