@@ -1,0 +1,10 @@
+SIM kind=memory32 prefetch=no readback_lo=0xffff0000 readback_hi=not-used decoded=65536 bytes (64 KiB) restore=ok
+SIM kind=memory32 prefetch=yes readback_lo=0xfff00008 readback_hi=not-used decoded=1048576 bytes (1 MiB) restore=ok
+SIM kind=memory64 prefetch=no readback_lo=0xffffc004 readback_hi=0xffffffff decoded=16384 bytes (16 KiB) restore=ok
+SIM kind=io prefetch=no readback_lo=0xffffff01 readback_hi=not-used decoded=256 bytes (256 B) restore=ok
+SIM unimplemented readback=0x00000000 decoded=0 restore=n/a
+ACTUAL label=edu bdf=0000:01:00.0 bar=0 readback_lo=0xfff00000 readback_hi=not-used type=memory32 prefetch=no decoded_size=1048576 (1 MiB) original_base=0xfe800000 resource=0xfe800000-0xfe8fffff lspci_reported=1048576 resource_size=match original_base=match lspci_size=match restore=yes command_restore=match iomem=match
+IOMEM label=edu bdf=0000:01:00.0 fe800000-fe8fffff:0000:01:00.0
+ACTUAL label=nvme bdf=0000:02:00.0 bar=0 readback_lo=0xffffc004 readback_hi=0xffffffff type=memory64 prefetch=no decoded_size=16384 (16 KiB) original_base=0xfe600000 resource=0xfe600000-0xfe603fff lspci_reported=16384 resource_size=match original_base=match lspci_size=match restore=yes command_restore=match iomem=match
+IOMEM label=nvme bdf=0000:02:00.0 fe600000-fe603fff:0000:02:00.0
+RESULT probes=2 failures=0
