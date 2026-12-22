@@ -20,6 +20,7 @@
 - [GDB attach 附加运行中进程：权限、暂停、detach 与生产风险](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-016-attach-running-process.html)（文章上线后生效）。
 - [GDB batch 模式与 -ex：无人值守执行和退出码](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-018-batch-mode-ex.html)（文章上线后生效）。
 - [GDB 命令历史、日志记录与分页控制：把调试现场完整留下](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-019-logging-history.html)（文章上线后生效）。
+- [GDB break 位置：函数、文件行、地址、标签与 C++ 全限定写法](https://geek-doc.cn/concepts/debug/gdb/breakpoints/gdb-021-break-locations.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -457,3 +458,24 @@ docker run --rm --platform linux/amd64 \
 脚本会重新创建 `build/debug-info-levels/`，记录每个未剥离可执行文件的字节数、`.debug_*` 与 `.symtab` 节区、`text/data/bss` 和运行输出，再用 GDB 核对源码行、参数、局部变量、结构体类型及宏。无调试信息、缺少局部变量和缺少宏定义都是预期阴性对照；脚本检查实际诊断文本，而不是只看 GDB 退出码。全部断言通过时末尾输出 `ALL_DEBUG_INFO_ASSERTIONS_PASSED`，否则以非零状态结束。
 
 首次完整实测见 `results/2026-12-17-debug-info-levels.log`；加强调用帧区域和两个宏的缺失断言后的复跑见 `results/2026-12-17-debug-info-levels-strengthened.log`。两次记录除断言明细和 UTC 开始时间外，构建、体积与 GDB 输出一致。文件体积是该样本在 GCC 13.3.0、binutils 2.42 下的链接结果，包含 ELF 头、对齐和 `.symtab`，不能当作其他工程的固定开销比例。`-ggdb` 选择面向 GDB 的调试格式与扩展，不等同于 `-g3`；需要宏信息时应显式使用 `-g3` 或 `-ggdb3`。
+
+## 断点位置解析实验
+
+`break_locations_c.c` 覆盖函数、`文件:行`、空行重定位、`*地址` 和 C 标签；`break_locations_cpp.cpp` 覆盖命名空间、嵌套命名空间、重载集合与完整参数签名。脚本先编译两个 `-g -O0 -no-pie` 样本，从源码提取行号、从 `nm` 提取地址，再为每个场景启动独立 GDB 会话，核对断点表、实际停止位置、PC、变量、调用栈和命中次数。
+
+在本目录执行：
+
+```bash
+bash scripts/run-break-locations.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-break-locations.sh
+```
+
+脚本以 `-nx` 启动 GDB，关闭 debuginfod、分页、确认提示和 pending breakpoint。无效函数、越界行号和裸标签是阴性对照；GDB 批处理退出码只代表给出的完整命令序列，不能替代错误文本和断点表检查。完整记录见 `results/2026-12-23-break-locations.log`，本次 114 项断言全部通过。结论限定于 Ubuntu 24.04.5、GDB 15.1、GCC/G++ 13.3.0、x86-64 与 `-O0` 原生调试；其他版本的地址、行号和回显可能不同。

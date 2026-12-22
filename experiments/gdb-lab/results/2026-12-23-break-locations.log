@@ -1,0 +1,584 @@
+$ bash scripts/run-break-locations.sh
+UTC_START=2026-12-22T18:50:31Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -Wall -Wextra -fno-omit-frame-pointer -no-pie
+CXXFLAGS=-g -O0 -Wall -Wextra -fno-omit-frame-pointer -no-pie -std=c++17
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+ASSERT_OK source marker line extraction
+ASSERT_OK nm address_target=0x4011d3
+ASSERT_OK non-PIE ELF type=EXEC (Executable file)
+SOURCE_LINES function=5 function_print=7 file_line=14 label=34 label_print=35 cpp_int_call=40 cpp_triple_call=42
+ADDRESS_TARGET_NM=0x4011d3
+0000000000401156 t c_function
+000000000040118e t line_target
+00000000004011d3 t address_target
+0000000000401209 t label_target
+0000000000401240 T main
+
+--- src/break_locations_c.c ---
+     1	#include <stdio.h>
+     2	
+     3	static int c_function(int value)
+     4	{
+     5	    int doubled = value * 2;
+     6	
+     7	    printf("C_FUNCTION value=%d doubled=%d\n", value, doubled);
+     8	    return doubled;
+     9	}
+    10	
+    11	static int line_target(int value)
+    12	{
+    13	    int adjusted = value + 10;
+    14	    int multiplied = adjusted * 3;
+    15	
+    16	    printf("LINE_TARGET adjusted=%d multiplied=%d\n", adjusted, multiplied);
+    17	    return multiplied;
+    18	}
+    19	
+    20	static int address_target(int value)
+    21	{
+    22	    int offset = value + 1;
+    23	
+    24	    printf("ADDRESS_TARGET offset=%d\n", offset);
+    25	    return offset;
+    26	}
+    27	
+    28	static int label_target(int value)
+    29	{
+    30	    int result = value + 5;
+    31	
+    32	    goto observe_label;
+    33	
+    34	observe_label:
+    35	    printf("LABEL_TARGET result=%d\n", result);
+    36	    return result;
+    37	}
+    38	
+    39	int main(void)
+    40	{
+    41	    setbuf(stdout, NULL);
+    42	
+    43	    int first = c_function(7);
+    44	    int second = line_target(4);
+    45	    int third = address_target(9);
+    46	    int fourth = label_target(6);
+    47	    int total = first + second + third + fourth;
+    48	
+    49	    printf("C_LOCATIONS_DONE total=%d\n", total);
+    50	    return total == 77 ? 0 : 1;
+    51	}
+
+--- src/break_locations_cpp.cpp ---
+     1	#include <cstdio>
+     2	
+     3	namespace geo {
+     4	namespace math {
+     5	
+     6	int twice(int value)
+     7	{
+     8	    int result = value * 2;
+     9	
+    10	    std::printf("CPP_TWICE_INT value=%d result=%d\n", value, result);
+    11	    return result;
+    12	}
+    13	
+    14	double twice(double value)
+    15	{
+    16	    double result = value * 2.0;
+    17	
+    18	    std::printf("CPP_TWICE_DOUBLE value=%.1f result=%.1f\n", value, result);
+    19	    return result;
+    20	}
+    21	
+    22	namespace deep {
+    23	
+    24	int triple(int value)
+    25	{
+    26	    int result = value * 3;
+    27	
+    28	    std::printf("CPP_TRIPLE value=%d result=%d\n", value, result);
+    29	    return result;
+    30	}
+    31	
+    32	}  // namespace deep
+    33	}  // namespace math
+    34	}  // namespace geo
+    35	
+    36	int main()
+    37	{
+    38	    std::setbuf(stdout, nullptr);
+    39	
+    40	    int int_result = geo::math::twice(21);
+    41	    double double_result = geo::math::twice(1.5);
+    42	    int triple_result = geo::math::deep::triple(5);
+    43	
+    44	    std::printf("CPP_LOCATIONS_DONE int=%d double=%.2f triple=%d\n",
+    45	                int_result, double_result, triple_result);
+    46	    return int_result == 42 && double_result == 3.0 && triple_result == 15
+    47	               ? 0
+    48	               : 1;
+    49	}
+
+===== SCENARIO function =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_c -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex break\ c_function -ex info\ breakpoints -ex run -ex printf\ \"FUNCTION_STOP\ value=%d\ pc=%p\\n\"\,\ value\,\ \$pc -ex info\ line\ \*\$pc -ex x/3i\ \$pc -ex info\ breakpoints -ex continue -ex info\ breakpoints
++break c_function
+Breakpoint 1 at 0x401165: file src/break_locations_c.c, line 5.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401165 in c_function at src/break_locations_c.c:5
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, c_function (value=7) at src/break_locations_c.c:5
+5	    int doubled = value * 2;
++printf "FUNCTION_STOP value=%d pc=%p\n", value, $pc
+FUNCTION_STOP value=7 pc=0x401165
++info line *$pc
+Line 5 of "src/break_locations_c.c" starts at address 0x401165 <c_function+15> and ends at 0x40116d <c_function+23>.
++x/3i $pc
+=> 0x401165 <c_function+15>:	mov    -0x14(%rbp),%eax
+   0x401168 <c_function+18>:	add    %eax,%eax
+   0x40116a <c_function+20>:	mov    %eax,-0x4(%rbp)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401165 in c_function at src/break_locations_c.c:5
+	breakpoint already hit 1 time
++continue
+C_FUNCTION value=7 doubled=14
+LINE_TARGET adjusted=14 multiplied=42
+ADDRESS_TARGET offset=10
+LABEL_TARGET result=11
+C_LOCATIONS_DONE total=77
+[Inferior 1 (process 92) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401165 in c_function at src/break_locations_c.c:5
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK function gdb_exit=0
+ASSERT_OK function contains=Breakpoint 1 at 0x[0-9a-f]+: file src/break_locations_c.c, line 5\.
+ASSERT_OK function contains=in c_function at src/break_locations_c.c:5
+ASSERT_OK function contains=Breakpoint 1, c_function \(value=7\) at src/break_locations_c.c:5
+ASSERT_OK function fixed=FUNCTION_STOP value=7
+ASSERT_OK function contains=Line 5 of "src/break_locations_c.c" starts at address 0x[0-9a-f]+
+ASSERT_OK function contains==> 0x[0-9a-f]+ <c_function\+[0-9]+>:
+ASSERT_OK function count=1 pattern=^Breakpoint 1, c_function
+ASSERT_OK function contains=breakpoint already hit 1 time
+ASSERT_OK function fixed=C_FUNCTION value=7 doubled=14
+ASSERT_OK function fixed=C_LOCATIONS_DONE total=77
+ASSERT_OK function contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO file_line =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_c -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex info\ line\ src/break_locations_c.c:14 -ex break\ src/break_locations_c.c:14 -ex info\ breakpoints -ex run -ex printf\ \"FILE_LINE_STOP\ value=%d\ adjusted=%d\ pc=%p\\n\"\,\ value\,\ adjusted\,\ \$pc -ex info\ line\ \*\$pc -ex info\ breakpoints -ex continue -ex info\ breakpoints
++info line src/break_locations_c.c:14
+Line 14 of "src/break_locations_c.c" starts at address 0x4011a6 <line_target+24> and ends at 0x4011b2 <line_target+36>.
++break src/break_locations_c.c:14
+Breakpoint 1 at 0x4011a6: file src/break_locations_c.c, line 14.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011a6 in line_target at src/break_locations_c.c:14
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+C_FUNCTION value=7 doubled=14
+
+Breakpoint 1, line_target (value=4) at src/break_locations_c.c:14
+14	    int multiplied = adjusted * 3;
++printf "FILE_LINE_STOP value=%d adjusted=%d pc=%p\n", value, adjusted, $pc
+FILE_LINE_STOP value=4 adjusted=14 pc=0x4011a6
++info line *$pc
+Line 14 of "src/break_locations_c.c" starts at address 0x4011a6 <line_target+24> and ends at 0x4011b2 <line_target+36>.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011a6 in line_target at src/break_locations_c.c:14
+	breakpoint already hit 1 time
++continue
+LINE_TARGET adjusted=14 multiplied=42
+ADDRESS_TARGET offset=10
+LABEL_TARGET result=11
+C_LOCATIONS_DONE total=77
+[Inferior 1 (process 121) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011a6 in line_target at src/break_locations_c.c:14
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK file_line gdb_exit=0
+ASSERT_OK file_line contains=Line 14 of "src/break_locations_c.c" starts at address 0x[0-9a-f]+ <line_target\+[0-9]+>
+ASSERT_OK file_line contains=Breakpoint 1 at 0x[0-9a-f]+: file src/break_locations_c.c, line 14\.
+ASSERT_OK file_line contains=in line_target at src/break_locations_c.c:14
+ASSERT_OK file_line contains=Breakpoint 1, line_target \(value=4\) at src/break_locations_c.c:14
+ASSERT_OK file_line fixed=FILE_LINE_STOP value=4 adjusted=14
+ASSERT_OK file_line contains=Line 14 of "src/break_locations_c.c" starts at address 0x[0-9a-f]+
+ASSERT_OK file_line count=1 pattern=^Breakpoint 1, line_target
+ASSERT_OK file_line contains=breakpoint already hit 1 time
+ASSERT_OK file_line fixed=LINE_TARGET adjusted=14 multiplied=42
+ASSERT_OK file_line fixed=C_LOCATIONS_DONE total=77
+ASSERT_OK file_line contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK relocation request line 6 is blank
+
+===== SCENARIO line_relocation =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_c -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex info\ line\ src/break_locations_c.c:6 -ex break\ src/break_locations_c.c:6 -ex info\ breakpoints -ex run -ex printf\ \"RELOCATED_STOP\ value=%d\ doubled=%d\ pc=%p\\n\"\,\ value\,\ doubled\,\ \$pc -ex info\ line\ \*\$pc -ex continue
++info line src/break_locations_c.c:6
+Line 6 of "src/break_locations_c.c" is at address 0x40116d <c_function+23> but contains no code.
++break src/break_locations_c.c:6
+Breakpoint 1 at 0x40116d: file src/break_locations_c.c, line 7.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000000000040116d in c_function at src/break_locations_c.c:7
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, c_function (value=7) at src/break_locations_c.c:7
+7	    printf("C_FUNCTION value=%d doubled=%d\n", value, doubled);
++printf "RELOCATED_STOP value=%d doubled=%d pc=%p\n", value, doubled, $pc
+RELOCATED_STOP value=7 doubled=14 pc=0x40116d
++info line *$pc
+Line 7 of "src/break_locations_c.c" starts at address 0x40116d <c_function+23> and ends at 0x401189 <c_function+51>.
++continue
+C_FUNCTION value=7 doubled=14
+LINE_TARGET adjusted=14 multiplied=42
+ADDRESS_TARGET offset=10
+LABEL_TARGET result=11
+C_LOCATIONS_DONE total=77
+[Inferior 1 (process 151) exited normally]
+[gdb_exit=0]
+ASSERT_OK line_relocation gdb_exit=0
+ASSERT_OK line_relocation contains=Line 6 of "src/break_locations_c.c" is at address 0x[0-9a-f]+ <c_function\+[0-9]+> but contains no code\.
+ASSERT_OK line_relocation contains=Breakpoint 1 at 0x[0-9a-f]+: file src/break_locations_c.c, line 7\.
+ASSERT_OK line_relocation contains=in c_function at src/break_locations_c.c:7
+ASSERT_OK line_relocation contains=Breakpoint 1, c_function \(value=7\) at src/break_locations_c.c:7
+ASSERT_OK line_relocation fixed=RELOCATED_STOP value=7 doubled=14
+ASSERT_OK line_relocation contains=Line 7 of "src/break_locations_c.c" starts at address 0x[0-9a-f]+
+ASSERT_OK line_relocation count=1 pattern=^Breakpoint 1, c_function
+ASSERT_OK line_relocation fixed=C_LOCATIONS_DONE total=77
+ASSERT_OK line_relocation contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO address =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_c -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex info\ line\ address_target -ex break\ \*0x4011d3 -ex info\ breakpoints -ex run -ex printf\ \"ADDRESS_STOP\ pc=%p\\n\"\,\ \$pc -ex info\ symbol\ \$pc -ex info\ line\ \*\$pc -ex x/4i\ \$pc -ex info\ breakpoints -ex continue -ex info\ breakpoints
++info line address_target
+Line 21 of "src/break_locations_c.c" starts at address 0x4011d3 <address_target> and ends at 0x4011e2 <address_target+15>.
++break *0x4011d3
+Breakpoint 1 at 0x4011d3: file src/break_locations_c.c, line 21.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011d3 in address_target at src/break_locations_c.c:21
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+C_FUNCTION value=7 doubled=14
+LINE_TARGET adjusted=14 multiplied=42
+
+Breakpoint 1, address_target (value=4) at src/break_locations_c.c:21
+21	{
++printf "ADDRESS_STOP pc=%p\n", $pc
+ADDRESS_STOP pc=0x4011d3
++info symbol $pc
+address_target in section .text of /work/experiments/gdb-lab/build/break-locations/break_locations_c
++info line *$pc
+Line 21 of "src/break_locations_c.c" starts at address 0x4011d3 <address_target> and ends at 0x4011e2 <address_target+15>.
++x/4i $pc
+=> 0x4011d3 <address_target>:	endbr64
+   0x4011d7 <address_target+4>:	push   %rbp
+   0x4011d8 <address_target+5>:	mov    %rsp,%rbp
+   0x4011db <address_target+8>:	sub    $0x20,%rsp
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011d3 in address_target at src/break_locations_c.c:21
+	breakpoint already hit 1 time
++continue
+ADDRESS_TARGET offset=10
+LABEL_TARGET result=11
+C_LOCATIONS_DONE total=77
+[Inferior 1 (process 178) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011d3 in address_target at src/break_locations_c.c:21
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK address gdb_exit=0
+ASSERT_OK address contains=Line 21 of "src/break_locations_c.c" starts at address 0x4011d3 <address_target>
+ASSERT_OK address contains=Breakpoint 1 at 0x4011d3: file src/break_locations_c.c, line 21\.
+ASSERT_OK address contains=in address_target at src/break_locations_c.c:21
+ASSERT_OK address contains=Breakpoint 1, address_target .* at src/break_locations_c.c:21
+ASSERT_OK address fixed=ADDRESS_STOP pc=0x4011d3
+ASSERT_OK address contains=address_target in section \.text of 
+ASSERT_OK address contains=Line 21 of "src/break_locations_c.c" starts at address 0x4011d3 <address_target>
+ASSERT_OK address contains=endbr64
+ASSERT_OK address contains=push[[:space:]]+%rbp
+ASSERT_OK address contains=breakpoint already hit 1 time
+ASSERT_OK address fixed=ADDRESS_TARGET offset=10
+ASSERT_OK address fixed=C_LOCATIONS_DONE total=77
+ASSERT_OK address contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO label =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_c -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex break\ label_target:observe_label -ex info\ breakpoints -ex run -ex printf\ \"LABEL_STOP\ pc=%p\ result=%d\\n\"\,\ \$pc\,\ result -ex info\ line\ \*\$pc -ex x/2i\ \$pc -ex continue -ex info\ breakpoints
++break label_target:observe_label
+Breakpoint 1 at 0x401222: file src/break_locations_c.c, line 34.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401222 label_target:observe_label
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+C_FUNCTION value=7 doubled=14
+LINE_TARGET adjusted=14 multiplied=42
+ADDRESS_TARGET offset=10
+
+Breakpoint 1, label_target (value=6) at src/break_locations_c.c:35
+35	    printf("LABEL_TARGET result=%d\n", result);
++printf "LABEL_STOP pc=%p result=%d\n", $pc, result
+LABEL_STOP pc=0x401222 result=11
++info line *$pc
+Line 35 of "src/break_locations_c.c" starts at address 0x401222 <label_target+25> and ends at 0x40123b <label_target+50>.
++x/2i $pc
+=> 0x401222 <label_target+25>:	mov    -0x4(%rbp),%eax
+   0x401225 <label_target+28>:	mov    %eax,%esi
++continue
+LABEL_TARGET result=11
+C_LOCATIONS_DONE total=77
+[Inferior 1 (process 205) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401222 label_target:observe_label
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK label gdb_exit=0
+ASSERT_OK label contains=Breakpoint 1 at 0x[0-9a-f]+: file src/break_locations_c.c, line 34\.
+ASSERT_OK label contains=label_target:observe_label
+ASSERT_OK label contains=Breakpoint 1, label_target \(value=6\) at src/break_locations_c.c:35
+ASSERT_OK label fixed=LABEL_STOP 
+ASSERT_OK label contains=LABEL_STOP pc=0x[0-9a-f]+ result=11
+ASSERT_OK label contains=Line 35 of "src/break_locations_c.c" starts at address 0x[0-9a-f]+ <label_target\+[0-9]+>
+ASSERT_OK label count=1 pattern=^Breakpoint 1, label_target
+ASSERT_OK label contains=breakpoint already hit 1 time
+ASSERT_OK label fixed=LABEL_TARGET result=11
+ASSERT_OK label fixed=C_LOCATIONS_DONE total=77
+ASSERT_OK label contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO invalid_locations =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_c -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex break\ no_such_location_target -ex break\ src/break_locations_c.c:9999 -ex break\ observe_label -ex info\ breakpoints -ex printf\ \"INVALID_ERRORS_DONE\\n\" -ex run -ex info\ breakpoints
++break no_such_location_target
+Function "no_such_location_target" not defined.
++break src/break_locations_c.c:9999
+No line 9999 in file "src/break_locations_c.c".
++break observe_label
+Function "observe_label" not defined.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++printf "INVALID_ERRORS_DONE\n"
+INVALID_ERRORS_DONE
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+C_FUNCTION value=7 doubled=14
+LINE_TARGET adjusted=14 multiplied=42
+ADDRESS_TARGET offset=10
+LABEL_TARGET result=11
+C_LOCATIONS_DONE total=77
+[Inferior 1 (process 234) exited normally]
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK invalid_locations gdb_exit=0
+ASSERT_OK invalid_locations fixed=Function "no_such_location_target" not defined.
+ASSERT_OK invalid_locations fixed=No line 9999 in file "src/break_locations_c.c".
+ASSERT_OK invalid_locations fixed=Function "observe_label" not defined.
+ASSERT_OK invalid_locations count=2 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints\.
+ASSERT_OK invalid_locations fixed=INVALID_ERRORS_DONE
+ASSERT_OK invalid_locations absent=^1[[:space:]]+breakpoint
+ASSERT_OK invalid_locations absent=^Breakpoint 1, 
+ASSERT_OK invalid_locations fixed=C_LOCATIONS_DONE total=77
+ASSERT_OK invalid_locations contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO cpp_int =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_cpp -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex break\ geo::math::twice\(int\) -ex info\ breakpoints -ex run -ex printf\ \"CPP_INT_STOP\ value=%d\\n\"\,\ value -ex bt\ 2 -ex info\ line\ \*\$pc -ex info\ breakpoints -ex continue -ex info\ breakpoints
++break geo::math::twice(int)
+Breakpoint 1 at 0x401165: file src/break_locations_cpp.cpp, line 8.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401165 in geo::math::twice(int) at src/break_locations_cpp.cpp:8
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, geo::math::twice (value=21) at src/break_locations_cpp.cpp:8
+8	    int result = value * 2;
++printf "CPP_INT_STOP value=%d\n", value
+CPP_INT_STOP value=21
++bt 2
+#0  geo::math::twice (value=21) at src/break_locations_cpp.cpp:8
+#1  0x0000000000401240 in main () at src/break_locations_cpp.cpp:40
++info line *$pc
+Line 8 of "src/break_locations_cpp.cpp" starts at address 0x401165 <_ZN3geo4math5twiceEi+15> and ends at 0x40116d <_ZN3geo4math5twiceEi+23>.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401165 in geo::math::twice(int) at src/break_locations_cpp.cpp:8
+	breakpoint already hit 1 time
++continue
+CPP_TWICE_INT value=21 result=42
+CPP_TWICE_DOUBLE value=1.5 result=3.0
+CPP_TRIPLE value=5 result=15
+CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+[Inferior 1 (process 261) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000401165 in geo::math::twice(int) at src/break_locations_cpp.cpp:8
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK cpp_int gdb_exit=0
+ASSERT_OK cpp_int contains=in geo::math::twice\(int\) at src/break_locations_cpp.cpp:8
+ASSERT_OK cpp_int contains=Breakpoint 1, geo::math::twice \(value=21\) at src/break_locations_cpp.cpp:8
+ASSERT_OK cpp_int fixed=CPP_INT_STOP value=21
+ASSERT_OK cpp_int contains=#1[[:space:]]+0x[0-9a-f]+ in main \(\) at src/break_locations_cpp.cpp:40
+ASSERT_OK cpp_int absent=Breakpoint [0-9.]+, geo::math::twice \(value=1\.5\)
+ASSERT_OK cpp_int contains=breakpoint already hit 1 time
+ASSERT_OK cpp_int fixed=CPP_TWICE_INT value=21 result=42
+ASSERT_OK cpp_int fixed=CPP_TWICE_DOUBLE value=1.5 result=3.0
+ASSERT_OK cpp_int fixed=CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+ASSERT_OK cpp_int contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO cpp_double =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_cpp -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex break\ \'geo::math::twice\(double\)\' -ex info\ breakpoints -ex run -ex printf\ \"CPP_DOUBLE_STOP\ value=%.1f\\n\"\,\ value -ex info\ line\ \*\$pc -ex continue -ex info\ breakpoints
++break 'geo::math::twice(double)'
+Breakpoint 1 at 0x40119f: file src/break_locations_cpp.cpp, line 16.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000000000040119f in geo::math::twice(double) at src/break_locations_cpp.cpp:16
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CPP_TWICE_INT value=21 result=42
+
+Breakpoint 1, geo::math::twice (value=1.5) at src/break_locations_cpp.cpp:16
+16	    double result = value * 2.0;
++printf "CPP_DOUBLE_STOP value=%.1f\n", value
+CPP_DOUBLE_STOP value=1.5
++info line *$pc
+Line 16 of "src/break_locations_cpp.cpp" starts at address 0x40119f <_ZN3geo4math5twiceEd+17> and ends at 0x4011ad <_ZN3geo4math5twiceEd+31>.
++continue
+CPP_TWICE_DOUBLE value=1.5 result=3.0
+CPP_TRIPLE value=5 result=15
+CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+[Inferior 1 (process 285) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000000000040119f in geo::math::twice(double) at src/break_locations_cpp.cpp:16
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK cpp_double gdb_exit=0
+ASSERT_OK cpp_double contains=in geo::math::twice\(double\) at src/break_locations_cpp.cpp:16
+ASSERT_OK cpp_double contains=Breakpoint 1, geo::math::twice \(value=1\.5\) at src/break_locations_cpp.cpp:16
+ASSERT_OK cpp_double fixed=CPP_DOUBLE_STOP value=1.5
+ASSERT_OK cpp_double absent=Breakpoint [0-9.]+, geo::math::twice \(value=21\)
+ASSERT_OK cpp_double contains=breakpoint already hit 1 time
+ASSERT_OK cpp_double fixed=CPP_TWICE_DOUBLE value=1.5 result=3.0
+ASSERT_OK cpp_double fixed=CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+ASSERT_OK cpp_double contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO cpp_deep =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_cpp -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex break\ geo::math::deep::triple\(int\) -ex info\ breakpoints -ex run -ex printf\ \"CPP_TRIPLE_STOP\ value=%d\\n\"\,\ value -ex bt\ 2 -ex continue
++break geo::math::deep::triple(int)
+Breakpoint 1 at 0x4011e9: file src/break_locations_cpp.cpp, line 26.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000004011e9 in geo::math::deep::triple(int) at src/break_locations_cpp.cpp:26
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+CPP_TWICE_INT value=21 result=42
+CPP_TWICE_DOUBLE value=1.5 result=3.0
+
+Breakpoint 1, geo::math::deep::triple (value=5) at src/break_locations_cpp.cpp:26
+26	    int result = value * 3;
++printf "CPP_TRIPLE_STOP value=%d\n", value
+CPP_TRIPLE_STOP value=5
++bt 2
+#0  geo::math::deep::triple (value=5) at src/break_locations_cpp.cpp:26
+#1  0x0000000000401267 in main () at src/break_locations_cpp.cpp:42
++continue
+CPP_TRIPLE value=5 result=15
+CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+[Inferior 1 (process 307) exited normally]
+[gdb_exit=0]
+ASSERT_OK cpp_deep gdb_exit=0
+ASSERT_OK cpp_deep contains=in geo::math::deep::triple\(int\) at src/break_locations_cpp.cpp:26
+ASSERT_OK cpp_deep contains=Breakpoint 1, geo::math::deep::triple \(value=5\) at src/break_locations_cpp.cpp:26
+ASSERT_OK cpp_deep fixed=CPP_TRIPLE_STOP value=5
+ASSERT_OK cpp_deep contains=#1[[:space:]]+0x[0-9a-f]+ in main \(\) at src/break_locations_cpp.cpp:42
+ASSERT_OK cpp_deep fixed=CPP_TRIPLE value=5 result=15
+ASSERT_OK cpp_deep fixed=CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+ASSERT_OK cpp_deep contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO cpp_ambiguous =====
+$ gdb -q -nx -batch /work/experiments/gdb-lab/build/break-locations/break_locations_cpp -ex set\ pagination\ off -ex set\ debuginfod\ enabled\ off -ex set\ confirm\ off -ex set\ breakpoint\ pending\ off -ex set\ trace-commands\ on -ex info\ functions\ twice -ex break\ twice -ex info\ breakpoints -ex run -ex printf\ \"AMBIG_FIRST\ value=%d\\n\"\,\ value -ex continue -ex printf\ \"AMBIG_SECOND\ value=%.1f\\n\"\,\ value -ex info\ breakpoints -ex continue
++info functions twice
+All functions matching regular expression "twice":
+
+File src/break_locations_cpp.cpp:
+14:	double geo::math::twice(double);
+6:	int geo::math::twice(int);
++break twice
+Breakpoint 1 at 0x401165: twice. (2 locations)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+1.1                         y   0x0000000000401165 in geo::math::twice(int) at src/break_locations_cpp.cpp:8
+1.2                         y   0x000000000040119f in geo::math::twice(double) at src/break_locations_cpp.cpp:16
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1.1, geo::math::twice (value=21) at src/break_locations_cpp.cpp:8
+8	    int result = value * 2;
++printf "AMBIG_FIRST value=%d\n", value
+AMBIG_FIRST value=21
++continue
+CPP_TWICE_INT value=21 result=42
+
+Breakpoint 1.2, geo::math::twice (value=1.5) at src/break_locations_cpp.cpp:16
+16	    double result = value * 2.0;
++printf "AMBIG_SECOND value=%.1f\n", value
+AMBIG_SECOND value=1.5
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+	breakpoint already hit 2 times
+1.1                         y   0x0000000000401165 in geo::math::twice(int) at src/break_locations_cpp.cpp:8
+1.2                         y   0x000000000040119f in geo::math::twice(double) at src/break_locations_cpp.cpp:16
++continue
+CPP_TWICE_DOUBLE value=1.5 result=3.0
+CPP_TRIPLE value=5 result=15
+CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+[Inferior 1 (process 328) exited normally]
+[gdb_exit=0]
+ASSERT_OK cpp_ambiguous gdb_exit=0
+ASSERT_OK cpp_ambiguous contains=double geo::math::twice\(double\);
+ASSERT_OK cpp_ambiguous contains=int geo::math::twice\(int\);
+ASSERT_OK cpp_ambiguous contains=Breakpoint 1 at 0x[0-9a-f]+: twice\. \(2 locations\)
+ASSERT_OK cpp_ambiguous contains=1\.1[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in geo::math::twice\(int\) at src/break_locations_cpp.cpp:8
+ASSERT_OK cpp_ambiguous contains=1\.2[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in geo::math::twice\(double\) at src/break_locations_cpp.cpp:16
+ASSERT_OK cpp_ambiguous contains=Breakpoint 1\.1, geo::math::twice \(value=21\)
+ASSERT_OK cpp_ambiguous fixed=AMBIG_FIRST value=21
+ASSERT_OK cpp_ambiguous contains=Breakpoint 1\.2, geo::math::twice \(value=1\.5\)
+ASSERT_OK cpp_ambiguous fixed=AMBIG_SECOND value=1.5
+ASSERT_OK cpp_ambiguous fixed=CPP_LOCATIONS_DONE int=42 double=3.00 triple=15
+ASSERT_OK cpp_ambiguous contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+ALL_BREAK_LOCATIONS_ASSERTIONS checks=114 failures=0
+UTC_END=2026-12-22T18:50:35Z
+FAILURE_COUNT=0 CHECK_COUNT=114
+SUMMARY function file_line address label invalid_location cpp_namespace_overload cpp_ambiguous_locations
