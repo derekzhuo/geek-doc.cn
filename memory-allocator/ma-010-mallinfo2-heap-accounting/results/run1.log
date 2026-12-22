@@ -1,0 +1,41 @@
+$ bash run.sh
+date_utc=2026-12-22T18:25:07Z
+kernel=Linux 6.5.11-linuxkit x86_64
+os=Ubuntu 24.04.5 LTS
+container=docker
+gcc_version=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+glibc_version=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+page_size_bytes=4096
+cc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE  -o ma_mallinfo2_probe ma_mallinfo2_probe.c 
+KEY scenario=small chunk_from_uord_delta=80 uord_after_all_free=1296 uord_after_realloc1=1296 uord_after_realloc8=1936 uord_after_trim=1296 arena_before_trim=135168 arena_after_trim=4096 ord_after_trim=2 keepcost_after_trim=880
+STAGE scenario=small index=00 name=00_baseline arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=0 live_requested=0 live_usable=0 op_rc=0
+STAGE scenario=small index=01 name=01_alloc_8 arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=1376 fordblks=133792 keepcost=133792 live_count=8 live_requested=512 live_usable=576 op_rc=0
+STAGE scenario=small index=02 name=02_alloc_32 arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=3296 fordblks=131872 keepcost=131872 live_count=32 live_requested=2048 live_usable=2304 op_rc=0
+STAGE scenario=small index=03 name=03_free_7_tcache arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=3296 fordblks=131872 keepcost=131872 live_count=25 live_requested=1600 live_usable=1800 op_rc=0
+STAGE scenario=small index=04 name=04_free_25_fastbin arena=135168 ordblks=1 smblks=25 hblks=0 hblkhd=0 usmblks=0 fsmblks=2000 uordblks=1296 fordblks=133872 keepcost=131872 live_count=0 live_requested=0 live_usable=0 op_rc=0
+STAGE scenario=small index=05 name=05_realloc_1 arena=135168 ordblks=1 smblks=25 hblks=0 hblkhd=0 usmblks=0 fsmblks=2000 uordblks=1296 fordblks=133872 keepcost=131872 live_count=1 live_requested=64 live_usable=72 op_rc=0
+STAGE scenario=small index=06 name=06_realloc_8 arena=135168 ordblks=1 smblks=17 hblks=0 hblkhd=0 usmblks=0 fsmblks=1360 uordblks=1936 fordblks=133232 keepcost=131872 live_count=8 live_requested=512 live_usable=576 op_rc=0
+STAGE scenario=small index=07 name=07_refree_8 arena=135168 ordblks=1 smblks=25 hblks=0 hblkhd=0 usmblks=0 fsmblks=2000 uordblks=1296 fordblks=133872 keepcost=131872 live_count=0 live_requested=0 live_usable=0 op_rc=0
+STAGE scenario=small index=08 name=08_after_trim arena=4096 ordblks=2 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=1296 fordblks=2800 keepcost=880 live_count=0 live_requested=0 live_usable=0 op_rc=1
+ENV scenario=small warmup_usable=72
+SUMMARY scenario=small checks=91 failures=0 stages=9
+SCENARIO_PASSED scenario=small
+KEY scenario=unsorted chunk_from_uord_delta=1040 ord_after_free8=2 ord_after_last=1 keepcost_before_last=117792 keepcost_after_last=127152 arena_after_trim=8192
+STAGE scenario=unsorted index=00 name=00_baseline arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=0 live_requested=0 live_usable=0 op_rc=0
+STAGE scenario=unsorted index=01 name=01_alloc_16 arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=17376 fordblks=117792 keepcost=117792 live_count=16 live_requested=16384 live_usable=16512 op_rc=0
+STAGE scenario=unsorted index=02 name=02_free_7_tcache arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=17376 fordblks=117792 keepcost=117792 live_count=9 live_requested=9216 live_usable=9288 op_rc=0
+STAGE scenario=unsorted index=03 name=03_free_8_merge arena=135168 ordblks=2 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=9056 fordblks=126112 keepcost=117792 live_count=1 live_requested=1024 live_usable=1032 op_rc=0
+STAGE scenario=unsorted index=04 name=04_free_last_top arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=8016 fordblks=127152 keepcost=127152 live_count=0 live_requested=0 live_usable=0 op_rc=0
+STAGE scenario=unsorted index=05 name=05_after_trim arena=8192 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=8016 fordblks=176 keepcost=176 live_count=0 live_requested=0 live_usable=0 op_rc=1
+ENV scenario=unsorted warmup_usable=72
+SUMMARY scenario=unsorted checks=55 failures=0 stages=6
+SCENARIO_PASSED scenario=unsorted
+KEY scenario=mmap hblkhd_first=2101248 hblkhd_two=4202496 uordblks_base=736 uordblks_two=736 arena_base=135168 arena_two=135168
+STAGE scenario=mmap index=00 name=00_baseline arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=0 live_requested=0 live_usable=0 op_rc=0
+STAGE scenario=mmap index=01 name=01_mmap_1 arena=135168 ordblks=1 smblks=0 hblks=1 hblkhd=2101248 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=1 live_requested=2097152 live_usable=2101232 op_rc=0
+STAGE scenario=mmap index=02 name=02_mmap_2 arena=135168 ordblks=1 smblks=0 hblks=2 hblkhd=4202496 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=2 live_requested=4194304 live_usable=4202464 op_rc=0
+STAGE scenario=mmap index=03 name=03_free_mmap_1 arena=135168 ordblks=1 smblks=0 hblks=1 hblkhd=2101248 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=1 live_requested=2097152 live_usable=2101232 op_rc=0
+STAGE scenario=mmap index=04 name=04_free_mmap_2 arena=135168 ordblks=1 smblks=0 hblks=0 hblkhd=0 usmblks=0 fsmblks=0 uordblks=736 fordblks=134432 keepcost=134432 live_count=0 live_requested=0 live_usable=0 op_rc=0
+ENV scenario=mmap warmup_usable=72
+SUMMARY scenario=mmap checks=37 failures=0 stages=5
+SCENARIO_PASSED scenario=mmap
