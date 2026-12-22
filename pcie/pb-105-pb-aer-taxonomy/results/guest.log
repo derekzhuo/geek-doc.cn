@@ -1,0 +1,981 @@
+PB105_GUEST_COLLECTION_BEGIN
+guest_time_utc=2026-12-22T17:18:40Z
+Linux 6.8.0-147-generic x86_64
+guest_os=Ubuntu 24.04.5 LTS
+lspci version 3.10.0
+setpci version 3.10.0
+Python 3.12.3
+kernel_cmdline=root=LABEL=cloudimg-rootfs ro console=ttyS0 loglevel=4
+read_only_notice=no configuration-space writes; no error injection
+
+$. /boot/config CONFIG_PCIEAER / CONFIG_PCIEPORTBUS
+
+$ lspci -D -nn
+0000:00:00.0 Host bridge [0600]: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller [8086:29c0]
+0000:00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+0000:00:02.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCIe Root port [1b36:000c]
+0000:00:03.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCIe Root port [1b36:000c]
+0000:00:04.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+0000:00:1f.0 ISA bridge [0601]: Intel Corporation 82801IB (ICH9) LPC Interface Controller [8086:2918] (rev 02)
+0000:00:1f.2 SATA controller [0106]: Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode] [8086:2922] (rev 02)
+0000:00:1f.3 SMBus [0c05]: Intel Corporation 82801I (ICH9 Family) SMBus Controller [8086:2930] (rev 02)
+0000:01:00.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+0000:02:00.0 Non-Volatile memory controller [0108]: Red Hat, Inc. QEMU NVM Express Controller [1b36:0010] (rev 02)
+
+$ lspci -tv
+-[0000:00]-+-00.0  Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller
+           +-01.0  Device 1234:1111
+           +-02.0-[01]----00.0  Device 1234:11e8
+           +-03.0-[02]----00.0  Red Hat, Inc. QEMU NVM Express Controller
+           +-04.0  Red Hat, Inc. Virtio block device
+           +-1f.0  Intel Corporation 82801IB (ICH9) LPC Interface Controller
+           +-1f.2  Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode]
+           \-1f.3  Intel Corporation 82801I (ICH9 Family) SMBus Controller
+
+$ lspci -D -nnvvv
+0000:00:00.0 Host bridge [0600]: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller [8086:29c0]
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02) (prog-if 00 [VGA controller])
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Region 0: Memory at fd000000 (32-bit, prefetchable) [size=16M]
+	Region 2: Memory at fea10000 (32-bit, non-prefetchable) [size=4K]
+	Expansion ROM at 000c0000 [disabled] [size=128K]
+
+0000:00:02.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCIe Root port [1b36:000c] (prog-if 00 [Normal decode])
+	Subsystem: Red Hat, Inc. QEMU PCIe Root port [1b36:0000]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 22
+	Region 0: Memory at fea11000 (32-bit, non-prefetchable) [size=4K]
+	Bus: primary=00, secondary=01, subordinate=01, sec-latency=0
+	I/O behind bridge: 1000-1fff [size=4K] [16-bit]
+	Memory behind bridge: fe800000-fe9fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: fe200000-fe3fffff [size=2M] [32-bit]
+	Secondary status: 66MHz- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- <SERR- <PERR-
+	BridgeCtl: Parity- SERR+ NoISA- VGA- VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [54] Express (v2) Root Port (Slot+), MSI 00
+		DevCap:	MaxPayload 128 bytes, PhantFunc 0
+			ExtTag- RBE+
+		DevCtl:	CorrErr+ NonFatalErr+ FatalErr+ UnsupReq+
+			RlxdOrd- ExtTag- PhantFunc- AuxPwr- NoSnoop-
+			MaxPayload 128 bytes, MaxReadReq 128 bytes
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr- TransPend-
+		LnkCap:	Port #0, Speed 16GT/s, Width x32, ASPM L0s, Exit Latency L0s <64ns
+			ClockPM- Surprise- LLActRep+ BwNot+ ASPMOptComp-
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+			ExtSynch- ClockPM- AutWidDis- BWInt- AutBWInt-
+		LnkSta:	Speed 16GT/s, Width x32
+			TrErr- Train- SlotClk- DLActive- BWMgmt- ABWMgmt-
+		SltCap:	AttnBtn+ PwrCtrl+ MRL- AttnInd+ PwrInd+ HotPlug+ Surprise+
+			Slot #1, PowerLimit 0W; Interlock+ NoCompl-
+		SltCtl:	Enable: AttnBtn- PwrFlt- MRL- PresDet- CmdCplt- HPIrq- LinkChg-
+			Control: AttnInd Off, PwrInd Off, Power- Interlock-
+		SltSta:	Status: AttnBtn- PowerFlt- MRL- CmdCplt- PresDet- Interlock-
+			Changed: MRL- PresDet- LinkState-
+		RootCap: CRSVisible-
+		RootCtl: ErrCorrectable- ErrNon-Fatal- ErrFatal- PMEIntEna- CRSVisible-
+		RootSta: PME ReqID 0000, PMEStatus- PMEPending-
+		DevCap2: Completion Timeout: Not Supported, TimeoutDis- NROPrPrP- LTR-
+			 10BitTagComp- 10BitTagReq- OBFF Not Supported, ExtFmt+ EETLPPrefix+, MaxEETLPPrefixes 4
+			 EmergencyPowerReduction Not Supported, EmergencyPowerReductionInit-
+			 FRS- LN System CLS Not Supported, TPHComp- ExtTPHComp- ARIFwd+
+			 AtomicOpsCap: Routing- 32bit- 64bit- 128bitCAS-
+		DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled, ARIFwd-
+			 AtomicOpsCtl: ReqEn- EgressBlck-
+		LnkCap2: Supported Link Speeds: 2.5-16GT/s, Crosslink- Retimer- 2Retimers- DRS-
+		LnkCtl2: Target Link Speed: 16GT/s, EnterCompliance- SpeedDis-
+			 Transmit Margin: Normal Operating Range, EnterModifiedCompliance- ComplianceSOS-
+			 Compliance Preset/De-emphasis: -6dB de-emphasis, 0dB preshoot
+		LnkSta2: Current De-emphasis Level: -6dB, EqualizationComplete- EqualizationPhase1-
+			 EqualizationPhase2- EqualizationPhase3- LinkEqualizationRequest-
+			 Retimer- 2Retimers- CrosslinkRes: unsupported
+	Capabilities: [48] MSI-X: Enable+ Count=1 Masked-
+		Vector table: BAR=0 offset=00000000
+		PBA: BAR=0 offset=00000800
+	Capabilities: [40] Subsystem: Red Hat, Inc. QEMU PCIe Root port [1b36:0000]
+	Capabilities: [100 v2] Advanced Error Reporting
+		UESta:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UEMsk:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UESvrt:	DLP+ SDES+ TLP- FCP+ CmpltTO- CmpltAbrt- UnxCmplt- RxOF+ MalfTLP+ ECRC- UnsupReq- ACSViol-
+		CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr-
+		CEMsk:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr+
+		AERCap:	First Error Pointer: 00, ECRCGenCap+ ECRCGenEn- ECRCChkCap+ ECRCChkEn-
+			MultHdrRecCap+ MultHdrRecEn- TLPPfxPres- HdrLogCap-
+		HeaderLog: 00000000 00000000 00000000 00000000
+		RootCmd: CERptEn+ NFERptEn+ FERptEn+
+		RootSta: CERcvd- MultCERcvd- UERcvd- MultUERcvd-
+			 FirstFatal- NonFatalMsg- FatalMsg- IntMsg 0
+		ErrorSrc: ERR_COR: 0000 ERR_FATAL/NONFATAL: 0000
+	Capabilities: [148 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+	Kernel driver in use: pcieport
+
+0000:00:03.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCIe Root port [1b36:000c] (prog-if 00 [Normal decode])
+	Subsystem: Red Hat, Inc. QEMU PCIe Root port [1b36:0000]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 23
+	Region 0: Memory at fea12000 (32-bit, non-prefetchable) [size=4K]
+	Bus: primary=00, secondary=02, subordinate=02, sec-latency=0
+	I/O behind bridge: 2000-2fff [size=4K] [16-bit]
+	Memory behind bridge: fe600000-fe7fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: fe000000-fe1fffff [size=2M] [32-bit]
+	Secondary status: 66MHz- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- <SERR- <PERR-
+	BridgeCtl: Parity- SERR+ NoISA- VGA- VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [54] Express (v2) Root Port (Slot+), MSI 00
+		DevCap:	MaxPayload 128 bytes, PhantFunc 0
+			ExtTag- RBE+
+		DevCtl:	CorrErr+ NonFatalErr+ FatalErr+ UnsupReq+
+			RlxdOrd- ExtTag- PhantFunc- AuxPwr- NoSnoop-
+			MaxPayload 128 bytes, MaxReadReq 128 bytes
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr- TransPend-
+		LnkCap:	Port #0, Speed 16GT/s, Width x32, ASPM L0s, Exit Latency L0s <64ns
+			ClockPM- Surprise- LLActRep+ BwNot+ ASPMOptComp-
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+			ExtSynch- ClockPM- AutWidDis- BWInt- AutBWInt-
+		LnkSta:	Speed 2.5GT/s, Width x1
+			TrErr- Train- SlotClk- DLActive- BWMgmt- ABWMgmt-
+		SltCap:	AttnBtn+ PwrCtrl+ MRL- AttnInd+ PwrInd+ HotPlug+ Surprise+
+			Slot #2, PowerLimit 0W; Interlock+ NoCompl-
+		SltCtl:	Enable: AttnBtn- PwrFlt- MRL- PresDet- CmdCplt- HPIrq- LinkChg-
+			Control: AttnInd Off, PwrInd Off, Power- Interlock-
+		SltSta:	Status: AttnBtn- PowerFlt- MRL- CmdCplt- PresDet- Interlock-
+			Changed: MRL- PresDet- LinkState-
+		RootCap: CRSVisible-
+		RootCtl: ErrCorrectable- ErrNon-Fatal- ErrFatal- PMEIntEna- CRSVisible-
+		RootSta: PME ReqID 0000, PMEStatus- PMEPending-
+		DevCap2: Completion Timeout: Not Supported, TimeoutDis- NROPrPrP- LTR-
+			 10BitTagComp- 10BitTagReq- OBFF Not Supported, ExtFmt+ EETLPPrefix+, MaxEETLPPrefixes 4
+			 EmergencyPowerReduction Not Supported, EmergencyPowerReductionInit-
+			 FRS- LN System CLS Not Supported, TPHComp- ExtTPHComp- ARIFwd+
+			 AtomicOpsCap: Routing- 32bit- 64bit- 128bitCAS-
+		DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled, ARIFwd-
+			 AtomicOpsCtl: ReqEn- EgressBlck-
+		LnkCap2: Supported Link Speeds: 2.5-16GT/s, Crosslink- Retimer- 2Retimers- DRS-
+		LnkCtl2: Target Link Speed: 16GT/s, EnterCompliance- SpeedDis-
+			 Transmit Margin: Normal Operating Range, EnterModifiedCompliance- ComplianceSOS-
+			 Compliance Preset/De-emphasis: -6dB de-emphasis, 0dB preshoot
+		LnkSta2: Current De-emphasis Level: -6dB, EqualizationComplete- EqualizationPhase1-
+			 EqualizationPhase2- EqualizationPhase3- LinkEqualizationRequest-
+			 Retimer- 2Retimers- CrosslinkRes: unsupported
+	Capabilities: [48] MSI-X: Enable+ Count=1 Masked-
+		Vector table: BAR=0 offset=00000000
+		PBA: BAR=0 offset=00000800
+	Capabilities: [40] Subsystem: Red Hat, Inc. QEMU PCIe Root port [1b36:0000]
+	Capabilities: [100 v2] Advanced Error Reporting
+		UESta:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UEMsk:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UESvrt:	DLP+ SDES+ TLP- FCP+ CmpltTO- CmpltAbrt- UnxCmplt- RxOF+ MalfTLP+ ECRC- UnsupReq- ACSViol-
+		CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr-
+		CEMsk:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr+
+		AERCap:	First Error Pointer: 00, ECRCGenCap+ ECRCGenEn- ECRCChkCap+ ECRCChkEn-
+			MultHdrRecCap+ MultHdrRecEn- TLPPfxPres- HdrLogCap-
+		HeaderLog: 00000000 00000000 00000000 00000000
+		RootCmd: CERptEn+ NFERptEn+ FERptEn+
+		RootSta: CERcvd- MultCERcvd- UERcvd- MultUERcvd-
+			 FirstFatal- NonFatalMsg- FatalMsg- IntMsg 0
+		ErrorSrc: ERR_COR: 0000 ERR_FATAL/NONFATAL: 0000
+	Capabilities: [148 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+	Kernel driver in use: pcieport
+
+0000:00:04.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+	Subsystem: Red Hat, Inc. Virtio block device [1af4:0002]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 20
+	Region 0: I/O ports at c000 [size=128]
+	Region 1: Memory at fea13000 (32-bit, non-prefetchable) [size=4K]
+	Region 4: Memory at fe400000 (64-bit, prefetchable) [size=16K]
+	Capabilities: [98] MSI-X: Enable+ Count=2 Masked-
+		Vector table: BAR=1 offset=00000000
+		PBA: BAR=1 offset=00000800
+	Capabilities: [84] Vendor Specific Information: VirtIO: <unknown>
+		BAR=0 offset=00000000 size=00000000
+	Capabilities: [70] Vendor Specific Information: VirtIO: Notify
+		BAR=4 offset=00003000 size=00001000 multiplier=00000004
+	Capabilities: [60] Vendor Specific Information: VirtIO: DeviceCfg
+		BAR=4 offset=00002000 size=00001000
+	Capabilities: [50] Vendor Specific Information: VirtIO: ISR
+		BAR=4 offset=00001000 size=00001000
+	Capabilities: [40] Vendor Specific Information: VirtIO: CommonCfg
+		BAR=4 offset=00000000 size=00001000
+	Kernel driver in use: virtio-pci
+
+0000:00:1f.0 ISA bridge [0601]: Intel Corporation 82801IB (ICH9) LPC Interface Controller [8086:2918] (rev 02)
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:1f.2 SATA controller [0106]: Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode] [8086:2922] (rev 02) (prog-if 01 [AHCI 1.0])
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 28
+	Region 4: I/O ports at c0c0 [size=32]
+	Region 5: Memory at fea14000 (32-bit, non-prefetchable) [size=4K]
+	Capabilities: [80] MSI: Enable+ Count=1/1 Maskable- 64bit+
+		Address: 00000000fee00000  Data: 0029
+	Capabilities: [a8] SATA HBA v1.0 BAR4 Offset=00000004
+	Kernel driver in use: ahci
+	Kernel modules: ahci
+
+0000:00:1f.3 SMBus [0c05]: Intel Corporation 82801I (ICH9 Family) SMBus Controller [8086:2930] (rev 02)
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 10
+	Region 4: I/O ports at 0700 [size=64]
+
+0000:01:00.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Physical Slot: 0
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 11
+	Region 0: Memory at fe800000 (32-bit, non-prefetchable) [size=1M]
+	Capabilities: [40] MSI: Enable- Count=1/1 Maskable- 64bit+
+		Address: 0000000000000000  Data: 0000
+
+0000:02:00.0 Non-Volatile memory controller [0108]: Red Hat, Inc. QEMU NVM Express Controller [1b36:0010] (rev 02) (prog-if 02 [NVM Express])
+	Subsystem: Red Hat, Inc. QEMU NVM Express Controller [1af4:1100]
+	Physical Slot: 0-2
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 23
+	Region 0: Memory at fe600000 (64-bit, non-prefetchable) [size=16K]
+	Capabilities: [40] MSI-X: Enable+ Count=65 Masked-
+		Vector table: BAR=0 offset=00002000
+		PBA: BAR=0 offset=00003000
+	Capabilities: [80] Express (v2) Endpoint, MSI 00
+		DevCap:	MaxPayload 128 bytes, PhantFunc 0, Latency L0s <64ns, L1 <1us
+			ExtTag- AttnBtn- AttnInd- PwrInd- RBE+ FLReset+ SlotPowerLimit 0W
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			RlxdOrd- ExtTag- PhantFunc- AuxPwr- NoSnoop- FLReset-
+			MaxPayload 128 bytes, MaxReadReq 128 bytes
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr- TransPend-
+		LnkCap:	Port #0, Speed 2.5GT/s, Width x1, ASPM L0s, Exit Latency L0s <64ns
+			ClockPM- Surprise- LLActRep- BwNot- ASPMOptComp-
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+			ExtSynch- ClockPM- AutWidDis- BWInt- AutBWInt-
+		LnkSta:	Speed 2.5GT/s, Width x1
+			TrErr- Train- SlotClk- DLActive- BWMgmt- ABWMgmt-
+		DevCap2: Completion Timeout: Not Supported, TimeoutDis- NROPrPrP- LTR-
+			 10BitTagComp- 10BitTagReq- OBFF Not Supported, ExtFmt+ EETLPPrefix+, MaxEETLPPrefixes 4
+			 EmergencyPowerReduction Not Supported, EmergencyPowerReductionInit-
+			 FRS- TPHComp- ExtTPHComp-
+			 AtomicOpsCap: 32bit- 64bit- 128bitCAS-
+		DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled,
+			 AtomicOpsCtl: ReqEn-
+		LnkCtl2: Target Link Speed: 2.5GT/s, EnterCompliance- SpeedDis-
+			 Transmit Margin: Normal Operating Range, EnterModifiedCompliance- ComplianceSOS-
+			 Compliance Preset/De-emphasis: -6dB de-emphasis, 0dB preshoot
+		LnkSta2: Current De-emphasis Level: -6dB, EqualizationComplete- EqualizationPhase1-
+			 EqualizationPhase2- EqualizationPhase3- LinkEqualizationRequest-
+			 Retimer- 2Retimers- CrosslinkRes: unsupported
+	Capabilities: [60] Power Management version 3
+		Flags: PMEClk- DSI- D1- D2- AuxCurrent=0mA PME(D0-,D1-,D2-,D3hot-,D3cold-)
+		Status: D0 NoSoftRst+ PME-Enable- DSel=0 DScale=0 PME-
+	Kernel driver in use: nvme
+	Kernel modules: nvme
+
+
+$ /proc/interrupts filtered for PCIe/AER/PME
+ 24:          0  PCI-MSIX-0000:00:02.0   0-edge      PCIe PME, aerdrv
+ 25:          0  PCI-MSIX-0000:00:03.0   0-edge      PCIe PME, aerdrv
+
+$ dmesg (complete current kernel ring buffer)
+[32m[    0.000000] [0mLinux version 6.8.0-147-generic (buildd@lcy02-amd64-081) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:33:16 UTC 2026 (Ubuntu 6.8.0-147.147-generic 6.8.12)
+[32m[    0.000000] [0m[33mCommand line: [0mroot=LABEL=cloudimg-rootfs ro console=ttyS0 loglevel=4
+[32m[    0.000000] [0mKERNEL supported cpus:
+[32m[    0.000000] [0m  Intel GenuineIntel
+[32m[    0.000000] [0m  AMD AuthenticAMD
+[32m[    0.000000] [0m  Hygon HygonGenuine
+[32m[    0.000000] [0m  Centaur CentaurHauls
+[32m[    0.000000] [0m  zhaoxin   Shanghai  
+[32m[    0.000000] [0mBIOS-provided physical RAM map:
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x0000000000000000-0x000000000009fbff] usable
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x000000000009fc00-0x000000000009ffff] reserved
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x00000000000f0000-0x00000000000fffff] reserved
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x0000000000100000-0x000000003ffd3fff] usable
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x000000003ffd4000-0x000000003fffffff] reserved
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x00000000b0000000-0x00000000bfffffff] reserved
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[32m[    0.000000] [0m[33mBIOS-e820: [0m[mem 0x000000fd00000000-0x000000ffffffffff] reserved
+[32m[    0.000000] [0m[33mNX (Execute Disable) protection: [0mactive
+[32m[    0.000000] [0m[33mAPIC: [0mStatic calls initialized
+[32m[    0.000000] [0mSMBIOS 3.0.0 present.
+[32m[    0.000000] [0m[33mDMI: [0mQEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[32m[    0.000000] [0m[33me820: [0mupdate [mem 0x00000000-0x00000fff] usable ==> reserved
+[32m[    0.000000] [0m[33me820: [0mremove [mem 0x000a0000-0x000fffff] usable
+[32m[    0.000000] [0m[33mAGP: [0mNo AGP bridge found
+[32m[    0.000000] [0mlast_pfn = 0x3ffd4 max_arch_pfn = 0x400000000
+[32m[    0.000000] [0m[33mMTRR map: [0m4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[32m[    0.000000] [0m[33mx86/PAT: [0mConfiguration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[32m[    0.000000] [0mfound SMP MP-table at [mem 0x000f5470-0x000f547f]
+[32m[    0.000000] [0m[33mRAMDISK: [0m[mem 0x3e284000-0x3ffcffff]
+[32m[    0.000000] [0m[33mACPI: [0mEarly table checksum verification disabled
+[32m[    0.000000] [0m[33mACPI: [0mRSDP 0x00000000000F52B0 000014 (v00 BOCHS )
+[32m[    0.000000] [0m[33mACPI: [0mRSDT 0x000000003FFE24FA 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mFACP 0x000000003FFE22F2 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mDSDT 0x000000003FFE0040 0022B2 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mFACS 0x000000003FFE0000 000040
+[32m[    0.000000] [0m[33mACPI: [0mAPIC 0x000000003FFE23E6 000078 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mHPET 0x000000003FFE245E 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mMCFG 0x000000003FFE2496 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mWAET 0x000000003FFE24D2 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[32m[    0.000000] [0m[33mACPI: [0mReserving FACP table memory at [mem 0x3ffe22f2-0x3ffe23e5]
+[32m[    0.000000] [0m[33mACPI: [0mReserving DSDT table memory at [mem 0x3ffe0040-0x3ffe22f1]
+[32m[    0.000000] [0m[33mACPI: [0mReserving FACS table memory at [mem 0x3ffe0000-0x3ffe003f]
+[32m[    0.000000] [0m[33mACPI: [0mReserving APIC table memory at [mem 0x3ffe23e6-0x3ffe245d]
+[32m[    0.000000] [0m[33mACPI: [0mReserving HPET table memory at [mem 0x3ffe245e-0x3ffe2495]
+[32m[    0.000000] [0m[33mACPI: [0mReserving MCFG table memory at [mem 0x3ffe2496-0x3ffe24d1]
+[32m[    0.000000] [0m[33mACPI: [0mReserving WAET table memory at [mem 0x3ffe24d2-0x3ffe24f9]
+[32m[    0.000000] [0mNo NUMA configuration found
+[32m[    0.000000] [0mFaking a node at [mem 0x0000000000000000-0x000000003ffd3fff]
+[32m[    0.000000] [0mNODE_DATA(0) allocated [mem 0x3e259000-0x3e283fff]
+[32m[    0.000000] [0mZone ranges:
+[32m[    0.000000] [0m  DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[32m[    0.000000] [0m  DMA32    [mem 0x0000000001000000-0x000000003ffd3fff]
+[32m[    0.000000] [0m  Normal   empty
+[32m[    0.000000] [0m  Device   empty
+[32m[    0.000000] [0mMovable zone start for each node
+[32m[    0.000000] [0mEarly memory node ranges
+[32m[    0.000000] [0m[33m  node   0: [0m[mem 0x0000000000001000-0x000000000009efff]
+[32m[    0.000000] [0m[33m  node   0: [0m[mem 0x0000000000100000-0x000000003ffd3fff]
+[32m[    0.000000] [0mInitmem setup node 0 [mem 0x0000000000001000-0x000000003ffd3fff]
+[32m[    0.000000] [0m[33mOn node 0, zone DMA: [0m1 pages in unavailable ranges
+[32m[    0.000000] [0m[33mOn node 0, zone DMA: [0m97 pages in unavailable ranges
+[32m[    0.000000] [0m[33mOn node 0, zone DMA32: [0m44 pages in unavailable ranges
+[32m[    0.000000] [0m[33mACPI: [0mPM-Timer IO Port: 0x608
+[32m[    0.000000] [0m[33mACPI: [0mLAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[32m[    0.000000] [0m[33mIOAPIC[0]: [0mapic_id 0, version 32, address 0xfec00000, GSI 0-23
+[32m[    0.000000] [0m[33mACPI: [0mINT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[32m[    0.000000] [0m[33mACPI: [0mINT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[32m[    0.000000] [0m[33mACPI: [0mINT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[32m[    0.000000] [0m[33mACPI: [0mINT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[32m[    0.000000] [0m[33mACPI: [0mINT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[32m[    0.000000] [0m[33mACPI: [0mUsing ACPI (MADT) for SMP configuration information
+[32m[    0.000000] [0m[33mACPI: [0mHPET id: 0x8086a201 base: 0xfed00000
+[32m[    0.000000] [0m[33msmpboot: [0mAllowing 1 CPUs, 0 hotplug CPUs
+[32m[    0.000000] [0m[33mPM: [0mhibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[32m[    0.000000] [0m[33mPM: [0mhibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[32m[    0.000000] [0m[mem 0x40000000-0xafffffff] available for PCI devices
+[32m[    0.000000] [0mBooting paravirtualized kernel on bare hardware
+[32m[    0.000000] [0m[33mclocksource: [0mrefined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[32m[    0.000000] [0m[33msetup_percpu: [0mNR_CPUS:8192 nr_cpumask_bits:1 nr_cpu_ids:1 nr_node_ids:1
+[32m[    0.000000] [0m[33mpercpu: [0mEmbedded 86 pages/cpu s229376 r8192 d114688 u2097152
+[32m[    0.000000] [0m[33mpcpu-alloc: [0ms229376 r8192 d114688 u2097152 alloc=1*2097152
+[32m[    0.000000] [0m[33mpcpu-alloc: [0m[0] 0 
+[32m[    0.000000] [0m[33mKernel command line: [0mroot=LABEL=cloudimg-rootfs ro console=ttyS0 loglevel=4
+[32m[    0.000000] [0m[33mDentry cache hash table entries: [0m131072 (order: 8, 1048576 bytes, linear)
+[32m[    0.000000] [0m[33mInode-cache hash table entries: [0m65536 (order: 7, 524288 bytes, linear)
+[32m[    0.000000] [0m[33mFallback order for Node 0: [0m0 
+[32m[    0.000000] [0m[33mBuilt 1 zonelists, mobility grouping on.  Total pages: [0m257748
+[32m[    0.000000] [0m[33mPolicy zone: [0mDMA32
+[32m[    0.000000] [0m[33mmem auto-init: [0mstack:all(zero), heap alloc:on, heap free:off
+[32m[    0.000000] [0m[33mAGP: [0mChecking aperture...
+[32m[    0.000000] [0m[33mAGP: [0mNo AGP bridge found
+[32m[    0.000000] [0m[33mMemory: [0m945312K/1048008K available (22528K kernel code, 4441K rwdata, 14440K rodata, 4936K init, 4772K bss, 102440K reserved, 0K cma-reserved)
+[32m[    0.000000] [0m[33mSLUB: [0mHWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[32m[    0.000000] [0m[33mftrace: [0mallocating 57776 entries in 228 pages
+[32m[    0.000000] [0m[33mftrace: [0mallocated 228 pages with 4 groups
+[32m[    0.000000] [0m[33mDynamic Preempt: [0mvoluntary
+[32m[    0.000000] [0m[33mrcu: [0mPreemptible hierarchical RCU implementation.
+[32m[    0.000000] [0m[33mrcu: [0m	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=1.
+[32m[    0.000000] [0m	Trampoline variant of Tasks RCU enabled.
+[32m[    0.000000] [0m	Rude variant of Tasks RCU enabled.
+[32m[    0.000000] [0m	Tracing variant of Tasks RCU enabled.
+[32m[    0.000000] [0m[33mrcu: [0mRCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[32m[    0.000000] [0m[33mrcu: [0mAdjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[32m[    0.000000] [0m[33mRCU Tasks: [0mSetting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[32m[    0.000000] [0m[33mRCU Tasks Rude: [0mSetting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[32m[    0.000000] [0m[33mRCU Tasks Trace: [0mSetting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[32m[    0.000000] [0m[33mNR_IRQS: [0m524544, nr_irqs: 256, preallocated irqs: 16
+[32m[    0.000000] [0m[33mrcu: [0msrcu_init: Setting srcu_struct sizes based on contention.
+[32m[    0.000000] [0m[33mConsole: [0mcolour VGA+ 80x25
+[32m[    0.000000] [0m[33mprintk: [0mlegacy console [ttyS0] enabled
+[32m[    0.000000] [0m[33mACPI: [0mCore revision 20230628
+[32m[    0.000000] [0m[33mclocksource: [0mhpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[32m[    0.009000] [0m[33mAPIC: [0mSwitch to symmetric I/O mode setup
+[32m[    0.025000] [0m[33m..TIMER: [0mvector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[32m[    0.034000] [0m[33mtsc: [0m[1mUnable to calibrate against PIT[0m
+[32m[    0.035000] [0m[33mtsc: [0musing HPET reference calibration
+[32m[    0.035000] [0m[33mtsc: [0mDetected 2591.995 MHz processor
+[32m[    0.001189] [0m[33mclocksource: [0mtsc-early: mask: 0xffffffffffffffff max_cycles: 0x255cb206edb, max_idle_ns: 440795262788 ns
+[32m[    0.002373] [0mCalibrating delay loop (skipped), value calculated using timer frequency.. 5183.99 BogoMIPS (lpj=2591995)
+[32m[    0.016302] [0m[33mprocess: [0musing AMD E400 aware idle routine
+[32m[    0.017556] [0m[33mLast level iTLB entries: [0m4KB 512, 2MB 255, 4MB 127
+[32m[    0.017741] [0m[33mLast level dTLB entries: [0m4KB 512, 2MB 255, 4MB 127, 1GB 0
+[32m[    0.019321] [0m[33mSpectre V1 : [0mMitigation: usercopy/swapgs barriers and __user pointer sanitization
+[32m[    0.020357] [0m[33mSpectre V2 : [0mMitigation: Retpolines
+[32m[    0.020511] [0m[33mSpectre V2 : [0mSpectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[32m[    0.024731] [0m[33mx86/fpu: [0mx87 FPU will use FXSAVE
+[32m[    1.110685] [0m[33mFreeing SMP alternatives memory: [0m48K
+[32m[    1.113064] [0m[33mpid_max: [0mdefault: 32768 minimum: 301
+[32m[    1.150008] [0m[33mLSM: [0minitializing lsm=lockdown,capability,landlock,yama,apparmor,integrity
+[32m[    1.155490] [0m[33mlandlock: [0mUp and running.
+[32m[    1.155584] [0m[33mYama: [0mbecoming mindful.
+[32m[    1.172346] [0m[33mAppArmor: [0mAppArmor initialized
+[32m[    1.194186] [0m[33mMount-cache hash table entries: [0m2048 (order: 2, 16384 bytes, linear)
+[32m[    1.194440] [0m[33mMountpoint-cache hash table entries: [0m2048 (order: 2, 16384 bytes, linear)
+[32m[    1.427930] [0m[33msmpboot: [0mCPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[32m[    1.469368] [0m[33mPerformance Events: [0mPMU not available due to virtualization, using software events only.
+[32m[    1.473103] [0m[33msignal: [0mmax sigframe size: 1440
+[32m[    1.476081] [0m[33mrcu: [0mHierarchical SRCU implementation.
+[32m[    1.476145] [0m[33mrcu: [0m	Max phase no-delay instances is 400.
+[32m[    1.505849] [0m[33mNMI watchdog: [0mPerf NMI watchdog permanently disabled
+[32m[    1.514358] [0m[33msmp: [0mBringing up secondary CPUs ...
+[32m[    1.518000] [0m[33msmp: [0mBrought up 1 node, 1 CPU
+[32m[    1.518095] [0m[33msmpboot: [0mMax logical packages: 1
+[32m[    1.518310] [0m[33msmpboot: [0mTotal of 1 processors activated (5183.99 BogoMIPS)
+[32m[    1.581609] [0m[33mdevtmpfs: [0minitialized
+[32m[    1.595737] [0m[33mx86/mm: [0mMemory block size: 128MB
+[32m[    1.629199] [0m[33mclocksource: [0mjiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[32m[    1.630504] [0m[33mfutex hash table entries: [0m256 (order: 2, 16384 bytes, linear)
+[32m[    1.651010] [0m[33mpinctrl core: [0minitialized pinctrl subsystem
+[32m[    1.677246] [0m[33mPM: [0mRTC time: 17:17:51, date: 2026-12-22
+[32m[    1.721083] [0m[33mNET: [0mRegistered PF_NETLINK/PF_ROUTE protocol family
+[32m[    1.737025] [0m[33mDMA: [0mpreallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[32m[    1.739216] [0m[33mDMA: [0mpreallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[32m[    1.740423] [0m[33mDMA: [0mpreallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[32m[    1.741604] [0m[33maudit: [0minitializing netlink subsys (disabled)
+[32m[    1.749976] [0m[33maudit: [0mtype=2000 audit(1797959869.782:1): state=initialized audit_enabled=0 res=1
+[32m[    1.771294] [0m[33mthermal_sys: [0mRegistered thermal governor 'fair_share'
+[32m[    1.771378] [0m[33mthermal_sys: [0mRegistered thermal governor 'bang_bang'
+[32m[    1.771419] [0m[33mthermal_sys: [0mRegistered thermal governor 'step_wise'
+[32m[    1.771437] [0m[33mthermal_sys: [0mRegistered thermal governor 'user_space'
+[32m[    1.771453] [0m[33mthermal_sys: [0mRegistered thermal governor 'power_allocator'
+[32m[    1.772528] [0m[33mcpuidle: [0musing governor ladder
+[32m[    1.772846] [0m[33mcpuidle: [0musing governor menu
+[32m[    1.781522] [0m[33macpiphp: [0mACPI Hot Plug PCI Controller Driver version: 0.5
+[32m[    1.798237] [0m[33mPCI: [0mECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[32m[    1.800318] [0m[33mPCI: [0mECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[32m[    1.803319] [0m[33mPCI: [0mUsing configuration type 1 for base access
+[32m[    1.811315] [0m[33mkprobes: [0mkprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[32m[    2.127367] [0m[33mHugeTLB: [0mregistered 2.00 MiB page size, pre-allocated 0 pages
+[32m[    2.127488] [0m[33mHugeTLB: [0m28 KiB vmemmap can be freed for a 2.00 MiB page
+[32m[    2.202262] [0m[33mACPI: [0mAdded _OSI(Module Device)
+[32m[    2.202384] [0m[33mACPI: [0mAdded _OSI(Processor Device)
+[32m[    2.202410] [0m[33mACPI: [0mAdded _OSI(Processor Aggregator Device)
+[32m[    2.334553] [0m[33mACPI: [0m1 ACPI AML tables successfully acquired and loaded
+[32m[    2.394604] [0m[33mACPI: [0m_OSC evaluation for CPUs failed, trying _PDC
+[32m[    2.407253] [0m[33mACPI: [0mInterpreter enabled
+[32m[    2.411474] [0m[33mACPI: [0mPM: (supports S0 S3 S4 S5)
+[32m[    2.412230] [0m[33mACPI: [0mUsing IOAPIC for interrupt routing
+[32m[    2.421221] [0m[33mPCI: [0mUsing host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[32m[    2.421317] [0m[33mPCI: [0mUsing E820 reservations for host bridge windows
+[32m[    2.425641] [0m[33mACPI: [0mEnabled 2 GPEs in block 00 to 3F
+[32m[    2.609020] [0m[33mACPI: [0mPCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[32m[    2.610930] [0m[33macpi PNP0A08:00: [0m_OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI EDR HPX-Type3]
+[32m[    2.617605] [0m[33macpi PNP0A08:00: [0m_OSC: platform does not support [PCIeHotplug LTR DPC]
+[32m[    2.621067] [0m[33macpi PNP0A08:00: [0m_OSC: OS now controls [SHPCHotplug PME AER PCIeCapability]
+[32m[    2.641243] [0mPCI host bridge to bus 0000:00
+[32m[    2.641633] [0m[33mpci_bus 0000:00: [0mroot bus resource [io  0x0000-0x0cf7 window]
+[32m[    2.642063] [0m[33mpci_bus 0000:00: [0mroot bus resource [io  0x0d00-0xffff window]
+[32m[    2.642100] [0m[33mpci_bus 0000:00: [0mroot bus resource [mem 0x000a0000-0x000bffff window]
+[32m[    2.642128] [0m[33mpci_bus 0000:00: [0mroot bus resource [mem 0x40000000-0xafffffff window]
+[32m[    2.642153] [0m[33mpci_bus 0000:00: [0mroot bus resource [mem 0xc0000000-0xfebfffff window]
+[32m[    2.642179] [0m[33mpci_bus 0000:00: [0mroot bus resource [mem 0x100000000-0x8ffffffff window]
+[32m[    2.642486] [0m[33mpci_bus 0000:00: [0mroot bus resource [bus 00-ff]
+[32m[    2.651314] [0m[33mpci 0000:00:00.0: [0m[8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[32m[    2.670082] [0m[33mpci 0000:00:01.0: [0m[1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[32m[    2.671789] [0m[33mpci 0000:00:01.0: [0mBAR 0 [mem 0xfd000000-0xfdffffff pref]
+[32m[    2.671928] [0m[33mpci 0000:00:01.0: [0mBAR 2 [mem 0xfea10000-0xfea10fff]
+[32m[    2.671969] [0m[33mpci 0000:00:01.0: [0mROM [mem 0xfea00000-0xfea0ffff pref]
+[32m[    2.672478] [0m[33mpci 0000:00:01.0: [0mVideo device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[32m[    2.674713] [0m[33mpci 0000:00:02.0: [0m[1b36:000c] type 01 class 0x060400 PCIe Root Port
+[32m[    2.678232] [0m[33mpci 0000:00:02.0: [0mBAR 0 [mem 0xfea11000-0xfea11fff]
+[32m[    2.678653] [0m[33mpci 0000:00:02.0: [0mPCI bridge to [bus 01]
+[32m[    2.679285] [0m[33mpci 0000:00:02.0: [0m  bridge window [mem 0xfe800000-0xfe9fffff]
+[32m[    2.682483] [0m[33mpci 0000:00:02.0: [0m  bridge window [mem 0xfe200000-0xfe3fffff 64bit pref]
+[32m[    2.695908] [0m[33mpci 0000:00:03.0: [0m[1b36:000c] type 01 class 0x060400 PCIe Root Port
+[32m[    2.698992] [0m[33mpci 0000:00:03.0: [0mBAR 0 [mem 0xfea12000-0xfea12fff]
+[32m[    2.699968] [0m[33mpci 0000:00:03.0: [0mPCI bridge to [bus 02]
+[32m[    2.700026] [0m[33mpci 0000:00:03.0: [0m  bridge window [mem 0xfe600000-0xfe7fffff]
+[32m[    2.701025] [0m[33mpci 0000:00:03.0: [0m  bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[32m[    2.707523] [0m[33mpci 0000:00:04.0: [0m[1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[32m[    2.710124] [0m[33mpci 0000:00:04.0: [0mBAR 0 [io  0xc000-0xc07f]
+[32m[    2.710969] [0m[33mpci 0000:00:04.0: [0mBAR 1 [mem 0xfea13000-0xfea13fff]
+[32m[    2.711127] [0m[33mpci 0000:00:04.0: [0mBAR 4 [mem 0xfe400000-0xfe403fff 64bit pref]
+[32m[    2.714800] [0m[33mpci 0000:00:1f.0: [0m[8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[32m[    2.715393] [0m[33mpci 0000:00:1f.0: [0mquirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[32m[    2.717578] [0m[33mpci 0000:00:1f.2: [0m[8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[32m[    2.718998] [0m[33mpci 0000:00:1f.2: [0mBAR 4 [io  0xc0c0-0xc0df]
+[32m[    2.719069] [0m[33mpci 0000:00:1f.2: [0mBAR 5 [mem 0xfea14000-0xfea14fff]
+[32m[    2.721038] [0m[33mpci 0000:00:1f.3: [0m[8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[32m[    2.721998] [0m[33mpci 0000:00:1f.3: [0mBAR 4 [io  0x0700-0x073f]
+[32m[    2.735554] [0m[33macpiphp: [0mSlot [0] registered
+[32m[    2.737217] [0m[33mpci 0000:01:00.0: [0m[1234:11e8] type 00 class 0x00ff00 conventional PCI endpoint
+[32m[    2.738844] [0m[33mpci 0000:01:00.0: [0mBAR 0 [mem 0xfe800000-0xfe8fffff]
+[32m[    2.789243] [0m[33mpci 0000:00:02.0: [0mPCI bridge to [bus 01]
+[32m[    2.798358] [0m[33macpiphp: [0mSlot [0-2] registered
+[32m[    2.798965] [0m[33mpci 0000:02:00.0: [0m[1b36:0010] type 00 class 0x010802 PCIe Endpoint
+[32m[    2.799736] [0m[33mpci 0000:02:00.0: [0mBAR 0 [mem 0xfe600000-0xfe603fff 64bit]
+[32m[    2.838384] [0m[33mpci 0000:00:03.0: [0mPCI bridge to [bus 02]
+[32m[    2.858178] [0m[33mACPI: [0mPCI: Interrupt link LNKA configured for IRQ 10
+[32m[    2.864562] [0m[33mACPI: [0mPCI: Interrupt link LNKB configured for IRQ 10
+[32m[    2.871395] [0m[33mACPI: [0mPCI: Interrupt link LNKC configured for IRQ 11
+[32m[    2.873455] [0m[33mACPI: [0mPCI: Interrupt link LNKD configured for IRQ 11
+[32m[    2.876606] [0m[33mACPI: [0mPCI: Interrupt link LNKE configured for IRQ 10
+[32m[    2.883500] [0m[33mACPI: [0mPCI: Interrupt link LNKF configured for IRQ 10
+[32m[    2.887288] [0m[33mACPI: [0mPCI: Interrupt link LNKG configured for IRQ 11
+[32m[    2.892208] [0m[33mACPI: [0mPCI: Interrupt link LNKH configured for IRQ 11
+[32m[    2.895244] [0m[33mACPI: [0mPCI: Interrupt link GSIA configured for IRQ 16
+[32m[    2.896340] [0m[33mACPI: [0mPCI: Interrupt link GSIB configured for IRQ 17
+[32m[    2.897320] [0m[33mACPI: [0mPCI: Interrupt link GSIC configured for IRQ 18
+[32m[    2.898225] [0m[33mACPI: [0mPCI: Interrupt link GSID configured for IRQ 19
+[32m[    2.899092] [0m[33mACPI: [0mPCI: Interrupt link GSIE configured for IRQ 20
+[32m[    2.899496] [0m[33mACPI: [0mPCI: Interrupt link GSIF configured for IRQ 21
+[32m[    2.899707] [0m[33mACPI: [0mPCI: Interrupt link GSIG configured for IRQ 22
+[32m[    2.900173] [0m[33mACPI: [0mPCI: Interrupt link GSIH configured for IRQ 23
+[32m[    2.913459] [0m[33miommu: [0mDefault domain type: Translated
+[32m[    2.914025] [0m[33miommu: [0mDMA domain TLB invalidation policy: lazy mode
+[32m[    2.933472] [0mSCSI subsystem initialized
+[32m[    2.936513] [0mlibata version 3.00 loaded.
+[32m[    2.941177] [0m[33mACPI: [0mbus type USB registered
+[32m[    2.944559] [0m[33musbcore: [0mregistered new interface driver usbfs
+[32m[    2.945618] [0m[33musbcore: [0mregistered new interface driver hub
+[32m[    2.946451] [0m[33musbcore: [0mregistered new device driver usb
+[32m[    2.948299] [0m[33mpps_core: [0mLinuxPPS API ver. 1 registered
+[32m[    2.948372] [0m[33mpps_core: [0mSoftware ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[32m[    2.948499] [0mPTP clock support registered
+[32m[    2.950604] [0m[33mEDAC MC: [0mVer: 3.0.0
+[32m[    2.992550] [0m[33mNetLabel: [0mInitializing
+[32m[    2.992930] [0m[33mNetLabel: [0m domain hash size = 128
+[32m[    2.993218] [0m[33mNetLabel: [0m protocols = UNLABELED CIPSOv4 CALIPSO
+[32m[    2.997488] [0m[33mNetLabel: [0m unlabeled traffic allowed by default
+[32m[    3.007340] [0m[33mmctp: [0mmanagement component transport protocol core
+[32m[    3.007417] [0m[33mNET: [0mRegistered PF_MCTP protocol family
+[32m[    3.010058] [0m[33mPCI: [0mUsing ACPI for IRQ routing
+[32m[    3.035409] [0m[33mPCI: [0mpci_cache_line_size set to 64 bytes
+[32m[    3.038312] [0m[33me820: [0mreserve RAM buffer [mem 0x0009fc00-0x0009ffff]
+[32m[    3.039135] [0m[33me820: [0mreserve RAM buffer [mem 0x3ffd4000-0x3fffffff]
+[32m[    3.042930] [0m[33mpci 0000:00:01.0: [0mvgaarb: setting as boot VGA device
+[32m[    3.042930] [0m[33mpci 0000:00:01.0: [0mvgaarb: bridge control possible
+[32m[    3.042930] [0m[33mpci 0000:00:01.0: [0mvgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[32m[    3.043022] [0m[33mvgaarb: [0mloaded
+[32m[    3.047115] [0m[33mhpet: [0m3 channels of 0 reserved for per-cpu timers
+[32m[    3.047551] [0m[33mhpet0: [0mat MMIO 0xfed00000, IRQs 2, 8, 0
+[32m[    3.047743] [0m[33mhpet0: [0m3 comparators, 64-bit 100.000000 MHz counter
+[32m[    3.058339] [0m[33mclocksource: [0mSwitched to clocksource tsc-early
+[32m[    3.144693] [0m[33mVFS: [0mDisk quotas dquot_6.6.0
+[32m[    3.145459] [0m[33mVFS: [0mDquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[32m[    3.161873] [0m[33mAppArmor: [0mAppArmor Filesystem Enabled
+[32m[    3.163015] [0m[33mpnp: [0mPnP ACPI init
+[32m[    3.186737] [0m[33msystem 00:06: [0m[mem 0xb0000000-0xbfffffff window] has been reserved
+[32m[    3.195166] [0m[33mpnp: [0mPnP ACPI: found 7 devices
+[32m[    3.297089] [0m[33mclocksource: [0macpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[32m[    3.312631] [0m[33mNET: [0mRegistered PF_INET protocol family
+[32m[    3.322998] [0m[33mIP idents hash table entries: [0m16384 (order: 5, 131072 bytes, linear)
+[32m[    3.599057] [0m[33mtcp_listen_portaddr_hash hash table entries: [0m512 (order: 1, 8192 bytes, linear)
+[32m[    3.599453] [0m[33mTable-perturb hash table entries: [0m65536 (order: 6, 262144 bytes, linear)
+[32m[    3.599618] [0m[33mTCP established hash table entries: [0m8192 (order: 4, 65536 bytes, linear)
+[32m[    3.600397] [0m[33mTCP bind hash table entries: [0m8192 (order: 6, 262144 bytes, linear)
+[32m[    3.601111] [0m[33mTCP: [0mHash tables configured (established 8192 bind 8192)
+[32m[    3.612850] [0m[33mMPTCP token hash table entries: [0m1024 (order: 3, 24576 bytes, linear)
+[32m[    3.614051] [0m[33mUDP hash table entries: [0m512 (order: 2, 16384 bytes, linear)
+[32m[    3.615646] [0m[33mUDP-Lite hash table entries: [0m512 (order: 2, 16384 bytes, linear)
+[32m[    3.624010] [0m[33mNET: [0mRegistered PF_UNIX/PF_LOCAL protocol family
+[32m[    3.627843] [0m[33mNET: [0mRegistered PF_XDP protocol family
+[32m[    3.631181] [0m[33mpci 0000:00:02.0: [0mbridge window [io  0x1000-0x0fff] to [bus 01] add_size 1000
+[32m[    3.632480] [0m[33mpci 0000:00:03.0: [0mbridge window [io  0x1000-0x0fff] to [bus 02] add_size 1000
+[32m[    3.635886] [0m[33mpci 0000:00:02.0: [0mbridge window [io  0x1000-0x1fff]: assigned
+[32m[    3.636021] [0m[33mpci 0000:00:03.0: [0mbridge window [io  0x2000-0x2fff]: assigned
+[32m[    3.636737] [0m[33mpci 0000:00:02.0: [0mPCI bridge to [bus 01]
+[32m[    3.636896] [0m[33mpci 0000:00:02.0: [0m  bridge window [io  0x1000-0x1fff]
+[32m[    3.638625] [0m[33mpci 0000:00:02.0: [0m  bridge window [mem 0xfe800000-0xfe9fffff]
+[32m[    3.639675] [0m[33mpci 0000:00:02.0: [0m  bridge window [mem 0xfe200000-0xfe3fffff 64bit pref]
+[32m[    3.641746] [0m[33mpci 0000:00:03.0: [0mPCI bridge to [bus 02]
+[32m[    3.641807] [0m[33mpci 0000:00:03.0: [0m  bridge window [io  0x2000-0x2fff]
+[32m[    3.643083] [0m[33mpci 0000:00:03.0: [0m  bridge window [mem 0xfe600000-0xfe7fffff]
+[32m[    3.643841] [0m[33mpci 0000:00:03.0: [0m  bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[32m[    3.645700] [0m[33mpci_bus 0000:00: [0mresource 4 [io  0x0000-0x0cf7 window]
+[32m[    3.645751] [0m[33mpci_bus 0000:00: [0mresource 5 [io  0x0d00-0xffff window]
+[32m[    3.645778] [0m[33mpci_bus 0000:00: [0mresource 6 [mem 0x000a0000-0x000bffff window]
+[32m[    3.645803] [0m[33mpci_bus 0000:00: [0mresource 7 [mem 0x40000000-0xafffffff window]
+[32m[    3.645827] [0m[33mpci_bus 0000:00: [0mresource 8 [mem 0xc0000000-0xfebfffff window]
+[32m[    3.645851] [0m[33mpci_bus 0000:00: [0mresource 9 [mem 0x100000000-0x8ffffffff window]
+[32m[    3.645916] [0m[33mpci_bus 0000:01: [0mresource 0 [io  0x1000-0x1fff]
+[32m[    3.645943] [0m[33mpci_bus 0000:01: [0mresource 1 [mem 0xfe800000-0xfe9fffff]
+[32m[    3.645967] [0m[33mpci_bus 0000:01: [0mresource 2 [mem 0xfe200000-0xfe3fffff 64bit pref]
+[32m[    3.646013] [0m[33mpci_bus 0000:02: [0mresource 0 [io  0x2000-0x2fff]
+[32m[    3.646128] [0m[33mpci_bus 0000:02: [0mresource 1 [mem 0xfe600000-0xfe7fffff]
+[32m[    3.646156] [0m[33mpci_bus 0000:02: [0mresource 2 [mem 0xfe000000-0xfe1fffff 64bit pref]
+[32m[    3.647616] [0m[33mPCI: [0mCLS 0 bytes, default 64
+[32m[    3.687815] [0mTrying to unpack rootfs image as initramfs...
+[32m[    3.737069] [0mInitialise system trusted keyrings
+[32m[    3.746961] [0mKey type blacklist registered
+[32m[    3.748562] [0m[33mworkingset: [0mtimestamp_bits=36 max_order=18 bucket_order=0
+[32m[    3.748895] [0m[33mzbud: [0mloaded
+[32m[    3.848427] [0m[33msquashfs: [0mversion 4.0 (2009/01/31) Phillip Lougher
+[32m[    3.890069] [0m[33mfuse: [0minit (API version 7.39)
+[32m[    3.923744] [0m[33mintegrity: [0mPlatform Keyring initialized
+[32m[    3.924719] [0m[33mintegrity: [0mMachine keyring initialized
+[32m[    4.535967] [0mKey type asymmetric registered
+[32m[    4.536115] [0mAsymmetric key parser 'x509' registered
+[32m[    4.537148] [0mBlock layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[32m[    4.545231] [0mio scheduler mq-deadline registered
+[32m[    4.660035] [0m[33mACPI: [0m\_SB_.GSIG: Enabled at IRQ 22
+[32m[    4.672983] [0m[33mtsc: [0mRefined TSC clocksource calibration: 2592.006 MHz
+[32m[    4.673972] [0m[33mclocksource: [0mtsc: mask: 0xffffffffffffffff max_cycles: 0x255cbc978bf, max_idle_ns: 440795251759 ns
+[32m[    4.676903] [0m[33mclocksource: [0mSwitched to clocksource tsc
+[32m[    4.729692] [0m[33mpcieport 0000:00:02.0: [0mPME: Signaling with IRQ 24
+[32m[    4.739447] [0m[33mpcieport 0000:00:02.0: [0mAER: enabled with IRQ 24
+[32m[    4.767768] [0m[33mACPI: [0m\_SB_.GSIH: Enabled at IRQ 23
+[32m[    4.786635] [0m[33mpcieport 0000:00:03.0: [0mPME: Signaling with IRQ 25
+[32m[    4.788487] [0m[33mpcieport 0000:00:03.0: [0mAER: enabled with IRQ 25
+[32m[    4.794116] [0m[33mshpchp: [0mStandard Hot Plug PCI Controller Driver version: 0.4
+[32m[    4.834605] [0m[33minput: [0mPower Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[32m[    4.846369] [0m[33mACPI: [0mbutton: Power Button [PWRF]
+[32m[    4.894122] [0m[33mACPI: [0m\_SB_.GSIE: Enabled at IRQ 20
+[32m[    4.939921] [0m[33mSerial: [0m8250/16550 driver, 32 ports, IRQ sharing enabled
+[32m[    5.043810] [0m[33m00:03: [0mttyS1 at I/O 0x2f8 (irq = 3, base_baud = 115200) is a 16550A
+[32m[    5.130832] [0m[33m00:04: [0mttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[32m[    5.379934] [0mLinux agpgart interface v0.103
+[32m[    5.566310] [0m[33mloop: [0mmodule loaded
+[32m[    5.571618] [0m[33mvirtio_blk virtio0: [0m1/0/0 default/read/poll queues
+[32m[    5.622876] [0m[33mvirtio_blk virtio0: [0m[vda] 7340032 512-byte logical blocks (3.76 GB/3.50 GiB)
+[32m[    5.719962] [0m[33m vda: [0mvda1 vda14 vda15 vda16
+[32m[    5.793551] [0m[33mACPI: [0mbus type drm_connector registered
+[32m[    5.821096] [0m[33mtun: [0mUniversal TUN/TAP device driver, 1.6
+[32m[    5.833958] [0mPPP generic driver version 2.4.2
+[32m[    5.847613] [0m[33mi8042: [0mPNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[32m[    5.889395] [0m[33mserio: [0mi8042 KBD port at 0x60,0x64 irq 1
+[32m[    5.889861] [0m[33mserio: [0mi8042 AUX port at 0x60,0x64 irq 12
+[32m[    5.893713] [0m[33mmousedev: [0mPS/2 mouse device common for all mice
+[32m[    5.910736] [0m[33mrtc_cmos 00:05: [0mRTC can wake from S4
+[32m[    5.925306] [0m[33minput: [0mAT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[32m[    5.944425] [0m[33mrtc_cmos 00:05: [0mregistered as rtc0
+[32m[    5.945661] [0m[33mrtc_cmos 00:05: [0msetting system clock to 2026-12-22T17:17:55 UTC (1797959875)
+[32m[    5.965384] [0m[33mrtc_cmos 00:05: [0malarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[32m[    5.968039] [0m[33mi2c_dev: [0mi2c /dev entries driver
+[32m[    5.976882] [0m[33mdevice-mapper: [0m[1mcore: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.[0m
+[32m[    5.978306] [0m[33mdevice-mapper: [0muevent: version 1.0.3
+[32m[    5.986609] [0m[33mdevice-mapper: [0mioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[32m[    5.987197] [0m[33mamd_pstate: [0m[1mthe _CPC object is not present in SBIOS or ACPI disabled[0m
+[32m[    5.987942] [0m[33mledtrig-cpu: [0mregistered to indicate activity on CPUs
+[32m[    5.994022] [0m[33mdrop_monitor: [0mInitializing network drop monitor service
+[32m[    6.005126] [0m[33mNET: [0mRegistered PF_INET6 protocol family
+[32m[    7.560779] [0m[33mFreeing initrd memory: [0m30000K
+[32m[    8.554615] [0mSegment Routing with IPv6
+[32m[    8.556409] [0mIn-situ OAM (IOAM) with IPv6
+[32m[    8.561537] [0m[33mNET: [0mRegistered PF_PACKET protocol family
+[32m[    8.566364] [0mKey type dns_resolver registered
+[32m[    8.582563] [0m[33mIPI shorthand broadcast: [0menabled
+[32m[    8.697029] [0m[33msched_clock: [0mMarking stable (8731497175, -35069861)->(9236663573, -540236259)
+[32m[    8.721898] [0mregistered taskstats version 1
+[32m[    8.740223] [0mLoading compiled-in X.509 certificates
+[32m[    8.779506] [0m[33mLoaded X.509 cert 'Build time autogenerated kernel key: [0m67dae3bf0284ce2ad34b9632cb7c8734f4f57c6c'
+[32m[    8.786698] [0m[33mLoaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: [0md541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[32m[    8.790488] [0m[33mLoaded X.509 cert 'Canonical Ltd. Live Patch Signing: [0m14df34d1a87cf37625abec039ef2bf521249b969'
+[32m[    8.793862] [0m[33mLoaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: [0m4627603d2357a2a3f81006370894c221175893e9'
+[32m[    8.797758] [0m[33mLoaded X.509 cert 'Canonical Ltd. Kernel Module Signing: [0m88f752e560a1e0737e31163a466ad7b70a850c19'
+[32m[    8.797885] [0m[33mblacklist: [0mLoading compiled-in revocation X.509 certificates
+[32m[    8.803765] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing: [0m61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[32m[    8.810451] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): [0m242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[32m[    8.811077] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): [0m365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[32m[    8.811975] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): [0mc0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[32m[    8.812922] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): [0ma8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[32m[    8.815652] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): [0m4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[32m[    8.816366] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): [0m100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[32m[    8.819880] [0m[33mLoaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): [0mc1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[32m[    8.986739] [0mKey type .fscrypt registered
+[32m[    8.986805] [0mKey type fscrypt-provisioning registered
+[32m[    9.657317] [0m[33mhrtimer: [0m[1minterrupt took 13784158 ns[0m
+[32m[    9.659817] [0m[33mcryptd: [0mmax_cpu_qlen set to 1000
+[32m[   10.850478] [0mKey type encrypted registered
+[32m[   10.850941] [0m[33mAppArmor: [0mAppArmor sha256 policy hashing enabled
+[32m[   10.853632] [0m[33mima: [0mNo TPM chip found, activating TPM-bypass!
+[32m[   10.854965] [0mLoading compiled-in module X.509 certificates
+[32m[   10.862784] [0m[33mLoaded X.509 cert 'Build time autogenerated kernel key: [0m67dae3bf0284ce2ad34b9632cb7c8734f4f57c6c'
+[32m[   10.863501] [0m[33mima: [0mAllocated hash algorithm: sha256
+[32m[   10.873900] [0m[33mima: [0mNo architecture policies found
+[32m[   10.876652] [0m[33mevm: [0mInitialising EVM extended attributes:
+[32m[   10.876745] [0m[33mevm: [0msecurity.selinux
+[32m[   10.876795] [0m[33mevm: [0msecurity.SMACK64
+[32m[   10.876812] [0m[33mevm: [0msecurity.SMACK64EXEC
+[32m[   10.876826] [0m[33mevm: [0msecurity.SMACK64TRANSMUTE
+[32m[   10.876839] [0m[33mevm: [0msecurity.SMACK64MMAP
+[32m[   10.876853] [0m[33mevm: [0msecurity.apparmor
+[32m[   10.876866] [0m[33mevm: [0msecurity.ima
+[32m[   10.876879] [0m[33mevm: [0msecurity.capability
+[32m[   10.876909] [0m[33mevm: [0mHMAC attrs: 0x1
+[32m[   10.883577] [0m[33mPM: [0m  Magic number: 6:215:290
+[32m[   10.883925] [0m[33mtty tty23: [0mhash matches
+[32m[   10.885919] [0m[33mpowernow_k8: [0mPower state transitions not supported
+[32m[   11.092498] [0m[33mRAS: [0mCorrectable Errors collector initialized.
+[32m[   11.096646] [0m[33mclk: [0mDisabling unused clocks
+[32m[   11.246031] [0m[33mFreeing unused decrypted memory: [0m2028K
+[32m[   11.576486] [0m[33mFreeing unused kernel image (initmem) memory: [0m4936K
+[32m[   11.576934] [0m[33mWrite protecting the kernel read-only data: [0m38912k
+[32m[   11.583635] [0m[33mFreeing unused kernel image (rodata/data gap) memory: [0m1944K
+[32m[   12.463003] [0m[33mx86/mm: [0mChecked W+X mappings: passed, no W+X pages found.
+[32m[   12.463845] [0mRun /init as init process
+[32m[   12.463991] [0m  with arguments:
+[32m[   12.464075] [0m    /init
+[32m[   12.464116] [0m  with environment:
+[32m[   12.464152] [0m    HOME=/
+[32m[   12.464190] [0m    TERM=linux
+[32m[   23.779152] [0m[33mahci 0000:00:1f.2: [0mversion 3.0
+[32m[   23.896594] [0m[33mACPI: [0m\_SB_.GSIA: Enabled at IRQ 16
+[32m[   23.996634] [0m[33mahci 0000:00:1f.2: [0mAHCI 0001.0000 32 slots 6 ports 1.5 Gbps 0x3f impl SATA mode
+[32m[   23.996842] [0m[33mahci 0000:00:1f.2: [0mflags: 64bit ncq only 
+[32m[   24.273458] [0m[33mscsi host0: [0mahci
+[32m[   24.336801] [0m[33mscsi host1: [0mahci
+[32m[   24.370668] [0m[33mscsi host2: [0mahci
+[32m[   24.443835] [0m[33mscsi host3: [0mahci
+[32m[   24.497173] [0m[33mscsi host4: [0mahci
+[32m[   24.559563] [0m[33mscsi host5: [0mahci
+[32m[   24.625145] [0m[33mata1: [0mSATA max UDMA/133 abar m4096@0xfea14000 port 0xfea14100 irq 28 lpm-pol 0
+[32m[   24.625870] [0m[33mata2: [0mSATA max UDMA/133 abar m4096@0xfea14000 port 0xfea14180 irq 28 lpm-pol 0
+[32m[   24.625983] [0m[33mata3: [0mSATA max UDMA/133 abar m4096@0xfea14000 port 0xfea14200 irq 28 lpm-pol 0
+[32m[   24.626010] [0m[33mata4: [0mSATA max UDMA/133 abar m4096@0xfea14000 port 0xfea14280 irq 28 lpm-pol 0
+[32m[   24.626037] [0m[33mata5: [0mSATA max UDMA/133 abar m4096@0xfea14000 port 0xfea14300 irq 28 lpm-pol 0
+[32m[   24.626291] [0m[33mata6: [0mSATA max UDMA/133 abar m4096@0xfea14000 port 0xfea14380 irq 28 lpm-pol 0
+[32m[   24.945661] [0m[33mnvme nvme0: [0mpci function 0000:02:00.0
+[32m[   24.986293] [0m[33mata3: [0mSATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[32m[   24.992914] [0m[33mata2: [0mSATA link down (SStatus 0 SControl 300)
+[32m[   24.994760] [0m[33mata4: [0mSATA link down (SStatus 0 SControl 300)
+[32m[   24.994892] [0m[33mata5: [0mSATA link down (SStatus 0 SControl 300)
+[32m[   24.996496] [0m[33mata1: [0mSATA link down (SStatus 0 SControl 300)
+[32m[   24.996970] [0m[33mata6: [0mSATA link down (SStatus 0 SControl 300)
+[32m[   25.022842] [0m[33mata3.00: [0mATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[32m[   25.023873] [0m[33mata3.00: [0mapplying bridge limits
+[32m[   25.044823] [0m[33mata3.00: [0mconfigured for UDMA/100
+[32m[   25.128973] [0m[33mscsi 2:0:0:0: [0mCD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[32m[   25.162429] [0m[33mnvme nvme0: [0m1/0/0 default/read/poll queues
+[32m[   25.193639] [0m[33mnvme nvme0: [0mIgnoring bogus Namespace Identifiers
+[32m[   25.226093] [0m[33minput: [0mImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[32m[   25.233783] [0m[33msr 2:0:0:0: [0m[sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[32m[   25.281548] [0m[33mcdrom: [0mUniform CD-ROM driver Revision: 3.20
+[32m[   25.324867] [0m[33msr 2:0:0:0: [0mAttached scsi CD-ROM sr0
+[32m[   25.344698] [0m[33msr 2:0:0:0: [0mAttached scsi generic sg0 type 5
+[32m[   41.809449] [0m[33mraid6: [0msse2x4   gen()   906 MB/s
+[32m[   41.826558] [0m[33mraid6: [0msse2x2   gen()   832 MB/s
+[32m[   41.843119] [0m[33mraid6: [0msse2x1   gen()   999 MB/s
+[32m[   41.843250] [0m[33mraid6: [0musing algorithm sse2x1 gen() 999 MB/s
+[32m[   41.860638] [0m[33mraid6: [0m.... xor() 473 MB/s, rmw enabled
+[32m[   41.860932] [0m[33mraid6: [0musing intx1 recovery algorithm
+[32m[   41.884429] [0m[33mxor: [0mmeasuring software checksum speed
+[32m[   41.889164] [0m[33m   prefetch64-sse  : [0m  718 MB/sec
+[32m[   41.893664] [0m[33m   generic_sse     : [0m  740 MB/sec
+[32m[   41.893765] [0m[33mxor: [0musing function: generic_sse (740 MB/sec)
+[32m[   41.915617] [0m[33masync_tx: [0mapi initialized (async)
+[32m[   45.195611] [0mBtrfs loaded, zoned=yes, fsverity=yes
+[32m[   46.559242] [0m[33mEXT4-fs (vda1): [0mmounted filesystem 59134bd0-a76f-4ea0-8e4a-770b2e1eafc2 ro with ordered data mode. Quota mode: none.
+[32m[   46.770819] [0m[33mEXT4-fs (vda1): [0mre-mounted 59134bd0-a76f-4ea0-8e4a-770b2e1eafc2 r/w.
+DMESG_EXIT=0
+
+$ python3 /tmp/pb105-aer-probe.py
+PCI_PROBE_BEGIN read_only=yes setpci=yes
+PCI_FUNC bdf=0000:00:00.0 vendor=8086 device=29c0 rev=00 class=060000 command=0x0103 status=0x0000 driver=unbound pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:00:00.0 standard= extended=
+AER_SYSFS_LIST bdf=0000:00:00.0 names=none
+PCI_FUNC bdf=0000:00:01.0 vendor=1234 device=1111 rev=02 class=030000 command=0x0103 status=0x0000 driver=unbound pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:00:01.0 standard= extended=
+AER_SYSFS_LIST bdf=0000:00:01.0 names=none
+PCI_FUNC bdf=0000:00:02.0 vendor=1b36 device=000c rev=00 class=060400 command=0x0507 status=0x0010 driver=pcieport pcie_cap=0x54 port=root-port devctl=0x000f devsta=0x0000 aer=0x100
+CAP_LIST bdf=0000:00:02.0 standard=10@54,11@48,0d@40 extended=0001@100/v2,000d@148/v1
+AER_SYSFS_LIST bdf=0000:00:02.0 names=aer_dev_correctable,aer_dev_fatal,aer_dev_nonfatal,aer_rootport_total_err_cor,aer_rootport_total_err_fatal,aer_rootport_total_err_nonfatal
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="RxErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="BadTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="BadDLLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="Rollover 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="Timeout 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="NonFatalErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="CorrIntErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="HeaderOF 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_correctable value="TOTAL_ERR_COR 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="Undefined 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="DLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="SDES 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="TLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="FCP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="CmpltTO 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="CmpltAbrt 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="UnxCmplt 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="RxOF 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="MalfTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="ECRC 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="UnsupReq 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="ACSViol 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="UncorrIntErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="BlockedTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="AtomicOpBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="TLPBlockedErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="PoisonTLPBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="DMWrReqBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="IDECheck 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="MisIDETLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="PCRC_CHECK 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="TLPXlatBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_fatal value="TOTAL_ERR_FATAL 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="Undefined 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="DLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="SDES 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="TLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="FCP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="CmpltTO 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="CmpltAbrt 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="UnxCmplt 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="RxOF 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="MalfTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="ECRC 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="UnsupReq 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="ACSViol 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="UncorrIntErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="BlockedTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="AtomicOpBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="TLPBlockedErr 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="PoisonTLPBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="DMWrReqBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="IDECheck 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="MisIDETLP 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="PCRC_CHECK 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="TLPXlatBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_dev_nonfatal value="TOTAL_ERR_NONFATAL 0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_rootport_total_err_cor value="0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_rootport_total_err_fatal value="0"
+AER_SYSFS_VALUE bdf=0000:00:02.0 file=aer_rootport_total_err_nonfatal value="0"
+AER_DEVICE bdf=0000:00:02.0 port=root-port aer=0x100 aer_version=2 next=0x148 config_length=4096
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x00 name=EXT_HEADER value=0x14820001 setpci=14820001 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x04 name=UNCOR_STATUS value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x08 name=UNCOR_MASK value=0x02400000 setpci=02400000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x0c name=UNCOR_SEVER value=0x00462030 setpci=00462030 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x10 name=COR_STATUS value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x14 name=COR_MASK value=0x0000e000 setpci=0000e000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x18 name=CAP_CONTROL value=0x000002a0 setpci=000002a0 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x1c name=HEADER_LOG0 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x20 name=HEADER_LOG1 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x24 name=HEADER_LOG2 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x28 name=HEADER_LOG3 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x2c name=ROOT_COMMAND value=0x00000007 setpci=00000007 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x30 name=ROOT_STATUS value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x34 name=ERR_SRC_ID value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x38 name=PREFIX_LOG0 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x3c name=PREFIX_LOG1 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x40 name=PREFIX_LOG2 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:02.0 aer=0x100 rel=0x44 name=PREFIX_LOG3 value=0x00000000 setpci=00000000 match=yes
+AER_SOURCE_DECODE bdf=0000:00:02.0 correctable_id=0x0000 (00:00.0) uncorrectable_id=0x0000 (00:00.0)
+PCI_FUNC bdf=0000:00:03.0 vendor=1b36 device=000c rev=00 class=060400 command=0x0507 status=0x0010 driver=pcieport pcie_cap=0x54 port=root-port devctl=0x000f devsta=0x0000 aer=0x100
+CAP_LIST bdf=0000:00:03.0 standard=10@54,11@48,0d@40 extended=0001@100/v2,000d@148/v1
+AER_SYSFS_LIST bdf=0000:00:03.0 names=aer_dev_correctable,aer_dev_fatal,aer_dev_nonfatal,aer_rootport_total_err_cor,aer_rootport_total_err_fatal,aer_rootport_total_err_nonfatal
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="RxErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="BadTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="BadDLLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="Rollover 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="Timeout 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="NonFatalErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="CorrIntErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="HeaderOF 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_correctable value="TOTAL_ERR_COR 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="Undefined 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="DLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="SDES 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="TLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="FCP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="CmpltTO 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="CmpltAbrt 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="UnxCmplt 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="RxOF 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="MalfTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="ECRC 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="UnsupReq 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="ACSViol 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="UncorrIntErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="BlockedTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="AtomicOpBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="TLPBlockedErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="PoisonTLPBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="DMWrReqBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="IDECheck 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="MisIDETLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="PCRC_CHECK 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="TLPXlatBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_fatal value="TOTAL_ERR_FATAL 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="Undefined 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="DLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="SDES 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="TLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="FCP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="CmpltTO 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="CmpltAbrt 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="UnxCmplt 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="RxOF 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="MalfTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="ECRC 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="UnsupReq 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="ACSViol 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="UncorrIntErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="BlockedTLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="AtomicOpBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="TLPBlockedErr 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="PoisonTLPBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="DMWrReqBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="IDECheck 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="MisIDETLP 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="PCRC_CHECK 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="TLPXlatBlocked 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_dev_nonfatal value="TOTAL_ERR_NONFATAL 0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_rootport_total_err_cor value="0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_rootport_total_err_fatal value="0"
+AER_SYSFS_VALUE bdf=0000:00:03.0 file=aer_rootport_total_err_nonfatal value="0"
+AER_DEVICE bdf=0000:00:03.0 port=root-port aer=0x100 aer_version=2 next=0x148 config_length=4096
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x00 name=EXT_HEADER value=0x14820001 setpci=14820001 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x04 name=UNCOR_STATUS value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x08 name=UNCOR_MASK value=0x02400000 setpci=02400000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x0c name=UNCOR_SEVER value=0x00462030 setpci=00462030 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x10 name=COR_STATUS value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x14 name=COR_MASK value=0x0000e000 setpci=0000e000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x18 name=CAP_CONTROL value=0x000002a0 setpci=000002a0 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x1c name=HEADER_LOG0 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x20 name=HEADER_LOG1 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x24 name=HEADER_LOG2 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x28 name=HEADER_LOG3 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x2c name=ROOT_COMMAND value=0x00000007 setpci=00000007 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x30 name=ROOT_STATUS value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x34 name=ERR_SRC_ID value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x38 name=PREFIX_LOG0 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x3c name=PREFIX_LOG1 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x40 name=PREFIX_LOG2 value=0x00000000 setpci=00000000 match=yes
+AER_REG bdf=0000:00:03.0 aer=0x100 rel=0x44 name=PREFIX_LOG3 value=0x00000000 setpci=00000000 match=yes
+AER_SOURCE_DECODE bdf=0000:00:03.0 correctable_id=0x0000 (00:00.0) uncorrectable_id=0x0000 (00:00.0)
+PCI_FUNC bdf=0000:00:04.0 vendor=1af4 device=1001 rev=00 class=010000 command=0x0507 status=0x0010 driver=virtio-pci pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:00:04.0 standard=11@98,09@84,09@70,09@60,09@50,09@40 extended=
+AER_SYSFS_LIST bdf=0000:00:04.0 names=none
+PCI_FUNC bdf=0000:00:1f.0 vendor=8086 device=2918 rev=02 class=060100 command=0x0103 status=0x0000 driver=unbound pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:00:1f.0 standard= extended=
+AER_SYSFS_LIST bdf=0000:00:1f.0 names=none
+PCI_FUNC bdf=0000:00:1f.2 vendor=8086 device=2922 rev=02 class=010601 command=0x0507 status=0x0010 driver=ahci pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:00:1f.2 standard=05@80,12@a8 extended=
+AER_SYSFS_LIST bdf=0000:00:1f.2 names=none
+PCI_FUNC bdf=0000:00:1f.3 vendor=8086 device=2930 rev=02 class=0c0500 command=0x0103 status=0x0000 driver=unbound pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:00:1f.3 standard= extended=
+AER_SYSFS_LIST bdf=0000:00:1f.3 names=none
+PCI_FUNC bdf=0000:01:00.0 vendor=1234 device=11e8 rev=10 class=00ff00 command=0x0103 status=0x0010 driver=unbound pcie_cap=none port=not-pcie devctl=none devsta=none aer=none
+CAP_LIST bdf=0000:01:00.0 standard=05@40 extended=
+AER_SYSFS_LIST bdf=0000:01:00.0 names=none
+PCI_FUNC bdf=0000:02:00.0 vendor=1b36 device=0010 rev=02 class=010802 command=0x0507 status=0x0010 driver=nvme pcie_cap=0x80 port=endpoint devctl=0x0000 devsta=0x0000 aer=none
+CAP_LIST bdf=0000:02:00.0 standard=11@40,10@80,01@60 extended=
+AER_SYSFS_LIST bdf=0000:02:00.0 names=none
+PCI_PROBE_END
+AER_PROBE_RC=0
+PB105_GUEST_COLLECTION_END
+Running in chroot, ignoring request.
+PB105_INIT_HOOK collector_returned=0

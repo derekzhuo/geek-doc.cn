@@ -1,0 +1,13 @@
+machine=q35,accel=tcg
+boot=direct kernel plus initrd with a read-only collector hook; no systemd or cloud-init
+experiment=AER capability and baseline decode only; no error injection and no config writes
+-device
+pcie-root-port,id=rp0,bus=pcie.0,addr=0x2,chassis=1,slot=1
+-device
+edu,bus=rp0,addr=0x0
+-device
+pcie-root-port,id=rp1,bus=pcie.0,addr=0x3,chassis=2,slot=2
+-drive
+file=WORK/nvme.img,format=raw,if=none,id=nvme0
+-device
+nvme,bus=rp1,addr=0x0,drive=nvme0,serial=PB1050001

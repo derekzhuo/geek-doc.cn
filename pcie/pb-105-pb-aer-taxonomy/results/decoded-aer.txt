@@ -1,0 +1,151 @@
+AER register decode; offsets relative to AER extended capability
+bit definitions: Linux 6.8 UAPI pci_regs.h (Ubuntu 6.8.0-146.146)
+pci_functions=10 aer_devices=2 probe_end=True
+
+==============================================================================
+DEVICE bdf=0000:00:02.0 port=root-port aer=0x100 vendor=1b36 device=000c driver=pcieport
+PCIe_DEVCTL raw=0x000f enabled=[CERE,NFERE,FERE,URRE] (CERE/NFERE/FERE/URRE are per-function reporting enables)
+PCIe_DEVSTA raw=0x0000 detected=[-]
+
+UNCORRECTABLE: severity 1=fatal, 0=non-fatal; mask 1=masked from ERR reporting
+bit       name           status mask severity meaning
+0x00000001  UND            0      0    nonfatal Undefined
+0x00000002  BIT1           0      0    nonfatal reserved
+0x00000004  BIT2           0      0    nonfatal reserved
+0x00000008  BIT3           0      0    nonfatal reserved
+0x00000010  DLP            0      0    fatal    Data Link Protocol
+0x00000020  SURPDN         0      0    fatal    Surprise Down
+0x00000040  BIT6           0      0    nonfatal reserved
+0x00000080  BIT7           0      0    nonfatal reserved
+0x00000100  BIT8           0      0    nonfatal reserved
+0x00000200  BIT9           0      0    nonfatal reserved
+0x00000400  BIT10          0      0    nonfatal reserved
+0x00000800  BIT11          0      0    nonfatal reserved
+0x00001000  POISON_TLP     0      0    nonfatal Poisoned TLP
+0x00002000  FCP            0      0    fatal    Flow Control Protocol
+0x00004000  COMP_TIME      0      0    nonfatal Completion Timeout
+0x00008000  COMP_ABORT     0      0    nonfatal Completer Abort
+0x00010000  UNX_COMP       0      0    nonfatal Unexpected Completion
+0x00020000  RX_OVER        0      0    fatal    Receiver Overflow
+0x00040000  MALF_TLP       0      0    fatal    Malformed TLP
+0x00080000  ECRC           0      0    nonfatal ECRC Error
+0x00100000  UNSUP          0      0    nonfatal Unsupported Request
+0x00200000  ACSV           0      0    nonfatal ACS Violation
+0x00400000  INTN           0      1    fatal    Internal Error
+0x00800000  MCBTLP         0      0    nonfatal MC Blocked TLP
+0x01000000  ATOMEG         0      0    nonfatal Atomic Egress Blocked
+0x02000000  TLPPRE         0      1    nonfatal TLP Prefix Blocked
+
+CORRECTABLE: mask 1=masked from ERR_COR reporting; status is W1C in hardware
+bit       name           status mask meaning
+0x00000001  RCVR           0      0    Receiver Error
+0x00000002  BIT1           0      0    reserved
+0x00000004  BIT2           0      0    reserved
+0x00000008  BIT3           0      0    reserved
+0x00000010  BIT4           0      0    reserved
+0x00000020  BIT5           0      0    reserved
+0x00000040  BAD_TLP        0      0    Bad TLP
+0x00000080  BAD_DLLP       0      0    Bad DLLP
+0x00000100  REP_ROLL       0      0    REPLAY_NUM Rollover
+0x00000200  BIT9           0      0    reserved
+0x00000400  BIT10          0      0    reserved
+0x00000800  BIT11          0      0    reserved
+0x00001000  REP_TIMER      0      0    Replay Timer Timeout
+0x00002000  ADV_NFAT       0      1    Advisory Non-Fatal
+0x00004000  INTERNAL       0      1    Corrected Internal Error
+0x00008000  LOG_OVER       0      1    Header Log Overflow
+
+AER_CAP_CONTROL raw=0x000002a0 first_error_pointer=0 ecrc_gen_capable=1 ecrc_gen_enabled=0 ecrc_check_capable=1 ecrc_check_enabled=0 mult_hdr_capable=1 mult_hdr_enabled=0 tlp_prefix_log_present=0 completion_timeout_prefix_header_log_capable=0 reserved_upper_bits=0x00000000
+HEADER_LOG 0x00000000 0x00000000 0x00000000 0x00000000 (captured error TLP header; all zero means no logged header in this baseline)
+ROOT_COMMAND raw=0x00000007 enabled=[COR_EN,NONFATAL_EN,FATAL_EN]
+ROOT_STATUS raw=0x00000000 flags=[-] aer_irq_vector=0
+ERR_SOURCE_ID raw=0x00000000 correctable=0x0000(00:00.0) uncorrectable=0x0000(00:00.0)
+TLP_PREFIX_LOG_RAW 0x00000000 0x00000000 0x00000000 0x00000000
+LSPCI_AER_STANZA
+  RootCtl: ErrCorrectable- ErrNon-Fatal- ErrFatal- PMEIntEna- CRSVisible-
+  RootSta: PME ReqID 0000, PMEStatus- PMEPending-
+  Capabilities: [100 v2] Advanced Error Reporting
+  UESta:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+  UEMsk:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+  UESvrt:	DLP+ SDES+ TLP- FCP+ CmpltTO- CmpltAbrt- UnxCmplt- RxOF+ MalfTLP+ ECRC- UnsupReq- ACSViol-
+  CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr-
+  CEMsk:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr+
+  AERCap:	First Error Pointer: 00, ECRCGenCap+ ECRCGenEn- ECRCChkCap+ ECRCChkEn-
+  MultHdrRecCap+ MultHdrRecEn- TLPPfxPres- HdrLogCap-
+  HeaderLog: 00000000 00000000 00000000 00000000
+  RootSta: CERcvd- MultCERcvd- UERcvd- MultUERcvd-
+
+==============================================================================
+DEVICE bdf=0000:00:03.0 port=root-port aer=0x100 vendor=1b36 device=000c driver=pcieport
+PCIe_DEVCTL raw=0x000f enabled=[CERE,NFERE,FERE,URRE] (CERE/NFERE/FERE/URRE are per-function reporting enables)
+PCIe_DEVSTA raw=0x0000 detected=[-]
+
+UNCORRECTABLE: severity 1=fatal, 0=non-fatal; mask 1=masked from ERR reporting
+bit       name           status mask severity meaning
+0x00000001  UND            0      0    nonfatal Undefined
+0x00000002  BIT1           0      0    nonfatal reserved
+0x00000004  BIT2           0      0    nonfatal reserved
+0x00000008  BIT3           0      0    nonfatal reserved
+0x00000010  DLP            0      0    fatal    Data Link Protocol
+0x00000020  SURPDN         0      0    fatal    Surprise Down
+0x00000040  BIT6           0      0    nonfatal reserved
+0x00000080  BIT7           0      0    nonfatal reserved
+0x00000100  BIT8           0      0    nonfatal reserved
+0x00000200  BIT9           0      0    nonfatal reserved
+0x00000400  BIT10          0      0    nonfatal reserved
+0x00000800  BIT11          0      0    nonfatal reserved
+0x00001000  POISON_TLP     0      0    nonfatal Poisoned TLP
+0x00002000  FCP            0      0    fatal    Flow Control Protocol
+0x00004000  COMP_TIME      0      0    nonfatal Completion Timeout
+0x00008000  COMP_ABORT     0      0    nonfatal Completer Abort
+0x00010000  UNX_COMP       0      0    nonfatal Unexpected Completion
+0x00020000  RX_OVER        0      0    fatal    Receiver Overflow
+0x00040000  MALF_TLP       0      0    fatal    Malformed TLP
+0x00080000  ECRC           0      0    nonfatal ECRC Error
+0x00100000  UNSUP          0      0    nonfatal Unsupported Request
+0x00200000  ACSV           0      0    nonfatal ACS Violation
+0x00400000  INTN           0      1    fatal    Internal Error
+0x00800000  MCBTLP         0      0    nonfatal MC Blocked TLP
+0x01000000  ATOMEG         0      0    nonfatal Atomic Egress Blocked
+0x02000000  TLPPRE         0      1    nonfatal TLP Prefix Blocked
+
+CORRECTABLE: mask 1=masked from ERR_COR reporting; status is W1C in hardware
+bit       name           status mask meaning
+0x00000001  RCVR           0      0    Receiver Error
+0x00000002  BIT1           0      0    reserved
+0x00000004  BIT2           0      0    reserved
+0x00000008  BIT3           0      0    reserved
+0x00000010  BIT4           0      0    reserved
+0x00000020  BIT5           0      0    reserved
+0x00000040  BAD_TLP        0      0    Bad TLP
+0x00000080  BAD_DLLP       0      0    Bad DLLP
+0x00000100  REP_ROLL       0      0    REPLAY_NUM Rollover
+0x00000200  BIT9           0      0    reserved
+0x00000400  BIT10          0      0    reserved
+0x00000800  BIT11          0      0    reserved
+0x00001000  REP_TIMER      0      0    Replay Timer Timeout
+0x00002000  ADV_NFAT       0      1    Advisory Non-Fatal
+0x00004000  INTERNAL       0      1    Corrected Internal Error
+0x00008000  LOG_OVER       0      1    Header Log Overflow
+
+AER_CAP_CONTROL raw=0x000002a0 first_error_pointer=0 ecrc_gen_capable=1 ecrc_gen_enabled=0 ecrc_check_capable=1 ecrc_check_enabled=0 mult_hdr_capable=1 mult_hdr_enabled=0 tlp_prefix_log_present=0 completion_timeout_prefix_header_log_capable=0 reserved_upper_bits=0x00000000
+HEADER_LOG 0x00000000 0x00000000 0x00000000 0x00000000 (captured error TLP header; all zero means no logged header in this baseline)
+ROOT_COMMAND raw=0x00000007 enabled=[COR_EN,NONFATAL_EN,FATAL_EN]
+ROOT_STATUS raw=0x00000000 flags=[-] aer_irq_vector=0
+ERR_SOURCE_ID raw=0x00000000 correctable=0x0000(00:00.0) uncorrectable=0x0000(00:00.0)
+TLP_PREFIX_LOG_RAW 0x00000000 0x00000000 0x00000000 0x00000000
+LSPCI_AER_STANZA
+  RootCtl: ErrCorrectable- ErrNon-Fatal- ErrFatal- PMEIntEna- CRSVisible-
+  RootSta: PME ReqID 0000, PMEStatus- PMEPending-
+  Capabilities: [100 v2] Advanced Error Reporting
+  UESta:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+  UEMsk:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+  UESvrt:	DLP+ SDES+ TLP- FCP+ CmpltTO- CmpltAbrt- UnxCmplt- RxOF+ MalfTLP+ ECRC- UnsupReq- ACSViol-
+  CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr-
+  CEMsk:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr+
+  AERCap:	First Error Pointer: 00, ECRCGenCap+ ECRCGenEn- ECRCChkCap+ ECRCChkEn-
+  MultHdrRecCap+ MultHdrRecEn- TLPPfxPres- HdrLogCap-
+  HeaderLog: 00000000 00000000 00000000 00000000
+  RootSta: CERcvd- MultCERcvd- UERcvd- MultUERcvd-
+
+RESULT aer_devices=2 registers=36 setpci_mismatch=0 unreadable=0 lspci_stanza_missing=0 probe_end=yes
