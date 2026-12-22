@@ -21,6 +21,7 @@
 - [GDB batch 模式与 -ex：无人值守执行和退出码](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-018-batch-mode-ex.html)（文章上线后生效）。
 - [GDB 命令历史、日志记录与分页控制：把调试现场完整留下](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-019-logging-history.html)（文章上线后生效）。
 - [GDB break 位置：函数、文件行、地址、标签与 C++ 全限定写法](https://geek-doc.cn/concepts/debug/gdb/breakpoints/gdb-021-break-locations.html)（文章上线后生效）。
+- [tbreak 一次性断点：GDB 临时断点自删、once 语义与首次故障捕获实测](https://geek-doc.cn/concepts/debug/gdb/breakpoints/gdb-024-temporary-breakpoint.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 

@@ -1,0 +1,688 @@
+$ bash scripts/run-temporary-breakpoint.sh
+UTC_START=2026-12-22T20:36:23Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+ASSERT_OK source lines visit=18 fault=11 done=33
+VISIT_LOC=src/temporary_breakpoint.c:18
+FAULT_LOC=src/temporary_breakpoint.c:11
+DONE_LOC=src/temporary_breakpoint.c:33
+
+--- src/temporary_breakpoint.c ---
+     1	#include <stdio.h>
+     2	
+     3	#define STEPS 6
+     4	#define FAULT_STEP 3
+     5	
+     6	/* 唯一除零点：带 --fault 参数时 step==3 的分母为 0，其余轮次正常。
+     7	   在 -O0 下，断点停在这一行表示「即将执行除法」，此时可直接观察 denominator。 */
+     8	__attribute__((noinline)) static int divide_at(int step, int numerator, int fault_enabled)
+     9	{
+    10	    int denominator = (fault_enabled && step == FAULT_STEP) ? 0 : step + 1;
+    11	    int quotient = numerator / denominator;
+    12	    return quotient;
+    13	}
+    14	
+    15	/* 每轮都会经过的观察点，用来对照 tbreak 只停一次与普通 break 停六次。 */
+    16	__attribute__((noinline)) static int visit(int step, int fault_enabled)
+    17	{
+    18	    int numerator = 100 + step;
+    19	    printf("VISIT step=%d numerator=%d\n", step, numerator);
+    20	    return divide_at(step, numerator, fault_enabled);
+    21	}
+    22	
+    23	int main(int argc, char **argv)
+    24	{
+    25	    (void)argv;
+    26	    int fault_enabled = (argc > 1);
+    27	    setbuf(stdout, NULL);
+    28	    printf("TB_START steps=%d fault_arg=%d\n", STEPS, fault_enabled);
+    29	    for (int step = 0; step < STEPS; ++step) {
+    30	        int q = visit(step, fault_enabled);
+    31	        printf("RESULT step=%d q=%d\n", step, q);
+    32	    }
+    33	    printf("TB_DONE steps=%d\n", STEPS);
+    34	    return 0;
+    35	}
+
+===== SCENARIO tbreak_hit_delete =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex tbreak\ src/temporary_breakpoint.c:18 -ex info\ breakpoints -ex run -ex info\ breakpoints -ex p\ step -ex continue -ex info\ breakpoints
++tbreak src/temporary_breakpoint.c:18
+Temporary breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x00000000000011b7 in visit at src/temporary_breakpoint.c:18
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+
+Temporary breakpoint 1, visit (step=0, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++p step
+$1 = 0
++continue
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 57) exited normally]
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK tbreak_hit_delete gdb_exit=0
+ASSERT_OK tbreak_hit_delete contains=Temporary breakpoint 1 at 0x[0-9a-f]+: file src/temporary_breakpoint.c, line [0-9]+
+ASSERT_OK tbreak_hit_delete fixed=1       breakpoint     del  y
+ASSERT_OK tbreak_hit_delete contains=Temporary breakpoint 1, visit \(step=0, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK tbreak_hit_delete fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK tbreak_hit_delete fixed=$1 = 0
+ASSERT_OK tbreak_hit_delete count=6 pattern=^VISIT step=
+ASSERT_OK tbreak_hit_delete count=6 pattern=^RESULT step=
+ASSERT_OK tbreak_hit_delete fixed=TB_DONE steps=6
+ASSERT_OK tbreak_hit_delete contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK tbreak_hit_delete absent=Breakpoint 1, visit
+
+===== SCENARIO plain_break_control =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex break\ src/temporary_breakpoint.c:18 -ex run -ex continue -ex continue -ex continue -ex continue -ex continue -ex info\ breakpoints -ex delete\ breakpoints -ex continue
++break src/temporary_breakpoint.c:18
+Breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+
+Breakpoint 1, visit (step=0, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++continue
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+
+Breakpoint 1, visit (step=1, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++continue
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+
+Breakpoint 1, visit (step=2, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++continue
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+
+Breakpoint 1, visit (step=3, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++continue
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+
+Breakpoint 1, visit (step=4, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++continue
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+
+Breakpoint 1, visit (step=5, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	breakpoint already hit 6 times
++delete breakpoints
++continue
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 89) exited normally]
+[gdb_exit=0]
+ASSERT_OK plain_break_control gdb_exit=0
+ASSERT_OK plain_break_control count=6 pattern=Breakpoint 1, visit \(step=[0-9], fault_enabled=0\)
+ASSERT_OK plain_break_control fixed=1       breakpoint     keep y
+ASSERT_OK plain_break_control fixed=breakpoint already hit 6 times
+ASSERT_OK plain_break_control count=6 pattern=^VISIT step=
+ASSERT_OK plain_break_control fixed=TB_DONE steps=6
+ASSERT_OK plain_break_control contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO enable_once_equivalent =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex break\ src/temporary_breakpoint.c:18 -ex enable\ once\ 1 -ex info\ breakpoints -ex run -ex info\ breakpoints -ex p\ step -ex continue -ex info\ breakpoints
++break src/temporary_breakpoint.c:18
+Breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++enable once 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     dis  y   0x00000000000011b7 in visit at src/temporary_breakpoint.c:18
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+
+Breakpoint 1, visit (step=0, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     dis  n   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	breakpoint already hit 1 time
++p step
+$1 = 0
++continue
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 117) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     dis  n   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK enable_once_equivalent gdb_exit=0
+ASSERT_OK enable_once_equivalent fixed=1       breakpoint     dis  y
+ASSERT_OK enable_once_equivalent contains=Breakpoint 1, visit \(step=0, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK enable_once_equivalent fixed=1       breakpoint     dis  n
+ASSERT_OK enable_once_equivalent fixed=breakpoint already hit 1 time
+ASSERT_OK enable_once_equivalent fixed=$1 = 0
+ASSERT_OK enable_once_equivalent count=6 pattern=^VISIT step=
+ASSERT_OK enable_once_equivalent fixed=TB_DONE steps=6
+ASSERT_OK enable_once_equivalent contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK enable_once_equivalent absent=Breakpoint 1, visit \(step=1
+
+===== SCENARIO enable_delete_equivalent =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex break\ src/temporary_breakpoint.c:18 -ex enable\ delete\ 1 -ex info\ breakpoints -ex run -ex info\ breakpoints -ex continue
++break src/temporary_breakpoint.c:18
+Breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++enable delete 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x00000000000011b7 in visit at src/temporary_breakpoint.c:18
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+
+Temporary breakpoint 1, visit (step=0, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++continue
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 144) exited normally]
+[gdb_exit=0]
+ASSERT_OK enable_delete_equivalent gdb_exit=0
+ASSERT_OK enable_delete_equivalent fixed=1       breakpoint     del  y
+ASSERT_OK enable_delete_equivalent contains=Temporary breakpoint 1, visit \(step=0, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK enable_delete_equivalent fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK enable_delete_equivalent count=6 pattern=^VISIT step=
+ASSERT_OK enable_delete_equivalent fixed=TB_DONE steps=6
+ASSERT_OK enable_delete_equivalent contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO fault_capture_tbreak =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex tbreak\ src/temporary_breakpoint.c:11\ if\ step\ ==\ 3 -ex info\ breakpoints -ex run\ --fault -ex info\ breakpoints -ex p\ step -ex p\ numerator -ex p\ denominator -ex continue -ex p\ step -ex p\ denominator -ex continue
++tbreak src/temporary_breakpoint.c:11 if step == 3
+Temporary breakpoint 1 at 0x1196: file src/temporary_breakpoint.c, line 11.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x0000000000001196 in divide_at at src/temporary_breakpoint.c:11
+	stop only if step == 3
++run --fault
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=1
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+
+Temporary breakpoint 1, divide_at (step=3, numerator=103, fault_enabled=1) at src/temporary_breakpoint.c:11
+11	    int quotient = numerator / denominator;
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++p step
+$1 = 3
++p numerator
+$2 = 103
++p denominator
+$3 = 0
++continue
+
+Program received signal SIGFPE, Arithmetic exception.
+0x000055555555519a in divide_at (step=3, numerator=103, fault_enabled=1) at src/temporary_breakpoint.c:11
+11	    int quotient = numerator / denominator;
++p step
+$4 = 3
++p denominator
+$5 = 0
++continue
+
+Program terminated with signal SIGFPE, Arithmetic exception.
+The program no longer exists.
+[gdb_exit=0]
+ASSERT_OK fault_capture_tbreak gdb_exit=0
+ASSERT_OK fault_capture_tbreak fixed=1       breakpoint     del  y
+ASSERT_OK fault_capture_tbreak fixed=stop only if step == 3
+ASSERT_OK fault_capture_tbreak contains=Temporary breakpoint 1, divide_at \(step=3, numerator=103, fault_enabled=1\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK fault_capture_tbreak fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK fault_capture_tbreak fixed=$1 = 3
+ASSERT_OK fault_capture_tbreak fixed=$2 = 103
+ASSERT_OK fault_capture_tbreak fixed=$3 = 0
+ASSERT_OK fault_capture_tbreak fixed=Program received signal SIGFPE, Arithmetic exception.
+ASSERT_OK fault_capture_tbreak fixed=divide_at (step=3, numerator=103, fault_enabled=1)
+ASSERT_OK fault_capture_tbreak count=4 pattern=^VISIT step=
+ASSERT_OK fault_capture_tbreak absent=^RESULT step=3
+ASSERT_OK fault_capture_tbreak absent=TB_DONE steps=6
+
+===== SCENARIO fault_baseline =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex run\ --fault -ex p\ step -ex p\ denominator
++run --fault
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=1
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+
+Program received signal SIGFPE, Arithmetic exception.
+0x000055555555519a in divide_at (step=3, numerator=103, fault_enabled=1) at src/temporary_breakpoint.c:11
+11	    int quotient = numerator / denominator;
++p step
+$1 = 3
++p denominator
+$2 = 0
+[gdb_exit=0]
+ASSERT_OK fault_baseline gdb_exit=0
+ASSERT_OK fault_baseline fixed=Program received signal SIGFPE, Arithmetic exception.
+ASSERT_OK fault_baseline fixed=$1 = 3
+ASSERT_OK fault_baseline fixed=$2 = 0
+ASSERT_OK fault_baseline count=4 pattern=^VISIT step=
+ASSERT_OK fault_baseline absent=TB_DONE steps=6
+
+===== SCENARIO negative_after_hit =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex tbreak\ src/temporary_breakpoint.c:18\ if\ step\ ==\ 2 -ex run -ex info\ breakpoints -ex p\ step -ex tbreak\ src/temporary_breakpoint.c:18\ if\ step\ ==\ 2 -ex info\ breakpoints -ex continue -ex info\ breakpoints
++tbreak src/temporary_breakpoint.c:18 if step == 2
+Temporary breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+
+Temporary breakpoint 1, visit (step=2, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++p step
+$1 = 2
++tbreak src/temporary_breakpoint.c:18 if step == 2
+Temporary breakpoint 2 at 0x5555555551b7: file src/temporary_breakpoint.c, line 18.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     del  y   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	stop only if step == 2
++continue
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 221) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       breakpoint     del  y   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	stop only if step == 2
+[gdb_exit=0]
+ASSERT_OK negative_after_hit gdb_exit=0
+ASSERT_OK negative_after_hit contains=Temporary breakpoint 1, visit \(step=2, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK negative_after_hit fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK negative_after_hit fixed=$1 = 2
+ASSERT_OK negative_after_hit fixed=2       breakpoint     del  y
+ASSERT_OK negative_after_hit fixed=stop only if step == 2
+ASSERT_OK negative_after_hit count=6 pattern=^VISIT step=
+ASSERT_OK negative_after_hit fixed=TB_DONE steps=6
+ASSERT_OK negative_after_hit contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK negative_after_hit fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+
+===== SCENARIO wrong_location =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex tbreak\ src/temporary_breakpoint.c:9999 -ex tbreak\ no_such_function -ex tbreak\ pthread_create -ex info\ breakpoints -ex tbreak\ src/temporary_breakpoint.c:33 -ex info\ breakpoints -ex run\ --fault -ex info\ breakpoints -ex continue -ex info\ breakpoints
++tbreak src/temporary_breakpoint.c:9999
+No line 9999 in file "src/temporary_breakpoint.c".
++tbreak no_such_function
+Function "no_such_function" not defined.
++tbreak pthread_create
+Function "pthread_create" not defined.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++tbreak src/temporary_breakpoint.c:33
+Temporary breakpoint 1 at 0x1283: file src/temporary_breakpoint.c, line 33.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x0000000000001283 in main at src/temporary_breakpoint.c:33
++run --fault
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=1
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+
+Program received signal SIGFPE, Arithmetic exception.
+0x000055555555519a in divide_at (step=3, numerator=103, fault_enabled=1) at src/temporary_breakpoint.c:11
+11	    int quotient = numerator / denominator;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x0000555555555283 in main at src/temporary_breakpoint.c:33
++continue
+
+Program terminated with signal SIGFPE, Arithmetic exception.
+The program no longer exists.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x0000555555555283 in main at src/temporary_breakpoint.c:33
+[gdb_exit=0]
+ASSERT_OK wrong_location gdb_exit=0
+ASSERT_OK wrong_location fixed=No line 9999 in file "src/temporary_breakpoint.c".
+ASSERT_OK wrong_location fixed=Function "no_such_function" not defined.
+ASSERT_OK wrong_location fixed=Function "pthread_create" not defined.
+ASSERT_OK wrong_location count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK wrong_location fixed=1       breakpoint     del  y
+ASSERT_OK wrong_location fixed=Program received signal SIGFPE, Arithmetic exception.
+ASSERT_OK wrong_location fixed=1       breakpoint     del  y
+ASSERT_OK wrong_location fixed=Program terminated with signal SIGFPE, Arithmetic exception.
+ASSERT_OK wrong_location count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK wrong_location count=4 pattern=^VISIT step=
+ASSERT_OK wrong_location absent=TB_DONE steps=6
+
+===== SCENARIO early_plt_tbreak =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex tbreak\ printf -ex info\ breakpoints -ex run -ex bt\ 3 -ex info\ breakpoints -ex continue
++tbreak printf
+Temporary breakpoint 1 at 0x1070
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x0000000000001070 <printf@plt>
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, 0x00007ffff7dfc108 in printf () from /lib/x86_64-linux-gnu/libc.so.6
++bt 3
+#0  0x00007ffff7dfc108 in printf () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x0000555555555242 in main (argc=1, argv=0x7fffffffec38) at src/temporary_breakpoint.c:28
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++continue
+TB_START steps=6 fault_arg=0
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 285) exited normally]
+[gdb_exit=0]
+ASSERT_OK early_plt_tbreak gdb_exit=0
+ASSERT_OK early_plt_tbreak contains=Temporary breakpoint 1 at 0x[0-9a-f]+$
+ASSERT_OK early_plt_tbreak fixed=0x0000000000001070 <printf@plt>
+ASSERT_OK early_plt_tbreak fixed=1       breakpoint     del  y
+ASSERT_OK early_plt_tbreak fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK early_plt_tbreak contains=in printf \(\) from /lib/x86_64-linux-gnu/libc\.so\.6
+ASSERT_OK early_plt_tbreak count=6 pattern=^VISIT step=
+ASSERT_OK early_plt_tbreak fixed=TB_DONE steps=6
+ASSERT_OK early_plt_tbreak contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO tbreak_ignore =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex tbreak\ src/temporary_breakpoint.c:18 -ex ignore\ 1\ 2 -ex info\ breakpoints -ex run -ex info\ breakpoints -ex p\ step -ex continue
++tbreak src/temporary_breakpoint.c:18
+Temporary breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++ignore 1 2
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     del  y   0x00000000000011b7 in visit at src/temporary_breakpoint.c:18
+	ignore next 2 hits
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+
+Temporary breakpoint 1, visit (step=2, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++p step
+$1 = 2
++continue
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 311) exited normally]
+[gdb_exit=0]
+ASSERT_OK tbreak_ignore gdb_exit=0
+ASSERT_OK tbreak_ignore contains=Temporary breakpoint 1 at 0x[0-9a-f]+: file src/temporary_breakpoint.c, line [0-9]+
+ASSERT_OK tbreak_ignore fixed=ignore next 2 hits
+ASSERT_OK tbreak_ignore contains=Temporary breakpoint 1, visit \(step=2, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK tbreak_ignore fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK tbreak_ignore fixed=$1 = 2
+ASSERT_OK tbreak_ignore count=6 pattern=^VISIT step=
+ASSERT_OK tbreak_ignore fixed=TB_DONE steps=6
+ASSERT_OK tbreak_ignore contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO invalid_once_syntax =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex break\ src/temporary_breakpoint.c:18\ once -ex info\ breakpoints -ex run
++break src/temporary_breakpoint.c:18 once
+malformed linespec error: unexpected string, "once"
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 337) exited normally]
+[gdb_exit=0]
+ASSERT_OK invalid_once_syntax gdb_exit=0
+ASSERT_OK invalid_once_syntax fixed=malformed linespec error: unexpected string, "once"
+ASSERT_OK invalid_once_syntax fixed=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK invalid_once_syntax count=6 pattern=^VISIT step=
+ASSERT_OK invalid_once_syntax fixed=TB_DONE steps=6
+ASSERT_OK invalid_once_syntax contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO enable_once_reenable =====
+$ gdb -q -nx -batch /work/gdb-lab/build/temporary-breakpoint/temporary_breakpoint -ex break\ src/temporary_breakpoint.c:18 -ex enable\ once\ 1 -ex run -ex info\ breakpoints -ex enable\ 1 -ex info\ breakpoints -ex continue -ex info\ breakpoints -ex continue
++break src/temporary_breakpoint.c:18
+Breakpoint 1 at 0x11b7: file src/temporary_breakpoint.c, line 18.
++enable once 1
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TB_START steps=6 fault_arg=0
+
+Breakpoint 1, visit (step=0, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     dis  n   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	breakpoint already hit 1 time
++enable 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     dis  y   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	breakpoint already hit 1 time
++continue
+VISIT step=0 numerator=100
+RESULT step=0 q=100
+
+Breakpoint 1, visit (step=1, fault_enabled=0) at src/temporary_breakpoint.c:18
+18	    int numerator = 100 + step;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     dis  n   0x00005555555551b7 in visit at src/temporary_breakpoint.c:18
+	breakpoint already hit 2 times
++continue
+VISIT step=1 numerator=101
+RESULT step=1 q=50
+VISIT step=2 numerator=102
+RESULT step=2 q=34
+VISIT step=3 numerator=103
+RESULT step=3 q=25
+VISIT step=4 numerator=104
+RESULT step=4 q=20
+VISIT step=5 numerator=105
+RESULT step=5 q=17
+TB_DONE steps=6
+[Inferior 1 (process 360) exited normally]
+[gdb_exit=0]
+ASSERT_OK enable_once_reenable gdb_exit=0
+ASSERT_OK enable_once_reenable contains=Breakpoint 1, visit \(step=0, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK enable_once_reenable fixed=1       breakpoint     dis  n
+ASSERT_OK enable_once_reenable fixed=breakpoint already hit 1 time
+ASSERT_OK enable_once_reenable fixed=1       breakpoint     dis  y
+ASSERT_OK enable_once_reenable contains=Breakpoint 1, visit \(step=1, fault_enabled=0\) at src/temporary_breakpoint.c:[0-9]+
+ASSERT_OK enable_once_reenable fixed=breakpoint already hit 2 times
+ASSERT_OK enable_once_reenable count=6 pattern=^VISIT step=
+ASSERT_OK enable_once_reenable fixed=TB_DONE steps=6
+ASSERT_OK enable_once_reenable contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK enable_once_reenable absent=Breakpoint 1, visit \(step=2
+
+===== SCENARIO help_tbreak =====
+$ gdb -q -nx -batch -ex help\ tbreak
+Set a temporary breakpoint.
+Like "break" except the breakpoint is only temporary,
+so it will be deleted when hit.  Equivalent to "break" followed
+by using "enable delete" on the breakpoint number.
+
+tbreak [PROBE_MODIFIER] [LOCATION] [thread THREADNUM]
+	[-force-condition] [if CONDITION]
+PROBE_MODIFIER shall be present if the command is to be placed in a
+probe point.  Accepted values are `-probe' (for a generic, automatically
+guessed probe type), `-probe-stap' (for a SystemTap probe) or
+`-probe-dtrace' (for a DTrace probe).
+LOCATION may be a linespec, address, or explicit location as described
+below.
+
+With no LOCATION, uses current execution address of the selected
+stack frame.  This is useful for breaking on return to a stack frame.
+
+THREADNUM is the number from "info threads".
+CONDITION is a boolean expression.
+
+With the "-force-condition" flag, the condition is defined even when
+it is invalid for all current locations.
+
+Linespecs are colon-separated lists of location parameters, such as
+source filename, function name, label name, and line number.
+Example: To specify the start of a label named "the_top" in the
+function "fact" in the file "factorial.c", use
+"factorial.c:fact:the_top".
+
+Address locations begin with "*" and specify an exact address in the
+program.  Example: To specify the fourth byte past the start function
+"main", use "*main + 4".
+
+Explicit locations are similar to linespecs but use an option/argument
+syntax to specify location parameters.
+Example: To specify the start of the label named "the_top" in the
+function "fact" in the file "factorial.c", use "-source factorial.c
+-function fact -label the_top".
+
+By default, a specified function is matched against the program's
+functions in all scopes.  For C++, this means in all namespaces and
+classes.  For Ada, this means in all packages.  E.g., in C++,
+"func()" matches "A::func()", "A::B::func()", etc.  The
+"-qualified" flag overrides this behavior, making GDB interpret the
+specified name as a complete fully-qualified name instead.
+
+Multiple breakpoints at one place are permitted, and useful if their
+conditions are different.
+
+Do "help breakpoints" for info on other commands dealing with breakpoints.
+[gdb_exit=0]
+ASSERT_OK help_tbreak gdb_exit=0
+ASSERT_OK help_tbreak fixed=Set a temporary breakpoint.
+ASSERT_OK help_tbreak fixed=so it will be deleted when hit.  Equivalent to "break" followed
+ASSERT_OK help_tbreak fixed=by using "enable delete" on the breakpoint number.
+UTC_END=2026-12-22T20:36:27Z
+
+ALL_TEMPORARY_BREAKPOINT_ASSERTIONS checks=116 failures=0

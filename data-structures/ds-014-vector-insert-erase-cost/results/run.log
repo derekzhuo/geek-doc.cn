@@ -1,0 +1,80 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-22T20:18:06Z
+Linux 6.5.11-linuxkit x86_64
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+OS: Ubuntu 24.04.5 LTS
+CXXFLAGS: -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic
+ELEMENT: uint64_t (8 bytes, trivially copyable)
+OPS_PER_ROUND: 300 (main), 100 (sweep)
+POSITION_POLICY: fixed index per pair, insert then erase at same index; list uses std::advance from begin()
+VECTOR_CAPACITY: reserve(n + ops) so tail insert never triggers reallocation
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic /work/src/bench.cpp -o /work/build/bench
+===== MAIN: 2 SIZES x 3 POSITIONS x 2 CONTAINERS x 5 ROUNDS =====
+MAIN_ROUND_DONE n=100000 round=1
+MAIN_ROUND_DONE n=100000 round=2
+MAIN_ROUND_DONE n=100000 round=3
+MAIN_ROUND_DONE n=100000 round=4
+MAIN_ROUND_DONE n=100000 round=5
+MAIN_ROUND_DONE n=1000000 round=1
+MAIN_ROUND_DONE n=1000000 round=2
+MAIN_ROUND_DONE n=1000000 round=3
+MAIN_ROUND_DONE n=1000000 round=4
+MAIN_ROUND_DONE n=1000000 round=5
+===== MAIN_SUMMARY (5 rounds mean) =====
+SUMMARY n=100000 container=vector position=head rounds=5 insert_ns_per_op=36154.7 erase_ns_per_op=38195.0 pair_ns_per_op=74349.7 pair_min_ns=61191.9 pair_max_ns=114125.7 insert_moves_total=150000000 erase_moves_total=150000000 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=100000 container=vector position=middle rounds=5 insert_ns_per_op=12250.0 erase_ns_per_op=12976.4 pair_ns_per_op=25226.3 pair_min_ns=20849.4 pair_max_ns=33094.2 insert_moves_total=75000000 erase_moves_total=75000000 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=100000 container=vector position=tail rounds=5 insert_ns_per_op=36.3 erase_ns_per_op=57.9 pair_ns_per_op=94.2 pair_min_ns=71.1 pair_max_ns=181.5 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=100000 container=list position=head rounds=5 insert_ns_per_op=74.7 erase_ns_per_op=84.9 pair_ns_per_op=159.6 pair_min_ns=133.4 pair_max_ns=203.2 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=100000 container=list position=middle rounds=5 insert_ns_per_op=318721.4 erase_ns_per_op=322926.3 pair_ns_per_op=641647.8 pair_min_ns=492085.9 pair_max_ns=832521.3 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=75000000 erase_traversal_total=75000000
+SUMMARY n=100000 container=list position=tail rounds=5 insert_ns_per_op=745113.7 erase_ns_per_op=732961.2 pair_ns_per_op=1478074.9 pair_min_ns=1281912.8 pair_max_ns=1715982.8 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=150000000 erase_traversal_total=150000000
+SUMMARY n=1000000 container=vector position=head rounds=5 insert_ns_per_op=1142448.4 erase_ns_per_op=1151092.0 pair_ns_per_op=2293540.4 pair_min_ns=986143.0 pair_max_ns=3588846.9 insert_moves_total=1500000000 erase_moves_total=1500000000 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=1000000 container=vector position=middle rounds=5 insert_ns_per_op=442409.2 erase_ns_per_op=450770.0 pair_ns_per_op=893179.2 pair_min_ns=387548.9 pair_max_ns=1607567.7 insert_moves_total=750000000 erase_moves_total=750000000 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=1000000 container=vector position=tail rounds=5 insert_ns_per_op=36.6 erase_ns_per_op=35.8 pair_ns_per_op=72.4 pair_min_ns=64.4 pair_max_ns=75.5 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=1000000 container=list position=head rounds=5 insert_ns_per_op=70.7 erase_ns_per_op=71.8 pair_ns_per_op=142.5 pair_min_ns=137.9 pair_max_ns=146.4 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=0 erase_traversal_total=0
+SUMMARY n=1000000 container=list position=middle rounds=5 insert_ns_per_op=3496161.0 erase_ns_per_op=3495240.2 pair_ns_per_op=6991401.2 pair_min_ns=5010191.0 pair_max_ns=9907933.3 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=750000000 erase_traversal_total=750000000
+SUMMARY n=1000000 container=list position=tail rounds=5 insert_ns_per_op=6265580.3 erase_ns_per_op=6317836.8 pair_ns_per_op=12583417.2 pair_min_ns=8163864.6 pair_max_ns=16511436.1 insert_moves_total=0 erase_moves_total=0 insert_traversal_total=1500000000 erase_traversal_total=1500000000
+===== PAIR_SUMMARY (ns/op, 5 rounds mean) =====
+PAIR n=100000 vector head=74349.7 middle=25226.3 tail=94.2
+PAIR n=100000 list head=159.6 middle=641647.8 tail=1478074.9
+PAIR n=1000000 vector head=2293540.4 middle=893179.2 tail=72.4
+PAIR n=1000000 list head=142.5 middle=6991401.2 tail=12583417.2
+ROWS_WRITTEN=60 CSV=/work/results/main-5rounds.csv
+===== SWEEP: POSITION CROSSOVER (3 ROUNDS) =====
+SWEEP n=100000 index=0 vector_pair_ns=33720.0 list_pair_ns=108.4 vector_insert_ns=16451.4 list_insert_ns=49.9 vector_erase_ns=17268.6 list_erase_ns=58.5 winner=list
+SWEEP n=100000 index=10 vector_pair_ns=35925.1 list_pair_ns=188.9 vector_insert_ns=18299.6 list_insert_ns=53.7 vector_erase_ns=17625.5 list_erase_ns=135.2 winner=list
+SWEEP n=100000 index=100 vector_pair_ns=34461.3 list_pair_ns=271.4 vector_insert_ns=17293.2 list_insert_ns=135.8 vector_erase_ns=17168.1 list_erase_ns=135.7 winner=list
+SWEEP n=100000 index=1000 vector_pair_ns=33405.9 list_pair_ns=2909.5 vector_insert_ns=16832.7 list_insert_ns=1470.5 vector_erase_ns=16573.2 list_erase_ns=1438.9 winner=list
+SWEEP n=100000 index=10000 vector_pair_ns=30830.7 list_pair_ns=41702.1 vector_insert_ns=15118.6 list_insert_ns=20722.0 vector_erase_ns=15712.1 list_erase_ns=20980.1 winner=vector
+SWEEP n=100000 index=25000 vector_pair_ns=24713.3 list_pair_ns=110834.3 vector_insert_ns=12720.6 list_insert_ns=55945.3 vector_erase_ns=11992.7 list_erase_ns=54889.1 winner=vector
+SWEEP n=100000 index=50000 vector_pair_ns=16009.8 list_pair_ns=231663.7 vector_insert_ns=8100.0 list_insert_ns=116440.8 vector_erase_ns=7909.8 list_erase_ns=115222.9 winner=vector
+SWEEP n=100000 index=75000 vector_pair_ns=6151.9 list_pair_ns=364477.3 vector_insert_ns=2930.6 list_insert_ns=183634.5 vector_erase_ns=3221.2 list_erase_ns=180842.9 winner=vector
+SWEEP n=100000 index=90000 vector_pair_ns=2149.0 list_pair_ns=542435.3 vector_insert_ns=1131.0 list_insert_ns=271530.6 vector_erase_ns=1018.0 list_erase_ns=270904.7 winner=vector
+SWEEP n=100000 index=99000 vector_pair_ns=196.0 list_pair_ns=542867.0 vector_insert_ns=96.6 list_insert_ns=273406.0 vector_erase_ns=99.4 list_erase_ns=269461.0 winner=vector
+SWEEP n=100000 index=100000 vector_pair_ns=54.8 list_pair_ns=579685.3 vector_insert_ns=28.0 list_insert_ns=290062.3 vector_erase_ns=26.8 list_erase_ns=289623.0 winner=vector
+SWEEP n=1000000 index=0 vector_pair_ns=1008309.3 list_pair_ns=122.1 vector_insert_ns=512056.1 list_insert_ns=63.2 vector_erase_ns=496253.2 list_erase_ns=58.9 winner=list
+SWEEP n=1000000 index=10 vector_pair_ns=1011699.5 list_pair_ns=122.9 vector_insert_ns=505947.5 list_insert_ns=64.0 vector_erase_ns=505752.0 list_erase_ns=58.9 winner=list
+SWEEP n=1000000 index=100 vector_pair_ns=1166662.7 list_pair_ns=283.2 vector_insert_ns=585148.1 list_insert_ns=150.6 vector_erase_ns=581514.6 list_erase_ns=132.6 winner=list
+SWEEP n=1000000 index=1000 vector_pair_ns=1380696.3 list_pair_ns=4127.1 vector_insert_ns=684659.6 list_insert_ns=2053.6 vector_erase_ns=696036.7 list_erase_ns=2073.5 winner=list
+SWEEP n=1000000 index=10000 vector_pair_ns=1596035.8 list_pair_ns=64554.4 vector_insert_ns=791273.8 list_insert_ns=32131.9 vector_erase_ns=804762.0 list_erase_ns=32422.5 winner=list
+SWEEP n=1000000 index=25000 vector_pair_ns=1588005.6 list_pair_ns=180554.1 vector_insert_ns=783648.8 list_insert_ns=91095.4 vector_erase_ns=804356.8 list_erase_ns=89458.6 winner=list
+SWEEP n=1000000 index=50000 vector_pair_ns=1456206.8 list_pair_ns=437258.9 vector_insert_ns=704374.2 list_insert_ns=216452.0 vector_erase_ns=751832.6 list_erase_ns=220807.0 winner=list
+SWEEP n=1000000 index=75000 vector_pair_ns=1369812.8 list_pair_ns=688408.1 vector_insert_ns=684587.2 list_insert_ns=337468.5 vector_erase_ns=685225.5 list_erase_ns=350939.6 winner=list
+SWEEP n=1000000 index=90000 vector_pair_ns=1218120.5 list_pair_ns=809040.4 vector_insert_ns=610939.5 list_insert_ns=417774.0 vector_erase_ns=607180.9 list_erase_ns=391266.4 winner=list
+SWEEP n=1000000 index=99000 vector_pair_ns=1286005.8 list_pair_ns=841042.2 vector_insert_ns=648315.2 list_insert_ns=414228.1 vector_erase_ns=637690.7 list_erase_ns=426814.1 winner=list
+SWEEP n=1000000 index=100000 vector_pair_ns=1231409.0 list_pair_ns=878787.6 vector_insert_ns=620097.0 list_insert_ns=444510.3 vector_erase_ns=611312.0 list_erase_ns=434277.3 winner=list
+SWEEP n=1000000 index=250000 vector_pair_ns=698447.1 list_pair_ns=2779323.0 vector_insert_ns=346451.0 list_insert_ns=1400489.7 vector_erase_ns=351996.1 list_erase_ns=1378833.3 winner=vector
+SWEEP n=1000000 index=500000 vector_pair_ns=672962.7 list_pair_ns=6503451.7 vector_insert_ns=344421.5 list_insert_ns=3252710.5 vector_erase_ns=328541.2 list_erase_ns=3250741.2 winner=vector
+SWEEP n=1000000 index=750000 vector_pair_ns=193925.5 list_pair_ns=8880585.5 vector_insert_ns=94828.3 list_insert_ns=4538917.3 vector_erase_ns=99097.2 list_erase_ns=4341668.2 winner=vector
+SWEEP n=1000000 index=900000 vector_pair_ns=45882.2 list_pair_ns=10593189.7 vector_insert_ns=22666.5 list_insert_ns=5353842.9 vector_erase_ns=23215.7 list_erase_ns=5239346.8 winner=vector
+SWEEP n=1000000 index=990000 vector_pair_ns=3022.8 list_pair_ns=12063816.9 vector_insert_ns=1352.6 list_insert_ns=5955962.8 vector_erase_ns=1670.2 list_erase_ns=6107854.1 winner=vector
+SWEEP n=1000000 index=1000000 vector_pair_ns=74.7 list_pair_ns=11612728.7 vector_insert_ns=37.4 list_insert_ns=5789879.2 vector_erase_ns=37.3 list_erase_ns=5822849.4 winner=vector
+===== CROSSOVER (sweep, 3 rounds mean) =====
+CROSSOVER n=100000 list_wins_up_to=1000 vector_wins_from=10000 fraction=10.0%
+CROSSOVER n=1000000 list_wins_up_to=100000 vector_wins_from=250000 fraction=25.0%
+ROWS_WRITTEN=168 CSV=/work/results/sweep-3rounds.csv
+===== CSV_CHECK =====
+MAIN_CSV_LINES=61 (expected 61: header + 60 rows)
+SWEEP_CSV_LINES=169
+CSV_CHECK=PASS
+RUN_RESULT=PASS

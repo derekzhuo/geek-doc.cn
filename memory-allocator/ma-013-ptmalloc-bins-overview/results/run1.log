@@ -1,0 +1,65 @@
+RUN utc=2026-12-22T20:36:07Z
+ENV os="Ubuntu 24.04.5 LTS" arch=x86_64 kernel=6.5.11-linuxkit page=4096
+ENV gcc=13.3.0 glibc_ldd=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39 libc6_pkg=libc6 2.39-0ubuntu8.9 amd64
+BUILD cc=gcc flags="-O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE"
+SOURCE path=malloc/malloc.c sha256=5c2e41a83c1c4d1ddaaad761088b93469110a79067ba6485eb594a0423048663
+SOURCE pkg=glibc_2.39-0ubuntu8.13.dsc
+SOURCE_LINE 294:# define TCACHE_MAX_BINS		64
+SOURCE_LINE 298:# define tidx2usize(idx)	(((size_t) idx) * MALLOC_ALIGNMENT + MINSIZE - SIZE_SZ)
+SOURCE_LINE 313:# define TCACHE_FILL_COUNT 7
+SOURCE_LINE 1558:#define NBINS             128
+SOURCE_LINE 1559:#define NSMALLBINS         64
+SOURCE_LINE 1562:#define MIN_LARGE_SIZE    ((NSMALLBINS - SMALLBIN_CORRECTION) * SMALLBIN_WIDTH)
+SOURCE_LINE 1567:#define smallbin_index(sz) \
+SOURCE_LINE 1662:#define unsorted_chunks(M)          (bin_at (M, 1))
+SOURCE_LINE 1699:#define BINMAPSIZE       (NBINS / BITSPERMAP)
+SOURCE_LINE 1729:#define fastbin_index(sz) \
+SOURCE_LINE 1734:#define MAX_FAST_SIZE     (80 * SIZE_SZ / 4)
+SOURCE_LINE 1736:#define NFASTBINS  (fastbin_index (request2size (MAX_FAST_SIZE)) + 1)
+SOURCE_LINE 3293:__libc_malloc (size_t bytes)
+SOURCE_LINE 3358:__libc_free (void *mem)
+SOURCE_LINE 3845:_int_malloc (mstate av, size_t bytes)
+SOURCE_LINE 4494:_int_free (mstate av, mchunkptr p, int have_lock)
+SOURCE_LINE 4664:_int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+SOURCE_LINE 4711:_int_free_create_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size,
+SOURCE_LINE 4769:_int_free_maybe_consolidate (mstate av, INTERNAL_SIZE_T size)
+SOURCE_LINE 5261:int_mallinfo (mstate av, struct mallinfo2 *m)
+SOURCE_LINE 5325:__libc_mallinfo2 (void)
+SOURCE_LINE 5375:__malloc_stats (void)
+CASE tcache_lifo
+MI   before_free          arena=135168 uordblks=896 fordblks=134272 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=134272
+MI   after_free_tcache    arena=135168 uordblks=896 fordblks=134272 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=134272
+CHK tcache_lifo order=c,b,a match=1,1,1
+CASE fastbin_spill
+MI   before_spill         arena=135168 uordblks=1616 fordblks=133552 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=133552
+MI   tcache_full_7        arena=135168 uordblks=1616 fordblks=133552 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=133552
+MI   fastbin_spill_5      arena=135168 uordblks=1216 fordblks=133952 ordblks=1 smblks=5 fsmblks=400 hblks=0 hblkhd=0 keepcost=133552
+CHK tcache_drain_lifo reversed_match=1
+MI   tcache_drained       arena=135168 uordblks=1216 fordblks=133952 ordblks=1 smblks=5 fsmblks=400 hblks=0 hblkhd=0 keepcost=133552
+CHK fastbin_lifo top=f11,stash_top=f7 match=1,1
+MI   after_fastbin_refill arena=135168 uordblks=1616 fordblks=133552 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=133552
+CASE unsorted_split
+MI   before_large_alloc   arena=135168 uordblks=1616 fordblks=133552 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=133552
+ADDR sentinel=0x55aa75e9b660 big1=0x55aa75e9b690 big2=0x55aa75e9bea0
+MI   before_free_big1     arena=135168 uordblks=5792 fordblks=129376 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=129376
+HEAD big2_before_free     p=0x55aa75e9bea0 prev=0x0 size=0x811 cs=2064 P=1 M=0 A=0
+HEAD big2_after_free      p=0x55aa75e9bea0 prev=0x810 size=0x810 cs=2064 P=0 M=0 A=0
+MI   after_free_unsorted  arena=135168 uordblks=3728 fordblks=131440 ordblks=2 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=129376
+CHK split_from_unsorted exact_addr=1
+HEAD split_alloc          p=0x55aa75e9b690 prev=0x0 size=0x71 cs=112 P=1 M=0 A=0
+HEAD remainder_chunk      p=0x55aa75e9b700 prev=0x0 size=0x7a1 cs=1952 P=1 M=0 A=0
+HEAD neighbor_after_rem   p=0x55aa75e9bea0 prev=0x7a0 size=0x810 cs=2064 P=0 M=0 A=0
+MI   after_split          arena=135168 uordblks=3840 fordblks=131328 ordblks=2 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=129376
+CASE mmap_bypass
+MI   before_mmap          arena=135168 uordblks=1776 fordblks=133392 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=133392
+HEAD mmap_chunk           p=0x7f8f99f2b010 prev=0x0 size=0x4c002 cs=311296 P=0 M=1 A=0
+MI   after_mmap           arena=135168 uordblks=1776 fordblks=133392 ordblks=1 smblks=0 fsmblks=0 hblks=1 hblkhd=311296 keepcost=133392
+MI   after_munmap         arena=135168 uordblks=1776 fordblks=133392 ordblks=1 smblks=0 fsmblks=0 hblks=0 hblkhd=0 keepcost=133392
+Arena 0:
+system bytes     =     135168
+in use bytes     =       1776
+Total (incl. mmap):
+system bytes     =     135168
+in use bytes     =       1776
+max mmap regions =          1
+max mmap bytes   =     311296
