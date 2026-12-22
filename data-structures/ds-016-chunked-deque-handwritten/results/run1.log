@@ -1,0 +1,183 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-22T21:18:02Z
+Linux 6.5.11-linuxkit x86_64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+CFLAGS: -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic
+CXXFLAGS: -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic
+CHUNK_SIZE: 256 elements (2048 bytes per chunk)
+SANITIZERS: address,undefined
+===== BUILD native =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  -c src/chunked_deque.c
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  src/test_chunked_deque.cpp /work/build/chunked_deque_native.o
+BUILD_OK mode=native
+===== RUN tests (native) =====
+[PASS] empty_ops assertions=10 failures=0
+[PASS] fifo_ends assertions=32 failures=0
+[PASS] chunk_boundary_back assertions=3153 failures=0
+[PASS] chunk_boundary_front assertions=3150 failures=0
+[PASS] map_growth_and_reuse assertions=32283 failures=0
+[PASS] random_differential assertions=546636 failures=0
+TEST_SUMMARY tests=6 passed=6 failed=0 assertions=585264 failures=0
+RESULT=PASSED
+===== BUILD bench =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc src/bench_chunked_deque.cpp /work/build/chunked_deque_native.o
+BUILD_OK mode=bench
+===== RUN bench =====
+CONFIG chunk_size=256 element=uint64_t ops=front|back|mixed
+ROUND n=100000 workload=front struct=chunk_deque round=1/5 k=100000 ops=200000 ns_per_op=3.83 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=chunk_deque round=2/5 k=100000 ops=200000 ns_per_op=4.05 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=chunk_deque round=3/5 k=100000 ops=200000 ns_per_op=4.27 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=chunk_deque round=4/5 k=100000 ops=200000 ns_per_op=5.48 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=chunk_deque round=5/5 k=100000 ops=200000 ns_per_op=8.12 checksum=104999950000 expected=104999950000 match=1
+BENCH n=100000 workload=front struct=chunk_deque k=100000 ops_per_round=200000 rounds=5 ns_per_op_mean=5.15 min=3.83 max=8.12 total_ms=5.2
+ROUND n=100000 workload=front struct=std_deque round=1/5 k=100000 ops=200000 ns_per_op=6.01 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_deque round=2/5 k=100000 ops=200000 ns_per_op=2.69 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_deque round=3/5 k=100000 ops=200000 ns_per_op=1.58 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_deque round=4/5 k=100000 ops=200000 ns_per_op=2.26 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_deque round=5/5 k=100000 ops=200000 ns_per_op=1.85 checksum=104999950000 expected=104999950000 match=1
+BENCH n=100000 workload=front struct=std_deque k=100000 ops_per_round=200000 rounds=5 ns_per_op_mean=2.88 min=1.58 max=6.01 total_ms=2.9
+ROUND n=100000 workload=front struct=std_list round=1/5 k=100000 ops=200000 ns_per_op=35.89 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_list round=2/5 k=100000 ops=200000 ns_per_op=26.65 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_list round=3/5 k=100000 ops=200000 ns_per_op=25.86 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_list round=4/5 k=100000 ops=200000 ns_per_op=26.77 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=front struct=std_list round=5/5 k=100000 ops=200000 ns_per_op=27.61 checksum=104999950000 expected=104999950000 match=1
+BENCH n=100000 workload=front struct=std_list k=100000 ops_per_round=200000 rounds=5 ns_per_op_mean=28.56 min=25.86 max=35.89 total_ms=28.6
+ROUND n=100000 workload=front struct=std_vector round=1/5 k=5000 ops=10000 ns_per_op=20649.40 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=front struct=std_vector round=2/5 k=5000 ops=10000 ns_per_op=21673.54 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=front struct=std_vector round=3/5 k=5000 ops=10000 ns_per_op=22272.48 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=front struct=std_vector round=4/5 k=5000 ops=10000 ns_per_op=23957.87 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=front struct=std_vector round=5/5 k=5000 ops=10000 ns_per_op=21515.57 checksum=5012497500 expected=5012497500 match=1
+BENCH n=100000 workload=front struct=std_vector k=5000 ops_per_round=10000 rounds=5 ns_per_op_mean=22013.77 min=20649.40 max=23957.87 total_ms=1100.7
+ROUND n=100000 workload=back struct=chunk_deque round=1/5 k=100000 ops=200000 ns_per_op=4.18 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=chunk_deque round=2/5 k=100000 ops=200000 ns_per_op=4.04 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=chunk_deque round=3/5 k=100000 ops=200000 ns_per_op=3.32 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=chunk_deque round=4/5 k=100000 ops=200000 ns_per_op=3.35 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=chunk_deque round=5/5 k=100000 ops=200000 ns_per_op=3.64 checksum=104999950000 expected=104999950000 match=1
+BENCH n=100000 workload=back struct=chunk_deque k=100000 ops_per_round=200000 rounds=5 ns_per_op_mean=3.71 min=3.32 max=4.18 total_ms=3.7
+ROUND n=100000 workload=back struct=std_deque round=1/5 k=100000 ops=200000 ns_per_op=2.55 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_deque round=2/5 k=100000 ops=200000 ns_per_op=2.14 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_deque round=3/5 k=100000 ops=200000 ns_per_op=1.85 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_deque round=4/5 k=100000 ops=200000 ns_per_op=1.60 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_deque round=5/5 k=100000 ops=200000 ns_per_op=1.60 checksum=104999950000 expected=104999950000 match=1
+BENCH n=100000 workload=back struct=std_deque k=100000 ops_per_round=200000 rounds=5 ns_per_op_mean=1.95 min=1.60 max=2.55 total_ms=1.9
+ROUND n=100000 workload=back struct=std_list round=1/5 k=100000 ops=200000 ns_per_op=30.13 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_list round=2/5 k=100000 ops=200000 ns_per_op=27.27 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_list round=3/5 k=100000 ops=200000 ns_per_op=40.81 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_list round=4/5 k=100000 ops=200000 ns_per_op=35.94 checksum=104999950000 expected=104999950000 match=1
+ROUND n=100000 workload=back struct=std_list round=5/5 k=100000 ops=200000 ns_per_op=25.43 checksum=104999950000 expected=104999950000 match=1
+BENCH n=100000 workload=back struct=std_list k=100000 ops_per_round=200000 rounds=5 ns_per_op_mean=31.91 min=25.43 max=40.81 total_ms=31.9
+ROUND n=100000 workload=back struct=std_vector round=1/5 k=5000 ops=10000 ns_per_op=0.78 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=back struct=std_vector round=2/5 k=5000 ops=10000 ns_per_op=0.77 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=back struct=std_vector round=3/5 k=5000 ops=10000 ns_per_op=0.77 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=back struct=std_vector round=4/5 k=5000 ops=10000 ns_per_op=0.77 checksum=5012497500 expected=5012497500 match=1
+ROUND n=100000 workload=back struct=std_vector round=5/5 k=5000 ops=10000 ns_per_op=0.78 checksum=5012497500 expected=5012497500 match=1
+BENCH n=100000 workload=back struct=std_vector k=5000 ops_per_round=10000 rounds=5 ns_per_op_mean=0.77 min=0.77 max=0.78 total_ms=0.0
+ROUND n=100000 workload=mixed struct=chunk_deque round=1/5 k=100000 ops=400000 ns_per_op=2.80 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=chunk_deque round=2/5 k=100000 ops=400000 ns_per_op=2.41 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=chunk_deque round=3/5 k=100000 ops=400000 ns_per_op=2.41 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=chunk_deque round=4/5 k=100000 ops=400000 ns_per_op=2.37 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=chunk_deque round=5/5 k=100000 ops=400000 ns_per_op=2.41 checksum=210000000000 expected=210000000000 match=1
+BENCH n=100000 workload=mixed struct=chunk_deque k=100000 ops_per_round=400000 rounds=5 ns_per_op_mean=2.48 min=2.37 max=2.80 total_ms=5.0
+ROUND n=100000 workload=mixed struct=std_deque round=1/5 k=100000 ops=400000 ns_per_op=2.08 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_deque round=2/5 k=100000 ops=400000 ns_per_op=1.54 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_deque round=3/5 k=100000 ops=400000 ns_per_op=2.33 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_deque round=4/5 k=100000 ops=400000 ns_per_op=3.18 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_deque round=5/5 k=100000 ops=400000 ns_per_op=1.99 checksum=210000000000 expected=210000000000 match=1
+BENCH n=100000 workload=mixed struct=std_deque k=100000 ops_per_round=400000 rounds=5 ns_per_op_mean=2.22 min=1.54 max=3.18 total_ms=4.4
+ROUND n=100000 workload=mixed struct=std_list round=1/5 k=100000 ops=400000 ns_per_op=47.36 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_list round=2/5 k=100000 ops=400000 ns_per_op=27.03 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_list round=3/5 k=100000 ops=400000 ns_per_op=35.69 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_list round=4/5 k=100000 ops=400000 ns_per_op=35.76 checksum=210000000000 expected=210000000000 match=1
+ROUND n=100000 workload=mixed struct=std_list round=5/5 k=100000 ops=400000 ns_per_op=32.31 checksum=210000000000 expected=210000000000 match=1
+BENCH n=100000 workload=mixed struct=std_list k=100000 ops_per_round=400000 rounds=5 ns_per_op_mean=35.63 min=27.03 max=47.36 total_ms=71.3
+ROUND n=100000 workload=mixed struct=std_vector round=1/5 k=5000 ops=20000 ns_per_op=10977.61 checksum=10025000000 expected=10025000000 match=1
+ROUND n=100000 workload=mixed struct=std_vector round=2/5 k=5000 ops=20000 ns_per_op=10785.12 checksum=10025000000 expected=10025000000 match=1
+ROUND n=100000 workload=mixed struct=std_vector round=3/5 k=5000 ops=20000 ns_per_op=10628.56 checksum=10025000000 expected=10025000000 match=1
+ROUND n=100000 workload=mixed struct=std_vector round=4/5 k=5000 ops=20000 ns_per_op=11578.50 checksum=10025000000 expected=10025000000 match=1
+ROUND n=100000 workload=mixed struct=std_vector round=5/5 k=5000 ops=20000 ns_per_op=12152.13 checksum=10025000000 expected=10025000000 match=1
+BENCH n=100000 workload=mixed struct=std_vector k=5000 ops_per_round=20000 rounds=5 ns_per_op_mean=11224.38 min=10628.56 max=12152.13 total_ms=1122.4
+ROUND n=1000000 workload=front struct=chunk_deque round=1/3 k=1000000 ops=2000000 ns_per_op=9.11 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=front struct=chunk_deque round=2/3 k=1000000 ops=2000000 ns_per_op=5.87 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=front struct=chunk_deque round=3/3 k=1000000 ops=2000000 ns_per_op=4.58 checksum=1499999500000 expected=1499999500000 match=1
+BENCH n=1000000 workload=front struct=chunk_deque k=1000000 ops_per_round=2000000 rounds=3 ns_per_op_mean=6.52 min=4.58 max=9.11 total_ms=39.1
+ROUND n=1000000 workload=front struct=std_deque round=1/3 k=1000000 ops=2000000 ns_per_op=2.09 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=front struct=std_deque round=2/3 k=1000000 ops=2000000 ns_per_op=1.92 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=front struct=std_deque round=3/3 k=1000000 ops=2000000 ns_per_op=4.99 checksum=1499999500000 expected=1499999500000 match=1
+BENCH n=1000000 workload=front struct=std_deque k=1000000 ops_per_round=2000000 rounds=3 ns_per_op_mean=3.00 min=1.92 max=4.99 total_ms=18.0
+ROUND n=1000000 workload=front struct=std_list round=1/3 k=1000000 ops=2000000 ns_per_op=39.91 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=front struct=std_list round=2/3 k=1000000 ops=2000000 ns_per_op=29.37 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=front struct=std_list round=3/3 k=1000000 ops=2000000 ns_per_op=33.06 checksum=1499999500000 expected=1499999500000 match=1
+BENCH n=1000000 workload=front struct=std_list k=1000000 ops_per_round=2000000 rounds=3 ns_per_op_mean=34.11 min=29.37 max=39.91 total_ms=204.7
+ROUND n=1000000 workload=front struct=std_vector round=1/3 k=500 ops=1000 ns_per_op=777938.47 checksum=500124750 expected=500124750 match=1
+ROUND n=1000000 workload=front struct=std_vector round=2/3 k=500 ops=1000 ns_per_op=973793.94 checksum=500124750 expected=500124750 match=1
+ROUND n=1000000 workload=front struct=std_vector round=3/3 k=500 ops=1000 ns_per_op=906443.35 checksum=500124750 expected=500124750 match=1
+BENCH n=1000000 workload=front struct=std_vector k=500 ops_per_round=1000 rounds=3 ns_per_op_mean=886058.59 min=777938.47 max=973793.94 total_ms=2658.2
+ROUND n=1000000 workload=back struct=chunk_deque round=1/3 k=1000000 ops=2000000 ns_per_op=5.04 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=back struct=chunk_deque round=2/3 k=1000000 ops=2000000 ns_per_op=6.46 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=back struct=chunk_deque round=3/3 k=1000000 ops=2000000 ns_per_op=4.43 checksum=1499999500000 expected=1499999500000 match=1
+BENCH n=1000000 workload=back struct=chunk_deque k=1000000 ops_per_round=2000000 rounds=3 ns_per_op_mean=5.31 min=4.43 max=6.46 total_ms=31.9
+ROUND n=1000000 workload=back struct=std_deque round=1/3 k=1000000 ops=2000000 ns_per_op=2.35 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=back struct=std_deque round=2/3 k=1000000 ops=2000000 ns_per_op=2.36 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=back struct=std_deque round=3/3 k=1000000 ops=2000000 ns_per_op=4.91 checksum=1499999500000 expected=1499999500000 match=1
+BENCH n=1000000 workload=back struct=std_deque k=1000000 ops_per_round=2000000 rounds=3 ns_per_op_mean=3.21 min=2.35 max=4.91 total_ms=19.2
+ROUND n=1000000 workload=back struct=std_list round=1/3 k=1000000 ops=2000000 ns_per_op=43.46 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=back struct=std_list round=2/3 k=1000000 ops=2000000 ns_per_op=39.99 checksum=1499999500000 expected=1499999500000 match=1
+ROUND n=1000000 workload=back struct=std_list round=3/3 k=1000000 ops=2000000 ns_per_op=38.23 checksum=1499999500000 expected=1499999500000 match=1
+BENCH n=1000000 workload=back struct=std_list k=1000000 ops_per_round=2000000 rounds=3 ns_per_op_mean=40.56 min=38.23 max=43.46 total_ms=243.3
+ROUND n=1000000 workload=back struct=std_vector round=1/3 k=500 ops=1000 ns_per_op=1.25 checksum=500124750 expected=500124750 match=1
+ROUND n=1000000 workload=back struct=std_vector round=2/3 k=500 ops=1000 ns_per_op=1.19 checksum=500124750 expected=500124750 match=1
+ROUND n=1000000 workload=back struct=std_vector round=3/3 k=500 ops=1000 ns_per_op=1.19 checksum=500124750 expected=500124750 match=1
+BENCH n=1000000 workload=back struct=std_vector k=500 ops_per_round=1000 rounds=3 ns_per_op_mean=1.21 min=1.19 max=1.25 total_ms=0.0
+ROUND n=1000000 workload=mixed struct=chunk_deque round=1/3 k=1000000 ops=4000000 ns_per_op=5.33 checksum=3000000000000 expected=3000000000000 match=1
+ROUND n=1000000 workload=mixed struct=chunk_deque round=2/3 k=1000000 ops=4000000 ns_per_op=3.55 checksum=3000000000000 expected=3000000000000 match=1
+ROUND n=1000000 workload=mixed struct=chunk_deque round=3/3 k=1000000 ops=4000000 ns_per_op=4.40 checksum=3000000000000 expected=3000000000000 match=1
+BENCH n=1000000 workload=mixed struct=chunk_deque k=1000000 ops_per_round=4000000 rounds=3 ns_per_op_mean=4.42 min=3.55 max=5.33 total_ms=53.1
+ROUND n=1000000 workload=mixed struct=std_deque round=1/3 k=1000000 ops=4000000 ns_per_op=3.13 checksum=3000000000000 expected=3000000000000 match=1
+ROUND n=1000000 workload=mixed struct=std_deque round=2/3 k=1000000 ops=4000000 ns_per_op=2.16 checksum=3000000000000 expected=3000000000000 match=1
+ROUND n=1000000 workload=mixed struct=std_deque round=3/3 k=1000000 ops=4000000 ns_per_op=3.53 checksum=3000000000000 expected=3000000000000 match=1
+BENCH n=1000000 workload=mixed struct=std_deque k=1000000 ops_per_round=4000000 rounds=3 ns_per_op_mean=2.94 min=2.16 max=3.53 total_ms=35.3
+ROUND n=1000000 workload=mixed struct=std_list round=1/3 k=1000000 ops=4000000 ns_per_op=52.02 checksum=3000000000000 expected=3000000000000 match=1
+ROUND n=1000000 workload=mixed struct=std_list round=2/3 k=1000000 ops=4000000 ns_per_op=38.22 checksum=3000000000000 expected=3000000000000 match=1
+ROUND n=1000000 workload=mixed struct=std_list round=3/3 k=1000000 ops=4000000 ns_per_op=37.29 checksum=3000000000000 expected=3000000000000 match=1
+BENCH n=1000000 workload=mixed struct=std_list k=1000000 ops_per_round=4000000 rounds=3 ns_per_op_mean=42.51 min=37.29 max=52.02 total_ms=510.1
+ROUND n=1000000 workload=mixed struct=std_vector round=1/3 k=500 ops=2000 ns_per_op=374287.11 checksum=1000250000 expected=1000250000 match=1
+ROUND n=1000000 workload=mixed struct=std_vector round=2/3 k=500 ops=2000 ns_per_op=359012.55 checksum=1000250000 expected=1000250000 match=1
+ROUND n=1000000 workload=mixed struct=std_vector round=3/3 k=500 ops=2000 ns_per_op=352488.44 checksum=1000250000 expected=1000250000 match=1
+BENCH n=1000000 workload=mixed struct=std_vector k=500 ops_per_round=2000 rounds=3 ns_per_op_mean=361929.36 min=352488.44 max=374287.11 total_ms=2171.6
+===== MOVES (counted element, front workload) =====
+MOVES n=100000 struct=std_vector k=100 ops=200 total_moves=20010000 moves_per_op=100050.00 note=existing_element_copy_or_move
+MOVES n=100000 struct=std_list k=100 ops=200 total_moves=0 moves_per_op=0.00 note=existing_element_copy_or_move
+MOVES n=100000 struct=std_deque k=100 ops=200 total_moves=0 moves_per_op=0.00 note=existing_element_copy_or_move
+MOVES n=100000 struct=chunk_deque k=100 ops=200 total_moves=0 moves_per_op=0.00 note=raw_slot_write_never_relocates_existing_elements
+MOVES n=1000000 struct=std_vector k=100 ops=200 total_moves=200010000 moves_per_op=1000050.00 note=existing_element_copy_or_move
+MOVES n=1000000 struct=std_list k=100 ops=200 total_moves=0 moves_per_op=0.00 note=existing_element_copy_or_move
+MOVES n=1000000 struct=std_deque k=100 ops=200 total_moves=0 moves_per_op=0.00 note=existing_element_copy_or_move
+MOVES n=1000000 struct=chunk_deque k=100 ops=200 total_moves=0 moves_per_op=0.00 note=raw_slot_write_never_relocates_existing_elements
+===== BRIEF (mean ns/op, rounded) =====
+BRIEF n=100000 front chunk=5.15 deque=2.88 list=28.56 vector=22013.77 ns/op
+BRIEF n=100000 back chunk=3.71 deque=1.95 list=31.91 vector=0.77 ns/op
+BRIEF n=100000 mixed chunk=2.48 deque=2.22 list=35.63 vector=11224.38 ns/op
+BRIEF n=1000000 front chunk=6.52 deque=3.00 list=34.11 vector=886058.59 ns/op
+BRIEF n=1000000 back chunk=5.31 deque=3.21 list=40.56 vector=1.21 ns/op
+BRIEF n=1000000 mixed chunk=4.42 deque=2.94 list=42.51 vector=361929.36 ns/op
+BENCH_DONE
+===== BUILD sanitize =====
+BUILD: gcc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined -c src/chunked_deque.c
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined src/test_chunked_deque.cpp /work/build/chunked_deque_sanitize.o
+BUILD_OK mode=sanitize
+===== RUN tests (sanitize) =====
+[PASS] empty_ops assertions=10 failures=0
+[PASS] fifo_ends assertions=32 failures=0
+[PASS] chunk_boundary_back assertions=3153 failures=0
+[PASS] chunk_boundary_front assertions=3150 failures=0
+[PASS] map_growth_and_reuse assertions=32283 failures=0
+[PASS] random_differential assertions=546636 failures=0
+TEST_SUMMARY tests=6 passed=6 failed=0 assertions=585264 failures=0
+RESULT=PASSED
+===== RUN_SUMMARY =====
+NATIVE_RC=0 VERIFIED=1
+BENCH_RC=0 VERIFIED=1
+SANITIZE_RC=0 CLEAN=1
+RUN_RESULT=PASS

@@ -1,0 +1,130 @@
+$ bash run.sh
+RUN utc=2026-12-22T21:17:36Z
+ENV os="Ubuntu 24.04.5 LTS" arch=x86_64 kernel=6.5.11-linuxkit page=4096
+ENV gcc=13.3.0 glibc_ldd=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39 libc6_pkg=libc6 2.39-0ubuntu8.9 amd64
+BUILD cc=gcc flags="-O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE"
+SOURCE path=malloc/malloc.c lines=6049 sha256=5c2e41a83c1c4d1ddaaad761088b93469110a79067ba6485eb594a0423048663
+SOURCE pkg=glibc_2.39-0ubuntu8.13.dsc
+SOURCE_LINE 329:#define PROTECT_PTR(pos, ptr) \
+SOURCE_LINE 837:#define DEFAULT_MXFAST     (64 * SIZE_SZ / 4)
+SOURCE_LINE 1561:#define SMALLBIN_CORRECTION (MALLOC_ALIGNMENT > CHUNK_HDR_SZ)
+SOURCE_LINE 1562:#define MIN_LARGE_SIZE    ((NSMALLBINS - SMALLBIN_CORRECTION) * SMALLBIN_WIDTH)
+SOURCE_LINE 1564:#define in_smallbin_range(sz)  \
+SOURCE_LINE 1729:#define fastbin_index(sz) \
+SOURCE_LINE 1734:#define MAX_FAST_SIZE     (80 * SIZE_SZ / 4)
+SOURCE_LINE 1736:#define NFASTBINS  (fastbin_index (request2size (MAX_FAST_SIZE)) + 1)
+SOURCE_LINE 1749:#define FASTBIN_CONSOLIDATION_THRESHOLD  (65536UL)
+SOURCE_LINE 1802:   have_fastchunks indicates that there are probably some fastbin chunks.
+SOURCE_LINE 1822:  int have_fastchunks;
+SOURCE_LINE 1958:  atomic_store_relaxed (&av->have_fastchunks, false);
+SOURCE_LINE 3845:_int_malloc (mstate av, size_t bytes)
+SOURCE_LINE 3914:  if ((unsigned long) (nb) <= (unsigned long) (get_max_fast ()))
+SOURCE_LINE 3934:		malloc_printerr ("malloc(): memory corruption (fast)");
+SOURCE_LINE 3946:			 && (tc_victim = *fb) != NULL)
+SOURCE_LINE 4040:      if (atomic_load_relaxed (&av->have_fastchunks))
+SOURCE_LINE 4041:        malloc_consolidate (av);
+SOURCE_LINE 4466:      else if (atomic_load_relaxed (&av->have_fastchunks))
+SOURCE_LINE 4468:          malloc_consolidate (av);
+SOURCE_LINE 4494:_int_free (mstate av, mchunkptr p, int have_lock)
+SOURCE_LINE 4561:  if ((unsigned long)(size) <= (unsigned long)(get_max_fast ())
+SOURCE_LINE 4590:	  malloc_printerr ("free(): invalid next size (fast)");
+SOURCE_LINE 4595:    atomic_store_relaxed (&av->have_fastchunks, true);
+SOURCE_LINE 4607:	  malloc_printerr ("double free or corruption (fasttop)");
+SOURCE_LINE 4617:	    malloc_printerr ("double free or corruption (fasttop)");
+SOURCE_LINE 4630:      malloc_printerr ("invalid fastbin entry (free)");
+SOURCE_LINE 4778:      if (atomic_load_relaxed (&av->have_fastchunks))
+SOURCE_LINE 4810:static void malloc_consolidate(mstate av)
+SOURCE_LINE 4826:  atomic_store_relaxed (&av->have_fastchunks, false);
+SOURCE_LINE 5149:mtrim (mstate av, size_t pad)
+SOURCE_LINE 5152:  malloc_consolidate (av);
+SOURCE_LINE 5261:int_mallinfo (mstate av, struct mallinfo2 *m)
+SOURCE_LINE 5571:  malloc_consolidate (av);
+SOURCE_LINE 6032:weak_alias (__malloc_trim, malloc_trim)
+cc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE -o fastbin_probe fastbin_probe.c
+CASE spill
+ADDR c0=0x564e018862b0 c6=0x564e01886490 c7=0x564e018864e0 c8=0x564e01886530
+MI   before_free      arena=135168 uordblks=5488 fordblks=129680 ordblks=1 smblks=0 fsmblks=0
+MI   tcache_7         arena=135168 uordblks=5488 fordblks=129680 ordblks=1 smblks=0 fsmblks=0
+MI   fastbin_1        arena=135168 uordblks=5408 fordblks=129760 ordblks=1 smblks=1 fsmblks=80
+MI   fastbin_2        arena=135168 uordblks=5328 fordblks=129840 ordblks=1 smblks=2 fsmblks=160
+FDBIN c8_head    enc=0x564b65687c56 next=0x564e018864d0 exp=0x564e018864d0 ok=1
+FDBIN c7_tail    enc=0x564e01886 next=(nil) exp=(nil) ok=1
+HEAD c8_next_chunk    p=0x564e01886580 prev=0x0 size=0x1fa91 cs=129680 P=1
+CHK ordblks_fastbin=1 smblks=2 fsmblks=160
+CASE lifo
+ADDR f0=0x55fc96c392b0 f6=0x55fc96c39490 f7=0x55fc96c394e0 f8=0x55fc96c39530 f9=0x55fc96c39580
+MI   before_free      arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=0 fsmblks=0
+MI   tcache_7         arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=0 fsmblks=0
+MI   fastbin_3        arena=135168 uordblks=5328 fordblks=129840 ordblks=1 smblks=3 fsmblks=240
+FDBIN f9_head    enc=0x55f9c90af919 next=0x55fc96c39520 exp=0x55fc96c39520 ok=1
+FDBIN f8_mid     enc=0x55f9c90af8e9 next=0x55fc96c394d0 exp=0x55fc96c394d0 ok=1
+FDBIN f7_tail    enc=0x55fc96c39 next=(nil) exp=(nil) ok=1
+CHK tcache_drain_reversed=1
+MI   tcache_drained   arena=135168 uordblks=5328 fordblks=129840 ordblks=1 smblks=3 fsmblks=240
+GET  g0_fastbin_head p=0x55fc96c39580 expect_f9=0x55fc96c39580 match=1
+MI   after_g0         arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=0 fsmblks=0
+GET  g1_tcache p=0x55fc96c394e0 expect_f7=0x55fc96c394e0 match=1
+GET  g2_tcache p=0x55fc96c39530 expect_f8=0x55fc96c39530 match=1
+CHK seq_f9_f7_f8=1
+MI   after_g2         arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=0 fsmblks=0
+CASE consolidate_large
+ADDR p0=0x56407732f4e0 p1=0x56407732f580 p2=0x56407732f620
+MI   before_free      arena=135168 uordblks=5808 fordblks=129360 ordblks=1 smblks=0 fsmblks=0
+MI   fastbin_3        arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=3 fsmblks=240
+MI   tcache_drained   arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=3 fsmblks=240
+ADDR big=0x56407732f6c0 req=1024
+MI   after_large      arena=135168 uordblks=6608 fordblks=128560 ordblks=4 smblks=0 fsmblks=0
+CHK consolidated_by_large=1 smblks=0 fsmblks=0 ordblks=4
+GET  r0 p=0x56407732f620 in_p_set=1
+GET  r1 p=0x56407732f4e0 in_p_set=1
+GET  r2 p=0x56407732f580 in_p_set=1
+CHK reclaimed_from_bins=1
+MI   after_reclaim    arena=135168 uordblks=6848 fordblks=128320 ordblks=1 smblks=0 fsmblks=0
+CASE trim
+ADDR p0=0x55de952124e0 p1=0x55de95212580 p2=0x55de95212620
+MI   before_free      arena=135168 uordblks=5808 fordblks=129360 ordblks=1 smblks=0 fsmblks=0
+MI   fastbin_3        arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=3 fsmblks=240
+TRIM ret=1
+MI   after_trim       arena=8192 uordblks=5568 fordblks=2624 ordblks=4 smblks=0 fsmblks=0
+CHK consolidated_by_trim=1 smblks=0 fsmblks=0 ordblks=4
+CASE lifo_pure (GLIBC_TUNABLES=glibc.malloc.tcache_count=0)
+CASE lifo_pure
+ADDR p0=0x55d29c9202b0 p1=0x55d29c920300 p2=0x55d29c920350
+MI   before_free      arena=135168 uordblks=5008 fordblks=130160 ordblks=1 smblks=0 fsmblks=0
+MI   fastbin_3        arena=135168 uordblks=4768 fordblks=130400 ordblks=1 smblks=3 fsmblks=240
+FDBIN p2_head    enc=0x55d7c1bbcbd0 next=0x55d29c9202f0 exp=0x55d29c9202f0 ok=1
+FDBIN p1_mid     enc=0x55d7c1bbcb80 next=0x55d29c9202a0 exp=0x55d29c9202a0 ok=1
+FDBIN p0_tail    enc=0x55d29c920 next=(nil) exp=(nil) ok=1
+GET  g0 p=0x55d29c920350
+GET  g1 p=0x55d29c920300
+GET  g2 p=0x55d29c9202b0
+CHK pure_lifo_p2_p1_p0=1
+MI   after_gets       arena=135168 uordblks=5008 fordblks=130160 ordblks=1 smblks=0 fsmblks=0
+CASE df_fastbin
+CASE double_free_fastbin
+ADDR p=0x5560794494e0 guard=0x556079449530
+MI   tcache_7         arena=135168 uordblks=5488 fordblks=129680 ordblks=1 smblks=0 fsmblks=0
+FREE first p=0x5560794494e0
+MI   fastbin_1        arena=135168 uordblks=5408 fordblks=129760 ordblks=1 smblks=1 fsmblks=80
+FREE second p=0x5560794494e0 (expect abort)
+double free or corruption (fasttop)
+DF df_fastbin rc=134
+CASE df_nonhead
+CASE double_free_nonhead
+ADDR p=0x556f99eff4e0 r=0x556f99eff530 guard=0x556f99eff580
+MI   tcache_7         arena=135168 uordblks=5568 fordblks=129600 ordblks=1 smblks=0 fsmblks=0
+FREE first p=0x556f99eff4e0
+FREE first r=0x556f99eff530
+MI   fastbin_2        arena=135168 uordblks=5408 fordblks=129760 ordblks=1 smblks=2 fsmblks=160
+FDBIN r_head     enc=0x556acf166a2f next=0x556f99eff4d0 exp=0x556f99eff4d0 ok=1
+FREE second p=0x556f99eff4e0 (non-head, expect pass)
+CHK nonhead_dup_accepted=1
+FDBIN p_head     enc=0x556acf166bdf next=0x556f99eff520 exp=0x556f99eff520 ok=1
+CHK tcache_drain_ok=1
+GET  a0 p=0x556f99eff4e0
+GET  a1 p=0x556f99eff530
+GET  a2 p=0x556f99eff4e0
+GET  a3 p=0x556f99eff530
+CHK p_returned_times=2 cycle=1
+DF df_nonhead rc=0
+DONE lines=129
