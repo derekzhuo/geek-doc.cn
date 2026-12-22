@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false" data-stage="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>本征激发：电子空穴对的产生与复合</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #070d19; overflow: hidden; }
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  canvas { display: block; width: 100%; aspect-ratio: 1080 / 608; height: auto; touch-action: manipulation; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<h1 class="sr-only">本征激发：电子空穴对的产生与复合</h1>
+<canvas id="scene" width="1080" height="608" tabindex="0" role="application" aria-label="本征半导体中电子空穴对产生、运动、复合与热平衡的四阶段动画。空格暂停或播放，右方向键进入下一阶段，R 键重置。" aria-describedby="scene-description"></canvas>
+<p id="scene-description" class="sr-only">左侧展示共价键中的电子获得热能后成为自由电子并留下空穴，右侧同步展示导带电子与价带空穴。热平衡时产生率等于复合率，本征半导体中电子浓度等于空穴浓度等于本征载流子浓度。动画仅为教学示意，不表示真实粒子数量、运动轨迹或统计结果。</p>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080;
+  var H = 608;
+  var TOTAL = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var COLORS = {
+    text: '#EAF2FF', muted: '#9DB0CC', electron: '#63D2FF', hole: '#FF9B7A',
+    energy: '#FFC857', green: '#5BE39A', panel: 'rgba(12,24,46,0.72)',
+    line: 'rgba(126,158,205,0.30)'
+  };
+  var STAGES = [
+    { t0: 0.0, accent: '#63D2FF', head: '① 热激发：一个电子挣脱共价键',
+      c1: '价带电子获得足够能量进入导带，成为可自由运动的电子；',
+      c2: '原来的共价键位置留下一个空位，也就是空穴。' },
+    { t0: 2.5, accent: '#8FC1FF', head: '② 成对出现：自由电子与空穴增多',
+      c1: '继续热激发会产生更多电子—空穴对，两种载流子总是成对增加；',
+      c2: '邻近价电子可以递补空位，等效地看作空穴在晶格中迁移。' },
+    { t0: 5.0, accent: '#FFC857', head: '③ 复合：导带电子回到价带空位',
+      c1: '电子回到价带空位，一对载流子消失，复合不等于“正负电子湮灭”；',
+      c2: '释放的能量可转化为热或光，具体过程取决于材料与复合途径。' },
+    { t0: 7.5, accent: '#5BE39A', head: '④ 热平衡：产生与复合动态平衡',
+      c1: '产生和复合仍在并行发生，宏观载流子浓度保持相对稳定；',
+      c2: '无有意掺杂、缺陷可忽略的非简并本征半导体：n = p = nᵢ。' }
+  ];
+  var PAIRS = [
+    { hx: 340, hy: 262, ox: 340, oy: 278, ex: 548, ey: 220,
+      keys: [[0, 0], [0.55, 0], [1.45, 1], [10, 1]] },
+    { hx: 340, hy: 377, ox: 340, oy: 393, ex: 548, ey: 424,
+      keys: [[0, 0], [2.75, 0], [3.30, 1], [10, 1]] },
+    { hx: 222, hy: 327, ox: 238, oy: 327, ex: 126, ey: 238,
+      keys: [[0, 0], [3.25, 0], [3.80, 1], [10, 1]] },
+    { hx: 442, hy: 327, ox: 458, oy: 327, ex: 558, ey: 330,
+      keys: [[0, 0], [3.75, 0], [4.30, 1], [5.30, 1], [6.25, 0], [7.55, 0], [8.25, 1], [10, 1]] }
+  ];
+  var BUTTONS = [
+    { id: 'play', x: 786, w: 74, label: '暂停' },
+    { id: 'step', x: 872, w: 74, label: '单步' },
+    { id: 'reset', x: 958, w: 74, label: '重置' }
+  ];
+
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function keyframes(t, keys) {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (var i = 1; i < keys.length; i++) {
+      if (t <= keys[i][0]) {
+        var u = (t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]);
+        return lerp(keys[i - 1][1], keys[i][1], smooth(u));
+      }
+    }
+    return keys[keys.length - 1][1];
+  }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].t0) return i;
+    return 0;
+  }
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function text(str, x, y, size, color, weight, align) {
+    ctx.save();
+    ctx.fillStyle = color || COLORS.text;
+    ctx.font = (weight || 400) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+  function arrow(x1, y1, x2, y2, color, width, dashed) {
+    var angle = Math.atan2(y2 - y1, x2 - x1);
+    var head = 9;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2.5;
+    ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(angle) * head * 0.7, y2 - Math.sin(angle) * head * 0.7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - Math.cos(angle - 0.55) * head, y2 - Math.sin(angle - 0.55) * head);
+    ctx.lineTo(x2 - Math.cos(angle + 0.55) * head, y2 - Math.sin(angle + 0.55) * head);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function orb(x, y, kind, alpha, radius) {
+    if (alpha <= 0.01) return;
+    var isElectron = kind === 'electron';
+    var color = isElectron ? COLORS.electron : COLORS.hole;
+    var glyph = isElectron ? '−' : '+';
+    var r = radius || 11;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var glow = ctx.createRadialGradient(x, y, 1, x, y, r * 2.5);
+    glow.addColorStop(0, isElectron ? 'rgba(99,210,255,0.48)' : 'rgba(255,155,122,0.46)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isElectron ? '#04283C' : '#47150E';
+    ctx.font = '700 ' + Math.round(r * 1.35) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, x, y + 0.5);
+    ctx.restore();
+  }
+  function panel(x, y, w, h) {
+    ctx.save();
+    roundRect(x, y, w, h, 16);
+    ctx.fillStyle = COLORS.panel;
+    ctx.fill();
+    ctx.strokeStyle = COLORS.line;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLattice(t, current) {
+    panel(48, 142, 610, 326);
+    text('硅晶格：共价键示意', 72, 178, 24, COLORS.muted, 600);
+
+    var atoms = [
+      [230, 270], [450, 270], [230, 385], [450, 385]
+    ];
+    var bonds = [
+      [230, 270, 450, 270], [230, 385, 450, 385],
+      [230, 270, 230, 385], [450, 270, 450, 385]
+    ];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(139,170,214,0.50)';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    bonds.forEach(function (b) {
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[2], b[3]); ctx.stroke();
+    });
+    ctx.restore();
+
+    PAIRS.forEach(function (pair) {
+      orb(pair.ox, pair.oy, 'electron', 0.62, 6);
+    });
+
+    atoms.forEach(function (a) {
+      ctx.save();
+      var g = ctx.createRadialGradient(a[0] - 7, a[1] - 8, 3, a[0], a[1], 31);
+      g.addColorStop(0, '#244775');
+      g.addColorStop(1, '#102441');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = '#4B74AD';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(a[0], a[1], 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      text('Si', a[0], a[1] + 8, 24, '#D9E9FF', 700, 'center');
+    });
+
+    if (current === 0 || (current === 1 && t < 3.2)) {
+      var pulse = 0.65 + 0.35 * Math.sin(t * 7.0);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      arrow(340, 205, 340, 241, COLORS.energy, 3);
+      text('热能', 358, 225, 24, COLORS.energy, 600);
+      ctx.restore();
+    }
+
+    PAIRS.forEach(function (pair, i) {
+      var u = clamp(keyframes(t, pair.keys), 0, 1);
+      var move = smooth(u);
+      var x = lerp(pair.hx, pair.ex, move);
+      var y = lerp(pair.hy, pair.ey, move) - Math.sin(Math.PI * move) * 34;
+      if (u < 0.03) {
+        orb(pair.hx, pair.hy, 'electron', 0.95, 9);
+      } else {
+        if (u > 0.96) {
+          x += Math.sin(t * 1.7 + i * 1.4) * 5;
+          y += Math.cos(t * 1.3 + i) * 4;
+        }
+        orb(x, y, 'electron', Math.min(1, u * 2.2), 10);
+        orb(pair.hx, pair.hy, 'hole', smooth((u - 0.45) / 0.55), 11);
+      }
+    });
+
+    if (current >= 1) {
+      var alpha = current === 1 ? 1 : 0.72;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      arrow(252, 327, 211, 327, 'rgba(255,155,122,0.72)', 2, true);
+      arrow(421, 327, 472, 327, 'rgba(255,155,122,0.72)', 2, true);
+      text('邻近价电子递补 ≈ 空穴迁移', 72, 450, 24, COLORS.muted, 400);
+      ctx.restore();
+    }
+  }
+
+  function drawBands(t, current) {
+    panel(682, 142, 350, 326);
+    text('简化能带', 706, 178, 24, COLORS.muted, 600);
+
+    var x0 = 714;
+    var x1 = 1000;
+    var ecY = 232;
+    var evY = 382;
+    ctx.save();
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#3B7FD4';
+    ctx.beginPath(); ctx.moveTo(x0, ecY); ctx.lineTo(x1, ecY); ctx.stroke();
+    ctx.strokeStyle = '#8B6BC8';
+    ctx.beginPath(); ctx.moveTo(x0, evY); ctx.lineTo(x1, evY); ctx.stroke();
+    ctx.restore();
+    text('导带底 E꜀', 714, 216, 24, '#8FC1FF', 600);
+    text('价带顶 Eᵥ', 714, 416, 24, '#C5B2EE', 600);
+
+    arrow(978, ecY + 12, 978, evY - 12, 'rgba(157,176,204,0.75)', 2, true);
+    arrow(978, evY - 12, 978, ecY + 12, 'rgba(157,176,204,0.75)', 2, true);
+    text('Eg', 944, 314, 24, COLORS.muted, 600);
+
+    if (current === 3) {
+      arrow(746, evY - 14, 746, ecY + 16, COLORS.green, 2.5);
+      arrow(774, ecY + 16, 774, evY - 14, COLORS.hole, 2.5);
+      text('产生', 714, 334, 24, COLORS.green, 600);
+      text('复合', 786, 334, 24, COLORS.hole, 600);
+    } else if (current === 2) {
+      arrow(752, ecY + 18, 752, evY - 18, COLORS.energy, 2.5);
+      text('复合', 724, 314, 24, COLORS.energy, 600);
+    } else {
+      arrow(752, evY - 18, 752, ecY + 18, COLORS.energy, 2.5);
+      text('热激发', 714, 314, 24, COLORS.energy, 600);
+    }
+
+    var xs = [820, 866, 912, 958];
+    PAIRS.forEach(function (pair, i) {
+      var u = clamp(keyframes(t, pair.keys), 0, 1);
+      if (u > 0.03) {
+        orb(xs[i], lerp(evY - 12, ecY + 18, u), 'electron', Math.min(1, u * 2), 10);
+      }
+      orb(xs[i], evY - 14, 'hole', smooth((u - 0.45) / 0.55), 10);
+    });
+
+    if (current === 3) {
+      text('n = p = nᵢ', 858, 450, 28, COLORS.green, 700, 'center');
+    } else {
+      text('电子与空穴成对变化', 858, 450, 24, COLORS.muted, 400, 'center');
+    }
+  }
+
+  function drawControls(playing) {
+    if (fixed) return;
+    BUTTONS.forEach(function (b) {
+      var label = b.id === 'play' ? (playing ? '暂停' : '播放') : b.label;
+      ctx.save();
+      roundRect(b.x, 484, b.w, 40, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(143,173,214,0.38)';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      text(label, b.x + b.w / 2, 511, 22, '#C9D9EF', 500, 'center');
+      ctx.restore();
+    });
+  }
+
+  function drawLegend() {
+    orb(60, 503, 'electron', 1, 9);
+    text('电子', 78, 511, 24, COLORS.muted, 400);
+    orb(164, 503, 'hole', 1, 9);
+    text('空穴', 182, 511, 24, COLORS.muted, 400);
+    arrow(282, 516, 282, 490, COLORS.energy, 2.5);
+    text('获得能量 / 能量释放', 300, 511, 24, COLORS.muted, 400);
+  }
+
+  function draw(t, playing) {
+    t = ((t % TOTAL) + TOTAL) % TOTAL;
+    var current = stageIndex(t);
+    var stage = STAGES[current];
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B152B');
+    bg.addColorStop(1, '#060B16');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    text('本征激发：电子—空穴对的产生与复合', 48, 49, 30, COLORS.text, 650);
+    text('教学示意 · 非真实统计 / 非实测', 1032, 47, 22, '#7F96B8', 400, 'right');
+
+    ctx.save();
+    ctx.globalAlpha = smooth((t - stage.t0) / 0.24);
+    text(stage.head, 48, 105, 36, stage.accent, 700);
+    text('0' + (current + 1) + ' / 04', 1032, 103, 24, COLORS.muted, 500, 'right');
+    ctx.restore();
+
+    drawLattice(t, current);
+    drawBands(t, current);
+    drawLegend();
+    drawControls(playing);
+
+    var appear = smooth((t - stage.t0) / 0.25);
+    ctx.save();
+    ctx.globalAlpha = appear;
+    text(stage.c1, 48, 557, 28, '#D6E3F7', 400);
+    text(stage.c2, 48, 590, 28, '#D6E3F7', 400);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(48, 603); ctx.lineTo(1032, 603); ctx.stroke();
+    ctx.strokeStyle = stage.accent;
+    ctx.beginPath(); ctx.moveTo(48, 603); ctx.lineTo(48 + 984 * t / TOTAL, 603); ctx.stroke();
+    ctx.restore();
+
+    document.documentElement.setAttribute('data-t', t.toFixed(3));
+    document.documentElement.setAttribute('data-stage', String(current + 1));
+  }
+
+  function setReady() {
+    document.documentElement.setAttribute('data-ready', 'true');
+  }
+
+  var query = new URLSearchParams(window.location.search);
+  var fixed = query.has('t');
+  var initial = parseFloat(query.get('t'));
+  if (!isFinite(initial)) initial = 0;
+
+  if (fixed) {
+    draw(initial, false);
+    setReady();
+    return;
+  }
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var time = reduceMotion ? 8.0 : 0;
+  var playing = !reduceMotion;
+  var last = performance.now();
+
+  function frame(now) {
+    var dt = Math.min(0.08, (now - last) / 1000);
+    last = now;
+    if (playing && !document.hidden) time = (time + dt) % TOTAL;
+    draw(time, playing);
+    setReady();
+    requestAnimationFrame(frame);
+  }
+
+  function togglePlay() { playing = !playing; draw(time, playing); }
+  function nextStage() {
+    playing = false;
+    var i = stageIndex(time);
+    time = STAGES[Math.min(3, i + 1)].t0 + 0.08;
+    draw(time, playing);
+  }
+  function reset() {
+    playing = false;
+    time = 0;
+    draw(time, playing);
+  }
+  function activateButton(id) {
+    if (id === 'play') togglePlay();
+    else if (id === 'step') nextStage();
+    else reset();
+  }
+
+  canvas.addEventListener('pointerdown', function (event) {
+    var rect = canvas.getBoundingClientRect();
+    var x = (event.clientX - rect.left) * W / rect.width;
+    var y = (event.clientY - rect.top) * H / rect.height;
+    for (var i = 0; i < BUTTONS.length; i++) {
+      var b = BUTTONS[i];
+      if (x >= b.x && x <= b.x + b.w && y >= 484 && y <= 524) {
+        activateButton(b.id);
+        return;
+      }
+    }
+  });
+  canvas.addEventListener('keydown', function (event) {
+    if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); nextStage(); }
+    else if (event.key === 'r' || event.key === 'R') { reset(); }
+  });
+  document.addEventListener('visibilitychange', function () { last = performance.now(); });
+
+  draw(time, playing);
+  setReady();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
