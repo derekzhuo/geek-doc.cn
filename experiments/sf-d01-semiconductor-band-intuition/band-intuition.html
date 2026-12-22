@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>能带直觉：能级分裂、电子填充与三类固体</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07111f; overflow: hidden; }
+  canvas { display: block; width: 100%; aspect-ratio: 1080 / 608; height: auto; }
+  canvas:focus { outline: 2px solid #6ea8fe; outline-offset: -2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<h1 class="sr-only">能带直觉：能级分裂、电子填充与三类固体</h1>
+<canvas id="c" width="1080" height="608" tabindex="0" role="img" aria-label="能带教学动画：孤立原子的分立能级分裂为能带，电子填充后形成满带、空带或部分填充带，并对比导体、半导体和绝缘体"></canvas>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080;
+  var H = 608;
+  var T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var COLORS = {
+    text: '#EAF2FF', muted: '#93A8C7', blue: '#2C7BE5', blueLight: '#8FC1FF',
+    valence: 'rgba(44,123,229,0.30)', conduction: 'rgba(44,123,229,0.10)',
+    line: '#6EA8FE', electron: '#63D2FF', hole: '#FFB36B', gap: '#FFD166',
+    green: '#63D6A0', panel: 'rgba(15,29,54,0.88)', panelStroke: 'rgba(126,160,207,0.28)'
+  };
+  var STAGES = [
+    { id: 'isolated', t0: 0.0, t1: 2.2, head: '① 孤立原子：能级是分立的线',
+      c1: '原子相距很远时，每个原子都有一组允许的分立能量状态；',
+      c2: '为建立直觉，这里只画成键与反键两个代表能级，不展开具体轨道。' },
+    { id: 'bands', t0: 2.2, t1: 4.6, head: '② 原子靠近：能级分裂成能带',
+      c1: '形成晶格后，大量原子的轨道相互重叠，原有能级发生分裂；',
+      c2: '原子数很多、能级间距很小时，密集的能级看起来就像准连续的带。' },
+    { id: 'filling', t0: 4.6, t1: 6.8, head: '③ 电子从低到高：关键是怎样填',
+      c1: '电子先占低能状态，每个空间态最多容纳两个自旋相反的电子；',
+      c2: '满带没有邻近空态，空带没有电子；室温热激发留下少量电子和空穴。' },
+    { id: 'compare', t0: 6.8, t1: 10.0, head: '④ 三类固体：填充与带隙不同',
+      c1: '金属有部分填充带，或价带与导带重叠，电子容易找到邻近空态；',
+      c2: '半导体带隙较小，绝缘体带隙较大；“禁带”里没有允许态，不是没有电子。' }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].t0) return i;
+    return 0;
+  }
+  function stageAlpha(k, t) {
+    var s = STAGES[k];
+    if (k === 0) return 1 - smooth((t - (s.t1 - 0.15)) / 0.3);
+    var a = smooth((t - (s.t0 - 0.15)) / 0.3);
+    if (k < STAGES.length - 1) a *= 1 - smooth((t - (s.t1 - 0.15)) / 0.3);
+    return a;
+  }
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.arcTo(x, y, x, y + h, r);
+    ctx.closePath();
+  }
+  function setFont(ctx, size, weight) {
+    ctx.font = (weight || 400) + ' ' + size + 'px ' + FONT;
+  }
+  function label(ctx, text, x, y, size, color, align, weight, maxWidth) {
+    var s = size;
+    ctx.save();
+    setFont(ctx, s, weight);
+    if (maxWidth) {
+      while (ctx.measureText(text).width > maxWidth && s > 24) {
+        s -= 1;
+        setFont(ctx, s, weight);
+      }
+    }
+    ctx.fillStyle = color;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+  function electron(ctx, x, y, alpha, radius) {
+    var r = radius || 6;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = COLORS.electron;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#06243A';
+    setFont(ctx, Math.max(10, r * 1.8), 700);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('−', x, y + 0.5);
+    ctx.restore();
+  }
+  function hole(ctx, x, y, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = COLORS.hole;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = COLORS.hole;
+    setFont(ctx, 13, 700);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('+', x, y + 0.5);
+    ctx.restore();
+  }
+  function energyAxis(ctx, x, yTop, yBottom, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#607A9F';
+    ctx.fillStyle = '#8FA6C6';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, yBottom); ctx.lineTo(x, yTop); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, yTop - 7); ctx.lineTo(x - 6, yTop + 5); ctx.lineTo(x + 6, yTop + 5);
+    ctx.closePath(); ctx.fill();
+    ctx.translate(x - 28, (yTop + yBottom) / 2);
+    ctx.rotate(-Math.PI / 2);
+    setFont(ctx, 24, 500);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('能量升高', 0, 0);
+    ctx.restore();
+  }
+  function band(ctx, x, y, w, h, occupied) {
+    rr(ctx, x, y, w, h, 8);
+    ctx.fillStyle = occupied ? COLORS.valence : COLORS.conduction;
+    ctx.fill();
+    ctx.strokeStyle = occupied ? '#4C91EA' : '#5477A8';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  function gapRegion(ctx, x, y, w, h, alpha) {
+    if (h <= 2 || alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(255,209,102,0.035)';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(255,209,102,0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath(); ctx.moveTo(x + 8, y + h / 2); ctx.lineTo(x + w - 8, y + h / 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+
+  function setupDPR() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupDPR();
+
+  function drawBackground() {
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B1730');
+    bg.addColorStop(1, '#060C17');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(540, 300, 24, 540, 300, 520);
+    glow.addColorStop(0, 'rgba(44,123,229,0.10)');
+    glow.addColorStop(1, 'rgba(44,123,229,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 70, W, 430);
+  }
+
+  function drawHeader(t) {
+    label(ctx, '能带直觉：从分立能级到导电差异', 48, 47, 30, COLORS.text, 'left', 650);
+    label(ctx, '教学示意 · 非真实能带计算 / 非实际比例', 1032, 45, 24, '#7F95B5', 'right', 400);
+
+    var names = ['分立能级', '分裂成带', '电子填充', '三类对比'];
+    var widths = [104, 104, 104, 104];
+    var gap = 9;
+    var total = widths.length * 104 + gap * 3;
+    var x = 1032 - total;
+    for (var i = 0; i < 4; i++) {
+      var a = stageAlpha(i, t);
+      rr(ctx, x, 72, widths[i], 34, 17);
+      ctx.fillStyle = 'rgba(255,255,255,0.035)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(143,173,214,0.20)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (a > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        rr(ctx, x, 72, widths[i], 34, 17);
+        ctx.fillStyle = 'rgba(44,123,229,0.20)';
+        ctx.fill();
+        ctx.strokeStyle = '#6EA8FE';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+      label(ctx, names[i], x + widths[i] / 2, 95, 24, a > 0.45 ? '#BBD8FF' : '#7F95B5', 'center', a > 0.45 ? 600 : 400);
+      x += widths[i] + gap;
+    }
+
+    var bestK = 0;
+    var bestA = -1;
+    for (var k = 0; k < STAGES.length; k++) {
+      var ak = stageAlpha(k, t);
+      if (ak > bestA) { bestA = ak; bestK = k; }
+    }
+    if (bestA > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = bestA;
+      label(ctx, STAGES[bestK].head, 48, 105, 36, '#9CCBFF', 'left', 650, 650);
+      ctx.restore();
+    }
+  }
+
+  function drawIsolated(t) {
+    var a = stageAlpha(0, t);
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    energyAxis(ctx, 142, 174, 424, 0.9);
+    var xs = [285, 435, 585, 735, 885];
+    label(ctx, '反键能级（导带前身）', 585, 166, 24, COLORS.blueLight, 'center', 600, 500);
+    label(ctx, '成键能级（价带前身）', 585, 382, 24, COLORS.blueLight, 'center', 600, 500);
+    for (var i = 0; i < xs.length; i++) {
+      var x = xs[i];
+      ctx.strokeStyle = '#78ADF2';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 48, 214); ctx.lineTo(x + 48, 214); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 48, 338); ctx.lineTo(x + 48, 338); ctx.stroke();
+      label(ctx, '原子 ' + (i + 1), x, 424, 24, COLORS.muted, 'center');
+    }
+    label(ctx, '相距很远：各原子的能级近似相同', 585, 462, 24, '#B7C8DF', 'center', 500);
+    ctx.restore();
+  }
+
+  function drawBands(t) {
+    var a = stageAlpha(1, t);
+    if (a <= 0.01) return;
+    var p = smooth((t - 2.25) / 1.85);
+    ctx.save();
+    ctx.globalAlpha = a;
+    energyAxis(ctx, 128, 174, 424, 0.9);
+
+    label(ctx, '孤立原子', 278, 170, 25, COLORS.text, 'center', 600);
+    ctx.strokeStyle = '#78ADF2';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(205, 228); ctx.lineTo(351, 228); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(205, 350); ctx.lineTo(351, 350); ctx.stroke();
+    label(ctx, '少数几条能级', 278, 424, 24, COLORS.muted, 'center');
+
+    ctx.strokeStyle = '#58749D';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(397, 290); ctx.lineTo(475, 290); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(475, 290); ctx.lineTo(462, 282); ctx.moveTo(475, 290); ctx.lineTo(462, 298); ctx.stroke();
+    label(ctx, '靠近、重叠', 436, 264, 24, COLORS.muted, 'center', 500, 150);
+
+    var x = 535, w = 420;
+    gapRegion(ctx, x, 238, w, 94, p);
+    if (p > 0.55) {
+      label(ctx, '带隙：没有允许态', 745, 294, 25, COLORS.gap, 'center', 600, 390);
+    }
+    var n = 28;
+    for (var i = 0; i < n; i++) {
+      var u = i / (n - 1);
+      var yUpper = lerp(228, 178 + u * 60, p);
+      var yLower = lerp(350, 332 + u * 72, p);
+      ctx.globalAlpha = a * lerp(0.35, 0.95, p);
+      ctx.strokeStyle = '#78ADF2';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, yUpper); ctx.lineTo(x + w, yUpper); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, yLower); ctx.lineTo(x + w, yLower); ctx.stroke();
+    }
+    ctx.globalAlpha = a;
+    label(ctx, '晶体：能级分裂成带', 745, 158, 25, COLORS.text, 'center', 600);
+    label(ctx, '能级数量随原子数增多，间距变得极小', 745, 440, 24, COLORS.muted, 'center', 500, 470);
+    ctx.restore();
+  }
+
+  function drawFilling(t) {
+    var a = stageAlpha(2, t);
+    if (a <= 0.01) return;
+    var p = smooth((t - 4.72) / 1.25);
+    var thermal = smooth((t - 5.82) / 0.65);
+    var x = 278, w = 450;
+    var cY = 166, cH = 58;
+    var vY = 318, vH = 90;
+    ctx.save();
+    ctx.globalAlpha = a;
+    energyAxis(ctx, 196, 166, 420, 0.9);
+    gapRegion(ctx, x, cY + cH, w, vY - (cY + cH), 0.9);
+    band(ctx, x, cY, w, cH, false);
+    band(ctx, x, vY, w, vH, true);
+
+    ctx.strokeStyle = 'rgba(255,209,102,0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([8, 7]);
+    ctx.beginPath(); ctx.moveTo(x + 8, 270); ctx.lineTo(x + w - 8, 270); ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx, 'E_F：填充参考', 760, 278, 24, COLORS.gap, 'left', 500, 260);
+    label(ctx, '导带：基本空', 760, 194, 25, COLORS.blueLight, 'left', 600, 250);
+    label(ctx, '带隙 Eg', 760, 244, 24, COLORS.gap, 'left', 600);
+    label(ctx, '价带：接近满', 760, 366, 25, COLORS.blueLight, 'left', 600, 250);
+    label(ctx, '● 电子　○ 空穴', 760, 420, 24, COLORS.muted, 'left', 500, 260);
+
+    var cols = 12, rows = 6;
+    var total = cols * rows;
+    var filled = Math.round(total * p);
+    for (var row = 0; row < rows; row++) {
+      for (var col = 0; col < cols; col++) {
+        var fillOrder = (rows - 1 - row) * cols + col;
+        if (fillOrder >= filled) continue;
+        var dx = x + 30 + col * 35;
+        var dy = vY + 18 + row * 12;
+        var isHole = row === 0 && (col === 4 || col === 8) && thermal > 0.02;
+        if (!isHole) electron(ctx, dx, dy, 0.92, 4.6);
+        if (isHole) hole(ctx, dx, dy, thermal * 0.95);
+      }
+    }
+    var exs = [x + 155, x + 295];
+    for (var e = 0; e < exs.length; e++) {
+      electron(ctx, exs[e], cY + 30, thermal, 6);
+    }
+    if (thermal > 0.05) {
+      label(ctx, '少量热激发电子—空穴对', x + w / 2, 448, 24, '#D5E2F4', 'center', 500, 560);
+    }
+    ctx.restore();
+  }
+
+  function drawMiniBand(ctx, x, y, w, h, type, fillRatio) {
+    band(ctx, x, y, w, h, false);
+    if (fillRatio > 0) {
+      var fh = h * fillRatio;
+      ctx.save();
+      rr(ctx, x + 2, y + h - fh, w - 4, fh - 2, 6);
+      ctx.fillStyle = COLORS.valence;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawCompare(t) {
+    var a = stageAlpha(3, t);
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    var panels = [
+      { x: 40, title: '导体', tone: '#8FC1FF' },
+      { x: 380, title: '半导体', tone: '#63D6A0' },
+      { x: 720, title: '绝缘体', tone: '#FFD166' }
+    ];
+    for (var i = 0; i < panels.length; i++) {
+      var p = panels[i];
+      rr(ctx, p.x, 132, 320, 342, 16);
+      ctx.fillStyle = COLORS.panel;
+      ctx.fill();
+      ctx.strokeStyle = COLORS.panelStroke;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      label(ctx, p.title, p.x + 160, 174, 29, p.tone, 'center', 700);
+    }
+
+    var x0 = 72, w = 256;
+    drawMiniBand(ctx, x0, 226, w, 118, 'metal', 0.48);
+    ctx.strokeStyle = COLORS.gap;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.moveTo(x0 + 8, 287); ctx.lineTo(x0 + w - 8, 287); ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx, 'E_F 附近仍有空态', 200, 382, 24, '#C8D8ED', 'center', 500, 280);
+    label(ctx, '部分填充带，或能带重叠', 200, 418, 24, COLORS.muted, 'center', 400, 285);
+    label(ctx, '容易形成净电流', 200, 449, 24, '#8FE0B5', 'center', 600);
+
+    var sx = 412;
+    gapRegion(ctx, sx, 253, w, 78, 0.8);
+    band(ctx, sx, 211, w, 42, false);
+    band(ctx, sx, 331, w, 46, true);
+    electron(ctx, sx + 83, 232, 0.95, 5.5);
+    electron(ctx, sx + 177, 232, 0.95, 5.5);
+    hole(ctx, sx + 96, 354, 0.95);
+    hole(ctx, sx + 164, 354, 0.95);
+    label(ctx, '小带隙 Eg', 540, 286, 24, COLORS.gap, 'center', 600);
+    label(ctx, '约 1 eV 量级', 540, 315, 24, COLORS.muted, 'center', 400, 240);
+    label(ctx, '室温有少量电子—空穴对', 540, 409, 24, '#C8D8ED', 'center', 500, 285);
+    label(ctx, '本征区升温，载流子增多', 540, 443, 24, COLORS.muted, 'center', 400, 285);
+
+    var ix = 752;
+    gapRegion(ctx, ix, 239, w, 111, 0.8);
+    band(ctx, ix, 197, w, 42, false);
+    band(ctx, ix, 350, w, 42, true);
+    label(ctx, '大带隙 Eg', 880, 291, 24, COLORS.gap, 'center', 600);
+    label(ctx, '数 eV 以上', 880, 322, 24, COLORS.muted, 'center', 400);
+    label(ctx, '室温热激发可忽略', 880, 433, 24, '#C8D8ED', 'center', 500, 280);
+    label(ctx, '强电场击穿是另一回事', 880, 461, 24, COLORS.muted, 'center', 400, 280);
+    ctx.restore();
+  }
+
+  function drawCaptions(t) {
+    for (var k = 0; k < STAGES.length; k++) {
+      var a = stageAlpha(k, t);
+      if (a <= 0.01) continue;
+      ctx.save();
+      ctx.globalAlpha = a;
+      label(ctx, STAGES[k].c1, 48, 515, 28, '#D6E3F7', 'left', 500, 984);
+      label(ctx, STAGES[k].c2, 48, 552, 28, '#B9CBE3', 'left', 400, 984);
+      ctx.restore();
+    }
+  }
+
+  function drawProgress(t) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(48, 592); ctx.lineTo(1032, 592); ctx.stroke();
+    ctx.strokeStyle = '#6EA8FE';
+    ctx.beginPath(); ctx.moveTo(48, 592); ctx.lineTo(48 + 984 * (t / T), 592); ctx.stroke();
+    label(ctx, '点击暂停 / 继续 · 方向键步进 · R 重播', 1032, 580, 24, '#657C9D', 'right', 400);
+  }
+
+  function draw(rawT) {
+    var t = ((rawT % T) + T) % T;
+    ctx.clearRect(0, 0, W, H);
+    drawBackground();
+    drawHeader(t);
+    drawIsolated(t);
+    drawBands(t);
+    drawFilling(t);
+    drawCompare(t);
+    drawCaptions(t);
+    drawProgress(t);
+    var root = document.documentElement;
+    root.setAttribute('data-t', String(rawT));
+    root.setAttribute('data-stage', String(stageIndex(t) + 1));
+    root.setAttribute('data-scene', STAGES[stageIndex(t)].id);
+    if (root.getAttribute('data-ready') !== 'true') root.setAttribute('data-ready', 'true');
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var tParam = params.get('t');
+  var stepParam = params.get('step');
+  var sceneParam = params.get('scene');
+  var fixed = tParam !== null || stepParam !== null || sceneParam !== null;
+  var initialT = 0;
+  if (tParam !== null) {
+    var parsed = parseFloat(tParam);
+    initialT = isFinite(parsed) ? parsed : 0;
+  } else if (stepParam !== null) {
+    var step = parseInt(stepParam, 10);
+    initialT = isFinite(step) && step >= 1 && step <= 4 ? STAGES[step - 1].t0 + 0.8 : 0;
+  } else if (sceneParam) {
+    for (var s = 0; s < STAGES.length; s++) {
+      if (STAGES[s].id === sceneParam) initialT = STAGES[s].t0 + 0.8;
+    }
+  }
+
+  if (fixed) {
+    draw(initialT);
+  } else {
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      draw(5.8);
+      document.documentElement.setAttribute('data-reduced-motion', 'true');
+    } else {
+      var phase = 0;
+      var last = performance.now();
+      var paused = false;
+      function tick(now) {
+        if (!paused && !document.hidden) {
+          phase += Math.min(0.1, (now - last) / 1000);
+          if (phase >= T) phase %= T;
+          draw(phase);
+        }
+        last = now;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      document.addEventListener('visibilitychange', function () {
+        last = performance.now();
+      });
+      canvas.addEventListener('click', function () {
+        paused = !paused;
+        document.documentElement.setAttribute('data-paused', String(paused));
+        last = performance.now();
+      });
+      canvas.addEventListener('keydown', function (event) {
+        if (event.key === ' ') {
+          event.preventDefault();
+          paused = !paused;
+        } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          paused = true;
+          phase = clamp(phase + (event.key === 'ArrowRight' ? 0.25 : -0.25), 0, T - 0.01);
+          draw(phase);
+        } else if (event.key === 'r' || event.key === 'R') {
+          phase = 0;
+          paused = false;
+          draw(phase);
+        }
+        document.documentElement.setAttribute('data-paused', String(paused));
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
