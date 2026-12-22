@@ -1,0 +1,27 @@
+XO020_ENV_BEGIN
+date_utc=2026-12-22T19:49:59Z
+host_uname=Darwin 25.5.0 x86_64
+docker=client=24.0.7 server=24.0.7
+image=sha256:2dd97e02e93d44e8f4e877671b38523c827bc2544dade2564ddb40561ece521c os=linux arch=amd64
+platform=linux/amd64
+source_commit_expected=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+qemu_cpus=1 memory_mib=128 nographic=1
+boot_timeout_seconds=180
+test_timeout_seconds=120
+
+$ cat /opt/eda-golden-xv6.lock
+image=geek-eda:xv6
+base=geek-eda:ccache (Ubuntu 24.04.5)
+xv6-riscv=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+gcc-riscv64-unknown-elf=riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0
+qemu=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+gdb-multiarch=GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+bc=bc 1.07.1
+source=/opt/xv6 (read-only reference, copy to /work for experiments)
+
+$ qemu-system-riscv64 --version
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+
+$ riscv64-unknown-elf-gcc --version
+riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0
+XO020_ENV_END
