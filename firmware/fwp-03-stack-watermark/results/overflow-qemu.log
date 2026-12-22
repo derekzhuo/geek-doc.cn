@@ -1,0 +1,36 @@
+FWP03_BOOT mode=overflow
+STACK_START 0x20000048
+STACK_END 0x20001048
+STACK_SIZE 0x00001000
+GUARD_START 0x20000008
+GUARD_END 0x20000048
+GUARD_WORDS 0x00000010
+PROBE_BYTES 0x00000ff0
+FILL_VALUE 0xa5a5a5a5
+WATERMARK point=before_probe free_bytes=0x00000f9c
+PROBE_RETURNED
+GUARD_CHECK poll=1 changed_words=8 first_hit_index=15 first_hit_addr=0x20000044 first_hit_value=0x5a5a5a5a
+GUARD[0] addr=0x20000008 value=0xdeadbeef
+GUARD[1] addr=0x2000000c value=0xdeadbeef
+GUARD[2] addr=0x20000010 value=0xdeadbeef
+GUARD[3] addr=0x20000014 value=0xdeadbeef
+GUARD[4] addr=0x20000018 value=0xdeadbeef
+GUARD[5] addr=0x2000001c value=0xdeadbeef
+GUARD[6] addr=0x20000020 value=0xdeadbeef
+GUARD[7] addr=0x20000024 value=0xdeadbeef
+GUARD[8] addr=0x20000028 value=0x5a5a5a5a
+GUARD[9] addr=0x2000002c value=0x5a5a5a5a
+GUARD[10] addr=0x20000030 value=0x5a5a5a5a
+GUARD[11] addr=0x20000034 value=0x5a5a5a5a
+GUARD[12] addr=0x20000038 value=0x5a5a5a5a
+GUARD[13] addr=0x2000003c value=0x5a5a5a5a
+GUARD[14] addr=0x20000040 value=0x5a5a5a5a
+GUARD[15] addr=0x20000044 value=0x5a5a5a5a
+WATERMARK point=after_probe free_bytes=0x00000000
+WATERMARK point=after_probe used_inside=0x00001000
+PEAK_SP 0x20000028
+PEAK_SPAN 0x00001020
+PEAK_BEYOND_START 0x00000020
+PROBE_CHECKSUM 0xb4b4b4b4
+HARDFAULT no
+RUN_DONE

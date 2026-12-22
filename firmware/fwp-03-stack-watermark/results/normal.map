@@ -1,0 +1,132 @@
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .ARM.attributes
+                0x00000000       0x21 build/normal/startup.o
+ .group         0x00000000        0xc build/normal/main.o
+ .group         0x00000000        0xc build/normal/main.o
+ .comment       0x00000000       0x13 build/normal/main.o
+ .ARM.attributes
+                0x00000000       0x2d build/normal/main.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x00000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.text           0x00000000      0x801
+ *(.vectors)
+ .vectors       0x00000000       0x40 build/normal/startup.o
+                0x00000000                vector_table
+ *(.text*)
+ .text          0x00000040        0x0 build/normal/startup.o
+ .text.Reset_Handler
+                0x00000040       0x58 build/normal/startup.o
+                0x00000040                Reset_Handler
+ .text.Default_Handler
+                0x00000098        0x4 build/normal/startup.o
+                0x00000098                Default_Handler
+ .text          0x0000009c      0x550 build/normal/main.o
+                0x00000400                HardFault_Handler
+                0x00000414                main
+ *(.rodata*)
+ .rodata        0x000005ec      0x215 build/normal/main.o
+
+.glue_7         0x00000804        0x0
+ .glue_7        0x00000804        0x0 linker stubs
+
+.glue_7t        0x00000804        0x0
+ .glue_7t       0x00000804        0x0 linker stubs
+
+.vfp11_veneer   0x00000804        0x0
+ .vfp11_veneer  0x00000804        0x0 linker stubs
+
+.v4_bx          0x00000804        0x0
+ .v4_bx         0x00000804        0x0 linker stubs
+
+.iplt           0x00000804        0x0
+ .iplt          0x00000804        0x0 build/normal/startup.o
+
+.rel.dyn        0x00000804        0x0
+ .rel.iplt      0x00000804        0x0 build/normal/startup.o
+
+.data           0x20000000        0x0 load address 0x00000801
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data          0x20000000        0x0 build/normal/startup.o
+ .data          0x20000000        0x0 build/normal/main.o
+                0x20000000                        _edata = .
+                0x00000801                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x20000000        0x0 load address 0x00000801
+ .igot.plt      0x20000000        0x0 build/normal/startup.o
+
+.bss            0x20000000        0x8 load address 0x00000801
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sbss = .
+ *(.bss*)
+ .bss           0x20000000        0x0 build/normal/startup.o
+ .bss           0x20000000        0x8 build/normal/main.o
+ *(COMMON)
+                0x20000008                        _ebss = .
+
+.guard          0x20000008       0x40 load address 0x00000801
+                0x20000008                        . = ALIGN (0x8)
+                0x20000008                        _guard_start = .
+ *(.stack_guard)
+ .stack_guard   0x20000008       0x40 build/normal/main.o
+                0x20000008                below_stack
+                0x20000048                        _guard_end = .
+
+.stack          0x20000048     0x1000 load address 0x00000801
+                0x20000048                        . = ALIGN (0x8)
+                0x20000048                        _stack_start = .
+                0x20001048                        . = (. + 0x1000)
+ *fill*         0x20000048     0x1000 
+                0x20001048                        . = ALIGN (0x8)
+                0x20001048                        _stack_end = .
+                0x00000001                        ASSERT ((_guard_end <= _stack_start), guard and stack overlap unexpectedly)
+                0x00000001                        ASSERT ((_stack_end <= (ORIGIN (RAM) + LENGTH (RAM))), RAM overflowed)
+
+/DISCARD/
+ *(.comment)
+ *(.ARM.attributes)
+LOAD build/normal/startup.o
+LOAD build/normal/main.o
+LOAD /usr/local/Cellar/arm-none-eabi-gcc/16.2.0/lib/gcc/arm-none-eabi/16.2.0/thumb/v7-m/nofp/libgcc.a
+OUTPUT(build/normal/firmware.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x3d5
+ .debug_info    0x00000000      0x3d5 build/normal/main.o
+
+.debug_abbrev   0x00000000      0x191
+ .debug_abbrev  0x00000000      0x191 build/normal/main.o
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 build/normal/main.o
+
+.debug_macro    0x00000000     0x1073
+ .debug_macro   0x00000000       0x66 build/normal/main.o
+ .debug_macro   0x00000066      0xaea build/normal/main.o
+ .debug_macro   0x00000b50      0x523 build/normal/main.o
+
+.debug_line     0x00000000      0x2d7
+ .debug_line    0x00000000      0x2d7 build/normal/main.o
+
+.debug_str      0x00000000     0x3ed0
+ .debug_str     0x00000000     0x3ed0 build/normal/main.o
+                               0x42bb (size before relaxing)
+
+.debug_frame    0x00000000      0x1c0
+ .debug_frame   0x00000000      0x1c0 build/normal/main.o
