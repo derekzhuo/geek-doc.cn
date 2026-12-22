@@ -1,0 +1,898 @@
+$ bash scripts/run-rbreak-regex.sh
+UTC_START=2026-12-22T20:46:47Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+CXXFLAGS=-g -O0 -std=c++17 -Wall -Wextra -fno-omit-frame-pointer
+
+--- src/rbreak_regex.c ---
+     1	#include <stdio.h>
+     2	
+     3	static int cache_internal_lookup(int key)
+     4	{
+     5	    return key * 3;
+     6	}
+     7	
+     8	int cache_get(int key)
+     9	{
+    10	    return cache_internal_lookup(key) + 1;
+    11	}
+    12	
+    13	int cache_put(int key, int value)
+    14	{
+    15	    return key + value;
+    16	}
+    17	
+    18	int cache_fill(int key)
+    19	{
+    20	    return key * 2;
+    21	}
+    22	
+    23	int cache_evict(int key)
+    24	{
+    25	    return key - 1;
+    26	}
+    27	
+    28	int cache_flush(void)
+    29	{
+    30	    return 7;
+    31	}
+    32	
+    33	int recache_get(int key)
+    34	{
+    35	    return key + 10;
+    36	}
+    37	
+    38	int prefetch_cache_reset(int key)
+    39	{
+    40	    return key + 20;
+    41	}
+    42	
+    43	int sensor_read(int channel)
+    44	{
+    45	    return channel + 100;
+    46	}
+    47	
+    48	int sensor_write(int channel, int value)
+    49	{
+    50	    return channel + value;
+    51	}
+    52	
+    53	int network_send(int channel)
+    54	{
+    55	    return channel * 4;
+    56	}
+    57	
+    58	int domain_report(int zone)
+    59	{
+    60	    return zone + 30;
+    61	}
+    62	
+    63	int main(void)
+    64	{
+    65	    int total = 0;
+    66	    total += cache_get(1);
+    67	    total += cache_put(2, 3);
+    68	    total += cache_fill(4);
+    69	    total += cache_evict(5);
+    70	    total += cache_flush();
+    71	    total += recache_get(6);
+    72	    total += prefetch_cache_reset(7);
+    73	    total += sensor_read(8);
+    74	    total += sensor_write(9, 10);
+    75	    total += network_send(11);
+    76	    total += domain_report(12);
+    77	    printf("RBREAK_C_TOTAL=%d\n", total);
+    78	    return 0;
+    79	}
+
+--- src/rbreak_regex.cpp ---
+     1	#include <cstdio>
+     2	
+     3	namespace alpha {
+     4	
+     5	int compute(int x)
+     6	{
+     7	    return x + 1;
+     8	}
+     9	
+    10	double compute(double x)
+    11	{
+    12	    return x * 2.0;
+    13	}
+    14	
+    15	namespace detail {
+    16	
+    17	int compute(int x, int y)
+    18	{
+    19	    return x * y;
+    20	}
+    21	
+    22	int compute_plain(int x)
+    23	{
+    24	    return x - 1;
+    25	}
+    26	
+    27	}  // namespace detail
+    28	}  // namespace alpha
+    29	
+    30	namespace beta {
+    31	
+    32	int compute(int x)
+    33	{
+    34	    return x + 100;
+    35	}
+    36	
+    37	int helper(int x)
+    38	{
+    39	    return x + 200;
+    40	}
+    41	
+    42	}  // namespace beta
+    43	
+    44	struct Worker {
+    45	    int run(int x)
+    46	    {
+    47	        return x + 300;
+    48	    }
+    49	
+    50	    int run(int x, int y)
+    51	    {
+    52	        return x + y + 400;
+    53	    }
+    54	
+    55	    static int stop(int x)
+    56	    {
+    57	        return x + 500;
+    58	    }
+    59	};
+    60	
+    61	int recompute(int x)
+    62	{
+    63	    return x + 600;
+    64	}
+    65	
+    66	int precompute_fast(int x)
+    67	{
+    68	    return x + 700;
+    69	}
+    70	
+    71	int main()
+    72	{
+    73	    int total = 0;
+    74	    total += alpha::compute(1);
+    75	    total += static_cast<int>(alpha::compute(1.5));
+    76	    total += alpha::detail::compute(2, 3);
+    77	    total += alpha::detail::compute_plain(4);
+    78	    total += beta::compute(5);
+    79	    total += beta::helper(6);
+    80	    Worker worker;
+    81	    total += worker.run(7);
+    82	    total += worker.run(8, 9);
+    83	    total += Worker::stop(10);
+    84	    total += recompute(11);
+    85	    total += precompute_fast(12);
+    86	    std::printf("RBREAK_CPP_TOTAL=%d\n", total);
+    87	    return 0;
+    88	}
+
+--- nm defined symbols: src/rbreak_regex.c ---
+00000000000011a7 T cache_evict
+0000000000001195 T cache_fill
+00000000000011ba T cache_flush
+000000000000115f T cache_get
+0000000000001149 t cache_internal_lookup
+000000000000117d T cache_put
+000000000000122d T domain_report
+0000000000001240 T main
+000000000000121a T network_send
+00000000000011dc T prefetch_cache_reset
+00000000000011c9 T recache_get
+00000000000011ef T sensor_read
+0000000000001202 T sensor_write
+
+--- nm defined symbols: src/rbreak_regex.cpp ---
+00000000000011fb T _Z15precompute_fasti
+00000000000011e6 T _Z9recomputei
+00000000000011d1 T _ZN4beta6helperEi
+00000000000011be T _ZN4beta7computeEi
+00000000000011ab T _ZN5alpha6detail13compute_plainEi
+0000000000001194 T _ZN5alpha6detail7computeEii
+000000000000117c T _ZN5alpha7computeEd
+0000000000001169 T _ZN5alpha7computeEi
+0000000000001318 W _ZN6Worker3runEi
+0000000000001332 W _ZN6Worker3runEii
+0000000000001353 W _ZN6Worker4stopEi
+0000000000001210 T main
+
+===== SCENARIO c_unanchored_cache =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ cache_ -ex info\ breakpoints
++rbreak cache_
+Breakpoint 1 at 0x11b2: file src/rbreak_regex.c, line 25.
+int cache_evict(int);
+Breakpoint 2 at 0x11a0: file src/rbreak_regex.c, line 20.
+int cache_fill(int);
+Breakpoint 3 at 0x11c2: file src/rbreak_regex.c, line 30.
+int cache_flush(void);
+Breakpoint 4 at 0x116e: file src/rbreak_regex.c, line 10.
+int cache_get(int);
+Breakpoint 5 at 0x118b: file src/rbreak_regex.c, line 15.
+int cache_put(int, int);
+Breakpoint 6 at 0x11e7: file src/rbreak_regex.c, line 40.
+int prefetch_cache_reset(int);
+Breakpoint 7 at 0x11d4: file src/rbreak_regex.c, line 35.
+int recache_get(int);
+Breakpoint 8 at 0x1154: file src/rbreak_regex.c, line 5.
+static int cache_internal_lookup(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000011b2 in cache_evict at src/rbreak_regex.c:25
+2       breakpoint     keep y   0x00000000000011a0 in cache_fill at src/rbreak_regex.c:20
+3       breakpoint     keep y   0x00000000000011c2 in cache_flush at src/rbreak_regex.c:30
+4       breakpoint     keep y   0x000000000000116e in cache_get at src/rbreak_regex.c:10
+5       breakpoint     keep y   0x000000000000118b in cache_put at src/rbreak_regex.c:15
+6       breakpoint     keep y   0x00000000000011e7 in prefetch_cache_reset at src/rbreak_regex.c:40
+7       breakpoint     keep y   0x00000000000011d4 in recache_get at src/rbreak_regex.c:35
+8       breakpoint     keep y   0x0000000000001154 in cache_internal_lookup at src/rbreak_regex.c:5
+[gdb_exit=0]
+ASSERT_OK c_unanchored_cache gdb_exit=0
+ASSERT_OK c_unanchored_cache count=8 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_unanchored_cache fixed=int cache_evict(int);
+ASSERT_OK c_unanchored_cache fixed=int cache_fill(int);
+ASSERT_OK c_unanchored_cache fixed=int cache_flush(void);
+ASSERT_OK c_unanchored_cache fixed=int cache_get(int);
+ASSERT_OK c_unanchored_cache fixed=int cache_put(int, int);
+ASSERT_OK c_unanchored_cache fixed=static int cache_internal_lookup(int);
+ASSERT_OK c_unanchored_cache fixed=int prefetch_cache_reset(int);
+ASSERT_OK c_unanchored_cache fixed=int recache_get(int);
+ASSERT_OK c_unanchored_cache fixed=in cache_evict at src/rbreak_regex.c:25
+ASSERT_OK c_unanchored_cache fixed=in cache_fill at src/rbreak_regex.c:20
+ASSERT_OK c_unanchored_cache fixed=in cache_flush at src/rbreak_regex.c:30
+ASSERT_OK c_unanchored_cache fixed=in cache_get at src/rbreak_regex.c:10
+ASSERT_OK c_unanchored_cache fixed=in cache_put at src/rbreak_regex.c:15
+ASSERT_OK c_unanchored_cache fixed=in prefetch_cache_reset at src/rbreak_regex.c:40
+ASSERT_OK c_unanchored_cache fixed=in recache_get at src/rbreak_regex.c:35
+ASSERT_OK c_unanchored_cache fixed=in cache_internal_lookup at src/rbreak_regex.c:5
+ASSERT_OK c_unanchored_cache count=8 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK c_unanchored_cache absent=in sensor_read
+ASSERT_OK c_unanchored_cache absent=in network_send
+
+===== SCENARIO c_anchored_cache =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ \^cache_ -ex info\ breakpoints
++rbreak ^cache_
+Breakpoint 1 at 0x11b2: file src/rbreak_regex.c, line 25.
+int cache_evict(int);
+Breakpoint 2 at 0x11a0: file src/rbreak_regex.c, line 20.
+int cache_fill(int);
+Breakpoint 3 at 0x11c2: file src/rbreak_regex.c, line 30.
+int cache_flush(void);
+Breakpoint 4 at 0x116e: file src/rbreak_regex.c, line 10.
+int cache_get(int);
+Breakpoint 5 at 0x118b: file src/rbreak_regex.c, line 15.
+int cache_put(int, int);
+Breakpoint 6 at 0x1154: file src/rbreak_regex.c, line 5.
+static int cache_internal_lookup(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000011b2 in cache_evict at src/rbreak_regex.c:25
+2       breakpoint     keep y   0x00000000000011a0 in cache_fill at src/rbreak_regex.c:20
+3       breakpoint     keep y   0x00000000000011c2 in cache_flush at src/rbreak_regex.c:30
+4       breakpoint     keep y   0x000000000000116e in cache_get at src/rbreak_regex.c:10
+5       breakpoint     keep y   0x000000000000118b in cache_put at src/rbreak_regex.c:15
+6       breakpoint     keep y   0x0000000000001154 in cache_internal_lookup at src/rbreak_regex.c:5
+[gdb_exit=0]
+ASSERT_OK c_anchored_cache gdb_exit=0
+ASSERT_OK c_anchored_cache count=6 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_anchored_cache fixed=int cache_get(int);
+ASSERT_OK c_anchored_cache fixed=static int cache_internal_lookup(int);
+ASSERT_OK c_anchored_cache fixed=in cache_get at src/rbreak_regex.c:10
+ASSERT_OK c_anchored_cache fixed=in cache_internal_lookup at src/rbreak_regex.c:5
+ASSERT_OK c_anchored_cache count=6 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK c_anchored_cache absent=recache_get
+ASSERT_OK c_anchored_cache absent=prefetch_cache_reset
+ASSERT_OK c_anchored_cache absent=in sensor_read
+
+===== SCENARIO c_main_broad =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ main -ex info\ breakpoints
++rbreak main
+Breakpoint 1 at 0x1238: file src/rbreak_regex.c, line 60.
+int domain_report(int);
+Breakpoint 2 at 0x124c: file src/rbreak_regex.c, line 65.
+int main(void);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001238 in domain_report at src/rbreak_regex.c:60
+2       breakpoint     keep y   0x000000000000124c in main at src/rbreak_regex.c:65
+[gdb_exit=0]
+ASSERT_OK c_main_broad gdb_exit=0
+ASSERT_OK c_main_broad count=2 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_main_broad fixed=int domain_report(int);
+ASSERT_OK c_main_broad fixed=int main(void);
+ASSERT_OK c_main_broad fixed=in domain_report at src/rbreak_regex.c:60
+ASSERT_OK c_main_broad fixed=in main at src/rbreak_regex.c:65
+ASSERT_OK c_main_broad count=2 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+
+===== SCENARIO c_main_anchored =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ \^main\$ -ex info\ breakpoints
++rbreak ^main$
+Breakpoint 1 at 0x124c: file src/rbreak_regex.c, line 65.
+int main(void);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000000000000124c in main at src/rbreak_regex.c:65
+[gdb_exit=0]
+ASSERT_OK c_main_anchored gdb_exit=0
+ASSERT_OK c_main_anchored count=1 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_main_anchored fixed=int main(void);
+ASSERT_OK c_main_anchored fixed=in main at src/rbreak_regex.c:65
+ASSERT_OK c_main_anchored count=1 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK c_main_anchored absent=domain_report
+
+===== SCENARIO c_dot_explosion =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ . -ex info\ breakpoints
++rbreak .
+Breakpoint 1 at 0x11b2: file src/rbreak_regex.c, line 25.
+int cache_evict(int);
+Breakpoint 2 at 0x11a0: file src/rbreak_regex.c, line 20.
+int cache_fill(int);
+Breakpoint 3 at 0x11c2: file src/rbreak_regex.c, line 30.
+int cache_flush(void);
+Breakpoint 4 at 0x116e: file src/rbreak_regex.c, line 10.
+int cache_get(int);
+Breakpoint 5 at 0x118b: file src/rbreak_regex.c, line 15.
+int cache_put(int, int);
+Breakpoint 6 at 0x1238: file src/rbreak_regex.c, line 60.
+int domain_report(int);
+Breakpoint 7 at 0x124c: file src/rbreak_regex.c, line 65.
+int main(void);
+Breakpoint 8 at 0x1225: file src/rbreak_regex.c, line 55.
+int network_send(int);
+Breakpoint 9 at 0x11e7: file src/rbreak_regex.c, line 40.
+int prefetch_cache_reset(int);
+Breakpoint 10 at 0x11d4: file src/rbreak_regex.c, line 35.
+int recache_get(int);
+Breakpoint 11 at 0x11fa: file src/rbreak_regex.c, line 45.
+int sensor_read(int);
+Breakpoint 12 at 0x1210: file src/rbreak_regex.c, line 50.
+int sensor_write(int, int);
+Breakpoint 13 at 0x1154: file src/rbreak_regex.c, line 5.
+static int cache_internal_lookup(int);
+Breakpoint 14 at 0x1000
+<function, no debug info> _init;
+Breakpoint 15 at 0x1040
+<function, no debug info> __cxa_finalize@plt;
+Breakpoint 16 at 0x1050
+<function, no debug info> printf@plt;
+Breakpoint 17 at 0x1060
+<function, no debug info> _start;
+Breakpoint 18 at 0x1090
+<function, no debug info> deregister_tm_clones;
+Breakpoint 19 at 0x10c0
+<function, no debug info> register_tm_clones;
+Breakpoint 20 at 0x1100
+<function, no debug info> __do_global_dtors_aux;
+Breakpoint 21 at 0x1140
+<function, no debug info> frame_dummy;
+Breakpoint 22 at 0x1308
+<function, no debug info> _fini;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000011b2 in cache_evict at src/rbreak_regex.c:25
+2       breakpoint     keep y   0x00000000000011a0 in cache_fill at src/rbreak_regex.c:20
+3       breakpoint     keep y   0x00000000000011c2 in cache_flush at src/rbreak_regex.c:30
+4       breakpoint     keep y   0x000000000000116e in cache_get at src/rbreak_regex.c:10
+5       breakpoint     keep y   0x000000000000118b in cache_put at src/rbreak_regex.c:15
+6       breakpoint     keep y   0x0000000000001238 in domain_report at src/rbreak_regex.c:60
+7       breakpoint     keep y   0x000000000000124c in main at src/rbreak_regex.c:65
+8       breakpoint     keep y   0x0000000000001225 in network_send at src/rbreak_regex.c:55
+9       breakpoint     keep y   0x00000000000011e7 in prefetch_cache_reset at src/rbreak_regex.c:40
+10      breakpoint     keep y   0x00000000000011d4 in recache_get at src/rbreak_regex.c:35
+11      breakpoint     keep y   0x00000000000011fa in sensor_read at src/rbreak_regex.c:45
+12      breakpoint     keep y   0x0000000000001210 in sensor_write at src/rbreak_regex.c:50
+13      breakpoint     keep y   0x0000000000001154 in cache_internal_lookup at src/rbreak_regex.c:5
+14      breakpoint     keep y   0x0000000000001000 <_init>
+15      breakpoint     keep y   0x0000000000001040 <__cxa_finalize@plt>
+16      breakpoint     keep y   0x0000000000001050 <printf@plt>
+17      breakpoint     keep y   0x0000000000001060 <_start>
+18      breakpoint     keep y   0x0000000000001090 <deregister_tm_clones>
+19      breakpoint     keep y   0x00000000000010c0 <register_tm_clones>
+20      breakpoint     keep y   0x0000000000001100 <__do_global_dtors_aux>
+21      breakpoint     keep y   0x0000000000001140 <frame_dummy>
+22      breakpoint     keep y   0x0000000000001308 <_fini>
+[gdb_exit=0]
+ASSERT_OK c_dot_explosion gdb_exit=0
+ASSERT_OK c_dot_explosion count=22 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_dot_explosion count=22 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK c_dot_explosion count=13 pattern=[0-9]+[[:space:]]+breakpoint.* in [a-z_]+ at src/rbreak_regex\.c:
+ASSERT_OK c_dot_explosion count=9 pattern=[0-9]+[[:space:]]+breakpoint.*<[a-zA-Z_@]+>$
+ASSERT_OK c_dot_explosion fixed=in cache_get at src/rbreak_regex.c:10
+ASSERT_OK c_dot_explosion fixed=in main at src/rbreak_regex.c:65
+ASSERT_OK c_dot_explosion fixed=<printf@plt>
+ASSERT_OK c_dot_explosion fixed=<__cxa_finalize@plt>
+ASSERT_OK c_dot_explosion fixed=<_init>
+ASSERT_OK c_dot_explosion fixed=<_start>
+ASSERT_OK c_dot_explosion fixed=<_fini>
+ASSERT_OK c_dot_explosion fixed=<deregister_tm_clones>
+ASSERT_OK c_dot_explosion fixed=<register_tm_clones>
+ASSERT_OK c_dot_explosion fixed=<__do_global_dtors_aux>
+ASSERT_OK c_dot_explosion fixed=<frame_dummy>
+
+===== SCENARIO c_file_prefix =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ rbreak_regex.c:\^cache_ -ex info\ breakpoints -ex delete\ breakpoints -ex rbreak\ missing_file.c:cache_ -ex info\ breakpoints
++rbreak rbreak_regex.c:^cache_
+Breakpoint 1 at 0x11b2: file src/rbreak_regex.c, line 25.
+int cache_evict(int);
+Breakpoint 2 at 0x11a0: file src/rbreak_regex.c, line 20.
+int cache_fill(int);
+Breakpoint 3 at 0x11c2: file src/rbreak_regex.c, line 30.
+int cache_flush(void);
+Breakpoint 4 at 0x116e: file src/rbreak_regex.c, line 10.
+int cache_get(int);
+Breakpoint 5 at 0x118b: file src/rbreak_regex.c, line 15.
+int cache_put(int, int);
+Breakpoint 6 at 0x1154: file src/rbreak_regex.c, line 5.
+static int cache_internal_lookup(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000011b2 in cache_evict at src/rbreak_regex.c:25
+2       breakpoint     keep y   0x00000000000011a0 in cache_fill at src/rbreak_regex.c:20
+3       breakpoint     keep y   0x00000000000011c2 in cache_flush at src/rbreak_regex.c:30
+4       breakpoint     keep y   0x000000000000116e in cache_get at src/rbreak_regex.c:10
+5       breakpoint     keep y   0x000000000000118b in cache_put at src/rbreak_regex.c:15
+6       breakpoint     keep y   0x0000000000001154 in cache_internal_lookup at src/rbreak_regex.c:5
++delete breakpoints
++rbreak missing_file.c:cache_
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK c_file_prefix gdb_exit=0
+ASSERT_OK c_file_prefix count=6 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_file_prefix fixed=in cache_get at src/rbreak_regex.c:10
+ASSERT_OK c_file_prefix fixed=static int cache_internal_lookup(int);
+ASSERT_OK c_file_prefix count=6 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK c_file_prefix fixed=+rbreak missing_file.c:cache_
+ASSERT_OK c_file_prefix count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK c_file_prefix absent=recache_get
+ASSERT_OK c_file_prefix absent=prefetch_cache_reset
+
+===== SCENARIO c_open_paren_zero =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ \( -ex info\ breakpoints -ex run
++rbreak (
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+RBREAK_C_TOTAL=284
+[Inferior 1 (process 247) exited normally]
+[gdb_exit=0]
+ASSERT_OK c_open_paren_zero gdb_exit=0
+ASSERT_OK c_open_paren_zero count=0 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_open_paren_zero count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK c_open_paren_zero fixed=+rbreak (
+ASSERT_OK c_open_paren_zero fixed=RBREAK_C_TOTAL=284
+ASSERT_OK c_open_paren_zero contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK c_open_paren_zero absent=Invalid regexp
+
+===== SCENARIO c_invalid_regex =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ \[ -ex rbreak\ no_such_symbol_xyz -ex info\ breakpoints
++rbreak [
+Invalid regexp: Unmatched [ or [^
++rbreak no_such_symbol_xyz
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK c_invalid_regex gdb_exit=0
+ASSERT_OK c_invalid_regex fixed=Invalid regexp: Unmatched [ or [^
+ASSERT_OK c_invalid_regex count=1 pattern=Invalid regexp
+ASSERT_OK c_invalid_regex fixed=+rbreak [
+ASSERT_OK c_invalid_regex fixed=+rbreak no_such_symbol_xyz
+ASSERT_OK c_invalid_regex count=0 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_invalid_regex count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+
+===== SCENARIO c_no_match_negative =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ no_such_symbol_xyz -ex info\ breakpoints -ex run
++rbreak no_such_symbol_xyz
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+RBREAK_C_TOTAL=284
+[Inferior 1 (process 304) exited normally]
+[gdb_exit=0]
+ASSERT_OK c_no_match_negative gdb_exit=0
+ASSERT_OK c_no_match_negative count=0 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_no_match_negative count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK c_no_match_negative fixed=+rbreak no_such_symbol_xyz
+ASSERT_OK c_no_match_negative fixed=RBREAK_C_TOTAL=284
+ASSERT_OK c_no_match_negative contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK c_no_match_negative absent=Invalid regexp
+
+===== SCENARIO c_hit_disable_delete =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_c -ex rbreak\ \^cache_ -ex run -ex p\ key -ex info\ breakpoints -ex disable -ex info\ breakpoints -ex continue -ex delete\ breakpoints -ex info\ breakpoints
++rbreak ^cache_
+Breakpoint 1 at 0x11b2: file src/rbreak_regex.c, line 25.
+int cache_evict(int);
+Breakpoint 2 at 0x11a0: file src/rbreak_regex.c, line 20.
+int cache_fill(int);
+Breakpoint 3 at 0x11c2: file src/rbreak_regex.c, line 30.
+int cache_flush(void);
+Breakpoint 4 at 0x116e: file src/rbreak_regex.c, line 10.
+int cache_get(int);
+Breakpoint 5 at 0x118b: file src/rbreak_regex.c, line 15.
+int cache_put(int, int);
+Breakpoint 6 at 0x1154: file src/rbreak_regex.c, line 5.
+static int cache_internal_lookup(int);
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 4, cache_get (key=1) at src/rbreak_regex.c:10
+10	    return cache_internal_lookup(key) + 1;
++p key
+$1 = 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551b2 in cache_evict at src/rbreak_regex.c:25
+2       breakpoint     keep y   0x00005555555551a0 in cache_fill at src/rbreak_regex.c:20
+3       breakpoint     keep y   0x00005555555551c2 in cache_flush at src/rbreak_regex.c:30
+4       breakpoint     keep y   0x000055555555516e in cache_get at src/rbreak_regex.c:10
+	breakpoint already hit 1 time
+5       breakpoint     keep y   0x000055555555518b in cache_put at src/rbreak_regex.c:15
+6       breakpoint     keep y   0x0000555555555154 in cache_internal_lookup at src/rbreak_regex.c:5
++disable
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep n   0x00005555555551b2 in cache_evict at src/rbreak_regex.c:25
+2       breakpoint     keep n   0x00005555555551a0 in cache_fill at src/rbreak_regex.c:20
+3       breakpoint     keep n   0x00005555555551c2 in cache_flush at src/rbreak_regex.c:30
+4       breakpoint     keep n   0x000055555555516e in cache_get at src/rbreak_regex.c:10
+	breakpoint already hit 1 time
+5       breakpoint     keep n   0x000055555555518b in cache_put at src/rbreak_regex.c:15
+6       breakpoint     keep n   0x0000555555555154 in cache_internal_lookup at src/rbreak_regex.c:5
++continue
+RBREAK_C_TOTAL=284
+[Inferior 1 (process 332) exited normally]
++delete breakpoints
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK c_hit_disable_delete gdb_exit=0
+ASSERT_OK c_hit_disable_delete count=6 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK c_hit_disable_delete contains=Breakpoint [0-9]+, cache_get \(key=1\) at src/rbreak_regex\.c:10
+ASSERT_OK c_hit_disable_delete fixed=$1 = 1
+ASSERT_OK c_hit_disable_delete count=2 pattern=breakpoint already hit 1 time
+ASSERT_OK c_hit_disable_delete absent=already hit 2 times
+ASSERT_OK c_hit_disable_delete fixed=+disable
+ASSERT_OK c_hit_disable_delete count=6 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+n
+ASSERT_OK c_hit_disable_delete fixed=+continue
+ASSERT_OK c_hit_disable_delete fixed=RBREAK_C_TOTAL=284
+ASSERT_OK c_hit_disable_delete contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK c_hit_disable_delete fixed=+delete breakpoints
+ASSERT_OK c_hit_disable_delete count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+
+===== SCENARIO cpp_unanchored_compute =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ compute -ex info\ breakpoints
++rbreak compute
+Breakpoint 1 at 0x1189: file src/rbreak_regex.cpp, line 12.
+double alpha::compute(double);
+Breakpoint 2 at 0x1174: file src/rbreak_regex.cpp, line 7.
+int alpha::compute(int);
+Breakpoint 3 at 0x11a2: file src/rbreak_regex.cpp, line 19.
+int alpha::detail::compute(int, int);
+Breakpoint 4 at 0x11b6: file src/rbreak_regex.cpp, line 24.
+int alpha::detail::compute_plain(int);
+Breakpoint 5 at 0x11c9: file src/rbreak_regex.cpp, line 34.
+int beta::compute(int);
+Breakpoint 6 at 0x1206: file src/rbreak_regex.cpp, line 68.
+int precompute_fast(int);
+Breakpoint 7 at 0x11f1: file src/rbreak_regex.cpp, line 63.
+int recompute(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001189 in alpha::compute(double) at src/rbreak_regex.cpp:12
+2       breakpoint     keep y   0x0000000000001174 in alpha::compute(int) at src/rbreak_regex.cpp:7
+3       breakpoint     keep y   0x00000000000011a2 in alpha::detail::compute(int, int) at src/rbreak_regex.cpp:19
+4       breakpoint     keep y   0x00000000000011b6 in alpha::detail::compute_plain(int) at src/rbreak_regex.cpp:24
+5       breakpoint     keep y   0x00000000000011c9 in beta::compute(int) at src/rbreak_regex.cpp:34
+6       breakpoint     keep y   0x0000000000001206 in precompute_fast(int) at src/rbreak_regex.cpp:68
+7       breakpoint     keep y   0x00000000000011f1 in recompute(int) at src/rbreak_regex.cpp:63
+[gdb_exit=0]
+ASSERT_OK cpp_unanchored_compute gdb_exit=0
+ASSERT_OK cpp_unanchored_compute count=7 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_unanchored_compute count=7 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK cpp_unanchored_compute fixed=double alpha::compute(double);
+ASSERT_OK cpp_unanchored_compute fixed=int alpha::compute(int);
+ASSERT_OK cpp_unanchored_compute fixed=int alpha::detail::compute(int, int);
+ASSERT_OK cpp_unanchored_compute fixed=int alpha::detail::compute_plain(int);
+ASSERT_OK cpp_unanchored_compute fixed=int beta::compute(int);
+ASSERT_OK cpp_unanchored_compute fixed=int precompute_fast(int);
+ASSERT_OK cpp_unanchored_compute fixed=int recompute(int);
+ASSERT_OK cpp_unanchored_compute fixed=in alpha::compute(double) at src/rbreak_regex.cpp:12
+ASSERT_OK cpp_unanchored_compute fixed=in alpha::compute(int) at src/rbreak_regex.cpp:7
+ASSERT_OK cpp_unanchored_compute fixed=in alpha::detail::compute(int, int) at src/rbreak_regex.cpp:19
+ASSERT_OK cpp_unanchored_compute fixed=in alpha::detail::compute_plain(int) at src/rbreak_regex.cpp:24
+ASSERT_OK cpp_unanchored_compute fixed=in beta::compute(int) at src/rbreak_regex.cpp:34
+ASSERT_OK cpp_unanchored_compute fixed=in precompute_fast(int) at src/rbreak_regex.cpp:68
+ASSERT_OK cpp_unanchored_compute fixed=in recompute(int) at src/rbreak_regex.cpp:63
+ASSERT_OK cpp_unanchored_compute absent=beta::helper
+ASSERT_OK cpp_unanchored_compute absent=Worker::
+
+===== SCENARIO cpp_namespace_prefix =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ \^alpha:: -ex info\ breakpoints
++rbreak ^alpha::
+Breakpoint 1 at 0x1189: file src/rbreak_regex.cpp, line 12.
+double alpha::compute(double);
+Breakpoint 2 at 0x1174: file src/rbreak_regex.cpp, line 7.
+int alpha::compute(int);
+Breakpoint 3 at 0x11a2: file src/rbreak_regex.cpp, line 19.
+int alpha::detail::compute(int, int);
+Breakpoint 4 at 0x11b6: file src/rbreak_regex.cpp, line 24.
+int alpha::detail::compute_plain(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001189 in alpha::compute(double) at src/rbreak_regex.cpp:12
+2       breakpoint     keep y   0x0000000000001174 in alpha::compute(int) at src/rbreak_regex.cpp:7
+3       breakpoint     keep y   0x00000000000011a2 in alpha::detail::compute(int, int) at src/rbreak_regex.cpp:19
+4       breakpoint     keep y   0x00000000000011b6 in alpha::detail::compute_plain(int) at src/rbreak_regex.cpp:24
+[gdb_exit=0]
+ASSERT_OK cpp_namespace_prefix gdb_exit=0
+ASSERT_OK cpp_namespace_prefix count=4 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_namespace_prefix count=4 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK cpp_namespace_prefix fixed=double alpha::compute(double);
+ASSERT_OK cpp_namespace_prefix fixed=int alpha::compute(int);
+ASSERT_OK cpp_namespace_prefix fixed=int alpha::detail::compute(int, int);
+ASSERT_OK cpp_namespace_prefix fixed=int alpha::detail::compute_plain(int);
+ASSERT_OK cpp_namespace_prefix absent=beta::compute
+ASSERT_OK cpp_namespace_prefix absent=precompute_fast
+ASSERT_OK cpp_namespace_prefix absent=recompute
+ASSERT_OK cpp_namespace_prefix absent=Worker::
+
+===== SCENARIO cpp_signature_exact =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ \^alpha::compute\(int\)\$ -ex info\ breakpoints
++rbreak ^alpha::compute(int)$
+Breakpoint 1 at 0x1174: file src/rbreak_regex.cpp, line 7.
+int alpha::compute(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001174 in alpha::compute(int) at src/rbreak_regex.cpp:7
+[gdb_exit=0]
+ASSERT_OK cpp_signature_exact gdb_exit=0
+ASSERT_OK cpp_signature_exact count=1 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_signature_exact count=1 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK cpp_signature_exact fixed=int alpha::compute(int);
+ASSERT_OK cpp_signature_exact fixed=in alpha::compute(int) at src/rbreak_regex.cpp:7
+ASSERT_OK cpp_signature_exact absent=alpha::compute(double)
+ASSERT_OK cpp_signature_exact absent=Worker::
+
+===== SCENARIO cpp_anchor_gotchas =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ \^alpha::compute\$ -ex info\ breakpoints -ex rbreak\ \^Worker::run\$ -ex info\ breakpoints -ex rbreak\ Worker -ex info\ breakpoints
++rbreak ^alpha::compute$
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++rbreak ^Worker::run$
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++rbreak Worker
+Breakpoint 1 at 0x1327: file src/rbreak_regex.cpp, line 47.
+int Worker::run(int);
+Breakpoint 2 at 0x1344: file src/rbreak_regex.cpp, line 52.
+int Worker::run(int, int);
+Breakpoint 3 at 0x135e: file src/rbreak_regex.cpp, line 57.
+int Worker::stop(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001327 in Worker::run(int) at src/rbreak_regex.cpp:47
+2       breakpoint     keep y   0x0000000000001344 in Worker::run(int, int) at src/rbreak_regex.cpp:52
+3       breakpoint     keep y   0x000000000000135e in Worker::stop(int) at src/rbreak_regex.cpp:57
+[gdb_exit=0]
+ASSERT_OK cpp_anchor_gotchas gdb_exit=0
+ASSERT_OK cpp_anchor_gotchas count=3 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_anchor_gotchas count=2 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK cpp_anchor_gotchas fixed=+rbreak ^alpha::compute$
+ASSERT_OK cpp_anchor_gotchas fixed=+rbreak ^Worker::run$
+ASSERT_OK cpp_anchor_gotchas fixed=+rbreak Worker
+ASSERT_OK cpp_anchor_gotchas fixed=int Worker::run(int);
+ASSERT_OK cpp_anchor_gotchas fixed=int Worker::run(int, int);
+ASSERT_OK cpp_anchor_gotchas fixed=int Worker::stop(int);
+ASSERT_OK cpp_anchor_gotchas fixed=in Worker::run(int) at src/rbreak_regex.cpp:47
+ASSERT_OK cpp_anchor_gotchas fixed=in Worker::run(int, int) at src/rbreak_regex.cpp:52
+ASSERT_OK cpp_anchor_gotchas fixed=in Worker::stop(int) at src/rbreak_regex.cpp:57
+ASSERT_OK cpp_anchor_gotchas count=3 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK cpp_anchor_gotchas absent=in alpha::
+
+===== SCENARIO cpp_open_paren_all =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ \( -ex info\ breakpoints
++rbreak (
+Breakpoint 1 at 0x1327: file src/rbreak_regex.cpp, line 47.
+int Worker::run(int);
+Breakpoint 2 at 0x1344: file src/rbreak_regex.cpp, line 52.
+int Worker::run(int, int);
+Breakpoint 3 at 0x135e: file src/rbreak_regex.cpp, line 57.
+int Worker::stop(int);
+Breakpoint 4 at 0x1189: file src/rbreak_regex.cpp, line 12.
+double alpha::compute(double);
+Breakpoint 5 at 0x1174: file src/rbreak_regex.cpp, line 7.
+int alpha::compute(int);
+Breakpoint 6 at 0x11a2: file src/rbreak_regex.cpp, line 19.
+int alpha::detail::compute(int, int);
+Breakpoint 7 at 0x11b6: file src/rbreak_regex.cpp, line 24.
+int alpha::detail::compute_plain(int);
+Breakpoint 8 at 0x11c9: file src/rbreak_regex.cpp, line 34.
+int beta::compute(int);
+Breakpoint 9 at 0x11dc: file src/rbreak_regex.cpp, line 39.
+int beta::helper(int);
+Breakpoint 10 at 0x121c: file src/rbreak_regex.cpp, line 72.
+int main();
+Breakpoint 11 at 0x1206: file src/rbreak_regex.cpp, line 68.
+int precompute_fast(int);
+Breakpoint 12 at 0x11f1: file src/rbreak_regex.cpp, line 63.
+int recompute(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001327 in Worker::run(int) at src/rbreak_regex.cpp:47
+2       breakpoint     keep y   0x0000000000001344 in Worker::run(int, int) at src/rbreak_regex.cpp:52
+3       breakpoint     keep y   0x000000000000135e in Worker::stop(int) at src/rbreak_regex.cpp:57
+4       breakpoint     keep y   0x0000000000001189 in alpha::compute(double) at src/rbreak_regex.cpp:12
+5       breakpoint     keep y   0x0000000000001174 in alpha::compute(int) at src/rbreak_regex.cpp:7
+6       breakpoint     keep y   0x00000000000011a2 in alpha::detail::compute(int, int) at src/rbreak_regex.cpp:19
+7       breakpoint     keep y   0x00000000000011b6 in alpha::detail::compute_plain(int) at src/rbreak_regex.cpp:24
+8       breakpoint     keep y   0x00000000000011c9 in beta::compute(int) at src/rbreak_regex.cpp:34
+9       breakpoint     keep y   0x00000000000011dc in beta::helper(int) at src/rbreak_regex.cpp:39
+10      breakpoint     keep y   0x000000000000121c in main() at src/rbreak_regex.cpp:72
+11      breakpoint     keep y   0x0000000000001206 in precompute_fast(int) at src/rbreak_regex.cpp:68
+12      breakpoint     keep y   0x00000000000011f1 in recompute(int) at src/rbreak_regex.cpp:63
+[gdb_exit=0]
+ASSERT_OK cpp_open_paren_all gdb_exit=0
+ASSERT_OK cpp_open_paren_all count=12 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_open_paren_all count=12 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK cpp_open_paren_all fixed=in Worker::run(int) at src/rbreak_regex.cpp:47
+ASSERT_OK cpp_open_paren_all fixed=in alpha::compute(double) at src/rbreak_regex.cpp:12
+ASSERT_OK cpp_open_paren_all fixed=in beta::helper(int) at src/rbreak_regex.cpp:39
+ASSERT_OK cpp_open_paren_all fixed=in main() at src/rbreak_regex.cpp:72
+ASSERT_OK cpp_open_paren_all fixed=in recompute(int) at src/rbreak_regex.cpp:63
+ASSERT_OK cpp_open_paren_all absent=<printf@plt>
+ASSERT_OK cpp_open_paren_all absent=Invalid regexp
+
+===== SCENARIO cpp_mangled_no_match =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ _ZN5alpha -ex info\ breakpoints -ex rbreak\ 7computeEi -ex info\ breakpoints -ex run
++rbreak _ZN5alpha
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++rbreak 7computeEi
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+RBREAK_CPP_TOTAL=2882
+[Inferior 1 (process 529) exited normally]
+[gdb_exit=0]
+ASSERT_OK cpp_mangled_no_match gdb_exit=0
+ASSERT_OK cpp_mangled_no_match count=0 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_mangled_no_match count=2 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK cpp_mangled_no_match fixed=+rbreak _ZN5alpha
+ASSERT_OK cpp_mangled_no_match fixed=+rbreak 7computeEi
+ASSERT_OK cpp_mangled_no_match fixed=RBREAK_CPP_TOTAL=2882
+ASSERT_OK cpp_mangled_no_match contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK cpp_mangled_no_match absent=Invalid regexp
+
+===== SCENARIO cpp_main_anchor =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ \^main\$ -ex info\ breakpoints -ex rbreak\ \^main -ex info\ breakpoints
++rbreak ^main$
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++rbreak ^main
+Breakpoint 1 at 0x121c: file src/rbreak_regex.cpp, line 72.
+int main();
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000000000000121c in main() at src/rbreak_regex.cpp:72
+[gdb_exit=0]
+ASSERT_OK cpp_main_anchor gdb_exit=0
+ASSERT_OK cpp_main_anchor count=1 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_main_anchor count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK cpp_main_anchor fixed=+rbreak ^main$
+ASSERT_OK cpp_main_anchor fixed=+rbreak ^main
+ASSERT_OK cpp_main_anchor fixed=int main();
+ASSERT_OK cpp_main_anchor fixed=in main() at src/rbreak_regex.cpp:72
+ASSERT_OK cpp_main_anchor count=1 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+
+===== SCENARIO cpp_file_prefix =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ rbreak_regex.cpp:\^alpha:: -ex info\ breakpoints -ex delete\ breakpoints -ex rbreak\ missing_file.cpp:compute -ex info\ breakpoints
++rbreak rbreak_regex.cpp:^alpha::
+Breakpoint 1 at 0x1189: file src/rbreak_regex.cpp, line 12.
+double alpha::compute(double);
+Breakpoint 2 at 0x1174: file src/rbreak_regex.cpp, line 7.
+int alpha::compute(int);
+Breakpoint 3 at 0x11a2: file src/rbreak_regex.cpp, line 19.
+int alpha::detail::compute(int, int);
+Breakpoint 4 at 0x11b6: file src/rbreak_regex.cpp, line 24.
+int alpha::detail::compute_plain(int);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000001189 in alpha::compute(double) at src/rbreak_regex.cpp:12
+2       breakpoint     keep y   0x0000000000001174 in alpha::compute(int) at src/rbreak_regex.cpp:7
+3       breakpoint     keep y   0x00000000000011a2 in alpha::detail::compute(int, int) at src/rbreak_regex.cpp:19
+4       breakpoint     keep y   0x00000000000011b6 in alpha::detail::compute_plain(int) at src/rbreak_regex.cpp:24
++delete breakpoints
++rbreak missing_file.cpp:compute
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK cpp_file_prefix gdb_exit=0
+ASSERT_OK cpp_file_prefix count=4 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_file_prefix fixed=in alpha::compute(int) at src/rbreak_regex.cpp:7
+ASSERT_OK cpp_file_prefix fixed=in alpha::detail::compute_plain(int) at src/rbreak_regex.cpp:24
+ASSERT_OK cpp_file_prefix count=4 pattern=^[0-9]+[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK cpp_file_prefix fixed=+rbreak missing_file.cpp:compute
+ASSERT_OK cpp_file_prefix count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK cpp_file_prefix absent=beta::compute
+ASSERT_OK cpp_file_prefix absent=precompute_fast
+ASSERT_OK cpp_file_prefix absent=recompute
+
+===== SCENARIO cpp_rbreak_qualified_misuse =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex rbreak\ -qualified\ alpha::compute -ex info\ breakpoints -ex run
++rbreak -qualified alpha::compute
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+RBREAK_CPP_TOTAL=2882
+[Inferior 1 (process 620) exited normally]
+[gdb_exit=0]
+ASSERT_OK cpp_rbreak_qualified_misuse gdb_exit=0
+ASSERT_OK cpp_rbreak_qualified_misuse fixed=+rbreak -qualified alpha::compute
+ASSERT_OK cpp_rbreak_qualified_misuse count=0 pattern=^Breakpoint [0-9]+ at 
+ASSERT_OK cpp_rbreak_qualified_misuse count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK cpp_rbreak_qualified_misuse fixed=RBREAK_CPP_TOTAL=2882
+ASSERT_OK cpp_rbreak_qualified_misuse contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK cpp_rbreak_qualified_misuse absent=Invalid regexp
+
+===== SCENARIO cpp_break_qualified_control =====
+$ gdb -q -nx -batch /work/gdb-lab/build/rbreak-regex/rbreak_regex_cpp -ex break\ -qualified\ alpha::compute -ex info\ breakpoints -ex run -ex continue -ex continue
++break -qualified alpha::compute
+Breakpoint 1 at 0x1174: -qualified alpha::compute. (2 locations)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+1.1                         y   0x0000000000001174 in alpha::compute(int) at src/rbreak_regex.cpp:7
+1.2                         y   0x0000000000001189 in alpha::compute(double) at src/rbreak_regex.cpp:12
++run
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1.1, alpha::compute (x=1) at src/rbreak_regex.cpp:7
+7	    return x + 1;
++continue
+
+Breakpoint 1.2, alpha::compute (x=1.5) at src/rbreak_regex.cpp:12
+12	    return x * 2.0;
++continue
+RBREAK_CPP_TOTAL=2882
+[Inferior 1 (process 648) exited normally]
+[gdb_exit=0]
+ASSERT_OK cpp_break_qualified_control gdb_exit=0
+ASSERT_OK cpp_break_qualified_control fixed=(2 locations)
+ASSERT_OK cpp_break_qualified_control fixed=<MULTIPLE>
+ASSERT_OK cpp_break_qualified_control fixed=in alpha::compute(int) at src/rbreak_regex.cpp:7
+ASSERT_OK cpp_break_qualified_control fixed=in alpha::compute(double) at src/rbreak_regex.cpp:12
+ASSERT_OK cpp_break_qualified_control fixed=Breakpoint 1.1, alpha::compute (x=1) at src/rbreak_regex.cpp:7
+ASSERT_OK cpp_break_qualified_control fixed=Breakpoint 1.2, alpha::compute (x=1.5) at src/rbreak_regex.cpp:12
+ASSERT_OK cpp_break_qualified_control fixed=RBREAK_CPP_TOTAL=2882
+ASSERT_OK cpp_break_qualified_control contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK cpp_break_qualified_control absent=No breakpoints
+UTC_END=2026-12-22T20:46:51Z
+
+ALL_RBREAK_REGEX_ASSERTIONS checks=207 failures=0

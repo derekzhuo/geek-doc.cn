@@ -22,6 +22,7 @@
 - [GDB 命令历史、日志记录与分页控制：把调试现场完整留下](https://geek-doc.cn/concepts/debug/gdb/basics/gdb-019-logging-history.html)（文章上线后生效）。
 - [GDB break 位置：函数、文件行、地址、标签与 C++ 全限定写法](https://geek-doc.cn/concepts/debug/gdb/breakpoints/gdb-021-break-locations.html)（文章上线后生效）。
 - [tbreak 一次性断点：GDB 临时断点自删、once 语义与首次故障捕获实测](https://geek-doc.cn/concepts/debug/gdb/breakpoints/gdb-024-temporary-breakpoint.html)（文章上线后生效）。
+- [rbreak 正则批量断点：GDB 符号匹配范围、符号爆炸控制与 C/C++ 实测](https://geek-doc.cn/concepts/debug/gdb/breakpoints/gdb-025-rbreak-regex.html)（文章上线后生效）。
 
 这个目录保存 GDB 会话与目标模型系列共用的最小样本。`session_target` 是带 `-g -O0` 的 x86-64 C 程序，提供三种行为：
 
@@ -480,3 +481,24 @@ docker run --rm --platform linux/amd64 \
 ```
 
 脚本以 `-nx` 启动 GDB，关闭 debuginfod、分页、确认提示和 pending breakpoint。无效函数、越界行号和裸标签是阴性对照；GDB 批处理退出码只代表给出的完整命令序列，不能替代错误文本和断点表检查。完整记录见 `results/2026-12-23-break-locations.log`，本次 114 项断言全部通过。结论限定于 Ubuntu 24.04.5、GDB 15.1、GCC/G++ 13.3.0、x86-64 与 `-O0` 原生调试；其他版本的地址、行号和回显可能不同。
+
+## rbreak 正则批量断点实验
+
+`rbreak_regex.c` 提供六个 `cache_` 函数、两个名字中嵌有 `cache_` 的诱饵函数（`recache_get`、`prefetch_cache_reset`）、一个含 `main` 子串的 `domain_report`，以及若干无关函数；`rbreak_regex.cpp` 提供 `alpha`/`beta` 命名空间下的重载与同名函数、`Worker` 类的两个 `run` 重载和 `stop`，以及 `recompute`、`precompute_fast` 两个诱饵。脚本编译两个 `-g -O0` 样本，先打印 `nm` 原始符号，再启动 20 个独立 GDB 会话，覆盖非锚定与锚定匹配、`rbreak main` 误伤 `domain_report`、`rbreak .` 的 22 个断点（13 个源码函数加 9 个运行时/PLT 桩）、`rbreak (` 在 C/C++ 下的 0 与 12 之差、`rbreak file:regex` 前缀、未知文件名静默零匹配、非法正则诊断、命中后 `disable`/`delete` 清理，以及 C++ 下的命名空间前缀、带参数列表的精确重载、`^alpha::compute$` 与 `^Worker::run$` 锚定失败、`nm` 修饰名 `_ZN...` 不匹配。脚本还对照了 `rbreak -qualified` 在 GDB 15.1 中被当作正则而零匹配，与 `break -qualified` 生成一个含两个位置的断点之间的差别。
+
+在本目录执行：
+
+```bash
+bash scripts/run-rbreak-regex.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-rbreak-regex.sh
+```
+
+脚本固定使用 `-g -O0 -std=c11`、`-g -O0 -std=c++17`、`-Wall -Wextra -fno-omit-frame-pointer` 与 `-nx`，关闭 debuginfod、分页、确认提示和 pending breakpoint。207 项断言全部通过时输出 `ALL_RBREAK_REGEX_ASSERTIONS checks=207 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-23-rbreak-regex.log`；结论只覆盖该日志记录的 GDB 15.1、GCC/G++ 13.3.0、glibc 2.39、x86-64 原生进程与上述构建选项。
