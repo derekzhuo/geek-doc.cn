@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false" data-errors="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>平面工艺：氧化、光刻、扩散与金属化</title>
+<script>
+window.__animErrors = [];
+window.addEventListener('error', function (event) {
+  window.__animErrors.push(String(event.message || 'error'));
+  document.documentElement.setAttribute('data-errors', String(window.__animErrors.length));
+});
+</script>
+<style>
+  html, body { margin: 0; padding: 0; background: #07111f; overflow: hidden; }
+  body { position: relative; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 608; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .controls { position: absolute; top: 14.2%; right: 2%; z-index: 2; display: flex; gap: 6px; opacity: .82; transition: opacity 160ms ease; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button { min-width: 40px; height: 36px; padding: 0 11px; border: 1px solid rgba(143,193,255,.4); border-radius: 10px; background: rgba(8,18,36,.92); color: #DCEAFF; font: 600 14px "PingFang SC","Microsoft YaHei",sans-serif; cursor: pointer; }
+  .controls button:hover, .controls button:focus-visible { border-color: #8FC1FF; outline: none; background: rgba(24,45,78,.98); }
+  .controls .compact { display: none; }
+  .static-frame .controls { display: none; }
+  @media (max-width: 640px) {
+    .controls { right: 8px; gap: 4px; }
+    .controls button { width: 40px; height: 40px; padding: 0; font-size: 18px; }
+    .controls .wide { display: none; }
+    .controls .compact { display: inline; }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">平面工艺：氧化、光刻、扩散与金属化四步剖面示意</h1>
+<canvas id="c" width="1080" height="608" role="img" aria-label="平面工艺教学动画：氧化层生长、光刻开窗、扩散形成 PN 结并再氧化、金属化接触与表面互连">您的浏览器需要支持 Canvas 才能显示平面工艺动画。</canvas>
+<div class="controls" aria-label="动画控制">
+  <button id="reset" type="button" aria-label="回到第一阶段"><span class="wide">重置</span><span class="compact">↺</span></button>
+  <button id="toggle" type="button" aria-label="暂停动画"><span class="wide">暂停</span><span class="compact">Ⅱ</span></button>
+  <button id="next" type="button" aria-label="进入下一阶段"><span class="wide">下一阶段</span><span class="compact">›</span></button>
+</div>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080, H = 608, T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var C = {
+    text: '#EAF2FF', muted: '#9DB2CE', blue: '#79C7FF', blueMain: '#2C7BE5',
+    oxide: '#8BD7FF', resist: '#D39BFF', pType: '#FFB08A', junction: '#FFD166',
+    metal: '#E2EAF4', green: '#63D9A0', panel: '#0B192E'
+  };
+  var STAGES = [
+    { id: 'oxidation', start: 0.0, end: 2.2, accent: '#79C7FF',
+      head: '① 氧化：在硅表面形成保护层',
+      c1: '硅片经高温氧化，表面生长出一层二氧化硅（SiO₂）。',
+      c2: '这层玻璃状薄膜既是掺杂掩膜，也能覆盖并保护结的表面。' },
+    { id: 'lithography', start: 2.2, end: 4.6, accent: '#D39BFF',
+      head: '② 光刻与刻蚀：只开需要的窗口',
+      c1: '光刻胶把掩膜图形转移到氧化层，曝光、显影后露出待刻区域。',
+      c2: '刻蚀去掉窗口处的二氧化硅，其余氧化层保留下来。' },
+    { id: 'diffusion', start: 4.6, end: 7.3, accent: '#FFB08A',
+      head: '③ 扩散：杂质从窗口进入硅中',
+      c1: '硼等受主杂质经窗口扩散，形成 P 型区和 PN 结。',
+      c2: '随后再氧化，让结的表面边缘仍处在氧化层覆盖之下。' },
+    { id: 'metallization', start: 7.3, end: 10.0, accent: '#63D9A0',
+      head: '④ 金属化：接触孔与表面互连',
+      c1: '在需要接触的位置开孔，再沉积并图形化铝等金属。',
+      c2: '金属条可越过氧化层，把多个器件的电极连接成集成电路。' }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].start) return i;
+    return 0;
+  }
+  function stageAlpha(k, t) {
+    var s = STAGES[k];
+    if (k === 0) return 1 - smooth((t - 1.95) / .25);
+    var enter = smooth((t - s.start) / .24);
+    if (k === STAGES.length - 1) return enter;
+    var exit = 1 - smooth((t - (s.end - .24)) / .24);
+    return Math.min(enter, exit);
+  }
+
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var root = document.documentElement;
+  var status = document.getElementById('status');
+
+  function setupDPR() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupDPR();
+
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function txt(str, x, y, size, color, weight, align) {
+    ctx.fillStyle = color || C.text;
+    ctx.font = (weight || 500) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+  }
+  function arrow(x1, y1, x2, y2, color, width, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    var a = Math.atan2(y2 - y1, x2 - x1);
+    var len = 10;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - len * Math.cos(a - .55), y2 - len * Math.sin(a - .55));
+    ctx.lineTo(x2 - len * Math.cos(a + .55), y2 - len * Math.sin(a + .55));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  var SI = { x1: 130, x2: 950, top: 325, bottom: 445 };
+  var WINDOW = { left: 465, right: 615, center: 540 };
+
+  function drawBackground() {
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0A172B');
+    bg.addColorStop(1, '#060C17');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var glow = ctx.createRadialGradient(540, 320, 30, 540, 320, 520);
+    glow.addColorStop(0, 'rgba(44,123,229,.12)');
+    glow.addColorStop(1, 'rgba(44,123,229,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 110, W, 400);
+
+    rr(42, 138, 996, 350, 20);
+    ctx.fillStyle = 'rgba(10,23,43,.78)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(80,119,166,.26)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(110,150,200,.055)';
+    ctx.lineWidth = 1;
+    for (var x = 70; x < 1030; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 150); ctx.lineTo(x, 476); ctx.stroke();
+    }
+    for (var y = 160; y < 480; y += 40) {
+      ctx.beginPath(); ctx.moveTo(54, y); ctx.lineTo(1026, y); ctx.stroke();
+    }
+  }
+
+  function drawSilicon() {
+    var g = ctx.createLinearGradient(0, SI.top, 0, SI.bottom);
+    g.addColorStop(0, '#203C61');
+    g.addColorStop(1, '#132844');
+    ctx.fillStyle = g;
+    ctx.fillRect(SI.x1, SI.top, SI.x2 - SI.x1, SI.bottom - SI.top);
+    ctx.strokeStyle = 'rgba(128,177,231,.5)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(SI.x1 + .75, SI.top + .75, SI.x2 - SI.x1 - 1.5, SI.bottom - SI.top - 1.5);
+
+    ctx.strokeStyle = 'rgba(140,180,225,.13)';
+    ctx.lineWidth = 1;
+    for (var i = 0; i < 5; i++) {
+      var yy = 350 + i * 19;
+      ctx.beginPath(); ctx.moveTo(SI.x1 + 14, yy); ctx.lineTo(SI.x2 - 14, yy); ctx.stroke();
+    }
+    txt('N 型硅衬底', 164, 421, 24, '#B8CCE5', 600);
+  }
+
+  function drawOxidationAmbient(t) {
+    if (t > 2.2) return;
+    var a = 1 - smooth((t - 1.85) / .3);
+    ctx.save();
+    ctx.globalAlpha = a;
+    [420, 540, 660].forEach(function (x) {
+      arrow(x, 220, x, 281, C.blue, 2.3, .72);
+      txt('O₂', x, 204, 24, '#A9DCFF', 600, 'center');
+    });
+    txt('高温氧化：Si + O₂ → SiO₂', 714, 244, 24, '#A9DCFF', 500);
+    ctx.restore();
+  }
+
+  function oxideBlock(x1, x2, y, h, alpha) {
+    if (x2 - x1 < 1 || h < .5 || alpha <= .01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, 'rgba(151,218,255,.52)');
+    g.addColorStop(1, 'rgba(72,154,224,.28)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x1, y, x2 - x1, h);
+    ctx.strokeStyle = 'rgba(139,215,255,.82)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x1 + .6, y + .6, x2 - x1 - 1.2, h - 1.2);
+    ctx.restore();
+  }
+
+  function drawOxide(t) {
+    var growth = smooth(t / 1.6);
+    var fullH = 24;
+    var h = fullH * growth;
+    var y = SI.top - h;
+    var etch = smooth((t - 3.72) / .55);
+    var reox = smooth((t - 5.95) / .85);
+
+    if (t < 2.2) {
+      oxideBlock(SI.x1, SI.x2, y, h, 1);
+      return;
+    }
+
+    var halfGap = 75 * etch;
+    oxideBlock(SI.x1, WINDOW.center - halfGap, SI.top - fullH, fullH, 1);
+    oxideBlock(WINDOW.center + halfGap, SI.x2, SI.top - fullH, fullH, 1);
+
+    if (reox > 0 && etch > .95) {
+      oxideBlock(WINDOW.left, WINDOW.right, SI.top - fullH, fullH, reox);
+    }
+
+    var contact = smooth((t - 7.55) / .45);
+    if (contact > .01) {
+      var holes = [[505, 545], [835, 875]];
+      ctx.save();
+      ctx.globalAlpha = contact;
+      holes.forEach(function (hole) {
+        ctx.fillStyle = C.panel;
+        ctx.fillRect(hole[0], SI.top - fullH - 1, hole[1] - hole[0], fullH + 2);
+        ctx.strokeStyle = 'rgba(139,215,255,.55)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(hole[0] + .6, SI.top - fullH + .6, hole[1] - hole[0] - 1.2, fullH - 1.2);
+      });
+      ctx.restore();
+    }
+  }
+
+  function drawLithography(t) {
+    if (t < 2.15 || t > 4.7) return;
+    var resistIn = smooth((t - 2.2) / .28);
+    var develop = smooth((t - 3.12) / .55);
+    var resistOut = smooth((t - 4.25) / .35);
+    var alpha = resistIn * (1 - resistOut);
+    var y = 277, h = 24;
+    var gap = 75 * develop;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(190,112,255,.48)';
+    ctx.strokeStyle = 'rgba(211,155,255,.88)';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(SI.x1, y, WINDOW.center - gap - SI.x1, h);
+    ctx.strokeRect(SI.x1 + .5, y + .5, WINDOW.center - gap - SI.x1 - 1, h - 1);
+    ctx.fillRect(WINDOW.center + gap, y, SI.x2 - WINDOW.center - gap, h);
+    ctx.strokeRect(WINDOW.center + gap + .5, y + .5, SI.x2 - WINDOW.center - gap - 1, h - 1);
+    if (develop < .98) {
+      ctx.globalAlpha = alpha * (1 - develop);
+      ctx.fillRect(WINDOW.center - 75, y, 150, h);
+    }
+    ctx.restore();
+
+    var maskA = smooth((t - 2.25) / .25) * (1 - smooth((t - 4.05) / .4));
+    if (maskA > .01) {
+      ctx.save();
+      ctx.globalAlpha = maskA;
+      txt('光刻掩模版', 160, 190, 24, '#D9C5EE', 600);
+      ctx.fillStyle = 'rgba(196,208,226,.78)';
+      rr(405, 170, 270, 14, 4); ctx.fill();
+      ctx.fillStyle = '#0B192E';
+      ctx.fillRect(465, 168, 150, 18);
+      ctx.strokeStyle = 'rgba(211,155,255,.65)';
+      ctx.lineWidth = 1.5;
+      rr(405, 170, 270, 14, 4); ctx.stroke();
+
+      var expA = (1 - develop) * .9;
+      for (var i = 0; i < 5; i++) {
+        var xx = 300 + i * 36;
+        arrow(xx, 211, xx, 258, C.resist, 2, expA);
+      }
+      txt('曝光', 238, 238, 24, '#D8B7F2', 500);
+      if (t > 3.15) txt('显影 → 刻蚀开窗', 700, 238, 24, '#D8B7F2', 500);
+      ctx.restore();
+    }
+  }
+
+  function drawDiffusion(t) {
+    if (t < 4.55) return;
+    var a = smooth((t - 4.6) / .25);
+    var u = smooth((t - 4.78) / 1.35);
+    var arrows = a * (1 - smooth((t - 6.35) / .55));
+
+    if (arrows > .01) {
+      for (var i = 0; i < 5; i++) {
+        var x = 480 + i * 30;
+        arrow(x, 218, x, 286, C.pType, 2.6, arrows * .9);
+        txt('B', x, 207, 24, '#FFC5A8', 700, 'center');
+      }
+      txt('受主杂质扩散', 690, 214, 24, '#FFC5A8', 500);
+    }
+
+    if (u <= .01) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    var depth = 82 * u;
+    var lateral = 25 * u;
+    var left = WINDOW.left - lateral;
+    var right = WINDOW.right + lateral;
+    var grad = ctx.createLinearGradient(0, SI.top, 0, SI.top + depth);
+    grad.addColorStop(0, 'rgba(255,176,138,.48)');
+    grad.addColorStop(1, 'rgba(217,103,74,.22)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(left, SI.top);
+    ctx.bezierCurveTo(left + 4, SI.top + depth * .72, 486, SI.top + depth, 540, SI.top + depth);
+    ctx.bezierCurveTo(594, SI.top + depth, right - 4, SI.top + depth * .72, right, SI.top);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = C.junction;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(left, SI.top);
+    ctx.bezierCurveTo(left + 4, SI.top + depth * .72, 486, SI.top + depth, 540, SI.top + depth);
+    ctx.bezierCurveTo(594, SI.top + depth, right - 4, SI.top + depth * .72, right, SI.top);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (u > .65) {
+      txt('P 型扩散区', 540, SI.top + Math.min(58, depth * .72), 24, '#FFD1BA', 600, 'center');
+    }
+    ctx.restore();
+
+    var callout = smooth((t - 6.35) / .55) * (1 - smooth((t - 7.28) / .32));
+    if (callout > .01) {
+      ctx.save();
+      ctx.globalAlpha = callout;
+      txt('PN 结', 228, 366, 24, C.junction, 600);
+      arrow(306, 358, 455, 370, C.junction, 1.8, .8);
+      txt('氧化层保护结的表面边缘', 700, 254, 24, '#A9DCFF', 600);
+      arrow(692, 264, 632, 315, C.oxide, 1.8, .85);
+      txt('结边缘延伸到窗口下方', 700, 286, 22, '#9DB2CE', 400);
+      ctx.restore();
+    }
+  }
+
+  function drawMetal(t) {
+    if (t < 7.3) return;
+    var m = smooth((t - 7.35) / .75);
+    ctx.save();
+    ctx.globalAlpha = m;
+    ctx.strokeStyle = C.metal;
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(525, 323); ctx.lineTo(525, 294); ctx.lineTo(724, 294);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(855, 323); ctx.lineTo(855, 294); ctx.lineTo(928, 294);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,.68)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(531, 319); ctx.lineTo(531, 300); ctx.lineTo(718, 300); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(861, 319); ctx.lineTo(861, 300); ctx.lineTo(925, 300); ctx.stroke();
+
+    txt('金属条越过 SiO₂ 表面', 650, 270, 24, C.metal, 600, 'center');
+    txt('至其他器件', 724, 338, 24, '#C9D8E9', 500, 'center');
+    txt('衬底电极', 892, 338, 24, '#C9D8E9', 500, 'center');
+    ctx.restore();
+
+    var inset = smooth((t - 7.8) / .65);
+    if (inset > .01) {
+      ctx.save();
+      ctx.globalAlpha = inset;
+      rr(150, 150, 310, 96, 12);
+      ctx.fillStyle = 'rgba(13,29,52,.96)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(99,217,160,.5)'; ctx.lineWidth = 1.4; ctx.stroke();
+      txt('多器件表面互连（俯视）', 305, 177, 23, '#C9F5DE', 600, 'center');
+
+      var xs = [181, 276, 371];
+      for (var i = 0; i < xs.length; i++) {
+        rr(xs[i], 195, 54, 28, 6);
+        ctx.fillStyle = i === 1 ? 'rgba(255,176,138,.34)' : 'rgba(121,199,255,.26)';
+        ctx.fill();
+        ctx.strokeStyle = i === 1 ? C.pType : C.blue;
+        ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      ctx.strokeStyle = C.metal;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(735, 209); ctx.lineTo(776, 209); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(830, 209); ctx.lineTo(871, 209); ctx.stroke();
+      ctx.fillStyle = C.green;
+      [735, 776, 830, 871].forEach(function (xx) {
+        ctx.beginPath(); ctx.arc(xx, 209, 4, 0, 6.2832); ctx.fill();
+      });
+      ctx.restore();
+    }
+  }
+
+  function drawLegend() {
+    var items = [
+      { x: 154, color: C.oxide, label: 'SiO₂ 氧化层' },
+      { x: 374, color: C.pType, label: 'P 型掺杂区' },
+      { x: 584, color: C.metal, label: '金属' },
+      { x: 734, color: C.junction, label: '虚线：PN 结' }
+    ];
+    items.forEach(function (item) {
+      ctx.fillStyle = item.color;
+      rr(item.x, 460, 18, 18, 4); ctx.fill();
+      txt(item.label, item.x + 28, 476, 24, '#AFC2D9', 400);
+    });
+  }
+
+  function drawStageText(t) {
+    for (var k = 0; k < STAGES.length; k++) {
+      var a = stageAlpha(k, t);
+      if (a <= .005) continue;
+      var s = STAGES[k];
+      ctx.save();
+      ctx.globalAlpha = a;
+      txt(s.head, 44, 112, 36, s.accent, 700);
+      txt(s.c1, 44, 535, 28, '#D6E3F7', 500);
+      txt(s.c2, 44, 572, 28, '#D6E3F7', 500);
+      ctx.restore();
+    }
+  }
+
+  function drawProgress(t) {
+    var x = 44, y = 500, total = 992, gap = 10;
+    var segW = (total - gap * 3) / 4;
+    var si = stageIndex(t);
+    for (var k = 0; k < 4; k++) {
+      var sx = x + k * (segW + gap);
+      rr(sx, y, segW, 6, 3);
+      ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill();
+      var local = clamp((t - STAGES[k].start) / (STAGES[k].end - STAGES[k].start), 0, 1);
+      if (k < si) local = 1;
+      if (k > si) local = 0;
+      if (local > 0) {
+        rr(sx, y, segW * local, 6, 3);
+        ctx.fillStyle = STAGES[k].accent; ctx.fill();
+      }
+    }
+  }
+
+  function draw(t) {
+    t = ((t % T) + T) % T;
+    ctx.clearRect(0, 0, W, H);
+    drawBackground();
+
+    txt('平面工艺：把 PN 结保护在氧化层下', 44, 52, 36, C.text, 700);
+    txt('教学示意 · 非真实工艺参数与比例', 1036, 49, 17, '#7891B1', 400, 'right');
+
+    drawSilicon();
+    drawOxidationAmbient(t);
+    drawOxide(t);
+    drawLithography(t);
+    drawDiffusion(t);
+    drawMetal(t);
+    drawLegend();
+    drawProgress(t);
+    drawStageText(t);
+
+    var idx = stageIndex(t);
+    root.setAttribute('data-stage', String(idx + 1));
+    root.setAttribute('data-t', t.toFixed(2));
+    canvas.setAttribute('aria-label', STAGES[idx].head + '。' + STAGES[idx].c1 + STAGES[idx].c2);
+    if (status.getAttribute('data-stage') !== String(idx + 1)) {
+      status.textContent = STAGES[idx].head + '。' + STAGES[idx].c1 + STAGES[idx].c2;
+      status.setAttribute('data-stage', String(idx + 1));
+    }
+  }
+
+  var q = new URLSearchParams(location.search);
+  var tParam = q.get('t');
+  if (tParam !== null) {
+    var tv = parseFloat(tParam);
+    if (!isFinite(tv) || tv < 0) tv = 0;
+    draw(tv);
+    root.setAttribute('data-ready', 'true');
+    root.setAttribute('data-t', String(tv));
+    document.body.classList.add('static-frame');
+  } else {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var toggleButton = document.getElementById('toggle');
+    var playing = !reduce;
+    var hidden = false;
+    var time = reduce ? 6.65 : 0;
+    var peek = [1.05, 3.5, 6.65, 8.8];
+    var last = performance.now();
+    var raf = 0;
+
+    function syncButton() {
+      var label = playing ? '暂停' : '播放';
+      toggleButton.querySelector('.wide').textContent = label;
+      toggleButton.querySelector('.compact').textContent = playing ? 'Ⅱ' : '▶';
+      toggleButton.setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+    }
+    function setPlaying(value) {
+      playing = value;
+      last = performance.now();
+      syncButton();
+    }
+    function seek(value, pause) {
+      time = ((value % T) + T) % T;
+      draw(time);
+      if (pause) setPlaying(false);
+    }
+
+    toggleButton.addEventListener('click', function () { setPlaying(!playing); });
+    document.getElementById('reset').addEventListener('click', function () { seek(0, true); });
+    document.getElementById('next').addEventListener('click', function () {
+      var idx = stageIndex(time);
+      var next = Math.min(STAGES.length - 1, idx + 1);
+      seek(peek[next], true);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.target && event.target.tagName === 'BUTTON') return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        setPlaying(!playing);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        var idx = stageIndex(time);
+        seek(peek[Math.min(3, idx + 1)], true);
+      } else if (event.key === 'r' || event.key === 'R') {
+        seek(0, true);
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      hidden = document.hidden;
+      last = performance.now();
+    });
+
+    function tick(now) {
+      var dt = Math.min(.1, (now - last) / 1000);
+      last = now;
+      if (playing && !hidden) {
+        time = (time + dt) % T;
+        draw(time);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    draw(time);
+    root.setAttribute('data-ready', 'true');
+    syncButton();
+    raf = requestAnimationFrame(tick);
+    window.addEventListener('pagehide', function () { cancelAnimationFrame(raf); });
+  }
+})();
+</script>
+</body>
+</html>
