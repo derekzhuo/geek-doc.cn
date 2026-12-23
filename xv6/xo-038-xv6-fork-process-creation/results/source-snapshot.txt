@@ -1,0 +1,132 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=35a91707995cfeccbe8c9b729bb7df16cd6979172052a24c878967a96db0c646
+forkprobe_c_sha256=400c118afca13c79bb16d1ebec84be9773d82cc184f71d68819b49199853d5b4
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/proc.c    | 10 +++++++++-
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 21 +++++++++++++++++++++
+ kernel/vm.c      |  4 ++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 8 files changed, 40 insertions(+), 1 deletion(-)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_forkstat 29
+--- kernel/syscall.c: sys_forkstat registration ---
+106:extern uint64 sys_forkstat(void);
+134:  [SYS_forkstat] = sys_forkstat,
+--- kernel/proc.c: counter declarations ---
+// XO038: read-only fork copy cost counters.
+uint forkstat_calls = 0, forkstat_filedup = 0, forkstat_fail = 0;
+
+--- kernel/proc.c: kfork ---
+kfork(void)
+{
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+  forkstat_calls++; // XO038
+
+  // Allocate process.
+  if ((np = allocproc()) == 0) {
+    forkstat_fail++; // XO038
+    return -1;
+  }
+
+  // Copy user memory from parent to child.
+  if (uvmcopy(p->pagetable, np->pagetable, p->sz) < 0) {
+    forkstat_fail++; // XO038
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+
+  // copy saved user registers.
+  *(np->trapframe) = *(p->trapframe);
+
+  // Cause fork to return 0 in the child.
+  np->trapframe->a0 = 0;
+
+  // increment reference counts on open file descriptors.
+  for (i = 0; i < NOFILE; i++)
+    if (p->ofile[i]) {
+      np->ofile[i] = filedup(p->ofile[i]);
+      forkstat_filedup++; // XO038
+    }
+  np->cwd = idup(p->cwd);
+
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  release(&np->lock);
+
+  return pid;
+}
+--- kernel/vm.c: uvmcopy counter ---
+uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
+{
+  pte_t *pte;
+  uint64 pa, i;
+  uint flags;
+  char *mem;
+
+  for (i = 0; i < sz; i += PGSIZE) {
+    if ((pte = walk(old, i, 0)) == 0)
+      continue; // page table entry hasn't been allocated
+    if ((*pte & PTE_V) == 0)
+      continue; // physical page hasn't been allocated
+    pa = PTE2PA(*pte);
+    flags = PTE_FLAGS(*pte);
+    if ((mem = kalloc()) == 0)
+      goto err;
+    forkstat_uvmcopy_pages++; // XO038
+    memmove(mem, (char *)pa, PGSIZE);
+    if (mappages(new, i, PGSIZE, (uint64)mem, flags) != 0) {
+      kfree(mem);
+      goto err;
+    }
+  }
+  return 0;
+
+err:
+  uvmunmap(new, 0, i / PGSIZE, 1);
+  return -1;
+}
+--- kernel/sysproc.c: sys_forkstat ---
+sys_forkstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  uint vals[4];
+
+  argaddr(0, &addr);
+  vals[0] = forkstat_calls;
+  vals[1] = forkstat_uvmcopy_pages;
+  vals[2] = forkstat_filedup;
+  vals[3] = forkstat_fail;
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _forkprobe ---
+154:	$U/_forkprobe\
+--- user/user.h forkstat ---
+26:int forkstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("forkstat");

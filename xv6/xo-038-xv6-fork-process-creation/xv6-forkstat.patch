@@ -1,0 +1,160 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..0c2eed2 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_forkprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..f9d7190 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -6,6 +6,9 @@
+ #include "proc.h"
+ #include "defs.h"
+ 
++// XO038: read-only fork copy cost counters.
++uint forkstat_calls = 0, forkstat_filedup = 0, forkstat_fail = 0;
++
+ struct cpu cpus[NCPU];
+ 
+ struct proc proc[NPROC];
+@@ -261,14 +264,17 @@ kfork(void)
+   int i, pid;
+   struct proc *np;
+   struct proc *p = myproc();
++  forkstat_calls++; // XO038
+ 
+   // Allocate process.
+   if ((np = allocproc()) == 0) {
++    forkstat_fail++; // XO038
+     return -1;
+   }
+ 
+   // Copy user memory from parent to child.
+   if (uvmcopy(p->pagetable, np->pagetable, p->sz) < 0) {
++    forkstat_fail++; // XO038
+     freeproc(np);
+     release(&np->lock);
+     return -1;
+@@ -283,8 +289,10 @@ kfork(void)
+ 
+   // increment reference counts on open file descriptors.
+   for (i = 0; i < NOFILE; i++)
+-    if (p->ofile[i])
++    if (p->ofile[i]) {
+       np->ofile[i] = filedup(p->ofile[i]);
++      forkstat_filedup++; // XO038
++    }
+   np->cwd = idup(p->cwd);
+ 
+   safestrcpy(np->name, p->name, sizeof(p->name));
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..d7fa8d3 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_forkstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_forkstat] = sys_forkstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..c36d6f7 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_forkstat 29
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..aa5e529 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -16,6 +16,27 @@ sys_exit(void)
+   return 0; // not reached
+ }
+ 
++// XO038: read-only fork copy cost counters.
++extern uint forkstat_calls, forkstat_filedup, forkstat_fail;
++extern uint forkstat_uvmcopy_pages;
++
++uint64
++sys_forkstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  uint vals[4];
++
++  argaddr(0, &addr);
++  vals[0] = forkstat_calls;
++  vals[1] = forkstat_uvmcopy_pages;
++  vals[2] = forkstat_filedup;
++  vals[3] = forkstat_fail;
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_getpid(void)
+ {
+diff --git a/kernel/vm.c b/kernel/vm.c
+index f50650b..e6719d8 100644
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -8,6 +8,9 @@
+ #include "proc.h"
+ #include "fs.h"
+ 
++// XO038: pages copied by uvmcopy().
++uint forkstat_uvmcopy_pages = 0;
++
+ /*
+  * the kernel's page table.
+  */
+@@ -312,6 +315,7 @@ uvmcopy(pagetable_t old, pagetable_t new, uint64 sz)
+     flags = PTE_FLAGS(*pte);
+     if ((mem = kalloc()) == 0)
+       goto err;
++    forkstat_uvmcopy_pages++; // XO038
+     memmove(mem, (char *)pa, PGSIZE);
+     if (mappages(new, i, PGSIZE, (uint64)mem, flags) != 0) {
+       kfree(mem);
+diff --git a/user/user.h b/user/user.h
+index 29aad59..96e8b77 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -23,6 +23,7 @@ int dup(int);
+ int getpid(void);
+ char *sys_sbrk(int, int);
+ int pause(int);
++int forkstat(uint *);
+ int uptime(void);
+ int sync(void);
+ 
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..e1896ef 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("forkstat");
