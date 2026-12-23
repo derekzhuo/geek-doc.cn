@@ -1,0 +1,120 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=835f548a80a9c1056e518356dad4e36d3ae189c4beb73508533be594027c6213
+sleepprobe_c_sha256=ed1d348a50a048bb9ffd97175fe8a9201dcc14882495c4cbc9ba90ed6418996a
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/console.c |  3 +++
+ kernel/pipe.c    |  5 +++++
+ kernel/proc.c    | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 9 files changed, 103 insertions(+)
+--- kernel/proc.c: XO036 counters and slpstat_tag ---
+// XO036: read-only sleep/wakeup counters, tagged by channel.
+// tag: 0=OTHER 1=PIPE_W(&pi->nwrite) 2=PIPE_R(&pi->nread) 3=CONS(&cons.r) 4=WAIT(parent proc*)
+uint slpstat_prepare = 0;
+uint slpstat_sleep_sleeping = 0;
+uint slpstat_sleep_skip = 0;
+uint slpstat_wakeup_calls = 0;
+uint slpstat_wakeup_cleared = 0;
+uint slpstat_wakeup_woken = 0;
+uint slpstat_wakeup_max_woken = 0;
+uint slpstat_wakeup_multi = 0;
+uint slpstat_wakeup_no_waiter = 0;
+uint slpstat_sleep_tag[5];
+uint slpstat_wakeup_tag[5];
+uint slpstat_woken_tag[5];
+extern uint64 slpstat_pipe_wchan, slpstat_pipe_rchan, slpstat_cons_r_chan;
+uint64 slpstat_wait_chan = 0;
+
+static int
+slpstat_tag(void *chan)
+{
+  uint64 c = (uint64)chan;
+  if (c != 0 && c == slpstat_pipe_wchan) return 1;
+  if (c != 0 && c == slpstat_pipe_rchan) return 2;
+  if (c != 0 && c == slpstat_cons_r_chan) return 3;
+  if (c != 0 && c == slpstat_wait_chan) return 4;
+  return 0;
+}
+--- kernel/proc.c: sleep_prepare / sleep / wakeup ---
+sleep(void)
+{
+  struct proc *p = myproc();
+
+  acquire(&p->lock);
+  if (p->chan != 0) {
+    slpstat_sleep_sleeping++; // XO036
+    slpstat_sleep_tag[slpstat_tag(p->chan)]++;
+    p->state = SLEEPING;
+    sched();
+  } else {
+    slpstat_sleep_skip++; // XO036: wakeup arrived before sleep()
+  }
+  release(&p->lock);
+}
+--- kernel/proc.c: kwait channel registration ---
+23:uint64 slpstat_wait_chan = 0;
+32:  if (c != 0 && c == slpstat_wait_chan) return 4;
+442:    slpstat_wait_chan = (uint64)p; // XO036: wait channel is the parent proc pointer
+443:    sleep_prepare(p); //DOC: wait-sleep
+--- kernel/pipe.c: channel export and pipealloc ---
+14:uint64 slpstat_pipe_wchan = 0, slpstat_pipe_rchan = 0;
+49:  slpstat_pipe_wchan = (uint64)&pi->nwrite; // XO036
+50:  slpstat_pipe_rchan = (uint64)&pi->nread;  // XO036
+--- kernel/console.c: console channel export ---
+59:uint64 slpstat_cons_r_chan = (uint64)&cons.r;
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_slpstat 26
+--- kernel/syscall.c: sys_slpstat ---
+106:extern uint64 sys_slpstat(void);
+134:  [SYS_slpstat]  = sys_slpstat,
+--- kernel/sysproc.c: sys_slpstat ---
+sys_slpstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  argaddr(0, &addr);
+  uint vals[24] = {
+    slpstat_prepare,
+    slpstat_sleep_sleeping,
+    slpstat_sleep_skip,
+    slpstat_wakeup_calls,
+    slpstat_wakeup_cleared,
+    slpstat_wakeup_woken,
+    slpstat_wakeup_max_woken,
+    slpstat_wakeup_multi,
+    slpstat_wakeup_no_waiter,
+    slpstat_sleep_tag[0],
+    slpstat_sleep_tag[1],
+    slpstat_sleep_tag[2],
+    slpstat_sleep_tag[3],
+    slpstat_sleep_tag[4],
+    slpstat_wakeup_tag[0],
+    slpstat_wakeup_tag[1],
+    slpstat_wakeup_tag[2],
+    slpstat_wakeup_tag[3],
+    slpstat_wakeup_tag[4],
+    slpstat_woken_tag[0],
+    slpstat_woken_tag[1],
+    slpstat_woken_tag[2],
+    slpstat_woken_tag[3],
+    slpstat_woken_tag[4],
+  };
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _sleepprobe ---
+154:	$U/_sleepprobe\
+--- user/user.h: slpstat ---
+26:int slpstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("slpstat");

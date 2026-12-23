@@ -1,0 +1,256 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..225e631 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_sleepprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/console.c b/kernel/console.c
+index 74d5757..7df0c9c 100644
+--- a/kernel/console.c
++++ b/kernel/console.c
+@@ -55,6 +55,9 @@ struct {
+   uint e; // Edit index
+ } cons;
+ 
++// XO036: console read channel address.
++uint64 slpstat_cons_r_chan = (uint64)&cons.r;
++
+ //
+ // user write() system calls to the console go here.
+ // uses sleep() and UART interrupts.
+diff --git a/kernel/pipe.c b/kernel/pipe.c
+index d372d3e..e428a77 100644
+--- a/kernel/pipe.c
++++ b/kernel/pipe.c
+@@ -10,6 +10,9 @@
+ 
+ #define PIPESIZE 512
+ 
++// XO036: channel addresses of the most recently allocated pipe.
++uint64 slpstat_pipe_wchan = 0, slpstat_pipe_rchan = 0;
++
+ struct pipe {
+   struct spinlock lock;
+   char data[PIPESIZE];
+@@ -43,6 +46,8 @@ pipealloc(struct file **f0, struct file **f1)
+   (*f1)->readable = 0;
+   (*f1)->writable = 1;
+   (*f1)->pipe = pi;
++  slpstat_pipe_wchan = (uint64)&pi->nwrite; // XO036
++  slpstat_pipe_rchan = (uint64)&pi->nread;  // XO036
+   return 0;
+ 
+ bad:
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..969622c 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -4,6 +4,34 @@
+ #include "riscv.h"
+ #include "spinlock.h"
+ #include "proc.h"
++
++// XO036: read-only sleep/wakeup counters, tagged by channel.
++// tag: 0=OTHER 1=PIPE_W(&pi->nwrite) 2=PIPE_R(&pi->nread) 3=CONS(&cons.r) 4=WAIT(parent proc*)
++uint slpstat_prepare = 0;
++uint slpstat_sleep_sleeping = 0;
++uint slpstat_sleep_skip = 0;
++uint slpstat_wakeup_calls = 0;
++uint slpstat_wakeup_cleared = 0;
++uint slpstat_wakeup_woken = 0;
++uint slpstat_wakeup_max_woken = 0;
++uint slpstat_wakeup_multi = 0;
++uint slpstat_wakeup_no_waiter = 0;
++uint slpstat_sleep_tag[5];
++uint slpstat_wakeup_tag[5];
++uint slpstat_woken_tag[5];
++extern uint64 slpstat_pipe_wchan, slpstat_pipe_rchan, slpstat_cons_r_chan;
++uint64 slpstat_wait_chan = 0;
++
++static int
++slpstat_tag(void *chan)
++{
++  uint64 c = (uint64)chan;
++  if (c != 0 && c == slpstat_pipe_wchan) return 1;
++  if (c != 0 && c == slpstat_pipe_rchan) return 2;
++  if (c != 0 && c == slpstat_cons_r_chan) return 3;
++  if (c != 0 && c == slpstat_wait_chan) return 4;
++  return 0;
++}
+ #include "defs.h"
+ 
+ struct cpu cpus[NCPU];
+@@ -411,6 +439,7 @@ kwait(uint64 addr)
+     }
+ 
+     // Wait for a child to exit.
++    slpstat_wait_chan = (uint64)p; // XO036: wait channel is the parent proc pointer
+     sleep_prepare(p); //DOC: wait-sleep
+     release(&wait_lock);
+     sleep();
+@@ -551,6 +580,7 @@ sleep_prepare(void *chan)
+   acquire(&p->lock);
+   if (chan == 0)
+     panic("sleep_prepare: zero chan");
++  slpstat_prepare++; // XO036
+   p->chan = chan;
+   release(&p->lock);
+ }
+@@ -565,8 +595,12 @@ sleep(void)
+ 
+   acquire(&p->lock);
+   if (p->chan != 0) {
++    slpstat_sleep_sleeping++; // XO036
++    slpstat_sleep_tag[slpstat_tag(p->chan)]++;
+     p->state = SLEEPING;
+     sched();
++  } else {
++    slpstat_sleep_skip++; // XO036: wakeup arrived before sleep()
+   }
+   release(&p->lock);
+ }
+@@ -576,22 +610,33 @@ void
+ wakeup(void *chan)
+ {
+   struct proc *p;
++  int tag = slpstat_tag(chan);
++  int woken = 0;
+ 
++  slpstat_wakeup_calls++; // XO036
++  slpstat_wakeup_tag[tag]++;
+   for (p = proc; p < &proc[NPROC]; p++) {
+     acquire(&p->lock);
+     if (p->chan == chan) {
+       // If the process is waiting for wakeups on this channel,
+       // signal that the wakeup happened by clearing p->chan.
+       p->chan = 0;
++      slpstat_wakeup_cleared++; // XO036
+ 
+       // If this waiting process has gotten so far as to actually
+       // go to sleep, also set it back to RUNNING.
+       if (p->state == SLEEPING) {
+         p->state = RUNNABLE;
++        slpstat_wakeup_woken++; // XO036
++        slpstat_woken_tag[tag]++;
++        woken++;
+       }
+     }
+     release(&p->lock);
+   }
++  if (woken > (int)slpstat_wakeup_max_woken) slpstat_wakeup_max_woken = woken; // XO036
++  if (woken > 1) slpstat_wakeup_multi++; // XO036: thundering herd
++  if (woken == 0) slpstat_wakeup_no_waiter++; // XO036
+ }
+ 
+ // Kill the process with the given pid.
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..9c14a46 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_slpstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_slpstat]  = sys_slpstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..f852aa9 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_slpstat 26
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..ada0405 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -16,6 +16,50 @@ sys_exit(void)
+   return 0; // not reached
+ }
+ 
++// XO036: read-only counters defined in kernel/proc.c.
++extern uint slpstat_prepare, slpstat_sleep_sleeping, slpstat_sleep_skip;
++extern uint slpstat_wakeup_calls, slpstat_wakeup_cleared, slpstat_wakeup_woken;
++extern uint slpstat_wakeup_max_woken, slpstat_wakeup_multi, slpstat_wakeup_no_waiter;
++extern uint slpstat_sleep_tag[5], slpstat_wakeup_tag[5], slpstat_woken_tag[5];
++
++// XO036: return 24 read-only sleep/wakeup counters.
++uint64
++sys_slpstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  argaddr(0, &addr);
++  uint vals[24] = {
++    slpstat_prepare,
++    slpstat_sleep_sleeping,
++    slpstat_sleep_skip,
++    slpstat_wakeup_calls,
++    slpstat_wakeup_cleared,
++    slpstat_wakeup_woken,
++    slpstat_wakeup_max_woken,
++    slpstat_wakeup_multi,
++    slpstat_wakeup_no_waiter,
++    slpstat_sleep_tag[0],
++    slpstat_sleep_tag[1],
++    slpstat_sleep_tag[2],
++    slpstat_sleep_tag[3],
++    slpstat_sleep_tag[4],
++    slpstat_wakeup_tag[0],
++    slpstat_wakeup_tag[1],
++    slpstat_wakeup_tag[2],
++    slpstat_wakeup_tag[3],
++    slpstat_wakeup_tag[4],
++    slpstat_woken_tag[0],
++    slpstat_woken_tag[1],
++    slpstat_woken_tag[2],
++    slpstat_woken_tag[3],
++    slpstat_woken_tag[4],
++  };
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_getpid(void)
+ {
+diff --git a/user/user.h b/user/user.h
+index 29aad59..2631849 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -23,6 +23,7 @@ int dup(int);
+ int getpid(void);
+ char *sys_sbrk(int, int);
+ int pause(int);
++int slpstat(uint *);
+ int uptime(void);
+ int sync(void);
+ 
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..8a7287f 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("slpstat");

@@ -1,0 +1,51 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17480
+grep           2 6 40280
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36536
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35024
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+sleepprobe     2 23 41768
+console        3 24 0
+$ sleepprobe
+XO036_SNAP s0_start 57 55 2 2169 55 53 1 0 2116 50 0 0 2 3 2166 0 0 2 1 50 0 0 2 1
+XO036_SNAP s1_writer_sleeping 88 86 2 2284 85 83 1 0 2201 80 1 0 2 3 2280 0 1 2 1 80 0 0 2 1
+XO036_S1_CHILD w=600
+XO036_S1_READ r=600 first=ABCD
+XO036_S1_REAP pid=5 exit=0
+XO036_SNAP s1_after 89 87 2 2499 87 85 1 0 2414 80 1 1 2 3 2454 39 3 2 1 80 1 1 2 1
+XO036_SNAP s2_three_sleepers 132 130 2 2623 127 125 1 0 2498 120 1 4 2 3 2578 39 3 2 1 120 1 1 2 1
+XO036_S2_WRITE w=2
+XO036_S2_READER pid=6 n=2 data=OK
+XO036_SNAP s2_after_wake 194 192 2 2839 190 188 3 1 2653 180 1 6 2 3 2792 40 4 2 1 180 1 4 2 1
+XO036_S2_READER pid=7 n=0 data=
+XO036_S2_READER pid=8 n=0 data=
+XO036_SNAP s2_after_eof 195 193 2 3006 193 191 3 2 2818 180 1 6 2 4 2953 43 5 2 3 180 1 6 2 2
+XO036_S3_CHILD pid=9
+XO036_S3_WAIT pid=9 status=7 exit=0
+XO036_SNAP s3_after_reap 211 209 2 3174 209 207 3 2 2970 195 1 6 2 5 3120 43 5 2 4 195 1 6 2 3
+XO036_DONE
+$ echo xo036-session-end
+xo036-session-end
+$ 
