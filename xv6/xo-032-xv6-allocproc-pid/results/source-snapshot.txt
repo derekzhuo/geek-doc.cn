@@ -1,0 +1,120 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=7a505b674b08832ed948b253e669f132ed1ce777af7c8789492e17e13c4ce798
+allocprobe_c_sha256=150178b4aa54c9f8aaa16894be129198d66f78853c2a6a91c41fc183c6b38029
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/proc.c    | 32 ++++++++++++++++++++++++++++++--
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 28 ++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 7 files changed, 64 insertions(+), 2 deletions(-)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_allocstat 30
+--- kernel/syscall.c: sys_allocstat registration ---
+106:extern uint64 sys_allocstat(void);
+134:  [SYS_allocstat] = sys_allocstat,
+--- kernel/proc.c: counter declarations ---
+// XO032: read-only allocproc slot/pid counters.
+uint allocstat_calls = 0, allocstat_scan = 0, allocstat_hit = 0;
+uint allocstat_pid = 0, allocstat_tf = 0, allocstat_pt = 0;
+uint allocstat_fail = 0, allocstat_last_slot = 0, allocstat_last_pid = 0;
+
+--- kernel/proc.c: allocproc ---
+allocproc(void)
+{
+  struct proc *p;
+  int slot;
+
+  allocstat_calls++; // XO032
+  for (slot = 0, p = proc; p < &proc[NPROC]; p++, slot++) {
+    acquire(&p->lock);
+    allocstat_scan++; // XO032
+    if (p->state == UNUSED) {
+      allocstat_hit++; // XO032
+      allocstat_last_slot = slot; // XO032
+      goto found;
+    } else {
+      release(&p->lock);
+    }
+  }
+  allocstat_fail++; // XO032
+  return 0;
+
+found:
+  p->pid = xo032_allocpid(); // XO032: same pid_lock semantics
+  allocstat_last_pid = p->pid; // XO032
+  allocstat_pid++; // XO032
+  p->state = USED;
+
+  // Allocate a trapframe page.
+  if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
+    allocstat_fail++; // XO032
+    freeproc(p);
+    release(&p->lock);
+    return 0;
+  }
+  allocstat_tf++; // XO032
+
+  // An empty user page table.
+  p->pagetable = proc_pagetable(p);
+  if (p->pagetable == 0) {
+    allocstat_fail++; // XO032
+    freeproc(p);
+    release(&p->lock);
+    return 0;
+  }
+  allocstat_pt++; // XO032
+
+  // Set up new context to start executing at forkret,
+  // which returns to user space.
+  memset(&p->context, 0, sizeof(p->context));
+  p->context.ra = (uint64)forkret;
+  p->context.sp = p->kstack + PGSIZE;
+
+  return p;
+}
+--- kernel/proc.c: xo032_allocpid ---
+xo032_allocpid(void)
+{
+  int pid;
+
+  acquire(&pid_lock);
+  pid = nextpid++;
+  release(&pid_lock);
+  return pid;
+}
+--- kernel/sysproc.c: sys_allocstat ---
+sys_allocstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  uint vals[10];
+
+  argaddr(0, &addr);
+  vals[0] = allocstat_calls;
+  vals[1] = allocstat_scan;
+  vals[2] = allocstat_hit;
+  vals[3] = allocstat_pid;
+  vals[4] = allocstat_tf;
+  vals[5] = allocstat_pt;
+  vals[6] = allocstat_fail;
+  vals[7] = allocstat_last_slot;
+  vals[8] = allocstat_last_pid;
+  vals[9] = p->pid;
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _allocprobe ---
+154:	$U/_allocprobe\
+--- user/user.h allocstat ---
+26:int allocstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("allocstat");
