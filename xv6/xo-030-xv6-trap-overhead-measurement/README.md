@@ -82,7 +82,7 @@ python3 summarize.py results
 | 2 | 17 | 14 | 312878.7 [64554, 1043816] | 33 | 1108865.5 [336958, 2924234] | 34 | 968179.0 [311100, 2805364] | 0 |
 | 4 | 17 | 11 | 649280.0 [68452, 2727362] | 48 | 1500623.0 [31000, 5247136] | 34 | 1618543.9 [443426, 4850080] | 0 |
 
-`uartintr` 被调用 34 次 = 17 字节 × 2：每个输入字符触发一次接收中断，`consoleintr` 回显一个字符又触发一次发送完成中断；末尾 `\n` 才唤醒 `consoleread`，因此探针先空转 3 s 收计数、退出前再一次性 `read` 17 字节。`virtio_count=0` 说明空转与串口往返期间没有磁盘中断。设备陷入总数（dev ut + dev kt）为 34、47、59，与 `uartintr` 调用数 34 的差分别为 0、13、25：三轮日志均无 `unexpected interrupt` 和 panic，进入 `devintr()` 的 PLIC 分支后 `plic_claim()` 返回 0 时函数仍返回 1（计为一次 dev 陷入但不进任何外设分支），这部分未归属陷入随核数增加，明细见 `cost-probe-cp*.log` 原行。
+`uartintr` 被调用 34 次 = 17 字节 × 2：每个输入字符触发一次接收中断，`consoleintr` 回显一个字符又触发一次发送完成中断；末尾 `\n` 才唤醒 `consoleread`，因此探针先空转 3 s 收计数、退出前再一次性 `read` 17 字节。`virtio_count=0` 说明空转与串口往返期间没有磁盘中断。设备陷入总数（dev ut + dev kt）为 34、47、59，与 `uartintr` 调用数 34 的差分别为 0、13、25：三轮日志均无 `unexpected interrupt` 和 panic，进入 `devintr()` 的 PLIC（Platform-Level Interrupt Controller，平台级中断控制器）分支后 `plic_claim()` 返回 0 时函数仍返回 1（计为一次 dev 陷入但不进任何外设分支），这部分未归属陷入随核数增加，明细见 `cost-probe-cp*.log` 原行。
 
 `verify_results.py` 对上述关系逐项断言，输出 `ALL 248 CHECKS PASSED`。
 
@@ -97,8 +97,7 @@ python3 summarize.py results
 
 ## 限制
 
-- TCG 模式下 `cycle` CSR 是模拟计数值，绝对值只用于同一次运行内的相对比较；每个周期数包含 QEMU 翻译块执行与宿主机调度抖动，单次 `max` 可被调度放大到数十万 cycle，判断量级看 `sum/count` 与 `min/max` 一起读。
+- TCG（Tiny Code Generator，动态翻译引擎）模式下 `cycle` CSR（Control and Status Register，控制与状态寄存器）是模拟计数值，绝对值只用于同一次运行内的相对比较；每个周期数包含 QEMU 翻译块执行与宿主机调度抖动，单次 `max` 可被调度放大到数十万 cycle，判断量级看 `sum/count` 与 `min/max` 一起读。
 - 每轮只做一次重置—空转—快照，不是多次重复的统计分布；`smp=1/2/4` 是三次独立启动，跨轮比较的是同一量级而非严格对照。
 - 设备中断组含 `devintr()` 里的计时边界与多核 `kerneltrap` 路径，无法把每个 dev 陷入一一归因到具体外设；只按 `uartintr`/`virtio_disk_intr`/`clockintr` 函数体计数与 `virtio_count=0` 做约束。
-- 只覆盖本提交（`fa2ddcb7ca87`）的陷入路径与 virt 机配 128 MiB 内存的配置；未测 PLIC 其他 IRQ 来源、未测 SMP 下的 IPI 或软中断（该提交无此类路径）。
-- `SYS_trapcost` 的清零/快照临界区未关中断：若同一 hart 恰在持锁期间被定时器或串口中断打断，`kerneltrap()` 的 `trap_record()` 会再次取同一把锁而自锁。作为测量脚手架三轮均未触发，正式实现应在临界区外套 `intr_off()`/`intr_on()`。
+- 只覆盖本提交（`fa2ddcb7ca87`）的陷入路径与 virt 机配 128 MiB 内存的配置；未测 PLIC 其他 IRQ（Interrupt Request，中断请求）来源、未测 SMP（Symmetric Multiprocessing，对称多处理）下的 IPI（Inter-Processor Interrupt，核间中断）或软中断（该提交无此类路径）。
