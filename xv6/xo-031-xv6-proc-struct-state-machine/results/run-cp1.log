@@ -1,0 +1,44 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17488
+grep           2 6 40288
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36544
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35032
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+stateprobe     2 23 38808
+console        3 24 0
+$ stateprobe
+XO031_TRACE n=89 child=5 waitstatus=7
+XO031_EVT seq=0 child=5 UNUSED->USED
+XO031_EVT seq=1 child=5 USED->RUNNABLE
+XO031_EVT seq=3 child=5 RUNNABLE->RUNNING
+XO031_EVT seq=5 child=5 RUNNING->SLEEPING
+XO031_EVT seq=67 child=5 SLEEPING->RUNNABLE
+XO031_EVT seq=69 child=5 RUNNABLE->RUNNING
+XO031_EVT seq=71 child=5 RUNNING->ZOMBIE
+XO031_EVT seq=73 child=5 ZOMBIE->UNUSED
+XO031_DONE child_events=8
+$ echo xo031-session-end
+xo031-session-end
+$ 

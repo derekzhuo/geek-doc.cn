@@ -1,0 +1,183 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=465068fdf837cb34f45a90cb3ad31ff811dc814c91f379730eef48aa3e003d6a
+stateprobe_c_sha256=6ab49610538571c99ed7b67ae329396ba6d29ff183879d82b3d10c35a40e1e98
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/defs.h    |  4 +++
+ kernel/proc.c    | 99 +++++++++++++++++++++++++++++++++++++++++++++++++-------
+ kernel/proc.h    |  9 ++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 19 +++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 9 files changed, 126 insertions(+), 11 deletions(-)
+--- kernel/proc.h: enum procstate and pstate_event ---
+enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
+
+#define PSTRACE_MAX 128
+
+struct pstate_event {
+  int seq;
+  int pid;
+  int old;
+  int new;
+};
+--- kernel/proc.c: pstrace helpers ---
+struct spinlock pstracelock;
+struct pstate_event pstrace_buf[PSTRACE_MAX];
+struct pstate_event pstrace_snap[PSTRACE_MAX];
+int pstrace_n;
+int pstrace_seq;
+
+void
+pstrace_record(int pid, int old, int new)
+{
+  acquire(&pstracelock);
+  if(pstrace_n < PSTRACE_MAX){
+    pstrace_buf[pstrace_n].seq = pstrace_seq++;
+    pstrace_buf[pstrace_n].pid = pid;
+    pstrace_buf[pstrace_n].old = old;
+    pstrace_buf[pstrace_n].new = new;
+    pstrace_n++;
+  }
+  release(&pstracelock);
+}
+
+void
+pstrace_reset(void)
+{
+  acquire(&pstracelock);
+  pstrace_n = 0;
+  pstrace_seq = 0;
+  release(&pstracelock);
+}
+
+int
+pstrace_count(void)
+{
+  int n;
+  acquire(&pstracelock);
+  n = pstrace_n;
+  release(&pstracelock);
+  return n;
+}
+
+int
+pstrace_copyout(uint64 addr)
+{
+  int i, n, total;
+  uint64 off, chunk;
+  char *src;
+
+  acquire(&pstracelock);
+  n = pstrace_n;
+  if(n > PSTRACE_MAX)
+    n = PSTRACE_MAX;
+  for(i = 0; i < n; i++)
+    pstrace_snap[i] = pstrace_buf[i];
+  release(&pstracelock);
+  total = n * (int)sizeof(struct pstate_event);
+  src = (char *)pstrace_snap;
+  for(off = 0; off < (uint64)total; off += 256){
+    chunk = (uint64)total - off;
+    if(chunk > 256)
+      chunk = 256;
+    if(copyout(myproc()->pagetable, myproc()->sz, addr + off, src + off, chunk) < 0)
+      return -1;
+  }
+  return n;
+}
+
+static void
+setstate(struct proc *p, enum procstate s)
+--- kernel/proc.c: setstate ---
+setstate(struct proc *p, enum procstate s)
+{
+  int old = p->state;
+  pstrace_record(p->pid, old, (int)s);
+  p->state = s;
+}
+--- kernel/proc.c: procinit() ---
+procinit(void)
+{
+  struct proc *p;
+
+  initlock(&pid_lock, "nextpid");
+  initlock(&wait_lock, "wait_lock");
+  initlock(&pstracelock, "pstrace");
+  pstrace_n = 0;
+  pstrace_seq = 0;
+  for (p = proc; p < &proc[NPROC]; p++) {
+    initlock(&p->lock, "proc");
+    p->state = UNUSED;
+    p->kstack = KSTACK((int)(p - proc));
+  }
+}
+--- kernel/proc.c: freeproc() ---
+freeproc(struct proc *p)
+{
+  if (p->trapframe)
+    kfree((void *)p->trapframe);
+  p->trapframe = 0;
+  if (p->pagetable)
+    proc_freepagetable(p->pagetable, p->sz);
+  p->pagetable = 0;
+  p->sz = 0;
+  p->name[0] = 0;
+  p->chan = 0;
+  p->killed = 0;
+  p->xstate = 0;
+  setstate(p, UNUSED);
+  p->pid = 0;
+}
+--- kernel/proc.c: setstate call sites ---
+96:setstate(struct proc *p, enum procstate s)
+203:  setstate(p, USED);
+246:  setstate(p, UNUSED);
+305:  setstate(p, RUNNABLE);
+378:  setstate(np, RUNNABLE);
+435:  setstate(p, ZOMBIE);
+528:        setstate(p, RUNNING);
+582:  setstate(p, RUNNABLE);
+645:    setstate(p, SLEEPING);
+667:        setstate(p, RUNNABLE);
+691:        setstate(p, RUNNABLE);
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_statetrace 23
+--- kernel/syscall.c: sys_statetrace references ---
+105-extern uint64 sys_sync(void);
+106:extern uint64 sys_statetrace(void);
+107-
+--
+133-  [SYS_sync]    = sys_sync,
+134:  [SYS_statetrace] = sys_statetrace,
+135-  // clang-format on
+--- kernel/sysproc.c: sys_statetrace() ---
+sys_statetrace(void)
+{
+  int op;
+  uint64 addr;
+
+  argint(0, &op);
+  argaddr(1, &addr);
+  if(op == 100){
+    pstrace_reset();
+    return 0;
+  }
+  if(op == 200)
+    return (uint64)pstrace_count();
+  if(op == 201)
+    return (uint64)pstrace_copyout(addr);
+  return (uint64)-1;
+}
+--- Makefile _stateprobe ---
+154:	$U/_stateprobe\
+--- user/user.h: statetrace ---
+28:int statetrace(int, uint64);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("statetrace");

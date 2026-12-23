@@ -1,0 +1,315 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..7cc899e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_stateprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/defs.h b/kernel/defs.h
+index 0ae6896..d2dbb7f 100644
+--- a/kernel/defs.h
++++ b/kernel/defs.h
+@@ -103,6 +103,10 @@ void            yield(void);
+ int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
+ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
+ void            procdump(void);
++void            pstrace_record(int, int, int);
++void            pstrace_reset(void);
++int             pstrace_count(void);
++int             pstrace_copyout(uint64);
+ 
+ // swtch.S
+ void            swtch(struct context*, struct context*);
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..f9ccfa2 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -26,6 +26,80 @@ extern char trampoline[]; // trampoline.S
+ // must be acquired before any p->lock.
+ struct spinlock wait_lock;
+ 
++// XO-031 process state transition trace ring buffer.
++struct spinlock pstracelock;
++struct pstate_event pstrace_buf[PSTRACE_MAX];
++struct pstate_event pstrace_snap[PSTRACE_MAX];
++int pstrace_n;
++int pstrace_seq;
++
++void
++pstrace_record(int pid, int old, int new)
++{
++  acquire(&pstracelock);
++  if(pstrace_n < PSTRACE_MAX){
++    pstrace_buf[pstrace_n].seq = pstrace_seq++;
++    pstrace_buf[pstrace_n].pid = pid;
++    pstrace_buf[pstrace_n].old = old;
++    pstrace_buf[pstrace_n].new = new;
++    pstrace_n++;
++  }
++  release(&pstracelock);
++}
++
++void
++pstrace_reset(void)
++{
++  acquire(&pstracelock);
++  pstrace_n = 0;
++  pstrace_seq = 0;
++  release(&pstracelock);
++}
++
++int
++pstrace_count(void)
++{
++  int n;
++  acquire(&pstracelock);
++  n = pstrace_n;
++  release(&pstracelock);
++  return n;
++}
++
++int
++pstrace_copyout(uint64 addr)
++{
++  int i, n, total;
++  uint64 off, chunk;
++  char *src;
++
++  acquire(&pstracelock);
++  n = pstrace_n;
++  if(n > PSTRACE_MAX)
++    n = PSTRACE_MAX;
++  for(i = 0; i < n; i++)
++    pstrace_snap[i] = pstrace_buf[i];
++  release(&pstracelock);
++  total = n * (int)sizeof(struct pstate_event);
++  src = (char *)pstrace_snap;
++  for(off = 0; off < (uint64)total; off += 256){
++    chunk = (uint64)total - off;
++    if(chunk > 256)
++      chunk = 256;
++    if(copyout(myproc()->pagetable, myproc()->sz, addr + off, src + off, chunk) < 0)
++      return -1;
++  }
++  return n;
++}
++
++static void
++setstate(struct proc *p, enum procstate s)
++{
++  int old = p->state;
++  pstrace_record(p->pid, old, (int)s);
++  p->state = s;
++}
++
+ // Allocate a page for each process's kernel stack.
+ // Map it high in memory, followed by an invalid
+ // guard page.
+@@ -51,6 +125,9 @@ procinit(void)
+ 
+   initlock(&pid_lock, "nextpid");
+   initlock(&wait_lock, "wait_lock");
++  initlock(&pstracelock, "pstrace");
++  pstrace_n = 0;
++  pstrace_seq = 0;
+   for (p = proc; p < &proc[NPROC]; p++) {
+     initlock(&p->lock, "proc");
+     p->state = UNUSED;
+@@ -123,7 +200,7 @@ allocproc(void)
+ 
+ found:
+   p->pid = allocpid();
+-  p->state = USED;
++  setstate(p, USED);
+ 
+   // Allocate a trapframe page.
+   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
+@@ -162,12 +239,12 @@ freeproc(struct proc *p)
+     proc_freepagetable(p->pagetable, p->sz);
+   p->pagetable = 0;
+   p->sz = 0;
+-  p->pid = 0;
+   p->name[0] = 0;
+   p->chan = 0;
+   p->killed = 0;
+   p->xstate = 0;
+-  p->state = UNUSED;
++  setstate(p, UNUSED);
++  p->pid = 0;
+ }
+ 
+ // Create a user page table for a given process, with no user memory,
+@@ -225,7 +302,7 @@ userinit(void)
+ 
+   p->cwd = namei("/");
+ 
+-  p->state = RUNNABLE;
++  setstate(p, RUNNABLE);
+ 
+   release(&p->lock);
+ }
+@@ -298,7 +375,7 @@ kfork(void)
+   release(&wait_lock);
+ 
+   acquire(&np->lock);
+-  np->state = RUNNABLE;
++  setstate(np, RUNNABLE);
+   release(&np->lock);
+ 
+   return pid;
+@@ -355,7 +432,7 @@ kexit(int status)
+   acquire(&p->lock);
+ 
+   p->xstate = status;
+-  p->state = ZOMBIE;
++  setstate(p, ZOMBIE);
+ 
+   release(&wait_lock);
+ 
+@@ -448,7 +525,7 @@ scheduler(void)
+         // Switch to chosen process.  It is the process's job
+         // to release its lock and then reacquire it
+         // before jumping back to us.
+-        p->state = RUNNING;
++        setstate(p, RUNNING);
+         c->proc = p;
+         swtch(&c->context, &p->context);
+ 
+@@ -502,7 +579,7 @@ yield(void)
+ {
+   struct proc *p = myproc();
+   acquire(&p->lock);
+-  p->state = RUNNABLE;
++  setstate(p, RUNNABLE);
+   sched();
+   release(&p->lock);
+ }
+@@ -565,7 +642,7 @@ sleep(void)
+ 
+   acquire(&p->lock);
+   if (p->chan != 0) {
+-    p->state = SLEEPING;
++    setstate(p, SLEEPING);
+     sched();
+   }
+   release(&p->lock);
+@@ -587,7 +664,7 @@ wakeup(void *chan)
+       // If this waiting process has gotten so far as to actually
+       // go to sleep, also set it back to RUNNING.
+       if (p->state == SLEEPING) {
+-        p->state = RUNNABLE;
++        setstate(p, RUNNABLE);
+       }
+     }
+     release(&p->lock);
+@@ -611,7 +688,7 @@ kkill(int pid)
+       p->killed = 1;
+       if (p->state == SLEEPING) {
+         // Wake process from sleep().
+-        p->state = RUNNABLE;
++        setstate(p, RUNNABLE);
+       }
+       release(&p->lock);
+       return 0;
+diff --git a/kernel/proc.h b/kernel/proc.h
+index 5603697..6eb7ccf 100644
+--- a/kernel/proc.h
++++ b/kernel/proc.h
+@@ -78,6 +78,15 @@ struct trapframe {
+ 
+ enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
+ 
++#define PSTRACE_MAX 128
++
++struct pstate_event {
++  int seq;
++  int pid;
++  int old;
++  int new;
++};
++
+ // Per-process state
+ struct proc {
+   struct spinlock lock;
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..ed02970 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_statetrace(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_statetrace] = sys_statetrace,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..3daa8bd 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_statetrace 23
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..2ed597d 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,22 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++uint64
++sys_statetrace(void)
++{
++  int op;
++  uint64 addr;
++
++  argint(0, &op);
++  argaddr(1, &addr);
++  if(op == 100){
++    pstrace_reset();
++    return 0;
++  }
++  if(op == 200)
++    return (uint64)pstrace_count();
++  if(op == 201)
++    return (uint64)pstrace_copyout(addr);
++  return (uint64)-1;
++}
+diff --git a/user/user.h b/user/user.h
+index 29aad59..5e8e734 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int statetrace(int, uint64);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..6873db0 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("statetrace");
