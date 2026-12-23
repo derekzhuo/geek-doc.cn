@@ -1,0 +1,79 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=f6f5f05bc5d8156c58a31a14f240b39e0b4cb66e8e8a9a66b591ccb2f9d8ad4a
+sysinfoprobe_c_sha256=e2d84d0aa211eeecb4b44dfa8b8e8f71af6ab263bf7ef435249a82c26787c965
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/kalloc.c  | 14 ++++++++++++++
+ kernel/proc.c    | 16 ++++++++++++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 27 +++++++++++++++++++++++++++
+ user/user.h      |  6 ++++++
+ user/usys.pl     |  1 +
+ 8 files changed, 68 insertions(+)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_sysinfo 27
+--- kernel/syscall.c: sys_sysinfo registration ---
+106:extern uint64 sys_sysinfo(void);
+134:  [SYS_sysinfo]  = sys_sysinfo,
+--- kernel/kalloc.c: kalloc_freepages ---
+kalloc_freepages(void)
+{
+  uint64 n = 0;
+  struct run *r;
+
+  acquire(&kmem.lock);
+  for (r = kmem.freelist; r; r = r->next)
+    n++;
+  release(&kmem.lock);
+  return n;
+}
+--- kernel/proc.c: proc_used_count ---
+proc_used_count(void)
+{
+  struct proc *p;
+  uint n = 0;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED)
+      n++;
+    release(&p->lock);
+  }
+  return n;
+}
+--- kernel/sysproc.c: sys_sysinfo ---
+sys_sysinfo(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  struct sysinfo info;
+
+  argaddr(0, &addr);
+  info.uptime = ticks;
+  info.freepages = kalloc_freepages();
+  info.nproc = proc_used_count();
+  if (copyout(p->pagetable, p->sz, addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _sysinfoprobe ---
+154:	$U/_sysinfoprobe\
+--- user/user.h sysinfo ---
+26:struct sysinfo {
+27-  uint64 uptime;
+28-  uint64 freepages;
+29-  uint nproc;
+30-};
+31:int sysinfo(struct sysinfo *);
+32-int uptime(void);
+33-int sync(void);
+34-
+35-// ulib.c
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("sysinfo");
