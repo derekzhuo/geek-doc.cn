@@ -2,7 +2,7 @@
 
 **对应教程**：https://geek-doc.cn/xv6/expert/xv6-trap-overhead-measurement.html
 
-固定提交 `fa2ddcb7ca87a77af579380a6eafd5aff163b44f`，镜像 `geek-eda:xv6`。补丁只做插桩：新增系统调用 `SYS_trapcost`（23）读写 8 组陷入周期计数，放开 `mcounteren`/`scounteren` 的 CY 位，在 `usertrap()`、`kerneltrap()`、`devintr()` 及其三个中断处理函数体内用 `r_rdcycle()` 计时；用户探针 `costprobe.c` 在 `-smp 1 / 2 / 4` 三种配置下实测 `getpid()` 系统调用往返、定时器中断和 UART 输入中断的周期量级。
+固定提交 `fa2ddcb7ca87a77af579380a6eafd5aff163b44f`，镜像 `geek-eda:xv6`。补丁只做插桩：新增系统调用 `SYS_trapcost`（23）读写 8 组陷入周期计数，放开 `mcounteren`/`scounteren` 的 CY、TM、IR 三位，在 `usertrap()`、`kerneltrap()`、`devintr()` 及其三个中断处理函数体内用 `r_rdcycle()` 计时；用户探针 `costprobe.c` 在 `-smp 1 / 2 / 4` 三种配置下实测 `getpid()` 系统调用往返、定时器中断和 UART 输入中断的周期量级。
 
 ## 环境
 
@@ -19,7 +19,7 @@
 | `costprobe.c` | 用户探针：A 阶段 20000 次 `rdcycle` 基线 + 20000 次 `getpid()` 往返与内核 usertrap 区间；B 阶段空转约 3 s 测定时器中断；C 阶段空转约 3 s 期间驱动经串口注入 16 个小写字母加换行，测 UART 设备中断，再用 `read(0,…,1)` 收完 17 字节避免残留命令 |
 | `qemu_driver.py` | 串口管道驱动一次会话：等提示符 → `ls` → `costprobe` → 等 `XO030_UART_READY` → 每 0.1 s 发 1 字节共 16 字母后发 `\n` → 等 `XO030_DONE` → 等提示符 → `echo xo030-session-end` |
 | `experiment.sh` / `run.sh` | 容器内复制 `/opt/xv6` 到 `/tmp/xv6-xo030`、应用补丁、构建、按 `smp=1,2,4` 三轮驱动、恢复源码并记录前后空 diff |
-| `verify_results.py` | 离线核对 248 项：标签齐全、`bad=0`、每个探针行逐字出现在 raw log、`hart N starting` 数量 = `smp-1`、只出现 SIGTERM 退出行、计数与 hex 关系（`k_count==20000`、timer `ut+kt==clock`、`uart_count==2*got`、`virtio==0`、cp1 `kt==0`、cp2/cp4 `kt>0` 且随核数增长、extra=13/25）、补丁与探针 SHA-256、快照关键字、环境与恢复校验 |
+| `verify_results.py` | 离线核对 248 项：6 类数据标签（8 条 `XO030_` 记录）齐全、`bad=0`、每个探针行逐字出现在 raw log、`hart N starting` 数量 = `smp-1`、只出现 SIGTERM 退出行、计数与 hex 关系（`k_count==20000`、timer `ut+kt==clock`、`uart_count==2*got`、`virtio==0`、cp1 `kt==0`、cp2/cp4 `kt>0` 且随核数增长、cp1 `extra==0`、cp2/cp4 `extra>0`）、补丁与探针 SHA-256、快照关键字、环境与恢复校验 |
 | `summarize.py` | 读取 `results/cost-probe-cp{1,2,4}.log`，按阶段打印每轮一行均值摘要（每行 < 100 列） |
 | `results/` | 原始日志、探针摘录、快照、环境与恢复校验 |
 
@@ -38,7 +38,7 @@
 | 24 | `virtio_disk_intr()` 函数体 | 调用前后 `r_rdcycle()` |
 | 28 | `clockintr()` 函数体 | 调用前后 `r_rdcycle()` |
 
-`op 100` 在 `trapstatlock` 下清零 32 个字；`op 200` 持锁拷贝 32 个字到局部数组后 `copyout(p->pagetable, p->sz, addr, tmp, 256)`，保证用户读到的是一次一致快照；`op 0..31` 读单个字；越界返回 `-1`。
+`op 100` 在 `trapstatlock` 下清零 32 个字；`op 200` 持锁拷贝 32 个字到局部数组后 `copyout(p->pagetable, p->sz, addr, (char *)tmp, sizeof(tmp))`，保证用户读到的是一次一致快照；`op 0..31` 读单个字；越界返回 `-1`。
 
 ## 运行
 
@@ -101,3 +101,4 @@ python3 summarize.py results
 - 每轮只做一次重置—空转—快照，不是多次重复的统计分布；`smp=1/2/4` 是三次独立启动，跨轮比较的是同一量级而非严格对照。
 - 设备中断组含 `devintr()` 里的计时边界与多核 `kerneltrap` 路径，无法把每个 dev 陷入一一归因到具体外设；只按 `uartintr`/`virtio_disk_intr`/`clockintr` 函数体计数与 `virtio_count=0` 做约束。
 - 只覆盖本提交（`fa2ddcb7ca87`）的陷入路径与 virt 机配 128 MiB 内存的配置；未测 PLIC 其他 IRQ 来源、未测 SMP 下的 IPI 或软中断（该提交无此类路径）。
+- `SYS_trapcost` 的清零/快照临界区未关中断：若同一 hart 恰在持锁期间被定时器或串口中断打断，`kerneltrap()` 的 `trap_record()` 会再次取同一把锁而自锁。作为测量脚手架三轮均未触发，正式实现应在临界区外套 `intr_off()`/`intr_on()`。
