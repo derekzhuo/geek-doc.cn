@@ -524,3 +524,24 @@ docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
 ```
 
 脚本覆盖 11 个场景：进程未启动时 `hbreak` 报 `No hardware breakpoint support in the target.`，`start` 之后 `hbreak probe_single` 成功命中并显示 `hw breakpoint  keep y`，与 `break probe_single` 的 `breakpoint  keep y` 对照；五个 `hbreak` 请求中第一个未获槽位的 6 号在 `continue` 时触发 `Cannot insert hardware breakpoint 6.` 与 `You may have requested too many hardware breakpoints/watchpoints.`，而删除或禁用其中一个后新 `hbreak` 可以正常命中；只读映射页上软件 `break *$roaddr` 报 `Cannot insert breakpoint 2.` 与 `Cannot access memory at address ...`，换成 `hbreak *$roaddr` 则停在映射入口并最终输出 `ROCODE_RET=42`；另记录未知函数、越界行号、裸 `hbreak` 与 `hbreak *0x0` 被接受但本次运行未触发的阴性对照。115 项断言全部通过时输出 `ALL_HARDWARE_BREAKPOINT_ASSERTIONS checks=115 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-23-hardware-breakpoint.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，在进程启动前下 `hbreak` 失败的行为属于 GDB 15.1 的当前 target 判定，换版本或换 target 需要重新确认。
+
+## 软件断点 int3 插入、恢复与只读代码页实验
+
+`swbreak_probe.c` 提供 `probe_single`（被软件断点改写指令）、从被调试进程内部读一个字节的 `peek_byte`、一条裸 `int3` 紧接 `mov eax, 42; ret` 的 `trapcode` 模式，以及三种只读可执行映射：`shared`（`O_RDONLY` 文件、`MAP_SHARED`、`PROT_READ | PROT_EXEC`）、`anonrx`（匿名页先写后 `mprotect` 成只读可执行）与 `privfile`（`O_RDONLY` 文件、`MAP_PRIVATE`、`PROT_READ | PROT_EXEC`）；另有 `single` 与 `twice` 两种调用模式。脚本固定 `-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer`，以 `-nx` 启动 GDB 并关闭 debuginfod、分页、确认提示与 pending breakpoint；`scripts/proc-byte.gdb` 提供 `raw-byte` 命令，经 `/proc/<pid>/mem` 读取真实字节，绕开 GDB 对已插入断点的影子字节遮罩。
+
+在本目录执行：
+
+```bash
+bash scripts/run-software-int3.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-software-int3.sh
+```
+
+脚本覆盖 13 个场景：默认 `always-inserted off` 下停在断点时内存已恢复原字节（入口 `break *probe_single` 读到 `0xf3`），`break probe_single` 跳过 11 字节 prologue 后停在 `probe_single+11`；`set breakpoint always-inserted on` 时 `/proc/<pid>/mem` 在该地址读到 `0xCC`（`0xcc`），而 GDB 自己的 `x`/`p` 仍显示原字节；`stepi` 跨过断点后启用状态下该地址重新变成 `0xCC`、`disable` 或 `delete` 后恢复原字节、`enable` 后重新写回；裸 `int3` 命中时 `rip` 等于 `int3` 地址加 1；`MAP_SHARED` 只读文件页（`r-xs`）上软件 `break *$addr` 在 `continue` 时报 `Cannot insert breakpoint 2.` 与 `Cannot access memory at address ...`，同页 `hbreak *$addr` 可命中；`r-xp` 私有匿名页与 `MAP_PRIVATE` 私有文件页上软件断点均能写入 `0xCC` 并命中返回 42；`break *0x0` 设置时被接受、`run` 时才报插入失败，未知函数、越界行号、裸 `break` 立即报错。155 项断言全部通过时输出 `ALL_SOFTWARE_INT3_ASSERTIONS checks=155 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-24-software-int3.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、其他内核/容器安全策略、`-O2`、其他映射形态或其他 GDB 版本。

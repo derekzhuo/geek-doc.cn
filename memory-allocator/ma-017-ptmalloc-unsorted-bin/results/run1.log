@@ -1,0 +1,215 @@
+$ bash run.sh
+RUN utc=2026-12-23T18:44:29Z
+ENV os="Ubuntu 24.04.5 LTS" arch=x86_64 kernel=6.5.11-linuxkit page=4096
+ENV gcc=13.3.0 glibc_ldd=ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39 libc6_pkg=libc6 2.39-0ubuntu8.9 amd64
+BUILD cc=gcc flags="-O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE"
+SOURCE path=malloc/malloc.c lines=6049 sha256=5c2e41a83c1c4d1ddaaad761088b93469110a79067ba6485eb594a0423048663
+SOURCE pkg=glibc_2.39-0ubuntu8.13.dsc
+SOURCE_LINE 1141:  struct malloc_chunk* fd;         /* double links -- used only if free. */
+SOURCE_LINE 1142:  struct malloc_chunk* bk;
+SOURCE_LINE 1145:  struct malloc_chunk* fd_nextsize; /* double links -- used only if free. */
+SOURCE_LINE 1146:  struct malloc_chunk* bk_nextsize;
+SOURCE_LINE 1523:#define bin_at(m, i) \
+SOURCE_LINE 1531:#define first(b)     ((b)->fd)
+SOURCE_LINE 1532:#define last(b)      ((b)->bk)
+SOURCE_LINE 1558:#define NBINS             128
+SOURCE_LINE 1562:#define MIN_LARGE_SIZE    ((NSMALLBINS - SMALLBIN_CORRECTION) * SMALLBIN_WIDTH)
+SOURCE_LINE 1564:#define in_smallbin_range(sz)  \
+SOURCE_LINE 1567:#define smallbin_index(sz) \
+SOURCE_LINE 1590:#define largebin_index_64(sz)                                                \
+SOURCE_LINE 1608:unlink_chunk (mstate av, mchunkptr p)
+SOURCE_LINE 1662:#define unsorted_chunks(M)          (bin_at (M, 1))
+SOURCE_LINE 1697:#define BINMAPSHIFT      5
+SOURCE_LINE 1701:#define idx2block(i)     ((i) >> BINMAPSHIFT)
+SOURCE_LINE 1702:#define idx2bit(i)       ((1U << ((i) & ((1U << BINMAPSHIFT) - 1))))
+SOURCE_LINE 1704:#define mark_bin(m, i)    ((m)->binmap[idx2block (i)] |= idx2bit (i))
+SOURCE_LINE 1812:struct malloc_state
+SOURCE_LINE 1828:  mchunkptr top;
+SOURCE_LINE 1831:  mchunkptr last_remainder;
+SOURCE_LINE 1834:  mchunkptr bins[NBINS * 2 - 2];
+SOURCE_LINE 1837:  unsigned int binmap[BINMAPSIZE];
+SOURCE_LINE 3845:_int_malloc (mstate av, size_t bytes)
+SOURCE_LINE 3938:		 stash them in the tcache.  */
+SOURCE_LINE 3982:      if ((victim = last (bin)) != bin)
+SOURCE_LINE 3996:	     stash them in the tcache.  */
+SOURCE_LINE 4070:      while ((victim = unsorted_chunks (av)->bk) != unsorted_chunks (av))
+SOURCE_LINE 4100:              victim == av->last_remainder &&
+SOURCE_LINE 4107:              av->last_remainder = remainder;
+SOURCE_LINE 4127:          unsorted_chunks (av)->bk = bck;
+SOURCE_LINE 4128:          bck->fd = unsorted_chunks (av);
+SOURCE_LINE 4130:          /* Take now instead of binning if exact fit */
+SOURCE_LINE 4132:          if (size == nb)
+SOURCE_LINE 4161:          if (in_smallbin_range (size))
+SOURCE_LINE 4163:              victim_index = smallbin_index (size);
+SOURCE_LINE 4169:              victim_index = largebin_index (size);
+SOURCE_LINE 4221:          mark_bin (av, victim_index);
+SOURCE_LINE 4222:          victim->bk = bck;
+SOURCE_LINE 4224:          fwd->bk = victim;
+SOURCE_LINE 4225:          bck->fd = victim;
+SOURCE_LINE 4266:              victim = victim->bk_nextsize;
+SOURCE_LINE 4269:                victim = victim->bk_nextsize;
+SOURCE_LINE 4273:              if (victim != last (bin)
+SOURCE_LINE 4276:                victim = victim->fd;
+SOURCE_LINE 4333:      map = av->binmap[block];
+SOURCE_LINE 4353:          while ((bit & map) == 0)
+SOURCE_LINE 4366:              av->binmap[block] = map &= ~bit; /* Write through */
+SOURCE_LINE 4409:                    av->last_remainder = remainder;
+SOURCE_LINE 4494:_int_free (mstate av, mchunkptr p, int have_lock)
+SOURCE_LINE 4547:	if (tcache->counts[tc_idx] < mp_.tcache_count)
+SOURCE_LINE 4664:_int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+SOURCE_LINE 4711:_int_free_create_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size,
+SOURCE_LINE 4727:	Place the chunk in unsorted chunk list. Chunks are
+SOURCE_LINE 4736:      p->fd = fwd;
+SOURCE_LINE 4737:      p->bk = bck;
+SOURCE_LINE 4740:	  p->fd_nextsize = NULL;
+SOURCE_LINE 4741:	  p->bk_nextsize = NULL;
+SOURCE_LINE 4743:      bck->fd = p;
+SOURCE_LINE 4744:      fwd->bk = p;
+SOURCE_LINE 4747:      set_foot(p, size);
+SOURCE_LINE 4885:	    p->fd_nextsize = NULL;
+SOURCE_LINE 4886:	    p->bk_nextsize = NULL;
+SOURCE_LINE 4892:	  set_foot(p, size);
+SOURCE_LINE 5261:int_mallinfo (mstate av, struct mallinfo2 *m)
+SOURCE_LINE 5311:  m->uordblks += av->system_mem - avail;
+cc -O2 -g -Wall -Wextra -Werror -std=c11 -D_GNU_SOURCE -o unsorted_probe unsorted_probe.c
+CASE unsorted_insert (GLIBC_TUNABLES=glibc.malloc.tcache_count=0)
+CASE unsorted_insert
+BIN  small_200  req=200 nb=208 tcache_idx=11 smallbin_idx=13
+BIN  large_1584 req=1584 nb=1600 tcache_idx=98 largebin_idx=73
+BIN  large_3064 req=3064 nb=3072 tcache_idx=190 largebin_idx=96
+ADDR A=0x5634524302b0 B=0x5634524303d0 C=0x563452430a60
+MI   before_free        arena=135168 uordblks=9888 fordblks=125280 ordblks=1 smblks=0 fsmblks=0
+LINK unsorted_A     c=0x5634524302a0 fd=0x7fdd051ebb20 bk=0x7fdd051ebb20 fdns=(nil) bkns=(nil)
+CHK single_insert=1
+LINK unsorted_B     c=0x5634524303c0 fd=0x5634524302a0 bk=0x7fdd051ebb20 fdns=(nil) bkns=(nil)
+CHK head_insert_B=1
+LINK unsorted_C     c=0x563452430a50 fd=0x5634524303c0 bk=0x7fdd051ebb20 fdns=(nil) bkns=(nil)
+CHK unsorted_links=1
+CHK nextsize_null_large=1
+LIBC libc_base=0x7fdd04fe7000 unsorted_head=0x7fdd051ebb20 off=0x204b20
+CHK unsorted_head_in_libc=1
+MI   after_free         arena=135168 uordblks=5008 fordblks=130160 ordblks=4 smblks=0 fsmblks=0
+CHK unsorted_accounting=1
+HEAD A_header         c=0x5634524302a0 prev=0x0 size=0xd1 cs=208 P=1
+HEAD B_header         c=0x5634524303c0 prev=0x0 size=0x641 cs=1600 P=1
+HEAD C_header         c=0x563452430a50 prev=0x0 size=0xc01 cs=3072 P=1
+HEAD guard_after_C    c=0x563452431650 prev=0xc00 size=0x50 cs=80 P=0
+CHK footer_after_free=1
+CASE exact_hit (GLIBC_TUNABLES=glibc.malloc.tcache_count=0)
+CASE exact_hit
+BIN  small_200  req=200 nb=208 tcache_idx=11 smallbin_idx=13
+BIN  large_1584 req=1584 nb=1600 tcache_idx=98 largebin_idx=73
+ADDR S=0x558b34cd12b0 L=0x558b34cd13d0
+MI   before_free        arena=135168 uordblks=6736 fordblks=128432 ordblks=1 smblks=0 fsmblks=0
+LINK unsorted_S     c=0x558b34cd12a0 fd=0x7f8c02753b20 bk=0x558b34cd13c0 fdns=(nil) bkns=(nil)
+LINK unsorted_L     c=0x558b34cd13c0 fd=0x558b34cd12a0 bk=0x7f8c02753b20 fdns=(nil) bkns=(nil)
+CHK unsorted_links=1
+MI   after_free         arena=135168 uordblks=4928 fordblks=130240 ordblks=3 smblks=0 fsmblks=0
+GET  r_exact_small p=0x558b34cd12b0 expect_S=0x558b34cd12b0 match=1
+CHK exact_hit_small=1
+LINK remaining_L    c=0x558b34cd13c0 fd=0x7f8c02753b20 bk=0x7f8c02753b20 fdns=(nil) bkns=(nil)
+CHK remaining_still_unsorted=1
+CHK scan_stops_after_exact=1
+MI   after_exact_small  arena=135168 uordblks=5136 fordblks=130032 ordblks=2 smblks=0 fsmblks=0
+GET  r_exact_large p=0x558b34cd13d0 expect_L=0x558b34cd13d0 match=1
+CHK exact_hit_large=1
+CHK unsorted_empty=1
+MI   after_exact_large  arena=135168 uordblks=6736 fordblks=128432 ordblks=1 smblks=0 fsmblks=0
+CASE archive_flow (GLIBC_TUNABLES=glibc.malloc.tcache_count=0)
+CASE archive_flow
+BIN  small_200  req=200 nb=208 tcache_idx=11 smallbin_idx=13
+BIN  large_1584 req=1584 nb=1600 tcache_idx=98 largebin_idx=73
+BIN  large_1632 req=1632 nb=1648 tcache_idx=101 largebin_idx=73
+BIN  trig_2900  req=2900 nb=2912 tcache_idx=180 largebin_idx=93
+ADDR S=0x55bf2f4d72b0 L1=0x55bf2f4d73d0 L2=0x55bf2f4d7a60
+MI   before_free        arena=135168 uordblks=8464 fordblks=126704 ordblks=1 smblks=0 fsmblks=0
+LINK unsorted_S     c=0x55bf2f4d72a0 fd=0x7fd4afc38b20 bk=0x55bf2f4d73c0 fdns=(nil) bkns=(nil)
+LINK unsorted_L1    c=0x55bf2f4d73c0 fd=0x55bf2f4d72a0 bk=0x55bf2f4d7a50 fdns=(nil) bkns=(nil)
+LINK unsorted_L2    c=0x55bf2f4d7a50 fd=0x55bf2f4d73c0 bk=0x7fd4afc38b20 fdns=(nil) bkns=(nil)
+CHK unsorted_links=1
+CHK unsorted_nextsize_null=1
+BINMAP before   w0=0x00000000 w1=0x00000000 w2=0x00000000 w3=0x00000000
+MI   after_free         arena=135168 uordblks=5008 fordblks=130160 ordblks=4 smblks=0 fsmblks=0
+ADDR trig=0x55bf2f4d8120
+MI   after_archive      arena=135168 uordblks=7920 fordblks=127248 ordblks=4 smblks=0 fsmblks=0
+LINK smallbin_S     c=0x55bf2f4d72a0 fd=0x7fd4afc38be0 bk=0x7fd4afc38be0 fdns=(nil) bkns=(nil)
+LINK largebin_L2    c=0x55bf2f4d7a50 fd=0x55bf2f4d73c0 bk=0x7fd4afc38fa0 fdns=0x55bf2f4d73c0 bkns=0x55bf2f4d73c0
+LINK largebin_L1    c=0x55bf2f4d73c0 fd=0x7fd4afc38fa0 bk=0x55bf2f4d7a50 fdns=0x55bf2f4d7a50 bkns=0x55bf2f4d7a50
+CHK smallbin_head_delta=192
+CHK smallbin_links=1
+CHK largebin_head_delta=1152
+CHK largebin_links=1
+CHK largebin_nextsize=1
+BINMAP archive  w0=0x00002000 w1=0x00000000 w2=0x00000200 w3=0x00000000
+CHK binmap_marks=1
+GET  r_small_bin p=0x55bf2f4d72b0 expect_S=0x55bf2f4d72b0 match=1
+CHK smallbin_fifo_reuse=1
+MI   after_rsmall       arena=135168 uordblks=8128 fordblks=127040 ordblks=3 smblks=0 fsmblks=0
+GET  r_large_min p=0x55bf2f4d73d0 expect_L1=0x55bf2f4d73d0 match=1
+GET  r_large_max p=0x55bf2f4d7a60 expect_L2=0x55bf2f4d7a60 match=1
+CHK largebin_bestfit_reuse=1
+CHK binmap_stale_after_take=1
+MI   after_reuse        arena=135168 uordblks=11376 fordblks=123792 ordblks=1 smblks=0 fsmblks=0
+CASE last_remainder (GLIBC_TUNABLES=glibc.malloc.tcache_count=0)
+CASE last_remainder
+BIN  large_1584 req=1584 nb=1600 tcache_idx=98 largebin_idx=73
+BIN  trig_2900  req=2900 nb=2912 tcache_idx=180 largebin_idx=93
+BIN  small_200  req=200 nb=208 tcache_idx=11 smallbin_idx=13
+BIN  small_100  req=100 nb=112 tcache_idx=5 smallbin_idx=7
+ADDR L=0x556ea24992b0
+MI   before_free        arena=135168 uordblks=6448 fordblks=128720 ordblks=1 smblks=0 fsmblks=0
+LINK unsorted_L     c=0x556ea24992a0 fd=0x7f76aa947b20 bk=0x7f76aa947b20 fdns=(nil) bkns=(nil)
+CHK unsorted_single=1
+CHK last_rem_init_null=1
+MI   after_free         arena=135168 uordblks=4848 fordblks=130320 ordblks=2 smblks=0 fsmblks=0
+ADDR trig=0x556ea2499940
+MI   after_archive      arena=135168 uordblks=7760 fordblks=127408 ordblks=2 smblks=0 fsmblks=0
+LINK largebin_L     c=0x556ea24992a0 fd=0x7f76aa947fa0 bk=0x7f76aa947fa0 fdns=0x556ea24992a0 bkns=0x556ea24992a0
+CHK largebin_head_delta=1152
+CHK largebin_links=1
+GET  r_cut_large p=0x556ea24992b0 expect_L=0x556ea24992b0 match=1
+CHK binmap_cut_from_large=1
+HEAD rem1_header      c=0x556ea2499370 prev=0x0 size=0x571 cs=1392 P=1
+LINK unsorted_rem1  c=0x556ea2499370 fd=0x7f76aa947b20 bk=0x7f76aa947b20 fdns=(nil) bkns=(nil)
+CHK rem1_size=1
+CHK rem1_links=1
+CHK rem1_nextsize_null=1
+CHK last_rem_set=1
+BINMAP after_cut w0=0x00000000 w1=0x00000000 w2=0x00000200 w3=0x00000000
+CHK binmap_bit73_kept=1
+MI   after_cut_small    arena=135168 uordblks=7968 fordblks=127200 ordblks=2 smblks=0 fsmblks=0
+GET  r_last_rem p=0x556ea2499380 expect_rem1=0x556ea2499380 match=1
+CHK last_rem_hit=1
+HEAD rem2_header      c=0x556ea24993e0 prev=0x0 size=0x501 cs=1280 P=1
+LINK unsorted_rem2  c=0x556ea24993e0 fd=0x7f76aa947b20 bk=0x7f76aa947b20 fdns=(nil) bkns=(nil)
+CHK rem2_links=1
+CHK last_rem_advances=1
+MI   after_last_rem     arena=135168 uordblks=8080 fordblks=127088 ordblks=2 smblks=0 fsmblks=0
+GET  r_last_rem2 p=0x556ea24993f0 expect_rem2=0x556ea24993f0 match=1
+HEAD rem3_header      c=0x556ea2499450 prev=0x0 size=0x491 cs=1168 P=1
+LINK unsorted_rem3  c=0x556ea2499450 fd=0x7f76aa947b20 bk=0x7f76aa947b20 fdns=(nil) bkns=(nil)
+CHK last_rem_chain=1
+MI   after_last_rem2    arena=135168 uordblks=8192 fordblks=126976 ordblks=2 smblks=0 fsmblks=0
+GET  r_exact_rem p=0x556ea2499460 expect_rem3=0x556ea2499460 match=1
+CHK exact_take_rem3=1
+CHK unsorted_empty=1
+MI   after_exact_rem    arena=135168 uordblks=9360 fordblks=125808 ordblks=1 smblks=0 fsmblks=0
+CASE tcache_gate (default tcache_count=7)
+CASE tcache_gate
+BIN  small_200  req=200 nb=208 tcache_idx=11 smallbin_idx=13
+BIN  large_1584 req=1584 nb=1600 tcache_idx=98 largebin_idx=73
+ADDR S=0x5596c39ca2b0 L=0x5596c39ca3d0
+MI   before_free        arena=135168 uordblks=6736 fordblks=128432 ordblks=1 smblks=0 fsmblks=0
+MI   after_free_small   arena=135168 uordblks=6736 fordblks=128432 ordblks=1 smblks=0 fsmblks=0
+CHK small_held_by_tcache=1
+MI   after_free_large   arena=135168 uordblks=5136 fordblks=130032 ordblks=2 smblks=0 fsmblks=0
+LINK unsorted_L     c=0x5596c39ca3c0 fd=0x7fb7599b5b20 bk=0x7fb7599b5b20 fdns=(nil) bkns=(nil)
+CHK large_bypasses_tcache=1
+LIBC libc_base=0x7fb7597b1000 unsorted_head=0x7fb7599b5b20 off=0x204b20
+CHK unsorted_head_in_libc=1
+GET  r_small_tcache p=0x5596c39ca2b0 expect_S=0x5596c39ca2b0 match=1
+CHK tcache_take=1
+GET  r_large_unsorted p=0x5596c39ca3d0 expect_L=0x5596c39ca3d0 match=1
+CHK unsorted_exact_large=1
+MI   after_gets         arena=135168 uordblks=6736 fordblks=128432 ordblks=1 smblks=0 fsmblks=0
+DONE lines=214

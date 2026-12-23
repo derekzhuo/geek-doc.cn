@@ -1,0 +1,917 @@
+$ bash scripts/run-software-int3.sh
+UTC_START=2026-12-23T18:46:38Z
+x86_64
+6.5.11-linuxkit
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+
+--- src/swbreak_probe.c ---
+     1	#define _GNU_SOURCE
+     2	#include <fcntl.h>
+     3	#include <stddef.h>
+     4	#include <stdint.h>
+     5	#include <stdio.h>
+     6	#include <stdlib.h>
+     7	#include <string.h>
+     8	#include <sys/mman.h>
+     9	#include <unistd.h>
+    10	
+    11	/* 软件断点会改写这里的第一条指令：noinline 保证独立入口。 */
+    12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
+    13	
+    14	/* 供 GDB 从被调试进程内部读取一个字节，验证 0xCC 是否真的在地址空间里。 */
+    15	__attribute__((noinline)) unsigned char peek_byte(unsigned long addr)
+    16	{
+    17	    return *(volatile unsigned char *)addr;
+    18	}
+    19	
+    20	/* x86-64 机器码：mov eax, 42 ; ret */
+    21	static const unsigned char ROCODE[] = {
+    22	    0xb8, 0x2a, 0x00, 0x00, 0x00,
+    23	    0xc3
+    24	};
+    25	
+    26	/* 一条裸 int3（0xCC）紧接 mov eax, 42; ret：用来看命中瞬间的 RIP 落在哪一字节。 */
+    27	static const unsigned char TRAPCODE[] = {
+    28	    0xcc, 0xb8, 0x2a, 0x00, 0x00, 0x00, 0xc3
+    29	};
+    30	
+    31	static void write_rocode_file(const char *path)
+    32	{
+    33	    int fd = open(path, O_CREAT | O_TRUNC | O_RDWR, 0644);
+    34	    if (fd < 0) {
+    35	        perror("open write");
+    36	        exit(2);
+    37	    }
+    38	    ssize_t n = write(fd, ROCODE, sizeof(ROCODE));
+    39	    if (n != (ssize_t)sizeof(ROCODE)) {
+    40	        perror("write");
+    41	        exit(2);
+    42	    }
+    43	    if (close(fd) != 0) {
+    44	        perror("close");
+    45	        exit(2);
+    46	    }
+    47	}
+    48	
+    49	static unsigned char *map_shared_ro(const char *path)
+    50	{
+    51	    write_rocode_file(path);
+    52	    int fd = open(path, O_RDONLY);
+    53	    if (fd < 0) {
+    54	        perror("open read");
+    55	        exit(2);
+    56	    }
+    57	    void *p = mmap(NULL, 4096, PROT_READ | PROT_EXEC, MAP_SHARED, fd, 0);
+    58	    if (p == MAP_FAILED) {
+    59	        perror("mmap");
+    60	        exit(2);
+    61	    }
+    62	    if (close(fd) != 0) {
+    63	        perror("close");
+    64	        exit(2);
+    65	    }
+    66	    return (unsigned char *)p;
+    67	}
+    68	
+    69	static unsigned char *map_private_file_ro(const char *path)
+    70	{
+    71	    int fd = open(path, O_RDONLY);
+    72	    if (fd < 0) {
+    73	        perror("open read");
+    74	        exit(2);
+    75	    }
+    76	    void *p = mmap(NULL, 4096, PROT_READ | PROT_EXEC, MAP_PRIVATE, fd, 0);
+    77	    if (p == MAP_FAILED) {
+    78	        perror("mmap");
+    79	        exit(2);
+    80	    }
+    81	    if (close(fd) != 0) {
+    82	        perror("close");
+    83	        exit(2);
+    84	    }
+    85	    return (unsigned char *)p;
+    86	}
+    87	
+    88	static unsigned char *map_anon_rx(void)
+    89	{
+    90	    void *p = mmap(NULL, 4096, PROT_READ | PROT_WRITE,
+    91	                   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    92	    if (p == MAP_FAILED) {
+    93	        perror("mmap");
+    94	        exit(2);
+    95	    }
+    96	    memcpy(p, ROCODE, sizeof(ROCODE));
+    97	    if (mprotect(p, 4096, PROT_READ | PROT_EXEC) != 0) {
+    98	        perror("mprotect");
+    99	        exit(2);
+   100	    }
+   101	    return (unsigned char *)p;
+   102	}
+   103	
+   104	static unsigned char *map_trapcode_rx(void)
+   105	{
+   106	    void *p = mmap(NULL, 4096, PROT_READ | PROT_WRITE,
+   107	                   MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+   108	    if (p == MAP_FAILED) {
+   109	        perror("mmap");
+   110	        exit(2);
+   111	    }
+   112	    memcpy(p, TRAPCODE, sizeof(TRAPCODE));
+   113	    if (mprotect(p, 4096, PROT_READ | PROT_EXEC) != 0) {
+   114	        perror("mprotect");
+   115	        exit(2);
+   116	    }
+   117	    return (unsigned char *)p;
+   118	}
+   119	
+   120	static void run_code(const char *label, unsigned char *code)
+   121	{
+   122	    printf("%s_ADDR=%p LEN=%zu\n", label, (void *)code, sizeof(ROCODE));
+   123	    fflush(stdout);
+   124	    int (*code_fn)(void) = (int (*)(void))(void *)code;
+   125	    int result = code_fn();
+   126	    printf("%s_RET=%d\n", label, result);
+   127	    fflush(stdout);
+   128	    if (munmap(code, 4096) != 0) {
+   129	        perror("munmap");
+   130	        exit(2);
+   131	    }
+   132	}
+   133	
+   134	int main(int argc, char **argv)
+   135	{
+   136	    const char *mode = argc > 1 ? argv[1] : "single";
+   137	    if (strcmp(mode, "single") == 0) {
+   138	        int r = probe_single(7);
+   139	        printf("PROBE_SINGLE=%d\n", r);
+   140	    } else if (strcmp(mode, "twice") == 0) {
+   141	        int total = probe_single(1);
+   142	        total += probe_single(2);
+   143	        printf("TWICE_TOTAL=%d\n", total);
+   144	    } else if (strcmp(mode, "shared") == 0) {
+   145	        run_code("SHARED", map_shared_ro(argc > 2 ? argv[2] : "build/software-int3/rocode.bin"));
+   146	    } else if (strcmp(mode, "anonrx") == 0) {
+   147	        run_code("ANONRX", map_anon_rx());
+   148	    } else if (strcmp(mode, "trapcode") == 0) {
+   149	        unsigned char *trap = map_trapcode_rx();
+   150	        printf("TRAP_ADDR=%p LEN=%zu\n", (void *)trap, sizeof(TRAPCODE));
+   151	        fflush(stdout);
+   152	        int (*trap_fn)(void) = (int (*)(void))(void *)trap;
+   153	        int result = trap_fn();
+   154	        printf("TRAP_RET=%d\n", result);
+   155	        fflush(stdout);
+   156	        if (munmap(trap, 4096) != 0) {
+   157	            perror("munmap");
+   158	            exit(2);
+   159	        }
+   160	    } else if (strcmp(mode, "privfile") == 0) {
+   161	        const char *path = argc > 2 ? argv[2] : "build/software-int3/rocode.bin";
+   162	        write_rocode_file(path);
+   163	        run_code("PRIVFILE", map_private_file_ro(path));
+   164	    } else {
+   165	        fprintf(stderr, "unknown mode %s\n", mode);
+   166	        return 2;
+   167	    }
+   168	    return 0;
+   169	}
+
+LINE_CALL=125 (breakpoint line inside run_code, after mmap)
+
+===== SCENARIO entry_break_default =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ \*probe_single -ex info\ breakpoints -ex run\ single -ex info\ registers\ rip -ex p/x\ \$rip\ ==\ \(unsigned\ long\)\&probe_single -ex x/4xb\ \$rip -ex x/1i\ \$rip -ex raw-byte\ \(unsigned\ long\)\$rip -ex p/d\ \$edi -ex p/x\ peek_byte\(\(unsigned\ long\)\&probe_single\) -ex info\ breakpoints -ex continue
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x12a9: file src/swbreak_probe.c, line 12.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000012a9 in probe_single at src/swbreak_probe.c:12
++run single
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=32767) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++info registers rip
+rip            0x5555555552a9      0x5555555552a9 <probe_single>
++p/x $rip == (unsigned long)&probe_single
+$1 = 0x1
++x/4xb $rip
+0x5555555552a9 <probe_single>:	0xf3	0x0f	0x1e	0xfa
++x/1i $rip
+=> 0x5555555552a9 <probe_single>:	endbr64
++raw-byte (unsigned long)$rip
+RAW_BYTE=0xf3 ADDR=0x5555555552a9
++p/d $edi
+$2 = 7
++p/x peek_byte((unsigned long)&probe_single)
+$3 = 0xcc
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555552a9 in probe_single at src/swbreak_probe.c:12
+	breakpoint already hit 1 time
++continue
+PROBE_SINGLE=21
+[Inferior 1 (process 47) exited normally]
+[gdb_exit=0]
+ASSERT_OK entry_break_default gdb_exit=0
+ASSERT_OK entry_break_default contains=^Breakpoint 1 at 0x[0-9a-f]+: file src/swbreak_probe\.c, line 12\.$
+ASSERT_OK entry_break_default count=2 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in probe_single at src/swbreak_probe\.c:12
+ASSERT_OK entry_break_default contains=^Breakpoint 1, probe_single \(x=[0-9]+\) at src/swbreak_probe\.c:12
+ASSERT_OK entry_break_default contains=^rip[[:space:]]+0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+ <probe_single>$
+ASSERT_OK entry_break_default count=1 pattern=\$[1-9][0-9]* = 0x1$
+ASSERT_OK entry_break_default contains=0xf3[[:space:]]+0x0f[[:space:]]+0x1e[[:space:]]+0xfa
+ASSERT_OK entry_break_default contains=^=> 0x[0-9a-f]+ <probe_single>:	endbr64$
+ASSERT_OK entry_break_default fixed=RAW_BYTE=0xf3 ADDR=0x
+ASSERT_OK entry_break_default count=1 pattern=\$[1-9][0-9]* = 7$
+ASSERT_OK entry_break_default count=1 pattern=\$[1-9][0-9]* = 0xcc$
+ASSERT_OK entry_break_default count=1 pattern=breakpoint already hit 1 time
+ASSERT_OK entry_break_default fixed=PROBE_SINGLE=21
+ASSERT_OK entry_break_default contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK entry_break_default absent=Cannot insert
+ASSERT_OK entry_break_default absent=Cannot access memory
+
+===== SCENARIO entry_break_always_inserted =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex set\ breakpoint\ always-inserted\ on -ex break\ \*probe_single -ex run\ single -ex info\ registers\ rip -ex p/x\ \$rip\ ==\ \(unsigned\ long\)\&probe_single -ex x/4xb\ \$rip -ex p/x\ \*\(unsigned\ char\*\)\$rip -ex raw-byte\ \(unsigned\ long\)\$rip -ex p/x\ peek_byte\(\(unsigned\ long\)\$rip\) -ex set\ \$brk_addr\ =\ \(unsigned\ long\)\$rip -ex stepi -ex info\ registers\ rip -ex raw-byte\ \$brk_addr -ex disable\ 1 -ex info\ breakpoints -ex raw-byte\ \$brk_addr -ex p/x\ peek_byte\(\$brk_addr\) -ex enable\ 1 -ex info\ breakpoints -ex raw-byte\ \$brk_addr -ex p/x\ peek_byte\(\$brk_addr\) -ex delete\ 1 -ex raw-byte\ \$brk_addr -ex p/x\ peek_byte\(\$brk_addr\) -ex info\ breakpoints -ex continue
++source scripts/proc-byte.gdb
++python
++break *probe_single
+Breakpoint 1 at 0x12a9: file src/swbreak_probe.c, line 12.
++run single
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=32767) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++info registers rip
+rip            0x5555555552a9      0x5555555552a9 <probe_single>
++p/x $rip == (unsigned long)&probe_single
+$1 = 0x1
++x/4xb $rip
+0x5555555552a9 <probe_single>:	0xf3	0x0f	0x1e	0xfa
++p/x *(unsigned char*)$rip
+$2 = 0xf3
++raw-byte (unsigned long)$rip
+RAW_BYTE=0xcc ADDR=0x5555555552a9
++p/x peek_byte((unsigned long)$rip)
+$3 = 0xcc
++set $brk_addr = (unsigned long)$rip
++stepi
+0x00005555555552ad	12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++info registers rip
+rip            0x5555555552ad      0x5555555552ad <probe_single+4>
++raw-byte $brk_addr
+RAW_BYTE=0xcc ADDR=0x5555555552a9
++disable 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep n   0x00005555555552a9 in probe_single at src/swbreak_probe.c:12
+	breakpoint already hit 1 time
++raw-byte $brk_addr
+RAW_BYTE=0xf3 ADDR=0x5555555552a9
++p/x peek_byte($brk_addr)
+$4 = 0xf3
++enable 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555552a9 in probe_single at src/swbreak_probe.c:12
+	breakpoint already hit 1 time
++raw-byte $brk_addr
+RAW_BYTE=0xcc ADDR=0x5555555552a9
++p/x peek_byte($brk_addr)
+$5 = 0xcc
++delete 1
++raw-byte $brk_addr
+RAW_BYTE=0xf3 ADDR=0x5555555552a9
++p/x peek_byte($brk_addr)
+$6 = 0xf3
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++continue
+PROBE_SINGLE=21
+[Inferior 1 (process 96) exited normally]
+[gdb_exit=0]
+ASSERT_OK entry_break_always_inserted gdb_exit=0
+ASSERT_OK entry_break_always_inserted contains=^Breakpoint 1, probe_single \(x=[0-9]+\) at src/swbreak_probe\.c:12
+ASSERT_OK entry_break_always_inserted count=1 pattern=\$[1-9][0-9]* = 0x1$
+ASSERT_OK entry_break_always_inserted contains=0xf3[[:space:]]+0x0f[[:space:]]+0x1e[[:space:]]+0xfa
+ASSERT_OK entry_break_always_inserted count=3 pattern=\$[1-9][0-9]* = 0xf3$
+ASSERT_OK entry_break_always_inserted count=2 pattern=\$[1-9][0-9]* = 0xcc$
+ASSERT_OK entry_break_always_inserted count=3 pattern=RAW_BYTE=0xcc ADDR=
+ASSERT_OK entry_break_always_inserted count=2 pattern=RAW_BYTE=0xf3 ADDR=
+ASSERT_OK entry_break_always_inserted contains=^rip[[:space:]]+0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+ <probe_single\+4>$
+ASSERT_OK entry_break_always_inserted count=1 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+n[[:space:]]+0x[0-9a-f]+ in probe_single
+ASSERT_OK entry_break_always_inserted count=1 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in probe_single
+ASSERT_OK entry_break_always_inserted count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints\.
+ASSERT_OK entry_break_always_inserted fixed=PROBE_SINGLE=21
+ASSERT_OK entry_break_always_inserted contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK entry_break_always_inserted absent=Cannot insert
+ASSERT_OK entry_break_always_inserted absent=Cannot access memory
+
+===== SCENARIO twice_stepi_default_reinsert =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ probe_single -ex run\ twice -ex p\ x -ex p/d\ \$edi -ex info\ registers\ rip -ex p/x\ \(unsigned\ long\)\$rip\ -\ \(unsigned\ long\)\&probe_single -ex set\ \$brk_addr\ =\ \(unsigned\ long\)\$rip -ex raw-byte\ \$brk_addr -ex x/4xb\ \$brk_addr -ex stepi -ex info\ registers\ rip -ex raw-byte\ \$brk_addr -ex continue -ex p\ x -ex continue
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x12b4: file src/swbreak_probe.c, line 12.
++run twice
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=1) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$1 = 1
++p/d $edi
+$2 = 1
++info registers rip
+rip            0x5555555552b4      0x5555555552b4 <probe_single+11>
++p/x (unsigned long)$rip - (unsigned long)&probe_single
+$3 = 0xb
++set $brk_addr = (unsigned long)$rip
++raw-byte $brk_addr
+RAW_BYTE=0x8b ADDR=0x5555555552b4
++x/4xb $brk_addr
+0x5555555552b4 <probe_single+11>:	0x8b	0x55	0xfc	0x89
++stepi
+0x00005555555552b7	12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++info registers rip
+rip            0x5555555552b7      0x5555555552b7 <probe_single+14>
++raw-byte $brk_addr
+RAW_BYTE=0x8b ADDR=0x5555555552b4
++continue
+
+Breakpoint 1, probe_single (x=2) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$4 = 2
++continue
+TWICE_TOTAL=9
+[Inferior 1 (process 157) exited normally]
+[gdb_exit=0]
+ASSERT_OK twice_stepi_default_reinsert gdb_exit=0
+ASSERT_OK twice_stepi_default_reinsert contains=^Breakpoint 1 at 0x[0-9a-f]+: file src/swbreak_probe\.c, line 12\.$
+ASSERT_OK twice_stepi_default_reinsert count=1 pattern=^Breakpoint 1, probe_single \(x=1\) at src/swbreak_probe\.c:12
+ASSERT_OK twice_stepi_default_reinsert count=1 pattern=^Breakpoint 1, probe_single \(x=2\) at src/swbreak_probe\.c:12
+ASSERT_OK twice_stepi_default_reinsert count=2 pattern=\$[1-9][0-9]* = 1$
+ASSERT_OK twice_stepi_default_reinsert count=1 pattern=\$[1-9][0-9]* = 2$
+ASSERT_OK twice_stepi_default_reinsert count=1 pattern=\$[1-9][0-9]* = 0xb$
+ASSERT_OK twice_stepi_default_reinsert contains=0x8b[[:space:]]+0x55[[:space:]]+0xfc[[:space:]]+0x89
+ASSERT_OK twice_stepi_default_reinsert count=2 pattern=RAW_BYTE=0x8b ADDR=
+ASSERT_OK twice_stepi_default_reinsert count=1 pattern=<probe_single\+11>$
+ASSERT_OK twice_stepi_default_reinsert count=1 pattern=<probe_single\+14>$
+ASSERT_OK twice_stepi_default_reinsert fixed=TWICE_TOTAL=9
+ASSERT_OK twice_stepi_default_reinsert contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK twice_stepi_default_reinsert absent=Cannot insert
+
+===== SCENARIO twice_stepi_always_inserted =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex set\ breakpoint\ always-inserted\ on -ex break\ probe_single -ex run\ twice -ex p\ x -ex set\ \$brk_addr\ =\ \(unsigned\ long\)\$rip -ex raw-byte\ \$brk_addr -ex stepi -ex info\ registers\ rip -ex raw-byte\ \$brk_addr -ex continue -ex p\ x -ex raw-byte\ \$brk_addr -ex continue
++source scripts/proc-byte.gdb
++python
++break probe_single
+Breakpoint 1 at 0x12b4: file src/swbreak_probe.c, line 12.
++run twice
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=1) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$1 = 1
++set $brk_addr = (unsigned long)$rip
++raw-byte $brk_addr
+RAW_BYTE=0xcc ADDR=0x5555555552b4
++stepi
+0x00005555555552b7	12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++info registers rip
+rip            0x5555555552b7      0x5555555552b7 <probe_single+14>
++raw-byte $brk_addr
+RAW_BYTE=0xcc ADDR=0x5555555552b4
++continue
+
+Breakpoint 1, probe_single (x=2) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$2 = 2
++raw-byte $brk_addr
+RAW_BYTE=0xcc ADDR=0x5555555552b4
++continue
+TWICE_TOTAL=9
+[Inferior 1 (process 216) exited normally]
+[gdb_exit=0]
+ASSERT_OK twice_stepi_always_inserted gdb_exit=0
+ASSERT_OK twice_stepi_always_inserted count=1 pattern=^Breakpoint 1, probe_single \(x=1\) at src/swbreak_probe\.c:12
+ASSERT_OK twice_stepi_always_inserted count=1 pattern=^Breakpoint 1, probe_single \(x=2\) at src/swbreak_probe\.c:12
+ASSERT_OK twice_stepi_always_inserted count=1 pattern=\$[1-9][0-9]* = 1$
+ASSERT_OK twice_stepi_always_inserted count=1 pattern=\$[1-9][0-9]* = 2$
+ASSERT_OK twice_stepi_always_inserted contains=^rip[[:space:]]+0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+ <probe_single\+14>$
+ASSERT_OK twice_stepi_always_inserted count=3 pattern=RAW_BYTE=0xcc ADDR=
+ASSERT_OK twice_stepi_always_inserted absent=RAW_BYTE=0x8b
+ASSERT_OK twice_stepi_always_inserted fixed=TWICE_TOTAL=9
+ASSERT_OK twice_stepi_always_inserted contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO disable_skips_second_call =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ probe_single -ex run\ twice -ex p\ x -ex disable\ 1 -ex info\ breakpoints -ex continue -ex info\ breakpoints
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x12b4: file src/swbreak_probe.c, line 12.
++run twice
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=1) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$1 = 1
++disable 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep n   0x00005555555552b4 in probe_single at src/swbreak_probe.c:12
+	breakpoint already hit 1 time
++continue
+TWICE_TOTAL=9
+[Inferior 1 (process 259) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep n   0x00005555555552b4 in probe_single at src/swbreak_probe.c:12
+	breakpoint already hit 1 time
+[gdb_exit=0]
+ASSERT_OK disable_skips_second_call gdb_exit=0
+ASSERT_OK disable_skips_second_call count=1 pattern=^Breakpoint 1, probe_single
+ASSERT_OK disable_skips_second_call count=1 pattern=\$[1-9][0-9]* = 1$
+ASSERT_OK disable_skips_second_call count=2 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+n[[:space:]]+0x[0-9a-f]+ in probe_single at src/swbreak_probe\.c:12
+ASSERT_OK disable_skips_second_call count=2 pattern=breakpoint already hit 1 time
+ASSERT_OK disable_skips_second_call absent=probe_single \(x=2\)
+ASSERT_OK disable_skips_second_call fixed=TWICE_TOTAL=9
+ASSERT_OK disable_skips_second_call contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO disable_enable_default =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ probe_single -ex run\ twice -ex p\ x -ex set\ \$brk_addr\ =\ \(unsigned\ long\)\$rip -ex disable\ 1 -ex raw-byte\ \$brk_addr -ex enable\ 1 -ex raw-byte\ \$brk_addr -ex continue -ex p\ x -ex raw-byte\ \$brk_addr -ex continue
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x12b4: file src/swbreak_probe.c, line 12.
++run twice
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=1) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$1 = 1
++set $brk_addr = (unsigned long)$rip
++disable 1
++raw-byte $brk_addr
+RAW_BYTE=0x8b ADDR=0x5555555552b4
++enable 1
++raw-byte $brk_addr
+RAW_BYTE=0x8b ADDR=0x5555555552b4
++continue
+
+Breakpoint 1, probe_single (x=2) at src/swbreak_probe.c:12
+12	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$2 = 2
++raw-byte $brk_addr
+RAW_BYTE=0x8b ADDR=0x5555555552b4
++continue
+TWICE_TOTAL=9
+[Inferior 1 (process 296) exited normally]
+[gdb_exit=0]
+ASSERT_OK disable_enable_default gdb_exit=0
+ASSERT_OK disable_enable_default count=1 pattern=^Breakpoint 1, probe_single \(x=1\) at src/swbreak_probe\.c:12
+ASSERT_OK disable_enable_default count=1 pattern=^Breakpoint 1, probe_single \(x=2\) at src/swbreak_probe\.c:12
+ASSERT_OK disable_enable_default count=1 pattern=\$[1-9][0-9]* = 1$
+ASSERT_OK disable_enable_default count=1 pattern=\$[1-9][0-9]* = 2$
+ASSERT_OK disable_enable_default count=3 pattern=RAW_BYTE=0x8b ADDR=
+ASSERT_OK disable_enable_default absent=RAW_BYTE=0xcc
+ASSERT_OK disable_enable_default fixed=TWICE_TOTAL=9
+ASSERT_OK disable_enable_default contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO trapcode_raw_int3_pc =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex run\ trapcode -ex info\ registers\ rip -ex x/1i\ \$rip -ex x/7xb\ \$rip-1 -ex p/x\ \$rip\ -\ 1 -ex continue
++source scripts/proc-byte.gdb
++python
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+TRAP_ADDR=0x7ffff7fb7000 LEN=7
+
+Program received signal SIGTRAP, Trace/breakpoint trap.
+0x00007ffff7fb7001 in ?? ()
++info registers rip
+rip            0x7ffff7fb7001      0x7ffff7fb7001
++x/1i $rip
+=> 0x7ffff7fb7001:	mov    $0x2a,%eax
++x/7xb $rip-1
+0x7ffff7fb7000:	0xcc	0xb8	0x2a	0x00	0x00	0x00	0xc3
++p/x $rip - 1
+$1 = 0x7ffff7fb7000
++continue
+TRAP_RET=42
+[Inferior 1 (process 338) exited normally]
+[gdb_exit=0]
+ASSERT_OK trapcode_raw_int3_pc gdb_exit=0
+ASSERT_OK trapcode_raw_int3_pc contains=^TRAP_ADDR=0x[0-9a-f]+ LEN=7$
+ASSERT_OK trapcode_raw_int3_pc fixed=Program received signal SIGTRAP, Trace/breakpoint trap.
+ASSERT_OK trapcode_raw_int3_pc contains=^0x[0-9a-f]+ in \?\? \(\)$
+ASSERT_OK trapcode_raw_int3_pc contains=^rip[[:space:]]+0x[0-9a-f]+
+ASSERT_OK trapcode_raw_int3_pc contains=mov[[:space:]]+\$0x2a,%eax
+ASSERT_OK trapcode_raw_int3_pc contains=0xcc[[:space:]]+0xb8[[:space:]]+0x2a[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0xc3
+ASSERT_OK trapcode_raw_int3_pc count=1 pattern=\$[1-9][0-9]* = 0x[0-9a-f]+$
+ASSERT_OK trapcode_raw_int3_pc rip=TRAP_ADDR+1
+ASSERT_OK trapcode_raw_int3_pc fixed=TRAP_RET=42
+ASSERT_OK trapcode_raw_int3_pc contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK trapcode_raw_int3_pc absent=Breakpoint
+ASSERT_OK trapcode_raw_int3_pc absent=Cannot insert
+
+===== SCENARIO shared_ro_break_fails =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ src/swbreak_probe.c:125 -ex run\ shared\ /work/gdb-lab/build/software-int3/rocode.bin -ex set\ \$addr\ =\ \(unsigned\ long\)code -ex p/x\ \$addr -ex x/7xb\ \$addr -ex info\ proc\ mappings -ex break\ \*\$addr -ex info\ breakpoints -ex continue -ex info\ breakpoints
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x16a7: file src/swbreak_probe.c, line 125.
++run shared /work/gdb-lab/build/software-int3/rocode.bin
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+SHARED_ADDR=0x7ffff7fb7000 LEN=6
+
+Breakpoint 1, run_code (label=0x5555555560bf "SHARED", code=0x7ffff7fb7000 "\270*") at src/swbreak_probe.c:125
+125	    int result = code_fn();
++set $addr = (unsigned long)code
++p/x $addr
+$1 = 0x7ffff7fb7000
++x/7xb $addr
+0x7ffff7fb7000:	0xb8	0x2a	0x00	0x00	0x00	0xc3	0x00
++info proc mappings
+process 373
+Mapped address spaces:
+
+          Start Addr           End Addr       Size     Offset  Perms  objfile
+      0x555555554000     0x555555555000     0x1000        0x0  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555555000     0x555555556000     0x1000     0x1000  r-xp   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555556000     0x555555557000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555557000     0x555555558000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555558000     0x555555559000     0x1000     0x3000  rw-p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x7ffff7d99000     0x7ffff7d9c000     0x3000        0x0  rw-p   
+      0x7ffff7d9c000     0x7ffff7dc4000    0x28000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7dc4000     0x7ffff7f4d000   0x189000    0x28000  r-xp   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f4d000     0x7ffff7f9c000    0x4f000   0x1b1000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f9c000     0x7ffff7fa0000     0x4000   0x1ff000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa0000     0x7ffff7fa2000     0x2000   0x203000  rw-p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa2000     0x7ffff7faf000     0xd000        0x0  rw-p   
+      0x7ffff7fb7000     0x7ffff7fb8000     0x1000        0x0  r-xs   /work/gdb-lab/build/software-int3/rocode.bin
+      0x7ffff7fb8000     0x7ffff7fb9000     0x1000        0x0  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fb9000     0x7ffff7fba000     0x1000     0x1000  r-xp   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fba000     0x7ffff7fbb000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbb000     0x7ffff7fbc000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbc000     0x7ffff7fbd000     0x1000     0x3000  rw-p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbd000     0x7ffff7fbf000     0x2000        0x0  rw-p   
+      0x7ffff7fbf000     0x7ffff7fc3000     0x4000        0x0  r--p   [vvar]
+      0x7ffff7fc3000     0x7ffff7fc5000     0x2000        0x0  r-xp   [vdso]
+      0x7ffff7fc5000     0x7ffff7fc6000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7fc6000     0x7ffff7ff1000    0x2b000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ff1000     0x7ffff7ffb000     0xa000    0x2c000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffb000     0x7ffff7ffd000     0x2000    0x36000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffd000     0x7ffff7fff000     0x2000    0x38000  rw-p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffffffde000     0x7ffffffff000    0x21000        0x0  rw-p   [stack]
+  0xffffffffff600000 0xffffffffff601000     0x1000        0x0  r-xp   [vsyscall]
++break *$addr
+Breakpoint 2 at 0x7ffff7fb7000
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555556a7 in run_code at src/swbreak_probe.c:125
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x00007ffff7fb7000 
++continue
+Warning:
+Cannot insert breakpoint 2.
+Cannot access memory at address 0x7ffff7fb7000
+
+Command aborted.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555556a7 in run_code at src/swbreak_probe.c:125
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x00007ffff7fb7000 
+[gdb_exit=0]
+ASSERT_OK shared_ro_break_fails gdb_exit=0
+ASSERT_OK shared_ro_break_fails contains=^SHARED_ADDR=0x[0-9a-f]+ LEN=6$
+ASSERT_OK shared_ro_break_fails contains=\$1 = 0x[0-9a-f]+
+ASSERT_OK shared_ro_break_fails contains=0xb8[[:space:]]+0x2a[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0xc3
+ASSERT_OK shared_ro_break_fails contains=^[[:space:]]*0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+[[:space:]]+0x1000[[:space:]]+0x0[[:space:]]+r-xs[[:space:]]+.*rocode\.bin$
+ASSERT_OK shared_ro_break_fails contains=^Breakpoint 2 at 0x[0-9a-f]+$
+ASSERT_OK shared_ro_break_fails count=2 pattern=^2[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+[[:space:]]*$
+ASSERT_OK shared_ro_break_fails fixed=Warning:
+ASSERT_OK shared_ro_break_fails fixed=Cannot insert breakpoint 2.
+ASSERT_OK shared_ro_break_fails contains=Cannot access memory at address 0x[0-9a-f]+
+ASSERT_OK shared_ro_break_fails fixed=Command aborted.
+ASSERT_OK shared_ro_break_fails absent=SHARED_RET
+ASSERT_OK shared_ro_break_fails absent=exited normally
+
+===== SCENARIO shared_ro_hbreak_contrast =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ src/swbreak_probe.c:125 -ex run\ shared\ /work/gdb-lab/build/software-int3/rocode.bin -ex set\ \$addr\ =\ \(unsigned\ long\)code -ex p/x\ \$addr -ex info\ proc\ mappings -ex hbreak\ \*\$addr -ex info\ breakpoints -ex continue -ex info\ registers\ rip -ex p/x\ \$rip\ ==\ \$addr -ex continue
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x16a7: file src/swbreak_probe.c, line 125.
++run shared /work/gdb-lab/build/software-int3/rocode.bin
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+SHARED_ADDR=0x7ffff7fb7000 LEN=6
+
+Breakpoint 1, run_code (label=0x5555555560bf "SHARED", code=0x7ffff7fb7000 "\270*") at src/swbreak_probe.c:125
+125	    int result = code_fn();
++set $addr = (unsigned long)code
++p/x $addr
+$1 = 0x7ffff7fb7000
++info proc mappings
+process 403
+Mapped address spaces:
+
+          Start Addr           End Addr       Size     Offset  Perms  objfile
+      0x555555554000     0x555555555000     0x1000        0x0  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555555000     0x555555556000     0x1000     0x1000  r-xp   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555556000     0x555555557000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555557000     0x555555558000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555558000     0x555555559000     0x1000     0x3000  rw-p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x7ffff7d99000     0x7ffff7d9c000     0x3000        0x0  rw-p   
+      0x7ffff7d9c000     0x7ffff7dc4000    0x28000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7dc4000     0x7ffff7f4d000   0x189000    0x28000  r-xp   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f4d000     0x7ffff7f9c000    0x4f000   0x1b1000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f9c000     0x7ffff7fa0000     0x4000   0x1ff000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa0000     0x7ffff7fa2000     0x2000   0x203000  rw-p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa2000     0x7ffff7faf000     0xd000        0x0  rw-p   
+      0x7ffff7fb7000     0x7ffff7fb8000     0x1000        0x0  r-xs   /work/gdb-lab/build/software-int3/rocode.bin
+      0x7ffff7fb8000     0x7ffff7fb9000     0x1000        0x0  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fb9000     0x7ffff7fba000     0x1000     0x1000  r-xp   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fba000     0x7ffff7fbb000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbb000     0x7ffff7fbc000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbc000     0x7ffff7fbd000     0x1000     0x3000  rw-p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbd000     0x7ffff7fbf000     0x2000        0x0  rw-p   
+      0x7ffff7fbf000     0x7ffff7fc3000     0x4000        0x0  r--p   [vvar]
+      0x7ffff7fc3000     0x7ffff7fc5000     0x2000        0x0  r-xp   [vdso]
+      0x7ffff7fc5000     0x7ffff7fc6000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7fc6000     0x7ffff7ff1000    0x2b000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ff1000     0x7ffff7ffb000     0xa000    0x2c000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffb000     0x7ffff7ffd000     0x2000    0x36000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffd000     0x7ffff7fff000     0x2000    0x38000  rw-p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffffffde000     0x7ffffffff000    0x21000        0x0  rw-p   [stack]
+  0xffffffffff600000 0xffffffffff601000     0x1000        0x0  r-xp   [vsyscall]
++hbreak *$addr
+Hardware assisted breakpoint 2 at 0x7ffff7fb7000
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555556a7 in run_code at src/swbreak_probe.c:125
+	breakpoint already hit 1 time
+2       hw breakpoint  keep y   0x00007ffff7fb7000 
++continue
+
+Breakpoint 2, 0x00007ffff7fb7000 in ?? ()
++info registers rip
+rip            0x7ffff7fb7000      0x7ffff7fb7000
++p/x $rip == $addr
+$2 = 0x1
++continue
+SHARED_RET=42
+[Inferior 1 (process 403) exited normally]
+[gdb_exit=0]
+ASSERT_OK shared_ro_hbreak_contrast gdb_exit=0
+ASSERT_OK shared_ro_hbreak_contrast contains=^SHARED_ADDR=0x[0-9a-f]+ LEN=6$
+ASSERT_OK shared_ro_hbreak_contrast contains=^[[:space:]]*0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+[[:space:]]+0x1000[[:space:]]+0x0[[:space:]]+r-xs[[:space:]]+.*rocode\.bin$
+ASSERT_OK shared_ro_hbreak_contrast contains=Hardware assisted breakpoint 2 at 0x[0-9a-f]+$
+ASSERT_OK shared_ro_hbreak_contrast count=1 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+[[:space:]]*$
+ASSERT_OK shared_ro_hbreak_contrast contains=^Breakpoint 2, 0x[0-9a-f]+ in \?\? \(\)$
+ASSERT_OK shared_ro_hbreak_contrast contains=^rip[[:space:]]+0x[0-9a-f]+
+ASSERT_OK shared_ro_hbreak_contrast count=1 pattern=\$[1-9][0-9]* = 0x1$
+ASSERT_OK shared_ro_hbreak_contrast fixed=SHARED_RET=42
+ASSERT_OK shared_ro_hbreak_contrast contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK shared_ro_hbreak_contrast absent=Cannot insert
+ASSERT_OK shared_ro_hbreak_contrast absent=Cannot access memory
+
+===== SCENARIO anonrx_break_succeeds =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex set\ breakpoint\ always-inserted\ on -ex break\ src/swbreak_probe.c:125 -ex run\ anonrx\ /work/gdb-lab/build/software-int3/rocode.bin -ex set\ \$addr\ =\ \(unsigned\ long\)code -ex p/x\ \$addr -ex x/7xb\ \$addr -ex info\ proc\ mappings -ex break\ \*\$addr -ex continue -ex info\ registers\ rip -ex p/x\ \$rip\ ==\ \$addr -ex raw-byte\ \(unsigned\ long\)\$addr -ex p/x\ peek_byte\(\(unsigned\ long\)\$addr\) -ex info\ breakpoints -ex stepi -ex raw-byte\ \(unsigned\ long\)\$addr -ex continue
++source scripts/proc-byte.gdb
++python
++break src/swbreak_probe.c:125
+Breakpoint 1 at 0x16a7: file src/swbreak_probe.c, line 125.
++run anonrx /work/gdb-lab/build/software-int3/rocode.bin
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ANONRX_ADDR=0x7ffff7fb7000 LEN=6
+
+Breakpoint 1, run_code (label=0x5555555560cd "ANONRX", code=0x7ffff7fb7000 "\270*") at src/swbreak_probe.c:125
+125	    int result = code_fn();
++set $addr = (unsigned long)code
++p/x $addr
+$1 = 0x7ffff7fb7000
++x/7xb $addr
+0x7ffff7fb7000:	0xb8	0x2a	0x00	0x00	0x00	0xc3	0x00
++info proc mappings
+process 436
+Mapped address spaces:
+
+          Start Addr           End Addr       Size     Offset  Perms  objfile
+      0x555555554000     0x555555555000     0x1000        0x0  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555555000     0x555555556000     0x1000     0x1000  r-xp   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555556000     0x555555557000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555557000     0x555555558000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555558000     0x555555559000     0x1000     0x3000  rw-p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x7ffff7d99000     0x7ffff7d9c000     0x3000        0x0  rw-p   
+      0x7ffff7d9c000     0x7ffff7dc4000    0x28000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7dc4000     0x7ffff7f4d000   0x189000    0x28000  r-xp   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f4d000     0x7ffff7f9c000    0x4f000   0x1b1000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f9c000     0x7ffff7fa0000     0x4000   0x1ff000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa0000     0x7ffff7fa2000     0x2000   0x203000  rw-p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa2000     0x7ffff7faf000     0xd000        0x0  rw-p   
+      0x7ffff7fb7000     0x7ffff7fb8000     0x1000        0x0  r-xp   
+      0x7ffff7fb8000     0x7ffff7fb9000     0x1000        0x0  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fb9000     0x7ffff7fba000     0x1000     0x1000  r-xp   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fba000     0x7ffff7fbb000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbb000     0x7ffff7fbc000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbc000     0x7ffff7fbd000     0x1000     0x3000  rw-p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbd000     0x7ffff7fbf000     0x2000        0x0  rw-p   
+      0x7ffff7fbf000     0x7ffff7fc3000     0x4000        0x0  r--p   [vvar]
+      0x7ffff7fc3000     0x7ffff7fc5000     0x2000        0x0  r-xp   [vdso]
+      0x7ffff7fc5000     0x7ffff7fc6000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7fc6000     0x7ffff7ff1000    0x2b000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ff1000     0x7ffff7ffb000     0xa000    0x2c000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffb000     0x7ffff7ffd000     0x2000    0x36000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffd000     0x7ffff7fff000     0x2000    0x38000  rw-p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffffffde000     0x7ffffffff000    0x21000        0x0  rw-p   [stack]
+  0xffffffffff600000 0xffffffffff601000     0x1000        0x0  r-xp   [vsyscall]
++break *$addr
+Breakpoint 2 at 0x7ffff7fb7000
++continue
+
+Breakpoint 2, 0x00007ffff7fb7000 in ?? ()
++info registers rip
+rip            0x7ffff7fb7000      0x7ffff7fb7000
++p/x $rip == $addr
+$2 = 0x1
++raw-byte (unsigned long)$addr
+RAW_BYTE=0xcc ADDR=0x7ffff7fb7000
++p/x peek_byte((unsigned long)$addr)
+$3 = 0xcc
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555556a7 in run_code at src/swbreak_probe.c:125
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x00007ffff7fb7000 
+	breakpoint already hit 1 time
++stepi
+0x00007ffff7fb7005 in ?? ()
++raw-byte (unsigned long)$addr
+RAW_BYTE=0xcc ADDR=0x7ffff7fb7000
++continue
+ANONRX_RET=42
+[Inferior 1 (process 436) exited normally]
+[gdb_exit=0]
+ASSERT_OK anonrx_break_succeeds gdb_exit=0
+ASSERT_OK anonrx_break_succeeds contains=^ANONRX_ADDR=0x[0-9a-f]+ LEN=6$
+ASSERT_OK anonrx_break_succeeds contains=0xb8[[:space:]]+0x2a[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0xc3
+ASSERT_OK anonrx_break_succeeds contains=^[[:space:]]*0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+[[:space:]]+0x1000[[:space:]]+0x0[[:space:]]+r-xp[[:space:]]*$
+ASSERT_OK anonrx_break_succeeds contains=^Breakpoint 2 at 0x[0-9a-f]+$
+ASSERT_OK anonrx_break_succeeds contains=^Breakpoint 2, 0x[0-9a-f]+ in \?\? \(\)$
+ASSERT_OK anonrx_break_succeeds contains=^rip[[:space:]]+0x[0-9a-f]+
+ASSERT_OK anonrx_break_succeeds count=1 pattern=\$[1-9][0-9]* = 0x1$
+ASSERT_OK anonrx_break_succeeds count=2 pattern=RAW_BYTE=0xcc ADDR=
+ASSERT_OK anonrx_break_succeeds count=1 pattern=\$[1-9][0-9]* = 0xcc$
+ASSERT_OK anonrx_break_succeeds contains=^2[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+[[:space:]]*$
+ASSERT_OK anonrx_break_succeeds contains=^ANONRX_RET=42$
+ASSERT_OK anonrx_break_succeeds contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK anonrx_break_succeeds absent=Cannot insert
+ASSERT_OK anonrx_break_succeeds absent=Cannot access memory
+
+===== SCENARIO privfile_break_succeeds =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex set\ breakpoint\ always-inserted\ on -ex break\ src/swbreak_probe.c:125 -ex run\ privfile\ /work/gdb-lab/build/software-int3/rocode.bin -ex set\ \$addr\ =\ \(unsigned\ long\)code -ex p/x\ \$addr -ex x/7xb\ \$addr -ex info\ proc\ mappings -ex break\ \*\$addr -ex continue -ex info\ registers\ rip -ex p/x\ \$rip\ ==\ \$addr -ex raw-byte\ \(unsigned\ long\)\$addr -ex continue
++source scripts/proc-byte.gdb
++python
++break src/swbreak_probe.c:125
+Breakpoint 1 at 0x16a7: file src/swbreak_probe.c, line 125.
++run privfile /work/gdb-lab/build/software-int3/rocode.bin
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+PRIVFILE_ADDR=0x7ffff7fb7000 LEN=6
+
+Breakpoint 1, run_code (label=0x555555556109 "PRIVFILE", code=0x7ffff7fb7000 "\270*") at src/swbreak_probe.c:125
+125	    int result = code_fn();
++set $addr = (unsigned long)code
++p/x $addr
+$1 = 0x7ffff7fb7000
++x/7xb $addr
+0x7ffff7fb7000:	0xb8	0x2a	0x00	0x00	0x00	0xc3	0x00
++info proc mappings
+process 476
+Mapped address spaces:
+
+          Start Addr           End Addr       Size     Offset  Perms  objfile
+      0x555555554000     0x555555555000     0x1000        0x0  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555555000     0x555555556000     0x1000     0x1000  r-xp   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555556000     0x555555557000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555557000     0x555555558000     0x1000     0x2000  r--p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x555555558000     0x555555559000     0x1000     0x3000  rw-p   /work/gdb-lab/build/software-int3/swbreak_probe
+      0x7ffff7d99000     0x7ffff7d9c000     0x3000        0x0  rw-p   
+      0x7ffff7d9c000     0x7ffff7dc4000    0x28000        0x0  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7dc4000     0x7ffff7f4d000   0x189000    0x28000  r-xp   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f4d000     0x7ffff7f9c000    0x4f000   0x1b1000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7f9c000     0x7ffff7fa0000     0x4000   0x1ff000  r--p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa0000     0x7ffff7fa2000     0x2000   0x203000  rw-p   /usr/lib/x86_64-linux-gnu/libc.so.6
+      0x7ffff7fa2000     0x7ffff7faf000     0xd000        0x0  rw-p   
+      0x7ffff7fb7000     0x7ffff7fb8000     0x1000        0x0  r-xp   /work/gdb-lab/build/software-int3/rocode.bin
+      0x7ffff7fb8000     0x7ffff7fb9000     0x1000        0x0  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fb9000     0x7ffff7fba000     0x1000     0x1000  r-xp   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fba000     0x7ffff7fbb000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbb000     0x7ffff7fbc000     0x1000     0x2000  r--p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbc000     0x7ffff7fbd000     0x1000     0x3000  rw-p   /usr/libexec/coreutils/libstdbuf.so
+      0x7ffff7fbd000     0x7ffff7fbf000     0x2000        0x0  rw-p   
+      0x7ffff7fbf000     0x7ffff7fc3000     0x4000        0x0  r--p   [vvar]
+      0x7ffff7fc3000     0x7ffff7fc5000     0x2000        0x0  r-xp   [vdso]
+      0x7ffff7fc5000     0x7ffff7fc6000     0x1000        0x0  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7fc6000     0x7ffff7ff1000    0x2b000     0x1000  r-xp   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ff1000     0x7ffff7ffb000     0xa000    0x2c000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffb000     0x7ffff7ffd000     0x2000    0x36000  r--p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffff7ffd000     0x7ffff7fff000     0x2000    0x38000  rw-p   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+      0x7ffffffde000     0x7ffffffff000    0x21000        0x0  rw-p   [stack]
+  0xffffffffff600000 0xffffffffff601000     0x1000        0x0  r-xp   [vsyscall]
++break *$addr
+Breakpoint 2 at 0x7ffff7fb7000
++continue
+
+Breakpoint 2, 0x00007ffff7fb7000 in ?? ()
++info registers rip
+rip            0x7ffff7fb7000      0x7ffff7fb7000
++p/x $rip == $addr
+$2 = 0x1
++raw-byte (unsigned long)$addr
+RAW_BYTE=0xcc ADDR=0x7ffff7fb7000
++continue
+PRIVFILE_RET=42
+[Inferior 1 (process 476) exited normally]
+[gdb_exit=0]
+ASSERT_OK privfile_break_succeeds gdb_exit=0
+ASSERT_OK privfile_break_succeeds contains=^PRIVFILE_ADDR=0x[0-9a-f]+ LEN=6$
+ASSERT_OK privfile_break_succeeds contains=0xb8[[:space:]]+0x2a[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0xc3
+ASSERT_OK privfile_break_succeeds contains=^[[:space:]]*0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+[[:space:]]+0x1000[[:space:]]+0x0[[:space:]]+r-xp[[:space:]]+.*rocode\.bin$
+ASSERT_OK privfile_break_succeeds contains=^Breakpoint 2 at 0x[0-9a-f]+$
+ASSERT_OK privfile_break_succeeds contains=^Breakpoint 2, 0x[0-9a-f]+ in \?\? \(\)$
+ASSERT_OK privfile_break_succeeds contains=^rip[[:space:]]+0x[0-9a-f]+
+ASSERT_OK privfile_break_succeeds count=1 pattern=\$[1-9][0-9]* = 0x1$
+ASSERT_OK privfile_break_succeeds count=1 pattern=RAW_BYTE=0xcc ADDR=
+ASSERT_OK privfile_break_succeeds contains=^PRIVFILE_RET=42$
+ASSERT_OK privfile_break_succeeds contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK privfile_break_succeeds absent=Cannot insert
+ASSERT_OK privfile_break_succeeds absent=Cannot access memory
+ASSERT_OK privfile backing file unchanged=b82a000000c3
+
+===== SCENARIO null_address_break_delayed =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ \*0x0 -ex info\ breakpoints -ex run\ single -ex info\ breakpoints
++source scripts/proc-byte.gdb
++python
+Breakpoint 1 at 0x0
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000000000 
++run single
+Warning:
+Cannot insert breakpoint 1.
+Cannot access memory at address 0x0
+
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000000000000000 
+[gdb_exit=0]
+ASSERT_OK null_address_break_delayed gdb_exit=0
+ASSERT_OK null_address_break_delayed fixed=Breakpoint 1 at 0x0
+ASSERT_OK null_address_break_delayed count=2 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x0000000000000000[[:space:]]*$
+ASSERT_OK null_address_break_delayed fixed=Warning:
+ASSERT_OK null_address_break_delayed fixed=Cannot insert breakpoint 1.
+ASSERT_OK null_address_break_delayed fixed=Cannot access memory at address 0x0
+ASSERT_OK null_address_break_delayed absent=PROBE_SINGLE
+ASSERT_OK null_address_break_delayed absent=exited normally
+ASSERT_OK null_address_break_delayed absent=Breakpoint 1,
+
+===== SCENARIO bad_break_arguments =====
+$ gdb -q -nx -batch /work/gdb-lab/build/software-int3/swbreak_probe -ex break\ no_such_function -ex break\ src/swbreak_probe.c:99999 -ex break -ex info\ breakpoints
++source scripts/proc-byte.gdb
++python
+Function "no_such_function" not defined.
++break src/swbreak_probe.c:99999
+No line 99999 in file "src/swbreak_probe.c".
++break
+No default breakpoint address now.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK bad_break_arguments gdb_exit=0
+ASSERT_OK bad_break_arguments fixed=Function "no_such_function" not defined.
+ASSERT_OK bad_break_arguments fixed=No line 99999 in file "src/swbreak_probe.c".
+ASSERT_OK bad_break_arguments fixed=No default breakpoint address now.
+ASSERT_OK bad_break_arguments count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints\.
+ASSERT_OK bad_break_arguments absent=Breakpoint [0-9]+ at
+UTC_END=2026-12-23T18:46:42Z
+
+ALL_SOFTWARE_INT3_ASSERTIONS checks=155 failures=0
