@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>点接触晶体管：空穴注入与集电极调制</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07111f; overflow: hidden; }
+  body { position: relative; }
+  canvas { display: block; width: 1080px; height: auto; max-width: 100vw; aspect-ratio: 1080 / 608; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .controls { position: fixed; right: 18px; top: 12px; z-index: 2; display: flex; gap: 6px; opacity: .78; transition: opacity 160ms ease; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .controls button { min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid rgba(143,193,255,.38); border-radius: 10px; background: rgba(8,18,36,.9); color: #DCEAFF; font: 600 14px "PingFang SC","Microsoft YaHei",sans-serif; cursor: pointer; }
+  .controls button:hover, .controls button:focus-visible { border-color: #8FC1FF; outline: none; background: rgba(24,45,78,.96); }
+  .controls .compact { display: none; }
+  .static-frame .controls { display: none; }
+  @media (max-width: 640px) {
+    .controls { right: 8px; top: 8px; gap: 4px; }
+    .controls button { width: 40px; padding: 0; font-size: 18px; }
+    .controls .wide { display: none; }
+    .controls .compact { display: inline; }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">点接触晶体管：空穴注入、基区输运与集电极收集</h1>
+<canvas id="c" width="1080" height="608" role="img" aria-label="点接触晶体管教学动画：发射极向 N 型锗注入空穴，空穴在两触点之间输运并部分复合，集电极收集空穴并调制电子电流，表面态、表面薄层和电形成影响器件行为">您的浏览器需要支持 Canvas 才能显示点接触晶体管载流子动画。</canvas>
+<div class="controls" aria-label="动画控制">
+  <button id="reset" type="button" aria-label="回到第一阶段"><span class="wide">重置</span><span class="compact">↺</span></button>
+  <button id="toggle" type="button" aria-label="暂停动画"><span class="wide">暂停</span><span class="compact">Ⅱ</span></button>
+  <button id="next" type="button" aria-label="进入下一阶段"><span class="wide">下一阶段</span><span class="compact">›</span></button>
+</div>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080, H = 608, T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var C = {
+    text: '#EAF2FF', muted: '#9DB2CE', blue: '#72CFFF', mainBlue: '#2C7BE5',
+    hole: '#FF987F', electron: '#72CFFF', green: '#67DDA7', purple: '#B9A5FF',
+    panel: 'rgba(10,25,46,.88)', line: 'rgba(112,154,202,.42)'
+  };
+  var STAGES = [
+    { id: 'inject', start: 0.0, accent: '#FFB08C', head: '① 发射极正偏：向锗中注入空穴',
+      l1: 'N 型锗中电子是多子；正偏发射极的正向电流可由空穴承载。',
+      l2: '早期模型假设近表面 P 型薄层；它不是所有器件共有的固定掺杂区。' },
+    { id: 'transport', start: 2.4, accent: '#75C9FF', head: '② 两触点之间：输运与复合同时发生',
+      l1: '集电极电场吸引空穴，浓度梯度推动扩散；未复合的空穴才能到达集电极。',
+      l2: '“输运区”不是现代 BJT 的薄基区；表面与近表面体内都可能参与。' },
+    { id: 'collect', start: 5.0, accent: '#67DDA7', head: '③ 集电极反偏：收集空穴并取得高输出阻抗',
+      l1: '反偏集电极的电场有利于空穴进入触点；到达的空穴形成电流的空穴分量。',
+      l2: '集电极电流还含电子分量；负载把电流变化转成电压变化。' },
+    { id: 'modulate', start: 7.5, accent: '#B9A5FF', head: '④ 势垒被改变：集电极电流可以获得更大变化',
+      l1: '空穴改变集电极势垒，增强从触点进入半导体的电子流；并非复制空穴。',
+      l2: '特定偏置下 Δi_C 可大于 Δi_E；输出能量仍由集电极电源提供。' }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) if (t >= STAGES[i].start) return i;
+    return 0;
+  }
+  function enter(k, t) { return k === 0 ? 1 : smooth((t - STAGES[k].start) / .32); }
+  function text(str, x, y, size, color, weight, align) {
+    ctx.fillStyle = color || C.text;
+    ctx.font = (weight || 500) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+  }
+  function fittedText(str, x, y, size, color, weight, maxWidth) {
+    ctx.font = (weight || 500) + ' ' + size + 'px ' + FONT;
+    var measured = ctx.measureText(str).width;
+    var fitted = measured > maxWidth ? Math.max(22, Math.floor(size * maxWidth / measured)) : size;
+    text(str, x, y, fitted, color, weight, 'left');
+  }
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function panel(x, y, w, h, stroke, fill) {
+    rr(x, y, w, h, 15);
+    ctx.fillStyle = fill || C.panel;
+    ctx.fill();
+    ctx.strokeStyle = stroke || C.line;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  function orb(x, y, kind, alpha, scale) {
+    if (alpha <= .01) return;
+    scale = scale || 1;
+    var hole = kind === 'hole';
+    var main = hole ? C.hole : C.electron;
+    var dark = hole ? '#4A180F' : '#06304A';
+    var r = 10 * scale;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var glow = ctx.createRadialGradient(x, y, 1, x, y, r * 2.5);
+    glow.addColorStop(0, hole ? 'rgba(255,152,127,.4)' : 'rgba(114,207,255,.38)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = main;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark;
+    ctx.font = '700 ' + Math.round(15 * scale) + 'px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(hole ? '+' : '−', x, y + .5);
+    ctx.restore();
+  }
+  function bezier(x0, y0, x1, y1, x2, y2, x3, y3, u) {
+    var v = 1 - u;
+    return {
+      x: v*v*v*x0 + 3*v*v*u*x1 + 3*v*u*u*x2 + u*u*u*x3,
+      y: v*v*v*y0 + 3*v*v*u*y1 + 3*v*u*u*y2 + u*u*u*y3
+    };
+  }
+  function arrow(x1, y1, x2, y2, color, width, dashed) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2;
+    if (dashed) ctx.setLineDash([7, 7]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    var a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 12 * Math.cos(a - .45), y2 - 12 * Math.sin(a - .45));
+    ctx.lineTo(x2 - 12 * Math.cos(a + .45), y2 - 12 * Math.sin(a + .45));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+  var root = document.documentElement;
+  var status = document.getElementById('status');
+  function setupDPR() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupDPR();
+
+  var E = { x: 350, y: 252 }, Cpt = { x: 710, y: 252 };
+  var P0 = E, P1 = { x: 430, y: 392 }, P2 = { x: 620, y: 392 }, P3 = Cpt;
+
+  function drawDevice(t, stage) {
+    var surfaceAlpha = stage === 0 ? .9 : (stage === 3 ? .55 : .34);
+    ctx.save();
+    ctx.globalAlpha = surfaceAlpha;
+    var sg = ctx.createLinearGradient(0, 246, 0, 286);
+    sg.addColorStop(0, 'rgba(255,152,127,.28)');
+    sg.addColorStop(1, 'rgba(255,152,127,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(102, 248, 876, 42);
+    ctx.restore();
+
+    rr(90, 250, 900, 178, 16);
+    var ge = ctx.createLinearGradient(0, 250, 0, 428);
+    ge.addColorStop(0, 'rgba(28,67,111,.78)');
+    ge.addColorStop(1, 'rgba(13,35,64,.94)');
+    ctx.fillStyle = ge; ctx.fill();
+    ctx.strokeStyle = 'rgba(112,174,235,.65)'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = 'rgba(115,185,255,.13)';
+    ctx.fillRect(106, 414, 868, 14);
+    text('B 基极：背面大面积低阻接触', 540, 426, 22, '#BFD9F5', 600, 'center');
+    text('n 型锗', 126, 292, 28, '#DCEEFF', 700);
+    text('电子为多子', 126, 326, 23, C.muted, 400);
+    text('空穴为少子', 126, 356, 23, C.hole, 500);
+
+    for (var i = 0; i < 12; i++) {
+      var ex = 142 + (i * 173) % 790;
+      var ey = 306 + (i * 41) % 88;
+      if (ex > 300 && ex < 760 && ey < 375) continue;
+      orb(ex, ey, 'electron', .23, .55);
+    }
+
+    ctx.save();
+    ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = 'rgba(255,152,127,.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(P0.x, P0.y + 8);
+    ctx.bezierCurveTo(P1.x, P1.y, P2.x, P2.y, P3.x, P3.y + 8);
+    ctx.stroke();
+    ctx.restore();
+
+    drawContact(E.x, 'E', '发射极 · 正偏', '#FFB08C');
+    drawContact(Cpt.x, 'C', '集电极 · 反偏', '#75C9FF');
+
+    if (stage === 0) {
+      text('近表面 P 型薄层', 535, 292, 24, '#FFC2AC', 600, 'center');
+      text('早期工作模型，并非所有器件的固定掺杂区', 535, 322, 21, C.muted, 400, 'center');
+    } else if (stage === 1) {
+      text('表面薄层与近表面体内都可能参与输运', 540, 300, 24, '#C5D9F1', 500, 'center');
+    } else if (stage === 2) {
+      text('反偏势垒：有利于空穴进入集电极', 540, 300, 24, '#BDF2D8', 600, 'center');
+    } else {
+      text('空穴改变集电极势垒 → 电子流增强', 540, 300, 24, '#D8CCFF', 600, 'center');
+    }
+
+    if (stage >= 1) {
+      var rp = { x: 520, y: 354 };
+      orb(rp.x, rp.y, 'hole', .95, .82);
+      orb(rp.x + 27, rp.y + 4, 'electron', .9, .72);
+      text('部分复合', 540, 392, 23, '#FFD0BE', 500, 'center');
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,176,140,.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(rp.x - 12, rp.y - 12); ctx.lineTo(rp.x + 39, rp.y + 17); ctx.stroke();
+      ctx.restore();
+    }
+
+    var count = stage === 0 ? 4 : 6;
+    for (var j = 0; j < count; j++) {
+      var u = (t * .19 + j / count) % 1;
+      if (stage === 0 && u > .34) continue;
+      if (stage === 1 && u > .82) continue;
+      if (stage >= 1 && Math.abs(u - .48) < .055 && j % 2 === 0) continue;
+      var pos = bezier(P0.x, P0.y + 10, P1.x, P1.y, P2.x, P2.y, P3.x, P3.y + 10, u);
+      orb(pos.x, pos.y, 'hole', .95, .82);
+    }
+
+    if (stage >= 2) {
+      var cu = (t * .3 + .25) % 1;
+      var cy = lerp(344, 246, cu);
+      orb(Cpt.x + 28, cy, 'hole', cu > .8 ? .45 : .9, .78);
+      if (cu > .45) arrow(Cpt.x + 28, 326, Cpt.x + 28, 272, 'rgba(103,221,167,.7)', 2, false);
+    }
+
+    if (stage === 3) {
+      for (var k = 0; k < 5; k++) {
+        var eu = (t * .34 + k / 5) % 1;
+        var ex2 = lerp(Cpt.x - 8, Cpt.x - 105, eu);
+        var ey2 = lerp(260, 350, eu);
+        orb(ex2, ey2, 'electron', .9 * (1 - eu * .35), .72);
+      }
+      arrow(Cpt.x - 18, 278, Cpt.x - 88, 334, '#B9A5FF', 2.5, true);
+      text('电子从集电极触点进入半导体', 836, 354, 22, '#CBBEFF', 500, 'center');
+    }
+  }
+
+  function drawContact(x, electrode, label, color) {
+    ctx.save();
+    ctx.fillStyle = '#C8D5E5';
+    ctx.fillRect(x - 9, 180, 18, 48);
+    ctx.beginPath();
+    ctx.moveTo(x - 15, 226); ctx.lineTo(x + 15, 226); ctx.lineTo(x, 254); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    text(electrode, x, 168, 27, color, 700, 'center');
+    var labelX = x + (electrode === 'E' ? -30 : 30);
+    var labelAlign = electrode === 'E' ? 'right' : 'left';
+    text(label, labelX, 214, 22, C.text, 600, labelAlign);
+    ctx.restore();
+  }
+
+  function drawMeters(stage) {
+    var labels = [
+      ['输入回路', 'i_E 受信号控制'],
+      ['两触点耦合', '空穴渡越 / 部分复合'],
+      ['输出回路', 'i_C 变化 + 高负载阻抗']
+    ];
+    for (var i = 0; i < 3; i++) {
+      var x = 70 + i * 326;
+      var active = (stage === 0 && i === 0) || (stage === 1 && i === 1) || (stage >= 2 && i === 2);
+      panel(x, 440, 300, 54, active ? 'rgba(114,207,255,.65)' : 'rgba(91,125,163,.28)', active ? 'rgba(35,75,119,.72)' : 'rgba(10,23,42,.72)');
+      text(labels[i][0], x + 16, 462, 20, C.muted, 500);
+      text(labels[i][1], x + 16, 485, 21, active ? '#EAF6FF' : '#A9BDD5', 600, 'left');
+    }
+  }
+
+  function draw(t) {
+    t = ((t % T) + T) % T;
+    var stage = stageIndex(t);
+    ctx.clearRect(0, 0, W, H);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B1729'); bg.addColorStop(1, '#060C17');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(520, 300, 20, 520, 300, 470);
+    glow.addColorStop(0, 'rgba(44,123,229,.1)'); glow.addColorStop(1, 'rgba(44,123,229,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 95, W, 390);
+
+    text('点接触晶体管：空穴注入与电流调制', 48, 47, 32, C.text, 700);
+    text('教学示意 · 粒子数量、轨迹与时间不按真实比例，也不是器件仿真', 48, 82, 23, C.muted, 400);
+
+    var s = STAGES[stage];
+    ctx.save(); ctx.globalAlpha = enter(stage, t);
+    text(s.head, 48, 128, 36, s.accent, 700);
+    ctx.restore();
+
+    drawDevice(t, stage);
+    drawMeters(stage);
+
+    fittedText(s.l1, 48, 526, 29, '#D7E4F5', 500, 984);
+    fittedText(s.l2, 48, 562, 29, '#D7E4F5', 500, 984);
+
+    var y = 592, x0 = 48, x1 = 1032;
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.strokeStyle = s.accent;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * (t / T), y); ctx.stroke();
+
+    return { t: t, stage: stage };
+  }
+
+  function renderAt(t) {
+    var result = draw(t);
+    var stage = result.stage;
+    root.setAttribute('data-ready', 'true');
+    root.setAttribute('data-t', String(result.t));
+    root.setAttribute('data-stage', String(stage + 1));
+    root.setAttribute('data-scene', STAGES[stage].id);
+    if (status.getAttribute('data-stage') !== String(stage + 1)) {
+      status.setAttribute('data-stage', String(stage + 1));
+      status.textContent = '第' + (stage + 1) + '阶段：' + STAGES[stage].head;
+    }
+    return result.t;
+  }
+
+  var q = new URLSearchParams(location.search);
+  var tParam = q.get('t');
+  var sceneParam = q.get('scene') || q.get('step');
+  if (tParam !== null || sceneParam !== null) {
+    var tv = 1.0;
+    if (tParam !== null) {
+      var parsed = parseFloat(tParam);
+      if (isFinite(parsed)) tv = parsed;
+    } else {
+      var sceneIndex = -1;
+      if (/^\d+$/.test(sceneParam || '')) sceneIndex = parseInt(sceneParam, 10) - 1;
+      else {
+        for (var si = 0; si < STAGES.length; si++) {
+          if (STAGES[si].id === sceneParam) { sceneIndex = si; break; }
+        }
+      }
+      sceneIndex = clamp(sceneIndex < 0 ? 0 : sceneIndex, 0, STAGES.length - 1);
+      tv = STAGES[sceneIndex].start + .55;
+    }
+    document.body.classList.add('static-frame');
+    renderAt(tv);
+  } else {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var paused = !!reduce;
+    var position = 1.0;
+    var start = performance.now() - position * 1000;
+    var toggleButton = document.getElementById('toggle');
+
+    function syncControls() {
+      toggleButton.textContent = paused ? '播放' : '暂停';
+      toggleButton.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+      var compact = toggleButton.querySelector('.compact');
+      if (compact) compact.textContent = paused ? '▶' : 'Ⅱ';
+    }
+    function setPaused(nextPaused) {
+      paused = nextPaused;
+      if (paused) renderAt(position);
+      else start = performance.now() - position * 1000;
+      syncControls();
+    }
+    function seek(t) {
+      position = renderAt(t);
+      paused = true;
+      syncControls();
+    }
+
+    toggleButton.addEventListener('click', function () { setPaused(!paused); });
+    document.getElementById('reset').addEventListener('click', function () { seek(1.0); });
+    document.getElementById('next').addEventListener('click', function () {
+      var next = (stageIndex(position) + 1) % STAGES.length;
+      seek(STAGES[next].start + .55);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.target && event.target.tagName === 'BUTTON') return;
+      if (event.code === 'Space') {
+        event.preventDefault(); setPaused(!paused);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        var next = (stageIndex(position) + 1) % STAGES.length;
+        seek(STAGES[next].start + .55);
+      } else if (event.key === 'r' || event.key === 'R') {
+        seek(1.0);
+      }
+    });
+    var resumeOnVisible = false;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        resumeOnVisible = !paused;
+        if (!paused) setPaused(true);
+      } else if (resumeOnVisible) {
+        resumeOnVisible = false;
+        setPaused(false);
+      }
+    });
+
+    function tick(now) {
+      if (!paused && !document.hidden) {
+        position = ((now - start) / 1000) % T;
+        renderAt(position);
+      }
+      requestAnimationFrame(tick);
+    }
+    syncControls();
+    renderAt(position);
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

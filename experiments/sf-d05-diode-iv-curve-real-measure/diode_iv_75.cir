@@ -1,0 +1,20 @@
+* Forward and reverse DC sweep at 75 C; id = -i(V1) is the diode current.
+.include diode.model
+.temp 75
+.options gmin=1e-15
+V1 anode 0 DC 0
+D1 anode 0 D_IV
+.control
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+dc V1 -5.0 1.2 0.002
+let id = -i(V1)
+wrdata results/iv-75.csv v(anode) id
+meas dc i_rev_5 FIND id AT=-5.0
+meas dc i_fwd_05 FIND id AT=0.5
+meas dc i_fwd_07 FIND id AT=0.7
+meas dc i_fwd_09 FIND id AT=0.9
+meas dc i_fwd_12 FIND id AT=1.198
+.endc
+.end

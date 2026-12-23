@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>MOS 电容积累、耗尽与反型层形成动画</title>
+  <style>
+    :root { color-scheme: light; --blue: #2c7be5; --ink: #183247; --muted: #5b6b8c; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f4f7fb; color: var(--ink); }
+    body { overflow-x: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    main { position: relative; width: 100%; }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 608; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .controls {
+      position: fixed; right: 18px; top: 18px; z-index: 2;
+      display: flex; gap: 7px; align-items: center;
+      padding: 6px; border: 1px solid #d7e2ef; border-radius: 12px;
+      background: rgba(255,255,255,.92); box-shadow: 0 5px 18px rgba(24,50,71,.10);
+      backdrop-filter: blur(8px);
+    }
+    .controls button {
+      min-width: 38px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px;
+      background: #eaf2fe; color: #245da8; font: 600 14px/1 inherit; cursor: pointer;
+    }
+    .controls button:hover { background: #d9e8fd; }
+    .controls button:focus-visible { outline: 3px solid rgba(44,123,229,.35); outline-offset: 2px; }
+    .controls .play { min-width: 62px; background: var(--blue); color: #fff; }
+    .controls .play:hover { background: #2269c7; }
+    .static-frame .controls { display: none; }
+    @media (max-width: 640px) {
+      .controls { right: 8px; top: 8px; gap: 4px; padding: 4px; transform: scale(.78); transform-origin: top right; }
+      .controls button { min-width: 32px; height: 30px; padding: 0 7px; font-size: 12px; }
+      .controls .play { min-width: 50px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .controls { transition: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">MOS 电容反型层：积累、耗尽、弱反型与强反型</h1>
+  <canvas id="scene" width="1080" height="608" role="img" aria-labelledby="canvas-description"></canvas>
+  <p id="canvas-description" class="sr-only">左侧展示金属或多晶栅极、二氧化硅层和 P 型硅衬底中的电荷，右侧展示导带、本征能级、价带和费米能级随表面势弯曲。四个阶段依次为空穴积累、耗尽层展宽、弱反型和强反型电子层形成。</p>
+  <div class="controls" aria-label="动画控制">
+    <button id="reset" type="button" title="回到开头">重置</button>
+    <button id="prev" type="button" title="上一阶段" aria-label="上一阶段">←</button>
+    <button id="toggle" class="play" type="button" aria-label="暂停动画">暂停</button>
+    <button id="next" type="button" title="下一阶段" aria-label="下一阶段">→</button>
+  </div>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const W = 1080;
+  const H = 608;
+  const PERIOD = 12;
+  const STAGE_DURATION = 3;
+  const root = document.documentElement;
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const status = document.getElementById('status');
+  const toggleButton = document.getElementById('toggle');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const COLORS = {
+    bg: '#f5f8fc',
+    panel: '#ffffff',
+    panelStroke: '#dce6f1',
+    ink: '#183247',
+    muted: '#5b6b8c',
+    faint: '#8fa1b8',
+    blue: '#2c7be5',
+    blueSoft: '#eaf2fe',
+    electron: '#1687c9',
+    electronSoft: '#dff3fc',
+    hole: '#df8418',
+    holeSoft: '#fff1dc',
+    acceptor: '#7a5bd4',
+    acceptorSoft: '#f1ecfd',
+    green: '#2e9e6b',
+    greenSoft: '#e9f8f0',
+    red: '#d9534f',
+    gate: '#dfe7f0',
+    oxide: '#e8eef6',
+    silicon: '#fbfdff'
+  };
+
+  const STAGES = [
+    {
+      id: 'accumulation',
+      scene: 'accumulation',
+      head: '① 积累：负栅压把空穴吸引到硅表面',
+      short: '① 积累：空穴增多（Vg<0）',
+      accent: COLORS.hole,
+      metric: ['φs < 0', '近似为零', '尚未形成'],
+      line1: '空穴是 P 型衬底的多数载流子，它们在 Si/SiO₂ 界面附近积累。',
+      line2: '能带向上弯曲；栅压主要改变表面空穴浓度，而不是让电流穿过氧化层。'
+    },
+    {
+      id: 'depletion',
+      scene: 'depletion',
+      head: '② 耗尽：正栅压排斥空穴，耗尽层向体内扩展',
+      short: '② 耗尽：耗尽层扩展（Vg>0）',
+      accent: COLORS.blue,
+      metric: ['0 < φs < φF', '随正栅压展宽', '电子仍然很少'],
+      line1: '空穴离开后，留下不能移动的电离受主负离子；这一层仍有空间电荷。',
+      line2: '表面势增大，能带向下弯曲；耗尽层越宽，半导体的小信号电容越小。'
+    },
+    {
+      id: 'weak',
+      scene: 'weak-inversion',
+      head: '③ 弱反型：表面电子浓度上升，表面转为弱 n 型',
+      short: '③ 弱反型：电子增多（Vg>0）',
+      accent: COLORS.acceptor,
+      metric: ['φF < φs < 2φF', '继续缓慢展宽', '少量电子聚集'],
+      line1: '当 φs 超过 φF，表面电子浓度开始超过空穴浓度，但电子层仍然很薄。',
+      line2: 'MOS 电容没有 N+ 源区；电子主要依靠衬底中的热产生与复合过程逐步建立。'
+    },
+    {
+      id: 'strong',
+      scene: 'strong-inversion',
+      head: '④ 强反型：电子在界面形成反型层，屏蔽进一步栅场',
+      short: '④ 强反型：电子层形成（Vg>0）',
+      accent: COLORS.green,
+      metric: ['φs ≈ 2φF', '近似达到最大', '电子电荷显著增加'],
+      line1: '常用 φs ≈ 2φF 作为强反型的近似判据；电子集中在界面附近。',
+      line2: '继续增加的栅压主要增加反型电子电荷，表面势与耗尽宽度只是近似饱和。'
+    }
+  ];
+
+  const SCENE_MAP = {
+    accumulation: 0,
+    accumulate: 0,
+    depletion: 1,
+    deplete: 1,
+    weak: 2,
+    'weak-inversion': 2,
+    strong: 3,
+    inversion: 3,
+    'strong-inversion': 3
+  };
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  function smooth(value) {
+    const x = clamp(value, 0, 1);
+    return x * x * (3 - 2 * x);
+  }
+
+  function keyframes(t, points) {
+    if (t <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i += 1) {
+      if (t <= points[i][0]) {
+        const a = points[i - 1];
+        const b = points[i];
+        const u = smooth((t - a[0]) / (b[0] - a[0]));
+        return a[1] + (b[1] - a[1]) * u;
+      }
+    }
+    return points[points.length - 1][1];
+  }
+
+  function stageAt(t) {
+    return Math.min(3, Math.max(0, Math.floor(t / STAGE_DURATION)));
+  }
+
+  function paramsAt(t) {
+    return {
+      phi: keyframes(t, [
+        [0, -0.45], [2.65, -0.38], [3.35, 0.42], [5.8, 0.78],
+        [6.35, 1.20], [8.75, 1.68], [9.45, 1.97], [12, 2.02]
+      ]),
+      depletion: keyframes(t, [
+        [0, 0], [2.75, 0], [3.5, 0.36], [5.8, 0.72],
+        [6.4, 0.82], [8.8, 0.97], [9.5, 1], [12, 1]
+      ]),
+      inversion: keyframes(t, [
+        [0, 0], [5.9, 0], [6.6, 0.18], [8.8, 0.48],
+        [9.4, 0.84], [12, 1]
+      ]),
+      generation: smooth((t - 5.7) / 1.1)
+    };
+  }
+
+  function rr(x, y, w, h, r, fill, stroke, lineWidth) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth || 1.5;
+      ctx.stroke();
+    }
+  }
+
+  function label(text, x, y, size, color, weight, align) {
+    ctx.save();
+    ctx.fillStyle = color || COLORS.ink;
+    ctx.font = `${weight || 500} ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function circle(x, y, r, fill, stroke, lineWidth) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth || 1.5;
+      ctx.stroke();
+    }
+  }
+
+  function sign(text, x, y, color, size) {
+    label(text, x, y, size || 16, color, 800, 'center');
+  }
+
+  function arrow(x1, y1, x2, y2, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 9 * Math.cos(angle - 0.45), y2 - 9 * Math.sin(angle - 0.45));
+    ctx.lineTo(x2 - 9 * Math.cos(angle + 0.45), y2 - 9 * Math.sin(angle + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function seeded(i) {
+    const value = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  function drawHeader(stage, p) {
+    label('MOS 电容：从积累到反型', 42, 47, 29, COLORS.ink, 750);
+
+    const compact = canvas.clientWidth > 0 && canvas.clientWidth < 640;
+    rr(40, 66, 998, 44, 12, stage.accent + '14', null);
+    label(compact ? stage.short : stage.head, 58, 96, compact ? 23 : 25, stage.accent, 700);
+
+    if (!compact) {
+      const gateText = p.phi > 0.12 ? 'Vg > 0' : (p.phi < -0.05 ? 'Vg < 0' : '接近平带');
+      rr(884, 73, 136, 30, 15, '#ffffff', stage.accent + '55', 1.2);
+      label(gateText, 952, 95, 18, stage.accent, 700, 'center');
+    }
+  }
+
+  function drawDevicePanel(t, stage, p) {
+    rr(36, 122, 492, 326, 16, COLORS.panel, COLORS.panelStroke, 1.5);
+    label('剖面：栅极 / 氧化层 / 半导体电荷', 58, 153, 20, COLORS.ink, 700);
+
+    const x = 64;
+    const w = 436;
+    const gateY = 172;
+    const oxideY = 212;
+    const siliconY = 226;
+    const siliconBottom = 408;
+    const maxW = 112;
+    const depletionW = maxW * p.depletion;
+
+    rr(x, gateY, w, 40, 5, COLORS.gate, '#b9c8d8', 1.3);
+    label('栅极 G', 80, 198, 17, COLORS.muted, 700);
+
+    const negativeAlpha = smooth((-p.phi - 0.02) / 0.25);
+    const positiveAlpha = smooth((p.phi - 0.08) / 0.25);
+    for (let i = 0; i < 6; i += 1) {
+      const gx = 310 + i * 30;
+      if (negativeAlpha > 0.02) {
+        ctx.globalAlpha = negativeAlpha;
+        sign('−', gx, 198, COLORS.blue, 20);
+      }
+      if (positiveAlpha > 0.02) {
+        ctx.globalAlpha = positiveAlpha;
+        sign('+', gx, 198, COLORS.red, 19);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = COLORS.oxide;
+    ctx.fillRect(x, oxideY, w, 14);
+    ctx.strokeStyle = '#c7d4e3';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, oxideY + 0.5, w - 1, 13);
+    label('SiO₂', 282, 224, 12, COLORS.muted, 700, 'center');
+
+    ctx.fillStyle = COLORS.silicon;
+    ctx.fillRect(x, siliconY, w, siliconBottom - siliconY);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, siliconY, w, siliconBottom - siliconY);
+    ctx.clip();
+
+    if (depletionW > 0.5) {
+      const grad = ctx.createLinearGradient(0, siliconY, 0, siliconY + depletionW);
+      grad.addColorStop(0, 'rgba(122,91,212,0.10)');
+      grad.addColorStop(1, 'rgba(122,91,212,0.035)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, siliconY, w, depletionW);
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(122,91,212,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, siliconY + depletionW);
+      ctx.lineTo(x + w - 2, siliconY + depletionW);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = 0; col < 8; col += 1) {
+        const ix = 94 + col * 51 + (row % 2) * 18;
+        const iy = 249 + row * 27;
+        if (iy > siliconY + depletionW - 8) continue;
+        const edgeFade = clamp((siliconY + depletionW - iy) / 14, 0, 1);
+        ctx.globalAlpha = 0.38 + 0.48 * edgeFade;
+        circle(ix, iy, 8, COLORS.acceptorSoft, '#b7a6e4', 1);
+        sign('−', ix, iy + 5, COLORS.acceptor, 13);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    for (let i = 0; i < 22; i += 1) {
+      const hx = 84 + seeded(i) * 392;
+      const hy = 241 + seeded(i + 40) * 158;
+      const insideDepletion = hy < siliconY + depletionW;
+      if (insideDepletion) continue;
+      const alpha = hy < siliconY + 18 ? 0.35 : 0.72;
+      ctx.globalAlpha = alpha;
+      circle(hx, hy, 8, COLORS.holeSoft, '#e7b26d', 1.1);
+      sign('+', hx, hy + 5, COLORS.hole, 13);
+      ctx.globalAlpha = 1;
+    }
+
+    const accumulationCount = Math.round(8 * smooth((-p.phi - 0.05) / 0.3));
+    for (let i = 0; i < accumulationCount; i += 1) {
+      const hx = 98 + i * 47;
+      const hy = 240 + (i % 2) * 4;
+      circle(hx, hy, 9, COLORS.holeSoft, COLORS.hole, 1.4);
+      sign('+', hx, hy + 5, COLORS.hole, 14);
+    }
+
+    const electronCount = Math.round(16 * p.inversion);
+    for (let i = 0; i < electronCount; i += 1) {
+      const ex = 88 + i * 25;
+      const ey = 238 + (i % 2) * 5;
+      circle(ex, ey, 8.5, COLORS.electronSoft, COLORS.electron, 1.3);
+      sign('−', ex, ey + 5, COLORS.electron, 14);
+    }
+
+    if (p.generation > 0.02 && p.depletion > 0.25) {
+      ctx.globalAlpha = 0.35 + 0.55 * p.generation;
+      const pairs = [
+        [176, 294, 0.0],
+        [342, 315, 1.7],
+        [421, 282, 3.1]
+      ];
+      pairs.forEach((item, index) => {
+        const phase = (t * 0.45 + item[2]) % 1;
+        const gx = item[0];
+        const gy = item[1];
+        const ey = gy - 18 * phase;
+        const hy = gy + 20 * phase;
+        circle(gx, ey, 6.5, COLORS.electronSoft, COLORS.electron, 1);
+        sign('−', gx, ey + 4, COLORS.electron, 11);
+        circle(gx + 22, hy, 6.5, COLORS.holeSoft, COLORS.hole, 1);
+        sign('+', gx + 22, hy + 4, COLORS.hole, 11);
+        if (index === 0) {
+          arrow(gx - 13, gy - 2, gx - 13, gy - 24, COLORS.electron, 1.4);
+          arrow(gx + 35, gy + 2, gx + 35, gy + 25, COLORS.hole, 1.4);
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+    ctx.strokeStyle = '#c7d4e3';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x + 0.5, siliconY + 0.5, w - 1, siliconBottom - siliconY);
+    label('P 型硅衬底', 486, 397, 16, COLORS.muted, 650, 'right');
+
+    if (stage.id === 'weak' || stage.id === 'strong') {
+      rr(72, 362, 238, 29, 8, 'rgba(255,255,255,0.90)', null);
+      label('热产生电子—空穴对', 84, 383, 16, COLORS.electron, 650);
+    }
+
+    label('+ 空穴', 80, 432, 15, COLORS.hole, 650);
+    label('− 电子', 174, 432, 15, COLORS.electron, 650);
+    label('− 固定受主', 268, 432, 15, COLORS.acceptor, 650);
+    label('教学示意，不按比例', 486, 432, 14, COLORS.muted, 500, 'right');
+  }
+
+  function drawBandPanel(stage, p) {
+    const px = 552;
+    rr(px, 122, 492, 326, 16, COLORS.panel, COLORS.panelStroke, 1.5);
+    label('能带：弯曲方向与表面势', 574, 153, 20, COLORS.ink, 700);
+    label('E', 582, 184, 16, COLORS.muted, 700);
+
+    const x0 = 626;
+    const x1 = 944;
+    const eiBulk = 266;
+    const efY = 298;
+    const halfGap = 52;
+    const phiScale = 32;
+    const axisBottom = 390;
+
+    ctx.strokeStyle = '#b7c5d6';
+    ctx.lineWidth = 1.4;
+    arrow(604, axisBottom, 604, 174, '#b7c5d6', 1.3);
+    arrow(604, axisBottom, 982, axisBottom, '#b7c5d6', 1.3);
+    label('x', 987, 396, 16, COLORS.muted, 700);
+
+    ctx.strokeStyle = '#d7e1ec';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x0, 184);
+    ctx.lineTo(x0, axisBottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    function bandY(base, u) {
+      const bend = p.phi * phiScale * Math.pow(1 - u, 2);
+      return base + bend;
+    }
+
+    function drawBand(base, color, width) {
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i += 1) {
+        const u = i / 72;
+        const bx = x0 + (x1 - x0) * u;
+        const by = bandY(base, u);
+        if (i === 0) ctx.moveTo(bx, by);
+        else ctx.lineTo(bx, by);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    drawBand(eiBulk - halfGap, '#9db0c8', 2.2);
+    drawBand(eiBulk + halfGap, '#9db0c8', 2.2);
+    drawBand(eiBulk, COLORS.blue, 3.2);
+
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = COLORS.hole;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 5, efY);
+    ctx.lineTo(x1, efY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    label('E_C', 952, eiBulk - halfGap + 5, 16, COLORS.muted, 700);
+    label('E_i', 952, eiBulk + 5, 16, COLORS.blue, 700);
+    label('E_F', 952, efY + 5, 16, COLORS.hole, 700);
+    label('E_V', 952, eiBulk + halfGap + 5, 16, COLORS.muted, 700);
+
+    const eiSurface = bandY(eiBulk, 0);
+    circle(x0, eiSurface, 4.5, COLORS.blue, '#ffffff', 1.5);
+    label('界面', x0, 415, 15, COLORS.muted, 600, 'center');
+    label('半导体体内', x1, 415, 15, COLORS.muted, 600, 'right');
+
+    if (stage.id === 'accumulation') {
+      label('E_i 向上弯', 646, 205, 17, COLORS.hole, 650);
+    } else if (stage.id === 'depletion') {
+      label('E_i 向下弯', 646, 205, 17, COLORS.blue, 650);
+    } else if (stage.id === 'weak') {
+      label('界面处 E_i 已低于 E_F', 646, 205, 17, COLORS.acceptor, 650);
+    } else {
+      rr(638, 183, 238, 31, 10, COLORS.greenSoft, null);
+      label('强反型：φs ≈ 2φF', 757, 205, 17, COLORS.green, 700, 'center');
+    }
+
+    if (stage.id === 'strong') {
+      ctx.globalAlpha = 0.55 + 0.35 * p.inversion;
+      ctx.strokeStyle = COLORS.green;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 5, efY + 32);
+      ctx.lineTo(x0 + 5, eiSurface);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      label('近似饱和', 642, 354, 15, COLORS.green, 650);
+    }
+  }
+
+  function drawMetrics(stage) {
+    const xs = [40, 374, 708];
+    const widths = [318, 318, 330];
+    const titles = ['表面势', '耗尽层', '反型电子'];
+    const tones = [COLORS.blue, COLORS.acceptor, COLORS.electron];
+    for (let i = 0; i < 3; i += 1) {
+      rr(xs[i], 457, widths[i], 40, 11, '#ffffff', COLORS.panelStroke, 1.2);
+      circle(xs[i] + 18, 477, 5, tones[i]);
+      label(titles[i], xs[i] + 31, 483, 16, COLORS.muted, 600);
+      label(stage.metric[i], xs[i] + widths[i] - 15, 483, 18, COLORS.ink, 700, 'right');
+    }
+  }
+
+  function drawExplanation(stage) {
+    label(stage.line1, 46, 529, 22, COLORS.ink, 550);
+    label(stage.line2, 46, 561, 20, COLORS.muted, 500);
+  }
+
+  function drawProgress(t) {
+    const y = 590;
+    ctx.fillStyle = '#e2eaf3';
+    ctx.fillRect(40, y, 1000, 4);
+    ctx.fillStyle = COLORS.blue;
+    ctx.fillRect(40, y, 1000 * clamp(t / PERIOD, 0, 1), 4);
+    for (let i = 1; i < 4; i += 1) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(40 + 1000 * i / 4 - 1, y - 2, 2, 8);
+    }
+  }
+
+  function draw(t) {
+    const stageIndex = stageAt(t);
+    const stage = STAGES[stageIndex];
+    const p = paramsAt(t);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, W, H);
+    drawHeader(stage, p);
+    drawDevicePanel(t, stage, p);
+    drawBandPanel(stage, p);
+    drawMetrics(stage);
+    drawExplanation(stage);
+    drawProgress(t);
+
+    root.setAttribute('data-ready', 'true');
+    root.setAttribute('data-t', t.toFixed(3));
+    root.setAttribute('data-stage', String(stageIndex + 1));
+    root.setAttribute('data-step', String(stageIndex + 1));
+    root.setAttribute('data-scene', stage.id);
+    status.textContent = `${stage.head}。${stage.line1}${stage.line2}`;
+  }
+
+  let position = 0;
+  let paused = false;
+  let lastFrame = null;
+  let rafId = 0;
+  let staticFrame = false;
+
+  function setPaused(value) {
+    if (staticFrame) return;
+    paused = value;
+    toggleButton.textContent = paused ? '播放' : '暂停';
+    toggleButton.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+    if (!paused) {
+      lastFrame = null;
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function renderAt(value) {
+    position = ((Number(value) % PERIOD) + PERIOD) % PERIOD;
+    draw(position);
+  }
+
+  function seekStage(index) {
+    const next = ((index % 4) + 4) % 4;
+    renderAt(next * STAGE_DURATION + 1.15);
+  }
+
+  function tick(now) {
+    rafId = 0;
+    if (paused || staticFrame || document.hidden) return;
+    if (lastFrame === null) lastFrame = now;
+    const delta = Math.min(0.08, (now - lastFrame) / 1000);
+    lastFrame = now;
+    position = (position + delta) % PERIOD;
+    draw(position);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.getElementById('reset').addEventListener('click', () => {
+    renderAt(0);
+    setPaused(true);
+  });
+  document.getElementById('prev').addEventListener('click', () => {
+    seekStage(stageAt(position) - 1);
+    setPaused(true);
+  });
+  document.getElementById('next').addEventListener('click', () => {
+    seekStage(stageAt(position) + 1);
+    setPaused(true);
+  });
+  toggleButton.addEventListener('click', () => setPaused(!paused));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.target && event.target.tagName === 'BUTTON') return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      setPaused(!paused);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      seekStage(stageAt(position) + 1);
+      setPaused(true);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      seekStage(stageAt(position) - 1);
+      setPaused(true);
+    } else if (event.key === 'r' || event.key === 'R') {
+      renderAt(0);
+      setPaused(true);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (!staticFrame) setPaused(true);
+    } else {
+      lastFrame = null;
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const hasTime = params.has('t');
+  const hasScene = params.has('scene');
+  const hasStep = params.has('step');
+  const validTime = Number.parseFloat(params.get('t'));
+  const sceneIndex = SCENE_MAP[String(params.get('scene') || '').toLowerCase()];
+  const step = Number.parseInt(params.get('step'), 10);
+
+  if (hasTime && Number.isFinite(validTime)) {
+    staticFrame = true;
+    renderAt(validTime);
+  } else if (hasScene && Number.isInteger(sceneIndex)) {
+    staticFrame = true;
+    renderAt(sceneIndex * STAGE_DURATION + 1.15);
+  } else if (hasStep && step >= 1 && step <= 4) {
+    staticFrame = true;
+    renderAt((step - 1) * STAGE_DURATION + 1.15);
+  } else {
+    if (hasTime || hasScene || hasStep) {
+      // 非法定位参数回到初始状态，不把参数内容写入页面。
+      position = 0;
+    }
+    if (reducedMotion) {
+      position = 10.15;
+      paused = true;
+      toggleButton.textContent = '播放';
+      toggleButton.setAttribute('aria-label', '播放动画');
+      draw(position);
+    } else {
+      draw(0);
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  if (staticFrame) {
+    document.body.classList.add('static-frame');
+    paused = true;
+    toggleButton.textContent = '播放';
+    draw(position);
+  }
+
+  window.__mosCapDemo = {
+    renderAt,
+    getState: () => ({ t: position, stage: stageAt(position) + 1, paused, staticFrame })
+  };
+})();
+</script>
+</body>
+</html>

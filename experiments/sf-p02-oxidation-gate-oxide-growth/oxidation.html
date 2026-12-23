@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ready="false" data-stage="1" data-playing="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>硅热氧化与 Deal–Grove 生长动画</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07111f; }
+  body { overflow: hidden; }
+  #stage { position: relative; width: 100%; aspect-ratio: 1080 / 608; overflow: hidden; }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .hotspot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 10px; }
+  .hotspot:focus-visible { outline: 2px solid #8fc1ff; outline-offset: 1px; }
+  @media (pointer: coarse) {
+    .hotspot::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -4px; }
+  }
+  noscript { position: absolute; left: 5%; right: 5%; top: 42%; color: #eaf2ff; font: 24px sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="硅热氧化过程，可选择四个阶段">
+  <h1 class="sr-only">硅热氧化与 Deal–Grove 生长动画</h1>
+  <canvas id="c" width="1080" height="608" role="img" aria-label="氧化剂穿过二氧化硅，在硅和二氧化硅界面反应并消耗硅衬底的教学示意"></canvas>
+  <button class="hotspot" type="button" data-seek="0" aria-label="查看第一阶段：入炉与气氛" style="left:4.444%;top:90.132%;width:16.481%;height:6.250%"></button>
+  <button class="hotspot" type="button" data-seek="1" aria-label="查看第二阶段：氧化剂扩散" style="left:22.037%;top:90.132%;width:16.481%;height:6.250%"></button>
+  <button class="hotspot" type="button" data-seek="2" aria-label="查看第三阶段：界面反应" style="left:39.630%;top:90.132%;width:17.593%;height:6.250%"></button>
+  <button class="hotspot" type="button" data-seek="3" aria-label="查看第四阶段：增厚与扩散限制" style="left:58.333%;top:90.132%;width:20.926%;height:6.250%"></button>
+  <button class="hotspot" id="play" type="button" aria-label="播放动画" style="left:81.296%;top:90.132%;width:14.259%;height:6.250%"></button>
+  <noscript>请启用 JavaScript 查看硅热氧化的四个阶段。</noscript>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1080;
+  var H = 608;
+  var T = 10.0;
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var canvas = document.getElementById('c');
+  var ctx = canvas.getContext('2d');
+
+  var STAGES = [
+    {
+      id: 'ambient', t0: 0, t1: 2.2, accent: '#8FC1FF',
+      head: '① 入炉与气氛：氧化剂到达硅片表面',
+      notes: ['硅片处于受控的含氧气氛中，', '气相中的 O₂ 或 H₂O', '接触已有氧化层的外表面。'],
+      badge: '气氛供给：温度与浓度保持稳定',
+      c1: '先分清三个位置：气相、已有 SiO₂、下方的硅衬底；',
+      c2: '继续生长的反应现场，不在氧化层外表面，而在最深处的界面。'
+    },
+    {
+      id: 'diffusion', t0: 2.2, t1: 4.6, accent: '#69D2E7',
+      head: '② 扩散：氧化剂穿过已有氧化层',
+      notes: ['氧化剂溶解并在 SiO₂ 中扩散，', '穿过膜厚后才能到达', 'Si/SiO₂ 反应界面。'],
+      badge: '薄氧阶段：扩散路径相对较短',
+      c1: '扩散穿过已有氧化层，是氧化继续进行的必要条件；',
+      c2: '画面中的粒子运动只表示路径，不代表真实扩散速度或浓度分布。'
+    },
+    {
+      id: 'reaction', t0: 4.6, t1: 7.2, accent: '#FFB26B',
+      head: '③ 界面反应：新 SiO₂ 在硅内形成',
+      notes: ['到达界面的氧化剂与 Si 反应，', '新的 SiO₂ 不断生成，', '硅衬底也在同一过程中被消耗。'],
+      badge: '界面反应：决定早期生长速度',
+      c1: '新氧化层在 Si/SiO₂ 界面形成，不是简单堆在原始表面上；',
+      c2: '界面向硅内推进，氧化层顶面则向另一侧扩展。'
+    },
+    {
+      id: 'thickening', t0: 7.2, t1: 10, accent: '#C7B6FF',
+      head: '④ 增厚与消耗：扩散路径越来越长',
+      notes: ['氧化层越厚，氧化剂穿过它', '到达界面的路径越长，', '厚膜生长随之逐渐变慢。'],
+      badge: '厚氧阶段：扩散限制逐渐显现',
+      c1: '薄氧近似对应界面反应控制的线性段，厚氧逐渐转为扩散控制；',
+      c2: '这正是 Deal–Grove 模型中线性关系与抛物线极限的直观来源。'
+    }
+  ];
+
+  var molecules = [];
+  (function () {
+    var seed = 20261223;
+    function random() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    for (var i = 0; i < 10; i++) {
+      molecules.push({
+        x: 126 + random() * 310,
+        y: 184 + random() * 72,
+        speed: 5 + random() * 7,
+        phase: random() * 6.28,
+        kind: i % 3
+      });
+    }
+  })();
+
+  var currentT = 0;
+  var playing = false;
+  var lastNow = 0;
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function keyframes(t, points) {
+    if (t <= points[0][0]) return points[0][1];
+    for (var i = 1; i < points.length; i++) {
+      if (t <= points[i][0]) {
+        var u = (t - points[i - 1][0]) / (points[i][0] - points[i - 1][0]);
+        return lerp(points[i - 1][1], points[i][1], smooth(u));
+      }
+    }
+    return points[points.length - 1][1];
+  }
+  function stageIndex(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) {
+      if (t >= STAGES[i].t0) return i;
+    }
+    return 0;
+  }
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function text(str, x, y, size, color, weight, align) {
+    ctx.fillStyle = color;
+    ctx.font = (weight || 400) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+  }
+  function arrow(x1, y1, x2, y2, color, width) {
+    var angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 11 * Math.cos(angle - 0.55), y2 - 11 * Math.sin(angle - 0.55));
+    ctx.lineTo(x2 - 11 * Math.cos(angle + 0.55), y2 - 11 * Math.sin(angle + 0.55));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function leader(x1, y1, x2, y2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(159,183,216,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBackground(accent, stage) {
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0B172B');
+    bg.addColorStop(1, '#060C17');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var glow = ctx.createRadialGradient(330, 320, 20, 330, 320, 360);
+    glow.addColorStop(0, 'rgba(44,123,229,0.13)');
+    glow.addColorStop(0.62, 'rgba(44,123,229,0.035)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(40, 118, 650, 330);
+
+    text('硅热氧化：氧化剂扩散与界面推进', 48, 47, 30, '#EAF2FF', 650);
+    text('教学示意 · 非真实工艺比例/非仿真', 1032, 45, 21, '#7F95B4', 400, 'right');
+    text(STAGES[stage].head, 48, 101, 34, accent, 700);
+  }
+
+  function drawMolecules(t, topY) {
+    for (var i = 0; i < molecules.length; i++) {
+      var m = molecules[i];
+      var y = 184 + ((m.y - 184 + t * m.speed) % 76);
+      var x = m.x + Math.sin(t * 1.2 + m.phase) * 5;
+      if (y > topY - 12) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.68;
+      ctx.strokeStyle = '#7FB7F2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y);
+      ctx.lineTo(x + 6, y);
+      ctx.stroke();
+      ctx.fillStyle = m.kind === 0 ? '#8FC1FF' : '#B8E2FA';
+      ctx.beginPath(); ctx.arc(x - 7, y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 7, y, 6, 0, Math.PI * 2); ctx.fill();
+      if (m.kind === 2) {
+        ctx.fillStyle = '#D7E9FA';
+        ctx.beginPath(); ctx.arc(x, y - 10, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawCrossSection(t, stage) {
+    var originalY = 326;
+    var x = keyframes(t, [[0, 8], [2.2, 12], [4.6, 28], [7.2, 58], [10, 84]]);
+    var topY = originalY - 0.56 * x;
+    var interfaceY = originalY + 0.44 * x;
+    var left = 88;
+    var right = 488;
+
+    ctx.save();
+    roundRect(52, 130, 626, 314, 16);
+    ctx.fillStyle = 'rgba(10,23,42,0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(116,146,184,0.34)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    text('炉管内：高温与含氧气氛（未标具体参数）', 76, 161, 20, '#8FA6C6', 400);
+
+    drawMolecules(t, topY);
+
+    var siGrad = ctx.createLinearGradient(0, interfaceY, 0, 422);
+    siGrad.addColorStop(0, '#2F6697');
+    siGrad.addColorStop(0.35, '#1B426B');
+    siGrad.addColorStop(1, '#102A49');
+    ctx.fillStyle = siGrad;
+    ctx.fillRect(left, interfaceY, right - left, 420 - interfaceY);
+    ctx.strokeStyle = 'rgba(143,193,255,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(left, interfaceY, right - left, 420 - interfaceY);
+
+    var oxGrad = ctx.createLinearGradient(0, topY, 0, interfaceY);
+    oxGrad.addColorStop(0, 'rgba(173,226,255,0.62)');
+    oxGrad.addColorStop(1, 'rgba(99,181,231,0.34)');
+    ctx.fillStyle = oxGrad;
+    ctx.fillRect(left, topY, right - left, x);
+    ctx.strokeStyle = '#9ED8F7';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(left, topY, right - left, x);
+
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(220,232,248,0.40)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(left, originalY);
+    ctx.lineTo(right, originalY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (x > 20) {
+      text('原始硅表面', 102, originalY - 8, 18, 'rgba(220,232,248,0.68)', 400);
+    }
+
+    if (x > 26) {
+      text('SiO₂', 288, (topY + interfaceY) / 2 + 8, 23, '#E3F5FF', 650, 'center');
+    }
+    text('Si 单晶硅衬底', 288, 399, 24, '#DCEEFF', 550, 'center');
+
+    ctx.strokeStyle = stage >= 2 ? '#FFB26B' : '#69D2E7';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(left, interfaceY);
+    ctx.lineTo(right, interfaceY);
+    ctx.stroke();
+
+    if (stage >= 1) {
+      var fluxSpeed = 0.62 / (0.55 + x / 70);
+      var xs = [166, 270, 374];
+      for (var a = 0; a < xs.length; a++) {
+        for (var b = 0; b < 3; b++) {
+          var u = (t * fluxSpeed + b / 3 + a * 0.07) % 1;
+          var py = topY + u * x;
+          ctx.globalAlpha = 0.35 + 0.55 * Math.sin(Math.PI * u);
+          ctx.fillStyle = '#B9ECFF';
+          ctx.beginPath();
+          ctx.arc(xs[a], py, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (x > 30) {
+        arrow(430, topY + 5, 430, interfaceY - 5, 'rgba(143,193,255,0.72)', 2);
+      }
+    }
+
+    if (stage === 2 || stage === 3) {
+      var pulse = 0.55 + 0.45 * Math.sin(t * 5.2);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#FFB26B';
+      for (var r = 0; r < 4; r++) {
+        var rx = 142 + r * 92;
+        ctx.beginPath();
+        ctx.arc(rx, interfaceY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (stage === 3 && interfaceY - originalY > 12) {
+      arrow(462, originalY + 3, 462, interfaceY - 3, '#FFCF9C', 2);
+    }
+
+    text('含氧气氛', 520, 211, 21, '#9DC9F7', 550);
+    leader(512, 204, 454, 198);
+    text('SiO₂ 层', 520, (topY + interfaceY) / 2 + 7, 21, '#B8E2FA', 550);
+    leader(512, (topY + interfaceY) / 2, right + 4, (topY + interfaceY) / 2);
+    text('反应界面', 520, interfaceY + 31, 21, '#FFC58F', 550);
+    leader(512, interfaceY + 23, right + 3, interfaceY);
+    text('Si 衬底', 520, 430, 21, '#C9DDF3', 550);
+    leader(512, 422, right + 4, 414);
+
+    ctx.restore();
+  }
+
+  function drawInfoPanel(stage) {
+    var s = STAGES[stage];
+    var x = 700;
+    var y = 132;
+    ctx.save();
+    roundRect(x, y, 332, 312, 16);
+    ctx.fillStyle = 'rgba(13,28,51,0.88)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(104,137,179,0.34)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    text('本阶段观察', 726, 170, 25, s.accent, 650);
+    for (var i = 0; i < s.notes.length; i++) {
+      text(s.notes[i], 726, 211 + i * 37, 22, '#D6E3F5', 400);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath();
+    ctx.moveTo(726, 315);
+    ctx.lineTo(1006, 315);
+    ctx.stroke();
+
+    roundRect(724, 334, 284, 48, 10);
+    ctx.fillStyle = 'rgba(44,123,229,0.13)';
+    ctx.fill();
+    ctx.strokeStyle = s.accent;
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    text(s.badge, 866, 365, 20, s.accent, 550, 'center');
+    text('厚度、粒子与时间均不按真实比例', 726, 416, 19, '#7F95B4', 400);
+    ctx.restore();
+  }
+
+  function drawBottom(stage) {
+    var s = STAGES[stage];
+    text(s.c1, 48, 482, 25, '#DCE8F8', 500);
+    text(s.c2, 48, 517, 24, '#B8C9E0', 400);
+
+    var labels = ['1  入炉 / 气氛', '2  扩散', '3  界面反应', '4  增厚 / 限速'];
+    var xs = [48, 238, 428, 630];
+    var ws = [178, 178, 190, 226];
+    for (var i = 0; i < 4; i++) {
+      var active = i === stage;
+      roundRect(xs[i], 548, ws[i], 38, 10);
+      ctx.fillStyle = active ? 'rgba(44,123,229,0.24)' : 'rgba(255,255,255,0.035)';
+      ctx.fill();
+      ctx.strokeStyle = active ? STAGES[i].accent : 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = active ? 1.6 : 1;
+      ctx.stroke();
+      text(labels[i], xs[i] + ws[i] / 2, 574, 23, active ? STAGES[i].accent : '#8FA6C6', active ? 650 : 400, 'center');
+    }
+
+    roundRect(878, 548, 154, 38, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.055)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    text(playing ? '暂停' : '播放', 955, 574, 23, '#DCE8F8', 500, 'center');
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(48, 601);
+    ctx.lineTo(1032, 601);
+    ctx.stroke();
+    ctx.strokeStyle = s.accent;
+    ctx.beginPath();
+    ctx.moveTo(48, 601);
+    ctx.lineTo(48 + 984 * (currentT / T), 601);
+    ctx.stroke();
+  }
+
+  function draw(t) {
+    currentT = ((t % T) + T) % T;
+    var stage = stageIndex(currentT);
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(STAGES[stage].accent, stage);
+    drawCrossSection(currentT, stage);
+    drawInfoPanel(stage);
+    drawBottom(stage);
+    var root = document.documentElement;
+    root.setAttribute('data-ready', 'true');
+    root.setAttribute('data-t', currentT.toFixed(3).replace(/0+$/, '').replace(/\.$/, ''));
+    root.setAttribute('data-stage', String(stage + 1));
+    root.setAttribute('data-playing', playing ? 'true' : 'false');
+    document.getElementById('play').setAttribute('aria-label', playing ? '暂停动画' : '播放动画');
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  if (params.has('t')) {
+    var parsed = parseFloat(params.get('t'));
+    currentT = isFinite(parsed) && parsed >= 0 ? parsed % T : 0;
+    playing = false;
+  } else {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      currentT = 3.1;
+      playing = false;
+    } else {
+      currentT = 0;
+      playing = true;
+      lastNow = performance.now();
+    }
+  }
+
+  var seekButtons = document.querySelectorAll('[data-seek]');
+  for (var i = 0; i < seekButtons.length; i++) {
+    seekButtons[i].addEventListener('click', function () {
+      var index = Number(this.getAttribute('data-seek'));
+      var seekTimes = [0.8, 3.1, 5.6, 8.5];
+      currentT = seekTimes[index];
+      playing = false;
+      lastNow = performance.now();
+      draw(currentT);
+    });
+  }
+  document.getElementById('play').addEventListener('click', function () {
+    playing = !playing;
+    lastNow = performance.now();
+    draw(currentT);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.code === 'Space') {
+      event.preventDefault();
+      playing = !playing;
+      lastNow = performance.now();
+      draw(currentT);
+    } else if (event.code === 'ArrowRight' || event.code === 'ArrowLeft') {
+      var delta = event.code === 'ArrowRight' ? 1 : -1;
+      var next = clamp(stageIndex(currentT) + delta, 0, STAGES.length - 1);
+      var seekTimes = [0.8, 3.1, 5.6, 8.5];
+      currentT = seekTimes[next];
+      playing = false;
+      draw(currentT);
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    lastNow = performance.now();
+  });
+
+  function tick(now) {
+    if (playing && !document.hidden) {
+      currentT = (currentT + (now - lastNow) / 1000) % T;
+      draw(currentT);
+    }
+    lastNow = now;
+    requestAnimationFrame(tick);
+  }
+
+  draw(currentT);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
