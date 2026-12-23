@@ -1,0 +1,200 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-23T18:55:08Z
+Linux 6.5.11-linuxkit x86_64
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+nproc: 12
+CPU model: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+PAGESIZE: 4096
+CACHE: L1-Data=32K L1-Instruction=32K L2-Unified=256K L3-Unified=12288K
+CXXFLAGS: -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic
+ELEMENT: uint64_t (8 bytes)
+SHAPES: 512x512,2048x2048,4096x4096,512x8192,8192x512,65536x64
+LAYOUTS: flat_row,flat_col,static2d,ptr_inorder,ptr_pool,ptr_shuffled
+ORDERS: row_major,column_major
+BENCH: 6 shapes x 6 layouts x 2 orders = 72 combos; rounds 7 (4096x4096: 5); interleaved; sample ~30 ms (max 400 reps)
+===== BUILD tests native =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  -c src/alloc_counter.cpp
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  src/test_2d.cpp /work/build/alloc_counter_native.o
+BUILD_OK mode=native
+===== RUN tests (native) =====
+RUN_TESTS matrix_2d
+[PASS] small_layouts assertions=88 failures=0
+[PASS] small_static assertions=7 failures=0
+[PASS] submatrix_view assertions=9 failures=0
+[PASS] signature_and_view assertions=5 failures=0
+[PASS] allocation_counts assertions=13 failures=0
+TEST_SUMMARY tests=5 passed=5 failed=0 assertions=122 failures=0
+RESULT=PASSED
+===== BUILD bench =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -c src/alloc_counter.cpp
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc src/bench_2d.cpp /work/build/alloc_counter_bench.o
+BUILD_OK mode=bench
+===== RUN bench =====
+BENCH_CONFIG element=uint64_t elem_bytes=8 shapes=6 layouts=6 orders=2 rounds=7 (4096x4096: 5) target_sample_ms=30 max_reps=400 interleaved=1
+SHAPE name=512x512 rows=512 cols=512 elements=262144 bytes=2097152 row_bytes=4096
+ALLOC shape=512x512 layout=static2d alloc_calls=0 alloc_bytes=0 payload_bytes=2097152 ptr_array_bytes=0 verify=1 note=static_bss
+ALLOC shape=512x512 layout=ptr_inorder alloc_calls=513 alloc_bytes=2101248 payload_bytes=2097152 ptr_array_bytes=4096 verify=1
+ADDR shape=512x512 layout=ptr_inorder row_steps=511 row_bytes=4096 step_min=4112 step_median=4112 step_max=4112 ascending_steps=511 contiguous_steps=0
+ALLOC shape=512x512 layout=ptr_pool alloc_calls=2 alloc_bytes=2101248 payload_bytes=2097152 ptr_array_bytes=4096 verify=1
+ADDR shape=512x512 layout=ptr_pool row_steps=511 row_bytes=4096 step_min=4096 step_median=4096 step_max=4096 ascending_steps=511 contiguous_steps=511
+ALLOC shape=512x512 layout=ptr_shuffled alloc_calls=513 alloc_bytes=2101248 payload_bytes=2097152 ptr_array_bytes=4096 verify=1
+ADDR shape=512x512 layout=ptr_shuffled row_steps=511 row_bytes=4096 step_min=-2047776 step_median=49344 step_max=1801056 ascending_steps=260 contiguous_steps=0
+ALLOC shape=512x512 layout=flat_row alloc_calls=1 alloc_bytes=2097152 payload_bytes=2097152 ptr_array_bytes=0 verify=1
+ALLOC shape=512x512 layout=flat_col alloc_calls=1 alloc_bytes=2097152 payload_bytes=2097152 ptr_array_bytes=0 verify=1
+BENCH shape=512x512 layout=static2d order=row_major elements=262144 bytes=2097152 rounds=7 reps=204 median_ms=0.1925 min_ms=0.1096 max_ms=0.4401 ns_per_elem=0.7342 gbps=10.896 checksum=17296141118994382848 verify=1
+BENCH shape=512x512 layout=static2d order=column_major elements=262144 bytes=2097152 rounds=7 reps=112 median_ms=0.2716 min_ms=0.2048 max_ms=0.3780 ns_per_elem=1.0361 gbps=7.721 checksum=11666125799492157440 verify=1
+BENCH shape=512x512 layout=ptr_inorder order=row_major elements=262144 bytes=2097152 rounds=7 reps=177 median_ms=0.2177 min_ms=0.1483 max_ms=0.4915 ns_per_elem=0.8306 gbps=9.632 checksum=3613368748895109120 verify=1
+BENCH shape=512x512 layout=ptr_inorder order=column_major elements=262144 bytes=2097152 rounds=7 reps=72 median_ms=0.3569 min_ms=0.1980 max_ms=0.7034 ns_per_elem=1.3616 gbps=5.875 checksum=18040648913221844992 verify=1
+BENCH shape=512x512 layout=ptr_pool order=row_major elements=262144 bytes=2097152 rounds=7 reps=238 median_ms=0.2518 min_ms=0.1318 max_ms=0.4054 ns_per_elem=0.9606 gbps=8.328 checksum=1732087231783895040 verify=1
+BENCH shape=512x512 layout=ptr_pool order=column_major elements=262144 bytes=2097152 rounds=7 reps=50 median_ms=0.5906 min_ms=0.5117 max_ms=1.1886 ns_per_elem=2.2529 gbps=3.551 checksum=15090276199974830080 verify=1
+BENCH shape=512x512 layout=ptr_shuffled order=row_major elements=262144 bytes=2097152 rounds=7 reps=227 median_ms=0.2053 min_ms=0.1476 max_ms=0.3408 ns_per_elem=0.7830 gbps=10.217 checksum=256900875160387584 verify=1
+BENCH shape=512x512 layout=ptr_shuffled order=column_major elements=262144 bytes=2097152 rounds=7 reps=84 median_ms=0.4411 min_ms=0.2838 max_ms=0.7241 ns_per_elem=1.6826 gbps=4.755 checksum=17972966386473893888 verify=1
+BENCH shape=512x512 layout=flat_row order=row_major elements=262144 bytes=2097152 rounds=7 reps=111 median_ms=0.2677 min_ms=0.1984 max_ms=0.3610 ns_per_elem=1.0211 gbps=7.834 checksum=13208994682863616000 verify=1
+BENCH shape=512x512 layout=flat_row order=column_major elements=262144 bytes=2097152 rounds=7 reps=47 median_ms=0.6181 min_ms=0.5895 max_ms=0.7236 ns_per_elem=2.3579 gbps=3.393 checksum=1272138776379654144 verify=1
+BENCH shape=512x512 layout=flat_col order=row_major elements=262144 bytes=2097152 rounds=7 reps=54 median_ms=0.6419 min_ms=0.5512 max_ms=0.7902 ns_per_elem=2.4486 gbps=3.267 checksum=8918800666488995840 verify=1
+BENCH shape=512x512 layout=flat_col order=column_major elements=262144 bytes=2097152 rounds=7 reps=94 median_ms=0.2693 min_ms=0.2032 max_ms=0.5672 ns_per_elem=1.0272 gbps=7.788 checksum=2544277552759308288 verify=1
+SHAPE name=2048x2048 rows=2048 cols=2048 elements=4194304 bytes=33554432 row_bytes=16384
+ALLOC shape=2048x2048 layout=static2d alloc_calls=0 alloc_bytes=0 payload_bytes=33554432 ptr_array_bytes=0 verify=1 note=static_bss
+ALLOC shape=2048x2048 layout=ptr_inorder alloc_calls=2049 alloc_bytes=33570816 payload_bytes=33554432 ptr_array_bytes=16384 verify=1
+ADDR shape=2048x2048 layout=ptr_inorder row_steps=2047 row_bytes=16384 step_min=16400 step_median=16400 step_max=16400 ascending_steps=2047 contiguous_steps=0
+ALLOC shape=2048x2048 layout=ptr_pool alloc_calls=2 alloc_bytes=33570816 payload_bytes=33554432 ptr_array_bytes=16384 verify=1
+ADDR shape=2048x2048 layout=ptr_pool row_steps=2047 row_bytes=16384 step_min=16384 step_median=16384 step_max=16384 ascending_steps=2047 contiguous_steps=2047
+ALLOC shape=2048x2048 layout=ptr_shuffled alloc_calls=2049 alloc_bytes=33570816 payload_bytes=33554432 ptr_array_bytes=16384 verify=1
+ADDR shape=2048x2048 layout=ptr_shuffled row_steps=2047 row_bytes=16384 step_min=-32718000 step_median=164000 step_max=33374000 ascending_steps=1028 contiguous_steps=0
+ALLOC shape=2048x2048 layout=flat_row alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+ALLOC shape=2048x2048 layout=flat_col alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+BENCH shape=2048x2048 layout=static2d order=row_major elements=4194304 bytes=33554432 rounds=7 reps=7 median_ms=5.2321 min_ms=4.0701 max_ms=5.7989 ns_per_elem=1.2474 gbps=6.413 checksum=8947097100928155648 verify=1
+BENCH shape=2048x2048 layout=static2d order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=23.0216 min_ms=19.6789 max_ms=29.8324 ns_per_elem=5.4888 gbps=1.458 checksum=6548655035478179840 verify=1
+BENCH shape=2048x2048 layout=ptr_inorder order=row_major elements=4194304 bytes=33554432 rounds=7 reps=5 median_ms=5.6531 min_ms=3.2726 max_ms=6.7260 ns_per_elem=1.3478 gbps=5.936 checksum=14296531103681347584 verify=1
+BENCH shape=2048x2048 layout=ptr_inorder order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=67.9216 min_ms=66.1088 max_ms=72.6061 ns_per_elem=16.1938 gbps=0.494 checksum=6548655035478179840 verify=1
+BENCH shape=2048x2048 layout=ptr_pool order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=5.4187 min_ms=4.3395 max_ms=6.3694 ns_per_elem=1.2919 gbps=6.192 checksum=2398442065449975808 verify=1
+BENCH shape=2048x2048 layout=ptr_pool order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=47.7963 min_ms=42.9973 max_ms=60.9092 ns_per_elem=11.3955 gbps=0.702 checksum=6548655035478179840 verify=1
+BENCH shape=2048x2048 layout=ptr_shuffled order=row_major elements=4194304 bytes=33554432 rounds=7 reps=5 median_ms=5.5078 min_ms=3.2451 max_ms=8.4909 ns_per_elem=1.3132 gbps=6.092 checksum=14296531103681347584 verify=1
+BENCH shape=2048x2048 layout=ptr_shuffled order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=66.6984 min_ms=66.1957 max_ms=77.1329 ns_per_elem=15.9021 gbps=0.503 checksum=6548655035478179840 verify=1
+BENCH shape=2048x2048 layout=flat_row order=row_major elements=4194304 bytes=33554432 rounds=7 reps=5 median_ms=5.7186 min_ms=4.9689 max_ms=7.3487 ns_per_elem=1.3634 gbps=5.868 checksum=14296531103681347584 verify=1
+BENCH shape=2048x2048 layout=flat_row order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=55.6165 min_ms=49.6129 max_ms=66.5012 ns_per_elem=13.2600 gbps=0.603 checksum=6548655035478179840 verify=1
+BENCH shape=2048x2048 layout=flat_col order=row_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=55.4382 min_ms=48.6554 max_ms=65.4514 ns_per_elem=13.2175 gbps=0.605 checksum=6548655035478179840 verify=1
+BENCH shape=2048x2048 layout=flat_col order=column_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=6.1501 min_ms=4.8960 max_ms=7.3056 ns_per_elem=1.4663 gbps=5.456 checksum=2398442065449975808 verify=1
+SHAPE name=4096x4096 rows=4096 cols=4096 elements=16777216 bytes=134217728 row_bytes=32768
+ALLOC shape=4096x4096 layout=static2d alloc_calls=0 alloc_bytes=0 payload_bytes=134217728 ptr_array_bytes=0 verify=1 note=static_bss
+ALLOC shape=4096x4096 layout=ptr_inorder alloc_calls=4097 alloc_bytes=134250496 payload_bytes=134217728 ptr_array_bytes=32768 verify=1
+ADDR shape=4096x4096 layout=ptr_inorder row_steps=4095 row_bytes=32768 step_min=32784 step_median=32784 step_max=32784 ascending_steps=4095 contiguous_steps=0
+ALLOC shape=4096x4096 layout=ptr_pool alloc_calls=2 alloc_bytes=134250496 payload_bytes=134217728 ptr_array_bytes=32768 verify=1
+ADDR shape=4096x4096 layout=ptr_pool row_steps=4095 row_bytes=32768 step_min=32768 step_median=32768 step_max=32768 ascending_steps=4095 contiguous_steps=4095
+ALLOC shape=4096x4096 layout=ptr_shuffled alloc_calls=4097 alloc_bytes=134250496 payload_bytes=134217728 ptr_array_bytes=32768 verify=1
+ADDR shape=4096x4096 layout=ptr_shuffled row_steps=4095 row_bytes=32768 step_min=-132742416 step_median=-524544 step_max=133594800 ascending_steps=2036 contiguous_steps=0
+ALLOC shape=4096x4096 layout=flat_row alloc_calls=1 alloc_bytes=134217728 payload_bytes=134217728 ptr_array_bytes=0 verify=1
+ALLOC shape=4096x4096 layout=flat_col alloc_calls=1 alloc_bytes=134217728 payload_bytes=134217728 ptr_array_bytes=0 verify=1
+BENCH shape=4096x4096 layout=static2d order=row_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=18.5963 min_ms=14.0514 max_ms=31.1357 ns_per_elem=1.1084 gbps=7.217 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=static2d order=column_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=190.3132 min_ms=150.4402 max_ms=199.3918 ns_per_elem=11.3436 gbps=0.705 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=ptr_inorder order=row_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=26.6117 min_ms=20.1540 max_ms=38.7390 ns_per_elem=1.5862 gbps=5.044 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=ptr_inorder order=column_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=334.8550 min_ms=309.7955 max_ms=487.0830 ns_per_elem=19.9589 gbps=0.401 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=ptr_pool order=row_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=22.5995 min_ms=12.5699 max_ms=34.3353 ns_per_elem=1.3470 gbps=5.939 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=ptr_pool order=column_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=353.2075 min_ms=300.8313 max_ms=378.0148 ns_per_elem=21.0528 gbps=0.380 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=ptr_shuffled order=row_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=25.4244 min_ms=19.1847 max_ms=38.2528 ns_per_elem=1.5154 gbps=5.279 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=ptr_shuffled order=column_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=420.3913 min_ms=342.3252 max_ms=443.0270 ns_per_elem=25.0573 gbps=0.319 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=flat_row order=row_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=21.2575 min_ms=14.5337 max_ms=48.4396 ns_per_elem=1.2670 gbps=6.314 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=flat_row order=column_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=345.6828 min_ms=306.4673 max_ms=420.1097 ns_per_elem=20.6043 gbps=0.388 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=flat_col order=row_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=398.5487 min_ms=280.9112 max_ms=404.0387 ns_per_elem=23.7554 gbps=0.337 checksum=2162569617162108928 verify=1
+BENCH shape=4096x4096 layout=flat_col order=column_major elements=16777216 bytes=134217728 rounds=5 reps=1 median_ms=28.8782 min_ms=23.1803 max_ms=30.6625 ns_per_elem=1.7213 gbps=4.648 checksum=2162569617162108928 verify=1
+SHAPE name=512x8192 rows=512 cols=8192 elements=4194304 bytes=33554432 row_bytes=65536
+ALLOC shape=512x8192 layout=static2d alloc_calls=0 alloc_bytes=0 payload_bytes=33554432 ptr_array_bytes=0 verify=1 note=static_bss
+ALLOC shape=512x8192 layout=ptr_inorder alloc_calls=513 alloc_bytes=33558528 payload_bytes=33554432 ptr_array_bytes=4096 verify=1
+ADDR shape=512x8192 layout=ptr_inorder row_steps=511 row_bytes=65536 step_min=65552 step_median=65552 step_max=65552 ascending_steps=511 contiguous_steps=0
+ALLOC shape=512x8192 layout=ptr_pool alloc_calls=2 alloc_bytes=33558528 payload_bytes=33554432 ptr_array_bytes=4096 verify=1
+ADDR shape=512x8192 layout=ptr_pool row_steps=511 row_bytes=65536 step_min=65536 step_median=65536 step_max=65536 ascending_steps=511 contiguous_steps=511
+ALLOC shape=512x8192 layout=ptr_shuffled alloc_calls=513 alloc_bytes=33558528 payload_bytes=33554432 ptr_array_bytes=4096 verify=1
+ADDR shape=512x8192 layout=ptr_shuffled row_steps=511 row_bytes=65536 step_min=-32054928 step_median=327760 step_max=30416128 ascending_steps=262 contiguous_steps=0
+ALLOC shape=512x8192 layout=flat_row alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+ALLOC shape=512x8192 layout=flat_col alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+BENCH shape=512x8192 layout=static2d order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=5.7625 min_ms=4.0429 max_ms=7.5688 ns_per_elem=1.3739 gbps=5.823 checksum=16166949441419345920 verify=1
+BENCH shape=512x8192 layout=static2d order=column_major elements=4194304 bytes=33554432 rounds=7 reps=3 median_ms=10.1998 min_ms=8.2259 max_ms=14.3545 ns_per_elem=2.4318 gbps=3.290 checksum=17306846757564448768 verify=1
+BENCH shape=512x8192 layout=ptr_inorder order=row_major elements=4194304 bytes=33554432 rounds=7 reps=8 median_ms=5.4020 min_ms=3.7974 max_ms=8.2027 ns_per_elem=1.2879 gbps=6.211 checksum=15407017897322610688 verify=1
+BENCH shape=512x8192 layout=ptr_inorder order=column_major elements=4194304 bytes=33554432 rounds=7 reps=2 median_ms=12.2765 min_ms=7.1002 max_ms=13.4543 ns_per_elem=2.9270 gbps=2.733 checksum=17686812529612816384 verify=1
+BENCH shape=512x8192 layout=ptr_pool order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=5.7521 min_ms=3.5438 max_ms=7.3009 ns_per_elem=1.3714 gbps=5.833 checksum=16166949441419345920 verify=1
+BENCH shape=512x8192 layout=ptr_pool order=column_major elements=4194304 bytes=33554432 rounds=7 reps=2 median_ms=14.2076 min_ms=10.8975 max_ms=17.1396 ns_per_elem=3.3874 gbps=2.362 checksum=17686812529612816384 verify=1
+BENCH shape=512x8192 layout=ptr_shuffled order=row_major elements=4194304 bytes=33554432 rounds=7 reps=8 median_ms=6.0849 min_ms=4.1652 max_ms=8.2430 ns_per_elem=1.4507 gbps=5.514 checksum=15407017897322610688 verify=1
+BENCH shape=512x8192 layout=ptr_shuffled order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=11.3080 min_ms=8.1252 max_ms=17.6530 ns_per_elem=2.6960 gbps=2.967 checksum=18066778301661184000 verify=1
+BENCH shape=512x8192 layout=flat_row order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=6.6772 min_ms=5.7615 max_ms=10.5372 ns_per_elem=1.5920 gbps=5.025 checksum=16166949441419345920 verify=1
+BENCH shape=512x8192 layout=flat_row order=column_major elements=4194304 bytes=33554432 rounds=7 reps=2 median_ms=14.5234 min_ms=10.7954 max_ms=21.9517 ns_per_elem=3.4627 gbps=2.310 checksum=17686812529612816384 verify=1
+BENCH shape=512x8192 layout=flat_col order=row_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=53.0748 min_ms=49.8590 max_ms=89.6734 ns_per_elem=12.6540 gbps=0.632 checksum=18066778301661184000 verify=1
+BENCH shape=512x8192 layout=flat_col order=column_major elements=4194304 bytes=33554432 rounds=7 reps=5 median_ms=6.3786 min_ms=3.7192 max_ms=7.6307 ns_per_elem=1.5208 gbps=5.260 checksum=16546915213467713536 verify=1
+SHAPE name=8192x512 rows=8192 cols=512 elements=4194304 bytes=33554432 row_bytes=4096
+ALLOC shape=8192x512 layout=static2d alloc_calls=0 alloc_bytes=0 payload_bytes=33554432 ptr_array_bytes=0 verify=1 note=static_bss
+ALLOC shape=8192x512 layout=ptr_inorder alloc_calls=8193 alloc_bytes=33619968 payload_bytes=33554432 ptr_array_bytes=65536 verify=1
+ADDR shape=8192x512 layout=ptr_inorder row_steps=8191 row_bytes=4096 step_min=4112 step_median=4112 step_max=4112 ascending_steps=8191 contiguous_steps=0
+ALLOC shape=8192x512 layout=ptr_pool alloc_calls=2 alloc_bytes=33619968 payload_bytes=33554432 ptr_array_bytes=65536 verify=1
+ADDR shape=8192x512 layout=ptr_pool row_steps=8191 row_bytes=4096 step_min=4096 step_median=4096 step_max=4096 ascending_steps=8191 contiguous_steps=8191
+ALLOC shape=8192x512 layout=ptr_shuffled alloc_calls=8193 alloc_bytes=33619968 payload_bytes=33554432 ptr_array_bytes=65536 verify=1
+ADDR shape=8192x512 layout=ptr_shuffled row_steps=8191 row_bytes=4096 step_min=-33233184 step_median=123360 step_max=33319536 ascending_steps=4126 contiguous_steps=0
+ALLOC shape=8192x512 layout=flat_row alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+ALLOC shape=8192x512 layout=flat_col alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+BENCH shape=8192x512 layout=static2d order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=6.4892 min_ms=2.9851 max_ms=11.2533 ns_per_elem=1.5471 gbps=5.171 checksum=15896385601490911232 verify=1
+BENCH shape=8192x512 layout=static2d order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=31.6966 min_ms=18.2706 max_ms=42.0972 ns_per_elem=7.5570 gbps=1.059 checksum=14947226982721519616 verify=1
+BENCH shape=8192x512 layout=ptr_inorder order=row_major elements=4194304 bytes=33554432 rounds=7 reps=7 median_ms=6.5994 min_ms=5.3633 max_ms=12.9764 ns_per_elem=1.5734 gbps=5.084 checksum=12396868510502879232 verify=1
+BENCH shape=8192x512 layout=ptr_inorder order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=65.0888 min_ms=56.3733 max_ms=135.0719 ns_per_elem=15.5184 gbps=0.516 checksum=14947226982721519616 verify=1
+BENCH shape=8192x512 layout=ptr_pool order=row_major elements=4194304 bytes=33554432 rounds=7 reps=8 median_ms=4.8048 min_ms=3.8277 max_ms=9.5362 ns_per_elem=1.1455 gbps=6.984 checksum=8897351419514847232 verify=1
+BENCH shape=8192x512 layout=ptr_pool order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=56.8509 min_ms=44.6198 max_ms=104.7671 ns_per_elem=13.5543 gbps=0.590 checksum=14947226982721519616 verify=1
+BENCH shape=8192x512 layout=ptr_shuffled order=row_major elements=4194304 bytes=33554432 rounds=7 reps=5 median_ms=5.9762 min_ms=4.7408 max_ms=9.1712 ns_per_elem=1.4248 gbps=5.615 checksum=949158618769391616 verify=1
+BENCH shape=8192x512 layout=ptr_shuffled order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=78.9068 min_ms=67.5369 max_ms=351.0147 ns_per_elem=18.8129 gbps=0.425 checksum=14947226982721519616 verify=1
+BENCH shape=8192x512 layout=flat_row order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=6.3969 min_ms=4.5507 max_ms=15.1088 ns_per_elem=1.5251 gbps=5.245 checksum=15896385601490911232 verify=1
+BENCH shape=8192x512 layout=flat_row order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=53.9367 min_ms=41.0402 max_ms=81.5718 ns_per_elem=12.8595 gbps=0.622 checksum=14947226982721519616 verify=1
+BENCH shape=8192x512 layout=flat_col order=row_major elements=4194304 bytes=33554432 rounds=7 reps=2 median_ms=16.5496 min_ms=11.1356 max_ms=23.1993 ns_per_elem=3.9457 gbps=2.028 checksum=11447709891733487616 verify=1
+BENCH shape=8192x512 layout=flat_col order=column_major elements=4194304 bytes=33554432 rounds=7 reps=8 median_ms=6.1398 min_ms=3.7972 max_ms=11.2960 ns_per_elem=1.4638 gbps=5.465 checksum=8897351419514847232 verify=1
+SHAPE name=65536x64 rows=65536 cols=64 elements=4194304 bytes=33554432 row_bytes=512
+ALLOC shape=65536x64 layout=static2d alloc_calls=0 alloc_bytes=0 payload_bytes=33554432 ptr_array_bytes=0 verify=1 note=static_bss
+ALLOC shape=65536x64 layout=ptr_inorder alloc_calls=65537 alloc_bytes=34078720 payload_bytes=33554432 ptr_array_bytes=524288 verify=1
+ADDR shape=65536x64 layout=ptr_inorder row_steps=65535 row_bytes=512 step_min=528 step_median=528 step_max=528 ascending_steps=65535 contiguous_steps=0
+ALLOC shape=65536x64 layout=ptr_pool alloc_calls=2 alloc_bytes=34078720 payload_bytes=33554432 ptr_array_bytes=524288 verify=1
+ADDR shape=65536x64 layout=ptr_pool row_steps=65535 row_bytes=512 step_min=512 step_median=512 step_max=512 ascending_steps=65535 contiguous_steps=65535
+ALLOC shape=65536x64 layout=ptr_shuffled alloc_calls=65537 alloc_bytes=34078720 payload_bytes=33554432 ptr_array_bytes=524288 verify=1
+ADDR shape=65536x64 layout=ptr_shuffled row_steps=65535 row_bytes=512 step_min=-34350096 step_median=27456 step_max=34476288 ascending_steps=32823 contiguous_steps=0
+ALLOC shape=65536x64 layout=flat_row alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+ALLOC shape=65536x64 layout=flat_col alloc_calls=1 alloc_bytes=33554432 payload_bytes=33554432 ptr_array_bytes=0 verify=1
+BENCH shape=65536x64 layout=static2d order=row_major elements=4194304 bytes=33554432 rounds=7 reps=4 median_ms=5.0058 min_ms=2.8690 max_ms=7.3942 ns_per_elem=1.1935 gbps=6.703 checksum=50451718256721920 verify=1
+BENCH shape=65536x64 layout=static2d order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=29.9406 min_ms=18.0135 max_ms=47.7858 ns_per_elem=7.1384 gbps=1.121 checksum=4624298947991568384 verify=1
+BENCH shape=65536x64 layout=ptr_inorder order=row_major elements=4194304 bytes=33554432 rounds=7 reps=5 median_ms=7.3430 min_ms=3.2708 max_ms=10.1735 ns_per_elem=1.7507 gbps=4.570 checksum=4674750666248290304 verify=1
+BENCH shape=65536x64 layout=ptr_inorder order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=54.6683 min_ms=40.1676 max_ms=84.9415 ns_per_elem=13.0339 gbps=0.614 checksum=4624298947991568384 verify=1
+BENCH shape=65536x64 layout=ptr_pool order=row_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=4.6718 min_ms=3.1841 max_ms=7.6447 ns_per_elem=1.1138 gbps=7.182 checksum=9299049614239858688 verify=1
+BENCH shape=65536x64 layout=ptr_pool order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=71.0020 min_ms=44.9015 max_ms=100.7551 ns_per_elem=16.9282 gbps=0.473 checksum=4624298947991568384 verify=1
+BENCH shape=65536x64 layout=ptr_shuffled order=row_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=15.2301 min_ms=10.3613 max_ms=24.5488 ns_per_elem=3.6311 gbps=2.203 checksum=4624298947991568384 verify=1
+BENCH shape=65536x64 layout=ptr_shuffled order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=88.1183 min_ms=67.7952 max_ms=146.3424 ns_per_elem=21.0090 gbps=0.381 checksum=4624298947991568384 verify=1
+BENCH shape=65536x64 layout=flat_row order=row_major elements=4194304 bytes=33554432 rounds=7 reps=4 median_ms=5.5005 min_ms=3.7705 max_ms=13.4354 ns_per_elem=1.3114 gbps=6.100 checksum=50451718256721920 verify=1
+BENCH shape=65536x64 layout=flat_row order=column_major elements=4194304 bytes=33554432 rounds=7 reps=1 median_ms=56.6264 min_ms=43.9624 max_ms=98.7621 ns_per_elem=13.5008 gbps=0.593 checksum=4624298947991568384 verify=1
+BENCH shape=65536x64 layout=flat_col order=row_major elements=4194304 bytes=33554432 rounds=7 reps=2 median_ms=13.9989 min_ms=10.4882 max_ms=20.6790 ns_per_elem=3.3376 gbps=2.397 checksum=9248597895983136768 verify=1
+BENCH shape=65536x64 layout=flat_col order=column_major elements=4194304 bytes=33554432 rounds=7 reps=6 median_ms=5.8127 min_ms=3.5542 max_ms=8.8288 ns_per_elem=1.3859 gbps=5.773 checksum=9299049614239858688 verify=1
+CODEGEN shape=2048x2048 same_buffer=static2d_2048x2048 loop=const_stride_C stride=compile_time_2048 rounds=7 median_ms=22.9192 min_ms=21.7858 max_ms=24.8199 checksum=6548655035478179840 verify=1
+CODEGEN shape=2048x2048 same_buffer=static2d_2048x2048 loop=runtime_stride stride=runtime_cols rounds=7 median_ms=26.0409 min_ms=20.0433 max_ms=27.9210 checksum=6548655035478179840 verify=1
+SIG_ARRAY label=static2d_512x512 rows=512 cols=512 sizeof_ref_bytes=2097152 row_pointer_bytes=8 first_row_bytes=4096
+SIG_CHECK name=sizeof_static_512x512_is_2097152 ok=1
+SIG_CHECK name=sizeof_row_pointer_is_8 ok=1
+SIG_CHECK name=typed_rows_const_ptr_to_array ok=1
+SIG_CHECK name=param_second_dim_declared ok=1
+SIG_CHECK name=static2d_to_row_pointer_view ok=1
+SIG_CHECK name=submatrix_ld_1024_top_left_512x512 ok=1
+SIG_CHECK name=submatrix_wrong_ld_512_differs ok=1
+SIG_CHECK name=submatrix_wrong_ld_512_reads_first_256_rows ok=1
+SIG_CHECK name=submatrix_ld_1024_offset_128_192 ok=1
+SIG_TRAITS Tpp_to_row_pointer=0 row_pointer_to_Tpp=0 array_decays_to_row_pointer=1
+BENCH_SUMMARY combos=72 expected=72 failures=0 verify=1
+BENCH_DONE
+===== BUILD tests sanitize =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined -c src/alloc_counter.cpp
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined src/test_2d.cpp /work/build/alloc_counter_sanitize.o
+BUILD_OK mode=sanitize
+===== RUN tests (sanitize) =====
+RUN_TESTS matrix_2d
+[PASS] small_layouts assertions=88 failures=0
+[PASS] small_static assertions=7 failures=0
+[PASS] submatrix_view assertions=9 failures=0
+[PASS] signature_and_view assertions=5 failures=0
+[PASS] allocation_counts assertions=2 failures=0
+TEST_SUMMARY tests=5 passed=5 failed=0 assertions=111 failures=0
+RESULT=PASSED
+===== RUN_SUMMARY =====
+NATIVE_RC=0 VERIFIED=1
+BENCH_RC=0 VERIFIED=1
+SANITIZE_RC=0 CLEAN=1
+RUN_RESULT=PASS
