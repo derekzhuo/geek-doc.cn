@@ -68,6 +68,14 @@ riscv64-unknown-elf-nm kernel/kernel | grep -E ' (trampoline|uservec|userret)$' 
   grep -n "_ptprobe" Makefile
   echo "--- ptprobe ELF symbol of marker_buf ---"
   riscv64-unknown-elf-nm user/_ptprobe | grep -E ' (marker_buf|main|_main)$' || true
+  echo "--- kernel/trampoline.S: uservec ---"
+  sed -n '/^uservec:/,/^jalr t0/p' kernel/trampoline.S
+  echo "--- kernel/trampoline.S: userret ---"
+  sed -n '/^userret:/,/sret/p' kernel/trampoline.S
+  echo "--- kernel/trap.c: trapframe->epc ---"
+  grep -n "trapframe->epc" kernel/trap.c
+  echo "--- kernel/trap.c: prepare_return() ---"
+  sed -n '/^prepare_return(void)/,/^}/p' kernel/trap.c
 } >"$OUT/source-snapshot.txt"
 
 python3 "$PKG/qemu_driver.py" \
