@@ -20,6 +20,7 @@
 | `qemu_driver.py` | 串口管道驱动一次会话：等提示符 → `ls` → `costprobe` → 等 `XO030_UART_READY` → 每 0.1 s 发 1 字节共 16 字母后发 `\n` → 等 `XO030_DONE` → 等提示符 → `echo xo030-session-end` |
 | `experiment.sh` / `run.sh` | 容器内复制 `/opt/xv6` 到 `/tmp/xv6-xo030`、应用补丁、构建、按 `smp=1,2,4` 三轮驱动、恢复源码并记录前后空 diff |
 | `verify_results.py` | 离线核对 248 项：标签齐全、`bad=0`、每个探针行逐字出现在 raw log、`hart N starting` 数量 = `smp-1`、只出现 SIGTERM 退出行、计数与 hex 关系（`k_count==20000`、timer `ut+kt==clock`、`uart_count==2*got`、`virtio==0`、cp1 `kt==0`、cp2/cp4 `kt>0` 且随核数增长、extra=13/25）、补丁与探针 SHA-256、快照关键字、环境与恢复校验 |
+| `summarize.py` | 读取 `results/cost-probe-cp{1,2,4}.log`，按阶段打印每轮一行均值摘要（每行 < 100 列） |
 | `results/` | 原始日志、探针摘录、快照、环境与恢复校验 |
 
 ## 陷入计数组与 `SYS_trapcost(op, addr)`
@@ -44,6 +45,7 @@
 ```bash
 ./run.sh
 python3 verify_results.py results
+python3 summarize.py results
 ```
 
 `run.sh` 在容器内把 `/opt/xv6` 复制到 `/tmp/xv6-xo030`，确认固定提交且工作区干净，应用补丁并拷入 `user/costprobe.c`，`make clean` 后构建 `kernel/kernel` 与 `fs.img`；三轮跑完后 `git checkout -- .`、删掉 `user/costprobe.c`，验证临时副本与 `/opt/xv6` 前后 `git diff --exit-code` 均为空（`results/upstream-before.diff`、`upstream-after.diff` 均 0 字节）。
