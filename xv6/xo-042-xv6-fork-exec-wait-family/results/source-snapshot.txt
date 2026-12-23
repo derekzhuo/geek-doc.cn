@@ -1,0 +1,248 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=2f9c3cd1977c5b56e859b4b715046e01300517083c9b9909971e05bbeb77a57a
+fktprobe_c_sha256=f261067f400783c61a9954b4de4a71f077c7cdd3a6d5eb5fb405f2bc21672118
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/proc.c    | 21 +++++++++++++++++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysfile.c | 17 +++++++++++++++++
+ kernel/sysproc.c | 38 ++++++++++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 8 files changed, 82 insertions(+)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_fktstat 33
+--- kernel/syscall.c: sys_fktstat registration ---
+106:extern uint64 sys_fktstat(void);
+134:  [SYS_fktstat] = sys_fktstat,
+--- kernel/proc.c: counter declarations ---
+// XO042: read-only fork/exec/wait/exit lifecycle counters.
+uint fktstat_fork = 0, fktstat_fork_fail = 0, fktstat_exec = 0;
+uint fktstat_exec_ok = 0, fktstat_exec_fail = 0, fktstat_exec_arg_fail = 0;
+uint fktstat_wait = 0, fktstat_wait_reaped = 0, fktstat_wait_nokid = 0;
+uint fktstat_exit = 0;
+int fktstat_last_fork_pid = -1, fktstat_last_exec_pid = -1, fktstat_last_exec_ret = 0;
+int fktstat_last_wait_pid = -1, fktstat_last_wait_status = -1;
+int fktstat_last_exit_pid = -1, fktstat_last_exit_status = -1;
+
+--- kernel/proc.c: kfork counter ---
+10:uint fktstat_fork = 0, fktstat_fork_fail = 0, fktstat_exec = 0;
+11:uint fktstat_exec_ok = 0, fktstat_exec_fail = 0, fktstat_exec_arg_fail = 0;
+12:uint fktstat_wait = 0, fktstat_wait_reaped = 0, fktstat_wait_nokid = 0;
+13:uint fktstat_exit = 0;
+14:int fktstat_last_fork_pid = -1, fktstat_last_exec_pid = -1, fktstat_last_exec_ret = 0;
+15:int fktstat_last_wait_pid = -1, fktstat_last_wait_status = -1;
+16:int fktstat_last_exit_pid = -1, fktstat_last_exit_status = -1;
+274:  fktstat_fork++; // XO042
+277:    fktstat_fork_fail++; // XO042
+304:  fktstat_last_fork_pid = pid; // XO042
+342:  fktstat_exit++; // XO042
+343:  fktstat_last_exit_pid = p->pid; // XO042
+344:  fktstat_last_exit_status = status; // XO042
+392:  fktstat_wait++; // XO042
+414:          fktstat_wait_reaped++; // XO042
+415:          fktstat_last_wait_pid = pid; // XO042
+416:          fktstat_last_wait_status = pp->xstate; // XO042
+429:      fktstat_wait_nokid++; // XO042
+--- kernel/proc.c: kexit ---
+kexit(int status)
+{
+  struct proc *p = myproc();
+
+  fktstat_exit++; // XO042
+  fktstat_last_exit_pid = p->pid; // XO042
+  fktstat_last_exit_status = status; // XO042
+
+  if (p == initproc)
+    panic("init exiting");
+
+  // Close all open files.
+  for (int fd = 0; fd < NOFILE; fd++) {
+    if (p->ofile[fd]) {
+      struct file *f = p->ofile[fd];
+      fileclose(f);
+      p->ofile[fd] = 0;
+    }
+  }
+
+  begin_op();
+  iput(p->cwd);
+  end_op();
+  p->cwd = 0;
+
+  acquire(&wait_lock);
+
+  // Give any children to init.
+  reparent(p);
+
+  // Parent might be sleeping in wait().
+  wakeup(p->parent);
+
+  acquire(&p->lock);
+
+  p->xstate = status;
+  p->state = ZOMBIE;
+
+  release(&wait_lock);
+
+  // Jump into the scheduler, never to return.
+  sched();
+  panic("zombie exit");
+}
+--- kernel/proc.c: kwait ---
+kwait(uint64 addr)
+{
+  struct proc *pp;
+  int havekids, pid;
+  struct proc *p = myproc();
+
+  fktstat_wait++; // XO042
+  acquire(&wait_lock);
+
+  for (;;) {
+    // Scan through table looking for exited children.
+    havekids = 0;
+    for (pp = proc; pp < &proc[NPROC]; pp++) {
+      if (pp->parent == p) {
+        // make sure the child isn't still in exit() or swtch().
+        acquire(&pp->lock);
+
+        havekids = 1;
+        if (pp->state == ZOMBIE) {
+          // Found one.
+          pid = pp->pid;
+          if (addr != 0 &&
+              copyout(p->pagetable, p->sz, addr, (char *)&pp->xstate,
+                      sizeof(pp->xstate)) < 0) {
+            release(&pp->lock);
+            release(&wait_lock);
+            return -1;
+          }
+          fktstat_wait_reaped++; // XO042
+          fktstat_last_wait_pid = pid; // XO042
+          fktstat_last_wait_status = pp->xstate; // XO042
+          pp->parent = 0;
+          freeproc(pp);
+          release(&pp->lock);
+          release(&wait_lock);
+          return pid;
+        }
+        release(&pp->lock);
+      }
+    }
+
+    // No point waiting if we don't have any children.
+    if (!havekids || killed(p)) {
+      fktstat_wait_nokid++; // XO042
+      release(&wait_lock);
+      return -1;
+    }
+
+    // Wait for a child to exit.
+    sleep_prepare(p); //DOC: wait-sleep
+    release(&wait_lock);
+    sleep();
+    acquire(&wait_lock);
+  }
+}
+--- kernel/sysfile.c: sys_exec ---
+// XO042: counters live in kernel/proc.c.
+extern uint fktstat_exec, fktstat_exec_ok, fktstat_exec_fail, fktstat_exec_arg_fail;
+extern int fktstat_last_exec_pid, fktstat_last_exec_ret;
+
+uint64
+sys_exec(void)
+{
+  char path[MAXPATH], *argv[MAXARG];
+  int i;
+  uint64 uargv, uarg;
+
+  fktstat_exec++; // XO042
+  argaddr(1, &uargv);
+  if (argstr(0, path, MAXPATH) < 0) {
+    return -1;
+  }
+  memset(argv, 0, sizeof(argv));
+  for (i = 0;; i++) {
+    if (i >= NELEM(argv)) {
+      goto bad;
+    }
+    if (fetchaddr(uargv + sizeof(uint64) * i, (uint64 *)&uarg) < 0) {
+      goto bad;
+    }
+    if (uarg == 0) {
+      argv[i] = 0;
+      break;
+    }
+    argv[i] = kalloc();
+    if (argv[i] == 0)
+      goto bad;
+    if (fetchstr(uarg, argv[i], PGSIZE) < 0)
+      goto bad;
+  }
+
+  int ret = kexec(path, argv);
+
+  // XO042: record exec outcome (success replaces the image, same pid).
+  fktstat_last_exec_pid = myproc()->pid;
+  fktstat_last_exec_ret = ret;
+  if (ret < 0)
+    fktstat_exec_fail++;
+  else
+    fktstat_exec_ok++;
+
+  for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+    kfree(argv[i]);
+
+  return ret;
+
+bad:
+  fktstat_exec_arg_fail++; // XO042
+  fktstat_exec_fail++; // XO042
+  fktstat_last_exec_pid = myproc()->pid; // XO042
+  fktstat_last_exec_ret = -1; // XO042
+  for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+    kfree(argv[i]);
+  return -1;
+}
+--- kernel/sysproc.c: sys_fktstat ---
+sys_fktstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  uint vals[17];
+
+  argaddr(0, &addr);
+  vals[0] = fktstat_fork;
+  vals[1] = fktstat_fork_fail;
+  vals[2] = fktstat_exec;
+  vals[3] = fktstat_exec_ok;
+  vals[4] = fktstat_exec_fail;
+  vals[5] = fktstat_exec_arg_fail;
+  vals[6] = fktstat_wait;
+  vals[7] = fktstat_wait_reaped;
+  vals[8] = fktstat_wait_nokid;
+  vals[9] = fktstat_exit;
+  vals[10] = (uint)fktstat_last_fork_pid;
+  vals[11] = (uint)fktstat_last_exec_pid;
+  vals[12] = (uint)fktstat_last_exec_ret;
+  vals[13] = (uint)fktstat_last_wait_pid;
+  vals[14] = (uint)fktstat_last_wait_status;
+  vals[15] = (uint)fktstat_last_exit_pid;
+  vals[16] = (uint)fktstat_last_exit_status;
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _fktprobe ---
+154:	$U/_fktprobe\
+--- user/user.h fktstat ---
+28:int fktstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("fktstat");

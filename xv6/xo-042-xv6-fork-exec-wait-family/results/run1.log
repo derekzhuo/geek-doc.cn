@@ -1,0 +1,46 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17480
+grep           2 6 40280
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36536
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35024
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+fktprobe       2 23 38104
+console        3 24 0
+$ fktprobe
+XO042_SNAP s0_start 3 0 3 3 0 0 3 1 0 1 4 4 1 3 0 3 0
+XO042_ECHO_CHILD
+XO042_S1_WAIT pid=5 forkpid=5 status=0
+XO042_SNAP s1_echo 4 0 4 4 0 0 4 2 0 2 5 5 2 5 0 5 0
+XO042_S2_CHILD exec=-1
+XO042_S2_WAIT pid=6 forkpid=6 status=7
+XO042_SNAP s2_execfail 5 0 5 4 1 0 5 3 0 3 6 6 4294967295 6 7 6 7
+XO042_S3_WAIT pid=7 forkpid=7 status=0
+XO042_SNAP s3_forkexit 6 0 5 4 1 0 6 4 0 4 7 6 4294967295 7 0 7 0
+XO042_S4_WAIT ret=-1
+XO042_SNAP s4_nokid 6 0 5 4 1 0 7 4 1 4 7 6 4294967295 7 0 7 0
+XO042_DONE
+$ echo xo042-session-end
+xo042-session-end
+$ 

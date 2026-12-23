@@ -1,0 +1,12 @@
+XO042_SNAP s0_start 3 0 3 3 0 0 3 1 0 1 4 4 1 3 0 3 0
+XO042_ECHO_CHILD
+XO042_S1_WAIT pid=5 forkpid=5 status=0
+XO042_SNAP s1_echo 4 0 4 4 0 0 4 2 0 2 5 5 2 5 0 5 0
+XO042_S2_CHILD exec=-1
+XO042_S2_WAIT pid=6 forkpid=6 status=7
+XO042_SNAP s2_execfail 5 0 5 4 1 0 5 3 0 3 6 6 4294967295 6 7 6 7
+XO042_S3_WAIT pid=7 forkpid=7 status=0
+XO042_SNAP s3_forkexit 6 0 5 4 1 0 6 4 0 4 7 6 4294967295 7 0 7 0
+XO042_S4_WAIT ret=-1
+XO042_SNAP s4_nokid 6 0 5 4 1 0 7 4 1 4 7 6 4294967295 7 0 7 0
+XO042_DONE

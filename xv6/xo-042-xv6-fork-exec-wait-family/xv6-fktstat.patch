@@ -1,0 +1,235 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..551d31b 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_fktprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..409d4bb 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -6,6 +6,15 @@
+ #include "proc.h"
+ #include "defs.h"
+ 
++// XO042: read-only fork/exec/wait/exit lifecycle counters.
++uint fktstat_fork = 0, fktstat_fork_fail = 0, fktstat_exec = 0;
++uint fktstat_exec_ok = 0, fktstat_exec_fail = 0, fktstat_exec_arg_fail = 0;
++uint fktstat_wait = 0, fktstat_wait_reaped = 0, fktstat_wait_nokid = 0;
++uint fktstat_exit = 0;
++int fktstat_last_fork_pid = -1, fktstat_last_exec_pid = -1, fktstat_last_exec_ret = 0;
++int fktstat_last_wait_pid = -1, fktstat_last_wait_status = -1;
++int fktstat_last_exit_pid = -1, fktstat_last_exit_status = -1;
++
+ struct cpu cpus[NCPU];
+ 
+ struct proc proc[NPROC];
+@@ -262,8 +271,10 @@ kfork(void)
+   struct proc *np;
+   struct proc *p = myproc();
+ 
++  fktstat_fork++; // XO042
+   // Allocate process.
+   if ((np = allocproc()) == 0) {
++    fktstat_fork_fail++; // XO042
+     return -1;
+   }
+ 
+@@ -290,6 +301,7 @@ kfork(void)
+   safestrcpy(np->name, p->name, sizeof(p->name));
+ 
+   pid = np->pid;
++  fktstat_last_fork_pid = pid; // XO042
+ 
+   release(&np->lock);
+ 
+@@ -327,6 +339,10 @@ kexit(int status)
+ {
+   struct proc *p = myproc();
+ 
++  fktstat_exit++; // XO042
++  fktstat_last_exit_pid = p->pid; // XO042
++  fktstat_last_exit_status = status; // XO042
++
+   if (p == initproc)
+     panic("init exiting");
+ 
+@@ -373,6 +389,7 @@ kwait(uint64 addr)
+   int havekids, pid;
+   struct proc *p = myproc();
+ 
++  fktstat_wait++; // XO042
+   acquire(&wait_lock);
+ 
+   for (;;) {
+@@ -394,6 +411,9 @@ kwait(uint64 addr)
+             release(&wait_lock);
+             return -1;
+           }
++          fktstat_wait_reaped++; // XO042
++          fktstat_last_wait_pid = pid; // XO042
++          fktstat_last_wait_status = pp->xstate; // XO042
+           pp->parent = 0;
+           freeproc(pp);
+           release(&pp->lock);
+@@ -406,6 +426,7 @@ kwait(uint64 addr)
+ 
+     // No point waiting if we don't have any children.
+     if (!havekids || killed(p)) {
++      fktstat_wait_nokid++; // XO042
+       release(&wait_lock);
+       return -1;
+     }
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..bf18cbe 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_fktstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_fktstat] = sys_fktstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..8efab47 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_fktstat 33
+diff --git a/kernel/sysfile.c b/kernel/sysfile.c
+index 7781287..b974038 100644
+--- a/kernel/sysfile.c
++++ b/kernel/sysfile.c
+@@ -455,6 +455,10 @@ sys_chdir(void)
+   return 0;
+ }
+ 
++// XO042: counters live in kernel/proc.c.
++extern uint fktstat_exec, fktstat_exec_ok, fktstat_exec_fail, fktstat_exec_arg_fail;
++extern int fktstat_last_exec_pid, fktstat_last_exec_ret;
++
+ uint64
+ sys_exec(void)
+ {
+@@ -462,6 +466,7 @@ sys_exec(void)
+   int i;
+   uint64 uargv, uarg;
+ 
++  fktstat_exec++; // XO042
+   argaddr(1, &uargv);
+   if (argstr(0, path, MAXPATH) < 0) {
+     return -1;
+@@ -487,12 +492,24 @@ sys_exec(void)
+ 
+   int ret = kexec(path, argv);
+ 
++  // XO042: record exec outcome (success replaces the image, same pid).
++  fktstat_last_exec_pid = myproc()->pid;
++  fktstat_last_exec_ret = ret;
++  if (ret < 0)
++    fktstat_exec_fail++;
++  else
++    fktstat_exec_ok++;
++
+   for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+     kfree(argv[i]);
+ 
+   return ret;
+ 
+ bad:
++  fktstat_exec_arg_fail++; // XO042
++  fktstat_exec_fail++; // XO042
++  fktstat_last_exec_pid = myproc()->pid; // XO042
++  fktstat_last_exec_ret = -1; // XO042
+   for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+     kfree(argv[i]);
+   return -1;
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..51ca784 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -16,6 +16,44 @@ sys_exit(void)
+   return 0; // not reached
+ }
+ 
++// XO042: read-only fork/exec/wait/exit lifecycle counters.
++extern uint fktstat_fork, fktstat_fork_fail, fktstat_exec;
++extern uint fktstat_exec_ok, fktstat_exec_fail, fktstat_exec_arg_fail;
++extern uint fktstat_wait, fktstat_wait_reaped, fktstat_wait_nokid, fktstat_exit;
++extern int fktstat_last_fork_pid, fktstat_last_exec_pid, fktstat_last_exec_ret;
++extern int fktstat_last_wait_pid, fktstat_last_wait_status;
++extern int fktstat_last_exit_pid, fktstat_last_exit_status;
++
++uint64
++sys_fktstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  uint vals[17];
++
++  argaddr(0, &addr);
++  vals[0] = fktstat_fork;
++  vals[1] = fktstat_fork_fail;
++  vals[2] = fktstat_exec;
++  vals[3] = fktstat_exec_ok;
++  vals[4] = fktstat_exec_fail;
++  vals[5] = fktstat_exec_arg_fail;
++  vals[6] = fktstat_wait;
++  vals[7] = fktstat_wait_reaped;
++  vals[8] = fktstat_wait_nokid;
++  vals[9] = fktstat_exit;
++  vals[10] = (uint)fktstat_last_fork_pid;
++  vals[11] = (uint)fktstat_last_exec_pid;
++  vals[12] = (uint)fktstat_last_exec_ret;
++  vals[13] = (uint)fktstat_last_wait_pid;
++  vals[14] = (uint)fktstat_last_wait_status;
++  vals[15] = (uint)fktstat_last_exit_pid;
++  vals[16] = (uint)fktstat_last_exit_status;
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_getpid(void)
+ {
+diff --git a/user/user.h b/user/user.h
+index 29aad59..ad93c75 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int fktstat(uint *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..d8c2dfd 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("fktstat");
