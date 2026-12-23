@@ -1,0 +1,48 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17480
+grep           2 6 40280
+init           2 7 36144
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36536
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37824
+zombie         2 18 35024
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+fdprobe        2 23 39408
+console        3 24 0
+$ fdprobe
+XO045_SNAP s0_start filealloc=28 filedup=11 close_dec=3 close_last=27 fdalloc=30 bad_fd=0 read_calls=76 read_bytes=1035 write_calls=654 write_bytes=656 ofile_used=3 refsum=9
+XO045_S1_FDS fd=3 fd2=4
+XO045_S1_READ1 r=16 data=xv6 is a re-impl
+XO045_S1_READ2 r=16 data=ementation of De
+XO045_S1_READ3 r=8 data=nnis Rit
+XO045_SNAP s1_after filealloc=29 filedup=12 close_dec=4 close_last=28 fdalloc=32 bad_fd=0 read_calls=79 read_bytes=1075 write_calls=969 write_bytes=971 ofile_used=3 refsum=9
+XO045_SNAP s2_child_closed filealloc=30 filedup=16 close_dec=8 close_last=28 fdalloc=33 bad_fd=0 read_calls=79 read_bytes=1075 write_calls=1143 write_bytes=1145 ofile_used=4 refsum=10
+XO045_S2_READ r=4 data=xv6 
+XO045_SNAP s2_parent_closed filealloc=30 filedup=16 close_dec=8 close_last=29 fdalloc=33 bad_fd=0 read_calls=80 read_bytes=1079 write_calls=1355 write_bytes=1357 ofile_used=3 refsum=9
+XO045_S3_BAD read=-1 write=-1 dup=-1 close=-1
+XO045_SNAP s3_bad_fd filealloc=30 filedup=16 close_dec=8 close_last=29 fdalloc=33 bad_fd=4 read_calls=80 read_bytes=1079 write_calls=1585 write_bytes=1587 ofile_used=3 refsum=9
+XO045_S4_PIPE w=2 r=2 data=OK
+XO045_SNAP s4_pipe_done filealloc=32 filedup=16 close_dec=8 close_last=31 fdalloc=35 bad_fd=4 read_calls=81 read_bytes=1081 write_calls=1793 write_bytes=1796 ofile_used=3 refsum=9
+XO045_DONE
+$ echo xo045-session-end
+xo045-session-end
+$ 

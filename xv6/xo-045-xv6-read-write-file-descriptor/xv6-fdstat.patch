@@ -1,0 +1,259 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..8536a7d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_fdprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/file.c b/kernel/file.c
+index 6002a3b..008cf49 100644
+--- a/kernel/file.c
++++ b/kernel/file.c
+@@ -19,6 +19,25 @@ struct {
+   struct file file[NFILE];
+ } ftable;
+ 
++// XO045: read-only file descriptor layer counters
++uint fdstat_filealloc = 0, fdstat_filedup = 0;
++uint fdstat_close_dec = 0, fdstat_close_last = 0;
++uint fdstat_fdalloc = 0, fdstat_bad_fd = 0;
++uint fdstat_read_calls = 0, fdstat_read_bytes = 0;
++uint fdstat_write_calls = 0, fdstat_write_bytes = 0;
++
++uint
++fdstat_refsum(void)
++{
++  struct file *f;
++  uint sum = 0;
++  acquire(&ftable.lock);
++  for (f = ftable.file; f < ftable.file + NFILE; f++)
++    sum += f->ref;
++  release(&ftable.lock);
++  return sum;
++}
++
+ void
+ fileinit(void)
+ {
+@@ -35,6 +54,7 @@ filealloc(void)
+   for (f = ftable.file; f < ftable.file + NFILE; f++) {
+     if (f->ref == 0) {
+       f->ref = 1;
++      fdstat_filealloc++;
+       release(&ftable.lock);
+       return f;
+     }
+@@ -51,6 +71,7 @@ filedup(struct file *f)
+   if (f->ref < 1)
+     panic("filedup");
+   f->ref++;
++  fdstat_filedup++;
+   release(&ftable.lock);
+   return f;
+ }
+@@ -65,9 +86,11 @@ fileclose(struct file *f)
+   if (f->ref < 1)
+     panic("fileclose");
+   if (--f->ref > 0) {
++    fdstat_close_dec++;
+     release(&ftable.lock);
+     return;
+   }
++  fdstat_close_last++;
+   ff = *f;
+   f->ref = 0;
+   f->type = FD_NONE;
+@@ -111,6 +134,7 @@ fileread(struct file *f, uint64 addr, int n)
+ 
+   if (f->readable == 0 || n < 0)
+     return -1;
++  fdstat_read_calls++;
+ 
+   if (f->type == FD_PIPE) {
+     r = piperead(f->pipe, addr, n);
+@@ -127,6 +151,7 @@ fileread(struct file *f, uint64 addr, int n)
+     panic("fileread");
+   }
+ 
++  if (r > 0) fdstat_read_bytes += r;
+   return r;
+ }
+ 
+@@ -139,6 +164,7 @@ filewrite(struct file *f, uint64 addr, int n)
+ 
+   if (f->writable == 0 || n < 0)
+     return -1;
++  fdstat_write_calls++;
+ 
+   if (f->type == FD_PIPE) {
+     ret = pipewrite(f->pipe, addr, n);
+@@ -176,5 +202,6 @@ filewrite(struct file *f, uint64 addr, int n)
+     panic("filewrite");
+   }
+ 
++  if (ret > 0) fdstat_write_bytes += ret;
+   return ret;
+ }
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..3f6a72f 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_fdstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_fdstat]  = sys_fdstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..18b3c17 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_fdstat   24
+diff --git a/kernel/sysfile.c b/kernel/sysfile.c
+index 7781287..fa483a9 100644
+--- a/kernel/sysfile.c
++++ b/kernel/sysfile.c
+@@ -11,6 +11,8 @@
+ #include "stat.h"
+ #include "spinlock.h"
+ #include "proc.h"
++
++extern uint fdstat_bad_fd, fdstat_fdalloc;
+ #include "fs.h"
+ #include "sleeplock.h"
+ #include "file.h"
+@@ -45,6 +47,7 @@ fdalloc(struct file *f)
+   for (fd = 0; fd < NOFILE; fd++) {
+     if (p->ofile[fd] == 0) {
+       p->ofile[fd] = f;
++      fdstat_fdalloc++;
+       return fd;
+     }
+   }
+@@ -57,8 +60,10 @@ sys_dup(void)
+   struct file *f;
+   int fd;
+ 
+-  if (argfd(0, 0, &f) < 0)
++  if (argfd(0, 0, &f) < 0) {
++    fdstat_bad_fd++;
+     return -1;
++  }
+   if ((fd = fdalloc(f)) < 0)
+     return -1;
+   filedup(f);
+@@ -74,8 +79,10 @@ sys_read(void)
+ 
+   argaddr(1, &p);
+   argint(2, &n);
+-  if (argfd(0, 0, &f) < 0)
++  if (argfd(0, 0, &f) < 0) {
++    fdstat_bad_fd++;
+     return -1;
++  }
+   return fileread(f, p, n);
+ }
+ 
+@@ -88,8 +95,10 @@ sys_write(void)
+ 
+   argaddr(1, &p);
+   argint(2, &n);
+-  if (argfd(0, 0, &f) < 0)
++  if (argfd(0, 0, &f) < 0) {
++    fdstat_bad_fd++;
+     return -1;
++  }
+ 
+   return filewrite(f, p, n);
+ }
+@@ -100,8 +109,10 @@ sys_close(void)
+   int fd;
+   struct file *f;
+ 
+-  if (argfd(0, &fd, &f) < 0)
++  if (argfd(0, &fd, &f) < 0) {
++    fdstat_bad_fd++;
+     return -1;
++  }
+   myproc()->ofile[fd] = 0;
+   fileclose(f);
+   return 0;
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..c083891 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,34 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++// XO045: copy 12 read-only fd-layer counters to user space.
++uint64
++sys_fdstat(void)
++{
++  uint64 addr;
++  extern uint fdstat_filealloc, fdstat_filedup;
++  extern uint fdstat_close_dec, fdstat_close_last;
++  extern uint fdstat_fdalloc, fdstat_bad_fd;
++  extern uint fdstat_read_calls, fdstat_read_bytes;
++  extern uint fdstat_write_calls, fdstat_write_bytes;
++  extern uint fdstat_refsum(void);
++
++  argaddr(0, &addr);
++  struct proc *p = myproc();
++  uint used = 0;
++  for (int i = 0; i < NOFILE; i++)
++    if (p->ofile[i])
++      used++;
++  uint vals[12] = {
++    fdstat_filealloc, fdstat_filedup,
++    fdstat_close_dec, fdstat_close_last,
++    fdstat_fdalloc, fdstat_bad_fd,
++    fdstat_read_calls, fdstat_read_bytes,
++    fdstat_write_calls, fdstat_write_bytes,
++    used, fdstat_refsum(),
++  };
++  if(copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
+diff --git a/user/user.h b/user/user.h
+index 29aad59..8d3c9ee 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int fdstat(uint *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..f9d3bde 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("fdstat");

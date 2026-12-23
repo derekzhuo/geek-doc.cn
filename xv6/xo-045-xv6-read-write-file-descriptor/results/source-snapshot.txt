@@ -1,0 +1,224 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=47688b766861977690103de3b55b2bf060e9c78d0a4a714ed2adc7d0b1b3fb4d
+fdprobe_c_sha256=03ff79a6d4188fd600a05b1abd595d739d6267f23095cbd5f7e1fb652b5de413
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/file.c    | 27 +++++++++++++++++++++++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysfile.c | 19 +++++++++++++++----
+ kernel/sysproc.c | 31 +++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 8 files changed, 79 insertions(+), 4 deletions(-)
+--- kernel/file.c: fd-layer counters and refsum ---
+// XO045: read-only file descriptor layer counters
+uint fdstat_filealloc = 0, fdstat_filedup = 0;
+uint fdstat_close_dec = 0, fdstat_close_last = 0;
+uint fdstat_fdalloc = 0, fdstat_bad_fd = 0;
+uint fdstat_read_calls = 0, fdstat_read_bytes = 0;
+uint fdstat_write_calls = 0, fdstat_write_bytes = 0;
+
+uint
+fdstat_refsum(void)
+{
+  struct file *f;
+  uint sum = 0;
+  acquire(&ftable.lock);
+  for (f = ftable.file; f < ftable.file + NFILE; f++)
+    sum += f->ref;
+  release(&ftable.lock);
+  return sum;
+}
+--- kernel/file.c: filealloc / filedup / fileclose ---
+filealloc(void)
+{
+  struct file *f;
+
+  acquire(&ftable.lock);
+  for (f = ftable.file; f < ftable.file + NFILE; f++) {
+    if (f->ref == 0) {
+      f->ref = 1;
+      fdstat_filealloc++;
+      release(&ftable.lock);
+      return f;
+    }
+  }
+  release(&ftable.lock);
+  return 0;
+}
+filedup(struct file *f)
+{
+  acquire(&ftable.lock);
+  if (f->ref < 1)
+    panic("filedup");
+  f->ref++;
+  fdstat_filedup++;
+  release(&ftable.lock);
+  return f;
+}
+fileclose(struct file *f)
+{
+  struct file ff;
+
+  acquire(&ftable.lock);
+  if (f->ref < 1)
+    panic("fileclose");
+  if (--f->ref > 0) {
+    fdstat_close_dec++;
+    release(&ftable.lock);
+    return;
+  }
+  fdstat_close_last++;
+  ff = *f;
+  f->ref = 0;
+  f->type = FD_NONE;
+  release(&ftable.lock);
+
+  if (ff.type == FD_PIPE) {
+    pipeclose(ff.pipe, ff.writable);
+  } else if (ff.type == FD_INODE || ff.type == FD_DEVICE) {
+    begin_op();
+    iput(ff.ip);
+    end_op();
+  }
+}
+--- kernel/file.c: fileread / filewrite ---
+fileread(struct file *f, uint64 addr, int n)
+{
+  int r = 0;
+
+  if (f->readable == 0 || n < 0)
+    return -1;
+  fdstat_read_calls++;
+
+  if (f->type == FD_PIPE) {
+    r = piperead(f->pipe, addr, n);
+  } else if (f->type == FD_DEVICE) {
+    if (f->major < 0 || f->major >= NDEV || !devsw[f->major].read)
+      return -1;
+    r = devsw[f->major].read(1, addr, n);
+  } else if (f->type == FD_INODE) {
+    ilock(f->ip);
+    if ((r = readi(f->ip, 1, addr, f->off, n)) > 0)
+      f->off += r;
+    iunlock(f->ip);
+  } else {
+    panic("fileread");
+  }
+
+  if (r > 0) fdstat_read_bytes += r;
+  return r;
+}
+filewrite(struct file *f, uint64 addr, int n)
+{
+  int r, ret = 0;
+
+  if (f->writable == 0 || n < 0)
+    return -1;
+  fdstat_write_calls++;
+
+  if (f->type == FD_PIPE) {
+    ret = pipewrite(f->pipe, addr, n);
+  } else if (f->type == FD_DEVICE) {
+    if (f->major < 0 || f->major >= NDEV || !devsw[f->major].write)
+      return -1;
+    ret = devsw[f->major].write(1, addr, n);
+  } else if (f->type == FD_INODE) {
+    // write a few blocks at a time to avoid exceeding
+    // the maximum log transaction size, including
+    // i-node, indirect block, allocation blocks,
+    // and 2 blocks of slop for non-aligned writes.
+    int max = ((MAXOPBLOCKS - 1 - 1 - 2) / 2) * BSIZE;
+    int i = 0;
+    while (i < n) {
+      int n1 = n - i;
+      if (n1 > max)
+        n1 = max;
+
+      begin_op();
+      ilock(f->ip);
+      if ((r = writei(f->ip, 1, addr + i, f->off, n1)) > 0)
+        f->off += r;
+      iunlock(f->ip);
+      end_op();
+
+      if (r != n1) {
+        // error from writei
+        break;
+      }
+      i += r;
+    }
+    ret = (i == n ? n : -1);
+  } else {
+    panic("filewrite");
+  }
+
+  if (ret > 0) fdstat_write_bytes += ret;
+  return ret;
+}
+--- kernel/sysfile.c: fdalloc / sys_dup / sys_read / sys_close ---
+fdalloc(struct file *f)
+{
+  int fd;
+  struct proc *p = myproc();
+
+  for (fd = 0; fd < NOFILE; fd++) {
+    if (p->ofile[fd] == 0) {
+      p->ofile[fd] = f;
+      fdstat_fdalloc++;
+      return fd;
+    }
+  }
+  return -1;
+}
+15:extern uint fdstat_bad_fd, fdstat_fdalloc;
+50:      fdstat_fdalloc++;
+64:    fdstat_bad_fd++;
+83:    fdstat_bad_fd++;
+99:    fdstat_bad_fd++;
+113:    fdstat_bad_fd++;
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_fdstat   24
+--- kernel/syscall.c: sys_fdstat ---
+106:extern uint64 sys_fdstat(void);
+134:  [SYS_fdstat]  = sys_fdstat,
+--- kernel/sysproc.c: sys_fdstat ---
+sys_fdstat(void)
+{
+  uint64 addr;
+  extern uint fdstat_filealloc, fdstat_filedup;
+  extern uint fdstat_close_dec, fdstat_close_last;
+  extern uint fdstat_fdalloc, fdstat_bad_fd;
+  extern uint fdstat_read_calls, fdstat_read_bytes;
+  extern uint fdstat_write_calls, fdstat_write_bytes;
+  extern uint fdstat_refsum(void);
+
+  argaddr(0, &addr);
+  struct proc *p = myproc();
+  uint used = 0;
+  for (int i = 0; i < NOFILE; i++)
+    if (p->ofile[i])
+      used++;
+  uint vals[12] = {
+    fdstat_filealloc, fdstat_filedup,
+    fdstat_close_dec, fdstat_close_last,
+    fdstat_fdalloc, fdstat_bad_fd,
+    fdstat_read_calls, fdstat_read_bytes,
+    fdstat_write_calls, fdstat_write_bytes,
+    used, fdstat_refsum(),
+  };
+  if(copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _fdprobe ---
+154:	$U/_fdprobe\
+--- user/user.h: fdstat ---
+28:int fdstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("fdstat");
