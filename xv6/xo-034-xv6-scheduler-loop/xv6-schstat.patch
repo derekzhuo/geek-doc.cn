@@ -1,0 +1,154 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..80efd01 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_schprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..c99400f 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -6,6 +6,12 @@
+ #include "proc.h"
+ #include "defs.h"
+ 
++// XO034: read-only scheduler scan/pick counters.
++uint schstat_rounds = 0, schstat_scan = 0, schstat_pick = 0;
++uint schstat_wfi = 0, schstat_active = 0;
++int schstat_first_slot = -1, schstat_last_slot = -1, schstat_last_pid = 0;
++uint schstat_slot_count[NPROC];
++
+ struct cpu cpus[NCPU];
+ 
+ struct proc proc[NPROC];
+@@ -442,14 +448,22 @@ scheduler(void)
+     intr_off();
+ 
+     int found = 0;
++    schstat_rounds++; // XO034
+     for (p = proc; p < &proc[NPROC]; p++) {
+       acquire(&p->lock);
++      schstat_scan++; // XO034
+       if (p->state == RUNNABLE) {
+         // Switch to chosen process.  It is the process's job
+         // to release its lock and then reacquire it
+         // before jumping back to us.
+         p->state = RUNNING;
+         c->proc = p;
++        schstat_pick++; // XO034
++        schstat_slot_count[p - proc]++; // XO034
++        if (schstat_first_slot < 0)
++          schstat_first_slot = p - proc; // XO034
++        schstat_last_slot = p - proc; // XO034
++        schstat_last_pid = p->pid; // XO034
+         swtch(&c->context, &p->context);
+ 
+         // Don't re-enable interrupts on release.
+@@ -463,8 +477,11 @@ scheduler(void)
+       release(&p->lock);
+     }
+     if (found == 0) {
++      schstat_wfi++; // XO034
+       // nothing to run; stop running on this core until an interrupt.
+       asm volatile("wfi");
++    } else {
++      schstat_active++; // XO034
+     }
+   }
+ }
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..339bfa4 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_schstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_schstat] = sys_schstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..bfdb3e3 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_schstat 31
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..20781ea 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -16,6 +16,35 @@ sys_exit(void)
+   return 0; // not reached
+ }
+ 
++// XO034: read-only scheduler counters.
++extern uint schstat_rounds, schstat_scan, schstat_pick, schstat_wfi;
++extern uint schstat_active;
++extern int schstat_first_slot, schstat_last_slot, schstat_last_pid;
++extern uint schstat_slot_count[];
++
++uint64
++sys_schstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  uint vals[16];
++
++  argaddr(0, &addr);
++  vals[0] = schstat_rounds;
++  vals[1] = schstat_scan;
++  vals[2] = schstat_pick;
++  vals[3] = schstat_wfi;
++  vals[4] = schstat_active;
++  vals[5] = (uint)schstat_first_slot;
++  vals[6] = (uint)schstat_last_slot;
++  vals[7] = (uint)schstat_last_pid;
++  for (int i = 0; i < 8; i++)
++    vals[8 + i] = schstat_slot_count[i];
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_getpid(void)
+ {
+diff --git a/user/user.h b/user/user.h
+index 29aad59..f12d46d 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int schstat(uint *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..ff3ae6b 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("schstat");
