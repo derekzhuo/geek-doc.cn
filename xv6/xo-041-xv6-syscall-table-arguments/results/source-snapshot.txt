@@ -1,0 +1,124 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=5120d29e8876ebb0296790a2cae73fb7af6021a8626f5b53e050495bd7ae181a
+argprobe_c_sha256=bc5fd7a8d19589ef097e4ba610dc328e585210f7be7e72be2609b624960369b1
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/syscall.c | 43 +++++++++++++++++++++++++++++++++++++++++--
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 36 ++++++++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 6 files changed, 81 insertions(+), 2 deletions(-)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_argstat 32
+--- kernel/syscall.c: sys_argstat registration ---
+123:extern uint64 sys_argstat(void);
+151:  [SYS_argstat] = sys_argstat,
+--- kernel/syscall.c: counter declarations ---
+// XO041: read-only syscall dispatch/arg-fetch counters.
+uint argstat_dispatch = 0, argstat_handled = 0, argstat_unknown = 0;
+uint argstat_argint = 0, argstat_argaddr = 0, argstat_argstr = 0;
+uint argstat_argstr_fail = 0;
+uint argstat_write = 0, argstat_getpid = 0, argstat_open = 0;
+uint argstat_read = 0, argstat_close = 0;
+int argstat_last_wfd = -1, argstat_last_wlen = -1;
+int argstat_last_wret = -1, argstat_last_unknown = -1;
+
+--- kernel/syscall.c: syscall ---
+syscall(void)
+{
+  int num;
+  struct proc *p = myproc();
+
+  num = p->trapframe->a7;
+  argstat_dispatch++; // XO041
+  if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+    // Use num to lookup the system call function for num, call it,
+    // and store its return value in p->trapframe->a0
+    uint64 a0 = p->trapframe->a0;
+    uint64 ret = syscalls[num]();
+    p->trapframe->a0 = ret;
+    argstat_handled++; // XO041
+    if (num == SYS_write) { // XO041
+      argstat_write++;
+      argstat_last_wfd = (int)a0;
+      argstat_last_wlen = (int)p->trapframe->a2;
+      argstat_last_wret = (int)ret;
+    } else if (num == SYS_getpid) {
+      argstat_getpid++;
+    } else if (num == SYS_open) {
+      argstat_open++;
+    } else if (num == SYS_read) {
+      argstat_read++;
+    } else if (num == SYS_close) {
+      argstat_close++;
+    }
+  } else {
+    argstat_unknown++; // XO041
+    argstat_last_unknown = num; // XO041
+    printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
+    p->trapframe->a0 = -1;
+  }
+}
+--- kernel/syscall.c: argint/argaddr/argstr ---
+argint(int n, int *ip)
+{
+  argstat_argint++; // XO041
+  *ip = argraw(n);
+}
+argaddr(int n, uint64 *ip)
+{
+  argstat_argaddr++; // XO041
+  *ip = argraw(n);
+}
+argstr(int n, char *buf, int max)
+{
+  uint64 addr;
+  int r;
+
+  argstat_argstr++; // XO041
+  argaddr(n, &addr);
+  r = fetchstr(addr, buf, max);
+  if (r < 0)
+    argstat_argstr_fail++; // XO041
+  return r;
+}
+--- kernel/sysproc.c: sys_argstat ---
+sys_argstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  uint vals[16];
+
+  argaddr(0, &addr);
+  vals[0] = argstat_dispatch;
+  vals[1] = argstat_handled;
+  vals[2] = argstat_unknown;
+  vals[3] = argstat_argint;
+  vals[4] = argstat_argaddr;
+  vals[5] = argstat_argstr;
+  vals[6] = argstat_argstr_fail;
+  vals[7] = argstat_write;
+  vals[8] = argstat_getpid;
+  vals[9] = argstat_open;
+  vals[10] = argstat_read;
+  vals[11] = argstat_close;
+  vals[12] = (uint)argstat_last_wfd;
+  vals[13] = (uint)argstat_last_wlen;
+  vals[14] = (uint)argstat_last_wret;
+  vals[15] = (uint)argstat_last_unknown;
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _argprobe ---
+154:	$U/_argprobe\
+--- user/user.h argstat ---
+28:int argstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("argstat");

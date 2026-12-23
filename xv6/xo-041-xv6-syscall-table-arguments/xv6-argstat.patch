@@ -1,0 +1,190 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..5a28bcb 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_argprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..8662a8e 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -7,6 +7,15 @@
+ #include "syscall.h"
+ #include "defs.h"
+ 
++// XO041: read-only syscall dispatch/arg-fetch counters.
++uint argstat_dispatch = 0, argstat_handled = 0, argstat_unknown = 0;
++uint argstat_argint = 0, argstat_argaddr = 0, argstat_argstr = 0;
++uint argstat_argstr_fail = 0;
++uint argstat_write = 0, argstat_getpid = 0, argstat_open = 0;
++uint argstat_read = 0, argstat_close = 0;
++int argstat_last_wfd = -1, argstat_last_wlen = -1;
++int argstat_last_wret = -1, argstat_last_unknown = -1;
++
+ // Fetch the uint64 at addr from the current process.
+ int
+ fetchaddr(uint64 addr, uint64 *ip)
+@@ -57,6 +66,7 @@ argraw(int n)
+ void
+ argint(int n, int *ip)
+ {
++  argstat_argint++; // XO041
+   *ip = argraw(n);
+ }
+ 
+@@ -66,6 +76,7 @@ argint(int n, int *ip)
+ void
+ argaddr(int n, uint64 *ip)
+ {
++  argstat_argaddr++; // XO041
+   *ip = argraw(n);
+ }
+ 
+@@ -76,8 +87,14 @@ int
+ argstr(int n, char *buf, int max)
+ {
+   uint64 addr;
++  int r;
++
++  argstat_argstr++; // XO041
+   argaddr(n, &addr);
+-  return fetchstr(addr, buf, max);
++  r = fetchstr(addr, buf, max);
++  if (r < 0)
++    argstat_argstr_fail++; // XO041
++  return r;
+ }
+ 
+ // Prototypes for the functions that handle system calls.
+@@ -103,6 +120,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_argstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +148,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_argstat] = sys_argstat,
+   // clang-format on
+ };
+ 
+@@ -140,11 +159,31 @@ syscall(void)
+   struct proc *p = myproc();
+ 
+   num = p->trapframe->a7;
++  argstat_dispatch++; // XO041
+   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
+     // Use num to lookup the system call function for num, call it,
+     // and store its return value in p->trapframe->a0
+-    p->trapframe->a0 = syscalls[num]();
++    uint64 a0 = p->trapframe->a0;
++    uint64 ret = syscalls[num]();
++    p->trapframe->a0 = ret;
++    argstat_handled++; // XO041
++    if (num == SYS_write) { // XO041
++      argstat_write++;
++      argstat_last_wfd = (int)a0;
++      argstat_last_wlen = (int)p->trapframe->a2;
++      argstat_last_wret = (int)ret;
++    } else if (num == SYS_getpid) {
++      argstat_getpid++;
++    } else if (num == SYS_open) {
++      argstat_open++;
++    } else if (num == SYS_read) {
++      argstat_read++;
++    } else if (num == SYS_close) {
++      argstat_close++;
++    }
+   } else {
++    argstat_unknown++; // XO041
++    argstat_last_unknown = num; // XO041
+     printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
+     p->trapframe->a0 = -1;
+   }
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..f05250a 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_argstat 32
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..04fd3de 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -16,6 +16,42 @@ sys_exit(void)
+   return 0; // not reached
+ }
+ 
++// XO041: read-only syscall dispatch/arg counters.
++extern uint argstat_dispatch, argstat_handled, argstat_unknown;
++extern uint argstat_argint, argstat_argaddr, argstat_argstr, argstat_argstr_fail;
++extern uint argstat_write, argstat_getpid, argstat_open;
++extern uint argstat_read, argstat_close;
++extern int argstat_last_wfd, argstat_last_wlen, argstat_last_wret, argstat_last_unknown;
++
++uint64
++sys_argstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  uint vals[16];
++
++  argaddr(0, &addr);
++  vals[0] = argstat_dispatch;
++  vals[1] = argstat_handled;
++  vals[2] = argstat_unknown;
++  vals[3] = argstat_argint;
++  vals[4] = argstat_argaddr;
++  vals[5] = argstat_argstr;
++  vals[6] = argstat_argstr_fail;
++  vals[7] = argstat_write;
++  vals[8] = argstat_getpid;
++  vals[9] = argstat_open;
++  vals[10] = argstat_read;
++  vals[11] = argstat_close;
++  vals[12] = (uint)argstat_last_wfd;
++  vals[13] = (uint)argstat_last_wlen;
++  vals[14] = (uint)argstat_last_wret;
++  vals[15] = (uint)argstat_last_unknown;
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_getpid(void)
+ {
+diff --git a/user/user.h b/user/user.h
+index 29aad59..bd6aacb 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int argstat(uint *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..b237106 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("argstat");
