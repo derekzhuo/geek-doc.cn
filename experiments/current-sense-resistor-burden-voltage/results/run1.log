@@ -1,0 +1,19 @@
+COMMAND: bash scripts/run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-23T21:12:52Z
+******
+** ngspice-47 : Circuit level simulation program
+VRAIL=12V GAIN=50 ADC=12bit@3.3V (1LSB=0.805664mV)
+Low-side shunt: Iload forces current through Rsense to ground; Vcm = burden voltage
+Amplifier macro: Eamp TABLE slope 50 (0->0V, 66mV->3.3V), clamps at 3.3V
+===== MATRIX (3 shunts x 2 load currents) =====
+SIM tag=r10mohm_i1a R_mohm=10.0 I_A=1.0 burden_mV=10.000 burden_pct=0.083 P_mW=10.000 Vcm_V=0.01000 amp_ideal_V=0.5000 amp_sim_V=0.5000 current_LSB_mA=1.611 IN_RANGE
+SIM tag=r10mohm_i5a R_mohm=10.0 I_A=5.0 burden_mV=50.000 burden_pct=0.417 P_mW=250.000 Vcm_V=0.05000 amp_ideal_V=2.5000 amp_sim_V=2.5000 current_LSB_mA=1.611 IN_RANGE
+SIM tag=r50mohm_i1a R_mohm=50.0 I_A=1.0 burden_mV=50.000 burden_pct=0.417 P_mW=50.000 Vcm_V=0.05000 amp_ideal_V=2.5000 amp_sim_V=2.5000 current_LSB_mA=0.322 IN_RANGE
+SIM tag=r50mohm_i5a R_mohm=50.0 I_A=5.0 burden_mV=250.000 burden_pct=2.083 P_mW=1250.000 Vcm_V=0.25000 amp_ideal_V=12.5000 amp_sim_V=3.3000 current_LSB_mA=0.322 SATURATED
+SIM tag=r100mohm_i1a R_mohm=100.0 I_A=1.0 burden_mV=100.000 burden_pct=0.833 P_mW=100.000 Vcm_V=0.10000 amp_ideal_V=5.0000 amp_sim_V=3.3000 current_LSB_mA=0.161 SATURATED
+SIM tag=r100mohm_i5a R_mohm=100.0 I_A=5.0 burden_mV=500.000 burden_pct=4.167 P_mW=2500.000 Vcm_V=0.50000 amp_ideal_V=25.0000 amp_sim_V=3.3000 current_LSB_mA=0.161 SATURATED
+===== DESIGN WINDOW (GAIN=50, ADC=3.3V, 12bit) =====
+WINDOW I_A=1.0 R_max_mohm=66.000 R_min_for_10mA_LSB_mohm=1.611 R_min_for_1mA_LSB_mohm=16.113
+WINDOW I_A=5.0 R_max_mohm=13.200 R_min_for_10mA_LSB_mohm=1.611 R_min_for_1mA_LSB_mohm=16.113
+RUN_DONE
