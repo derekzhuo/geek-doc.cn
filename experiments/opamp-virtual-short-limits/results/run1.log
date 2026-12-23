@@ -1,0 +1,20 @@
+COMMAND: bash scripts/run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-23T21:05:31Z
+******
+** ngspice-47 : Circuit level simulation program
+MODEL: single-supply 3.3V behavioral opamp (teaching macro, not a vendor model)
+  Eder: der = V(inp) - V(inn)
+  Ecm: cmoff = 1e-6*Vin for Vin<=2.8V, ramps to 0.5V at Vin=3.2V (input-pair CM excursion)
+  Esum: ders = der - cmoff
+  E1 TABLE: A_OL=46774 slope between -31uV->0.2V and +31uV->3.1V, rails 0.2V / 3.1V
+  Rout eout out 150ohm (finite output drive)
+  virtual short criterion: |V+ - V-| < 1/2 LSB (12bit@3.3V = 0.402832mV)
+===== SCENARIOS =====
+CASE tag=follower_linear vinp=1.650000 vinn=1.649998 eout=1.674748 vout=1.649998 diff_mV=0.0022 diff_lsb12=0.00 noise_gain=nan iout_mA=0.165 VIRTUAL_SHORT_OK
+CASE tag=gain10_linear vinp=0.200000 vinn=0.199991 eout=2.059908 vout=1.999910 diff_mV=0.0090 diff_lsb12=0.01 noise_gain=10.00 iout_mA=0.400 VIRTUAL_SHORT_OK
+CASE tag=gain10_sat vinp=0.500000 vinn=0.300971 eout=3.100000 vout=3.009709 diff_mV=199.0291 diff_lsb12=247.04 noise_gain=10.00 iout_mA=0.602 VIRTUAL_SHORT_BROKEN
+CASE tag=open_loop vinp=1.620000 vinn=1.650000 eout=0.200000 vout=0.197044 diff_mV=-30.0000 diff_lsb12=-37.24 noise_gain=nan iout_mA=0.020 VIRTUAL_SHORT_BROKEN
+CASE tag=overload vinp=1.650000 vinn=0.775000 eout=3.100000 vout=0.775000 diff_mV=875.0000 diff_lsb12=1086.06 noise_gain=nan iout_mA=15.500 VIRTUAL_SHORT_BROKEN
+CASE tag=cm_out_of_range vinp=3.200000 vinn=2.700099 eout=2.740601 vout=2.700099 diff_mV=499.9011 diff_lsb12=620.48 noise_gain=nan iout_mA=0.270 VIRTUAL_SHORT_BROKEN
+RUN_DONE
