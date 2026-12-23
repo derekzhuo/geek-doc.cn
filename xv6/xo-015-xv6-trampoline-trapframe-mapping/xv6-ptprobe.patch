@@ -1,0 +1,111 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..649ef9c 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_ptprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..01de4b9 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_ptprobe(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_ptprobe] = sys_ptprobe,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..1ee6481 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_ptprobe 23
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..04f64d7 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,44 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++extern pagetable_t kernel_pagetable;
++extern char trampoline[];
++
++// xo-015: read-only page-table / layout probe.
++uint64
++sys_ptprobe(void)
++{
++  int op;
++  uint64 va;
++  struct proc *p = myproc();
++  pte_t *pte;
++
++  argint(0, &op);
++  argaddr(1, &va);
++  switch (op) {
++  case 0:
++  case 1:
++    if (va >= MAXVA || (va & (PGSIZE - 1)) != 0)
++      return (uint64)-1;
++    pte = walk(op == 0 ? p->pagetable : kernel_pagetable, va, 0);
++    if (pte == 0 || (*pte & PTE_V) == 0)
++      return 0;
++    return *pte;
++  case 2:
++    return (uint64)p->trapframe;
++  case 3:
++    return p->kstack;
++  case 4:
++    return p->sz;
++  case 5:
++    return (uint64)p->pagetable;
++  case 6:
++    return (uint64)kernel_pagetable;
++  case 7:
++    return (uint64)trampoline;
++  case 8:
++    return p->pid;
++  }
++  return (uint64)-1;
++}
+diff --git a/user/user.h b/user/user.h
+index 29aad59..e2a182e 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -22,6 +22,7 @@ int chdir(const char *);
+ int dup(int);
+ int getpid(void);
+ char *sys_sbrk(int, int);
++uint64 ptprobe(int, uint64);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..2463f46 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("ptprobe");

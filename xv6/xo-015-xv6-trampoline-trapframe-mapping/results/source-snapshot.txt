@@ -1,0 +1,75 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=6a2269738675a842c4a2cbe43beb83b9372e536e97d4429ab8c767d862fbb082
+ptprobe_c_sha256=6b917edd9686098ad1604e5e7d8b3995e3b184fea42e2f09209014d65baf4831
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 41 +++++++++++++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 6 files changed, 47 insertions(+)
+--- kernel/memlayout.h macros ---
+48:#define TRAMPOLINE (MAXVA - PGSIZE)
+52:#define KSTACK(p) (TRAMPOLINE - ((p) + 1) * 2 * PGSIZE)
+63:#define TRAPFRAME (TRAMPOLINE - PGSIZE)
+--- kernel/defs.h: kernel_pagetable declarations ---
+--- kernel/syscall.h tail ---
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_ptprobe 23
+--- kernel/syscall.c: sys_ptprobe references ---
+105-extern uint64 sys_sync(void);
+106:extern uint64 sys_ptprobe(void);
+107-
+--
+133-  [SYS_sync]    = sys_sync,
+134:  [SYS_ptprobe] = sys_ptprobe,
+135-  // clang-format on
+--- kernel/sysproc.c: sys_ptprobe() ---
+sys_ptprobe(void)
+{
+  int op;
+  uint64 va;
+  struct proc *p = myproc();
+  pte_t *pte;
+
+  argint(0, &op);
+  argaddr(1, &va);
+  switch (op) {
+  case 0:
+  case 1:
+    if (va >= MAXVA || (va & (PGSIZE - 1)) != 0)
+      return (uint64)-1;
+    pte = walk(op == 0 ? p->pagetable : kernel_pagetable, va, 0);
+    if (pte == 0 || (*pte & PTE_V) == 0)
+      return 0;
+    return *pte;
+  case 2:
+    return (uint64)p->trapframe;
+  case 3:
+    return p->kstack;
+  case 4:
+    return p->sz;
+  case 5:
+    return (uint64)p->pagetable;
+  case 6:
+    return (uint64)kernel_pagetable;
+  case 7:
+    return (uint64)trampoline;
+  case 8:
+    return p->pid;
+  }
+  return (uint64)-1;
+}
+--- user/user.h: ptprobe ---
+25:uint64 ptprobe(int, uint64);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("ptprobe");
+--- Makefile _ptprobe ---
+154:	$U/_ptprobe\
+--- ptprobe ELF symbol of marker_buf ---
+0000000000000326 T main
+0000000000001010 b marker_buf
