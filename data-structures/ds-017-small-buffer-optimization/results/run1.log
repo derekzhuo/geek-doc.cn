@@ -1,0 +1,361 @@
+COMMAND: bash run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-23T17:52:25Z
+Linux 6.5.11-linuxkit x86_64
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+CXXFLAGS: -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic
+ELEMENT: uint64_t (8 bytes)
+THRESHOLDS: inline elements 0,2,4,8,16 (inline bytes 0,16,32,64,128)
+PAYLOADS: elements 1,2,4,8,12,16 (payload bytes 8,16,32,64,96,128)
+BENCH: 7 rounds x 200000 lifecycles per combo, warmup 20000
+===== BUILD tests native =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  -c src/small_vec.cpp
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc  src/test_small_vec.cpp /work/build/small_vec_native.o
+BUILD_OK mode=native
+===== RUN tests (native) =====
+RUN_TESTS small_vec
+SIZE small_vec N=0 bytes=24
+SIZE small_vec N=2 bytes=40
+SIZE small_vec N=4 bytes=56
+SIZE small_vec N=8 bytes=88
+SIZE small_vec N=16 bytes=152
+ALIGN small_vec N=0 bytes=8
+ALIGN small_vec N=2 bytes=8
+ALIGN small_vec N=16 bytes=8
+[PASS] size_and_layout assertions=6 failures=0
+[PASS] growth_matrix assertions=6340 failures=0
+[PASS] copy_semantics assertions=29 failures=0
+[PASS] move_semantics assertions=39 failures=0
+[PASS] nontrivial_lifetime assertions=20 failures=0
+TEST_SUMMARY tests=5 passed=5 failed=0 assertions=6434 failures=0
+RESULT=PASSED
+===== BUILD bench =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc src/bench_small_vec.cpp /work/build/small_vec_native.o
+BUILD_OK mode=bench
+===== RUN bench =====
+BENCH_CONFIG thresholds_elements=0,2,4,8,16 thresholds_bytes=0,16,32,64,128
+BENCH_CONFIG payload_elements=1,2,4,8,12,16 payload_bytes=8,16,32,64,96,128
+BENCH_CONFIG ops_per_round=200000 rounds=7 warmup_ops=20000 element=uint64_t
+SIZE std_string bytes=32
+SIZE std_vector bytes=24
+PROBE std_string len=8 allocs=0 frees=0 capacity=15
+PROBE std_string len=15 allocs=0 frees=0 capacity=15
+PROBE std_string len=16 allocs=1 frees=1 capacity=16
+PROBE std_string len=32 allocs=1 frees=1 capacity=32
+ROUND N=0 k=1 round=1/7 ops=200000 ns_per_op=48.11 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=1 round=2/7 ops=200000 ns_per_op=51.16 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=1 round=3/7 ops=200000 ns_per_op=44.31 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=1 round=4/7 ops=200000 ns_per_op=44.84 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=1 round=5/7 ops=200000 ns_per_op=43.51 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=1 round=6/7 ops=200000 ns_per_op=45.23 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=1 round=7/7 ops=200000 ns_per_op=44.53 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=0 inline_bytes=0 k=1 object_bytes=24 mean_ns_per_op=45.95 min=43.51 max=51.16 allocs_per_lifecycle=1 frees_per_lifecycle=1 verify=1
+ROUND N=0 k=2 round=1/7 ops=200000 ns_per_op=89.90 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=2 round=2/7 ops=200000 ns_per_op=92.65 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=2 round=3/7 ops=200000 ns_per_op=89.49 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=2 round=4/7 ops=200000 ns_per_op=89.58 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=2 round=5/7 ops=200000 ns_per_op=85.98 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=2 round=6/7 ops=200000 ns_per_op=91.74 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=2 round=7/7 ops=200000 ns_per_op=90.61 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=0 inline_bytes=0 k=2 object_bytes=24 mean_ns_per_op=89.99 min=85.98 max=92.65 allocs_per_lifecycle=2 frees_per_lifecycle=2 verify=1
+ROUND N=0 k=4 round=1/7 ops=200000 ns_per_op=138.66 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=4 round=2/7 ops=200000 ns_per_op=134.27 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=4 round=3/7 ops=200000 ns_per_op=136.73 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=4 round=4/7 ops=200000 ns_per_op=132.33 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=4 round=5/7 ops=200000 ns_per_op=132.87 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=4 round=6/7 ops=200000 ns_per_op=133.41 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=4 round=7/7 ops=200000 ns_per_op=131.96 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=0 inline_bytes=0 k=4 object_bytes=24 mean_ns_per_op=134.32 min=131.96 max=138.66 allocs_per_lifecycle=3 frees_per_lifecycle=3 verify=1
+ROUND N=0 k=8 round=1/7 ops=200000 ns_per_op=185.80 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=8 round=2/7 ops=200000 ns_per_op=180.83 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=8 round=3/7 ops=200000 ns_per_op=184.69 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=8 round=4/7 ops=200000 ns_per_op=181.99 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=8 round=5/7 ops=200000 ns_per_op=171.14 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=8 round=6/7 ops=200000 ns_per_op=179.04 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=8 round=7/7 ops=200000 ns_per_op=181.61 allocs_per_op=4 frees_per_op=4 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=0 inline_bytes=0 k=8 object_bytes=24 mean_ns_per_op=180.73 min=171.14 max=185.80 allocs_per_lifecycle=4 frees_per_lifecycle=4 verify=1
+ROUND N=0 k=12 round=1/7 ops=200000 ns_per_op=234.15 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=12 round=2/7 ops=200000 ns_per_op=229.16 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=12 round=3/7 ops=200000 ns_per_op=237.22 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=12 round=4/7 ops=200000 ns_per_op=234.85 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=12 round=5/7 ops=200000 ns_per_op=235.07 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=12 round=6/7 ops=200000 ns_per_op=234.58 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=12 round=7/7 ops=200000 ns_per_op=229.82 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=0 inline_bytes=0 k=12 object_bytes=24 mean_ns_per_op=233.55 min=229.16 max=237.22 allocs_per_lifecycle=5 frees_per_lifecycle=5 verify=1
+ROUND N=0 k=16 round=1/7 ops=200000 ns_per_op=253.25 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=16 round=2/7 ops=200000 ns_per_op=258.09 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=16 round=3/7 ops=200000 ns_per_op=233.54 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=16 round=4/7 ops=200000 ns_per_op=236.62 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=16 round=5/7 ops=200000 ns_per_op=238.69 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=16 round=6/7 ops=200000 ns_per_op=243.11 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=0 k=16 round=7/7 ops=200000 ns_per_op=236.04 allocs_per_op=5 frees_per_op=5 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=0 inline_bytes=0 k=16 object_bytes=24 mean_ns_per_op=242.76 min=233.54 max=258.09 allocs_per_lifecycle=5 frees_per_lifecycle=5 verify=1
+ROUND N=2 k=1 round=1/7 ops=200000 ns_per_op=5.90 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=1 round=2/7 ops=200000 ns_per_op=5.78 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=1 round=3/7 ops=200000 ns_per_op=6.01 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=1 round=4/7 ops=200000 ns_per_op=7.13 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=1 round=5/7 ops=200000 ns_per_op=6.38 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=1 round=6/7 ops=200000 ns_per_op=5.86 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=1 round=7/7 ops=200000 ns_per_op=6.01 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=2 inline_bytes=16 k=1 object_bytes=40 mean_ns_per_op=6.15 min=5.78 max=7.13 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=2 k=2 round=1/7 ops=200000 ns_per_op=8.10 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=2 round=2/7 ops=200000 ns_per_op=8.40 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=2 round=3/7 ops=200000 ns_per_op=7.64 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=2 round=4/7 ops=200000 ns_per_op=7.91 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=2 round=5/7 ops=200000 ns_per_op=7.41 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=2 round=6/7 ops=200000 ns_per_op=7.45 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=2 round=7/7 ops=200000 ns_per_op=7.93 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=2 inline_bytes=16 k=2 object_bytes=40 mean_ns_per_op=7.83 min=7.41 max=8.40 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=2 k=4 round=1/7 ops=200000 ns_per_op=50.45 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=4 round=2/7 ops=200000 ns_per_op=46.76 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=4 round=3/7 ops=200000 ns_per_op=53.54 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=4 round=4/7 ops=200000 ns_per_op=51.48 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=4 round=5/7 ops=200000 ns_per_op=54.01 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=4 round=6/7 ops=200000 ns_per_op=53.28 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=4 round=7/7 ops=200000 ns_per_op=53.29 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=2 inline_bytes=16 k=4 object_bytes=40 mean_ns_per_op=51.83 min=46.76 max=54.01 allocs_per_lifecycle=1 frees_per_lifecycle=1 verify=1
+ROUND N=2 k=8 round=1/7 ops=200000 ns_per_op=109.33 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=8 round=2/7 ops=200000 ns_per_op=99.97 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=8 round=3/7 ops=200000 ns_per_op=104.46 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=8 round=4/7 ops=200000 ns_per_op=104.16 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=8 round=5/7 ops=200000 ns_per_op=98.90 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=8 round=6/7 ops=200000 ns_per_op=107.65 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=8 round=7/7 ops=200000 ns_per_op=103.77 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=2 inline_bytes=16 k=8 object_bytes=40 mean_ns_per_op=104.03 min=98.90 max=109.33 allocs_per_lifecycle=2 frees_per_lifecycle=2 verify=1
+ROUND N=2 k=12 round=1/7 ops=200000 ns_per_op=162.47 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=12 round=2/7 ops=200000 ns_per_op=156.73 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=12 round=3/7 ops=200000 ns_per_op=161.21 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=12 round=4/7 ops=200000 ns_per_op=169.45 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=12 round=5/7 ops=200000 ns_per_op=155.64 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=12 round=6/7 ops=200000 ns_per_op=157.10 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=12 round=7/7 ops=200000 ns_per_op=154.38 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=2 inline_bytes=16 k=12 object_bytes=40 mean_ns_per_op=159.57 min=154.38 max=169.45 allocs_per_lifecycle=3 frees_per_lifecycle=3 verify=1
+ROUND N=2 k=16 round=1/7 ops=200000 ns_per_op=156.12 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=16 round=2/7 ops=200000 ns_per_op=167.41 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=16 round=3/7 ops=200000 ns_per_op=164.66 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=16 round=4/7 ops=200000 ns_per_op=161.09 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=16 round=5/7 ops=200000 ns_per_op=160.84 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=16 round=6/7 ops=200000 ns_per_op=156.88 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=2 k=16 round=7/7 ops=200000 ns_per_op=144.50 allocs_per_op=3 frees_per_op=3 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=2 inline_bytes=16 k=16 object_bytes=40 mean_ns_per_op=158.79 min=144.50 max=167.41 allocs_per_lifecycle=3 frees_per_lifecycle=3 verify=1
+ROUND N=4 k=1 round=1/7 ops=200000 ns_per_op=5.02 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=1 round=2/7 ops=200000 ns_per_op=5.97 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=1 round=3/7 ops=200000 ns_per_op=6.71 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=1 round=4/7 ops=200000 ns_per_op=5.55 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=1 round=5/7 ops=200000 ns_per_op=6.62 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=1 round=6/7 ops=200000 ns_per_op=5.59 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=1 round=7/7 ops=200000 ns_per_op=5.73 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=4 inline_bytes=32 k=1 object_bytes=56 mean_ns_per_op=5.88 min=5.02 max=6.71 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=4 k=2 round=1/7 ops=200000 ns_per_op=7.89 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=2 round=2/7 ops=200000 ns_per_op=8.23 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=2 round=3/7 ops=200000 ns_per_op=9.45 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=2 round=4/7 ops=200000 ns_per_op=9.45 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=2 round=5/7 ops=200000 ns_per_op=7.91 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=2 round=6/7 ops=200000 ns_per_op=7.85 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=2 round=7/7 ops=200000 ns_per_op=8.24 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=4 inline_bytes=32 k=2 object_bytes=56 mean_ns_per_op=8.43 min=7.85 max=9.45 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=4 k=4 round=1/7 ops=200000 ns_per_op=11.56 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=4 round=2/7 ops=200000 ns_per_op=12.15 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=4 round=3/7 ops=200000 ns_per_op=11.34 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=4 round=4/7 ops=200000 ns_per_op=11.12 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=4 round=5/7 ops=200000 ns_per_op=12.15 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=4 round=6/7 ops=200000 ns_per_op=11.37 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=4 round=7/7 ops=200000 ns_per_op=11.37 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=4 inline_bytes=32 k=4 object_bytes=56 mean_ns_per_op=11.58 min=11.12 max=12.15 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=4 k=8 round=1/7 ops=200000 ns_per_op=56.52 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=8 round=2/7 ops=200000 ns_per_op=56.47 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=8 round=3/7 ops=200000 ns_per_op=60.20 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=8 round=4/7 ops=200000 ns_per_op=58.48 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=8 round=5/7 ops=200000 ns_per_op=55.71 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=8 round=6/7 ops=200000 ns_per_op=58.05 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=8 round=7/7 ops=200000 ns_per_op=59.41 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=4 inline_bytes=32 k=8 object_bytes=56 mean_ns_per_op=57.84 min=55.71 max=60.20 allocs_per_lifecycle=1 frees_per_lifecycle=1 verify=1
+ROUND N=4 k=12 round=1/7 ops=200000 ns_per_op=113.16 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=12 round=2/7 ops=200000 ns_per_op=112.25 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=12 round=3/7 ops=200000 ns_per_op=114.81 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=12 round=4/7 ops=200000 ns_per_op=111.13 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=12 round=5/7 ops=200000 ns_per_op=115.83 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=12 round=6/7 ops=200000 ns_per_op=111.70 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=12 round=7/7 ops=200000 ns_per_op=115.80 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=4 inline_bytes=32 k=12 object_bytes=56 mean_ns_per_op=113.53 min=111.13 max=115.83 allocs_per_lifecycle=2 frees_per_lifecycle=2 verify=1
+ROUND N=4 k=16 round=1/7 ops=200000 ns_per_op=115.41 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=16 round=2/7 ops=200000 ns_per_op=120.82 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=16 round=3/7 ops=200000 ns_per_op=117.06 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=16 round=4/7 ops=200000 ns_per_op=118.14 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=16 round=5/7 ops=200000 ns_per_op=115.40 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=16 round=6/7 ops=200000 ns_per_op=120.14 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=4 k=16 round=7/7 ops=200000 ns_per_op=118.67 allocs_per_op=2 frees_per_op=2 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=4 inline_bytes=32 k=16 object_bytes=56 mean_ns_per_op=117.95 min=115.40 max=120.82 allocs_per_lifecycle=2 frees_per_lifecycle=2 verify=1
+ROUND N=8 k=1 round=1/7 ops=200000 ns_per_op=5.96 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=1 round=2/7 ops=200000 ns_per_op=5.58 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=1 round=3/7 ops=200000 ns_per_op=5.71 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=1 round=4/7 ops=200000 ns_per_op=6.52 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=1 round=5/7 ops=200000 ns_per_op=5.13 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=1 round=6/7 ops=200000 ns_per_op=5.70 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=1 round=7/7 ops=200000 ns_per_op=5.85 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=8 inline_bytes=64 k=1 object_bytes=88 mean_ns_per_op=5.78 min=5.13 max=6.52 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=8 k=2 round=1/7 ops=200000 ns_per_op=7.03 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=2 round=2/7 ops=200000 ns_per_op=7.24 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=2 round=3/7 ops=200000 ns_per_op=7.35 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=2 round=4/7 ops=200000 ns_per_op=8.82 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=2 round=5/7 ops=200000 ns_per_op=7.49 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=2 round=6/7 ops=200000 ns_per_op=7.26 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=2 round=7/7 ops=200000 ns_per_op=7.26 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=8 inline_bytes=64 k=2 object_bytes=88 mean_ns_per_op=7.50 min=7.03 max=8.82 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=8 k=4 round=1/7 ops=200000 ns_per_op=14.17 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=4 round=2/7 ops=200000 ns_per_op=11.89 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=4 round=3/7 ops=200000 ns_per_op=11.87 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=4 round=4/7 ops=200000 ns_per_op=12.25 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=4 round=5/7 ops=200000 ns_per_op=11.59 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=4 round=6/7 ops=200000 ns_per_op=12.11 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=4 round=7/7 ops=200000 ns_per_op=11.90 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=8 inline_bytes=64 k=4 object_bytes=88 mean_ns_per_op=12.25 min=11.59 max=14.17 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=8 k=8 round=1/7 ops=200000 ns_per_op=19.01 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=8 round=2/7 ops=200000 ns_per_op=18.41 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=8 round=3/7 ops=200000 ns_per_op=18.51 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=8 round=4/7 ops=200000 ns_per_op=17.99 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=8 round=5/7 ops=200000 ns_per_op=18.64 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=8 round=6/7 ops=200000 ns_per_op=19.75 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=8 round=7/7 ops=200000 ns_per_op=19.05 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=8 inline_bytes=64 k=8 object_bytes=88 mean_ns_per_op=18.77 min=17.99 max=19.75 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=8 k=12 round=1/7 ops=200000 ns_per_op=70.15 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=12 round=2/7 ops=200000 ns_per_op=68.16 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=12 round=3/7 ops=200000 ns_per_op=64.99 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=12 round=4/7 ops=200000 ns_per_op=70.44 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=12 round=5/7 ops=200000 ns_per_op=68.43 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=12 round=6/7 ops=200000 ns_per_op=67.80 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=12 round=7/7 ops=200000 ns_per_op=66.87 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=8 inline_bytes=64 k=12 object_bytes=88 mean_ns_per_op=68.12 min=64.99 max=70.44 allocs_per_lifecycle=1 frees_per_lifecycle=1 verify=1
+ROUND N=8 k=16 round=1/7 ops=200000 ns_per_op=79.96 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=16 round=2/7 ops=200000 ns_per_op=75.50 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=16 round=3/7 ops=200000 ns_per_op=80.13 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=16 round=4/7 ops=200000 ns_per_op=78.00 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=16 round=5/7 ops=200000 ns_per_op=75.16 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=16 round=6/7 ops=200000 ns_per_op=71.77 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=8 k=16 round=7/7 ops=200000 ns_per_op=78.98 allocs_per_op=1 frees_per_op=1 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=8 inline_bytes=64 k=16 object_bytes=88 mean_ns_per_op=77.07 min=71.77 max=80.13 allocs_per_lifecycle=1 frees_per_lifecycle=1 verify=1
+ROUND N=16 k=1 round=1/7 ops=200000 ns_per_op=6.00 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=1 round=2/7 ops=200000 ns_per_op=6.26 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=1 round=3/7 ops=200000 ns_per_op=6.52 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=1 round=4/7 ops=200000 ns_per_op=8.31 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=1 round=5/7 ops=200000 ns_per_op=6.34 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=1 round=6/7 ops=200000 ns_per_op=5.99 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=1 round=7/7 ops=200000 ns_per_op=6.12 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=16 inline_bytes=128 k=1 object_bytes=152 mean_ns_per_op=6.51 min=5.99 max=8.31 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=16 k=2 round=1/7 ops=200000 ns_per_op=9.05 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=2 round=2/7 ops=200000 ns_per_op=9.62 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=2 round=3/7 ops=200000 ns_per_op=8.61 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=2 round=4/7 ops=200000 ns_per_op=8.79 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=2 round=5/7 ops=200000 ns_per_op=9.14 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=2 round=6/7 ops=200000 ns_per_op=8.40 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=2 round=7/7 ops=200000 ns_per_op=11.41 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=16 inline_bytes=128 k=2 object_bytes=152 mean_ns_per_op=9.29 min=8.40 max=11.41 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=16 k=4 round=1/7 ops=200000 ns_per_op=14.45 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=4 round=2/7 ops=200000 ns_per_op=13.46 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=4 round=3/7 ops=200000 ns_per_op=13.31 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=4 round=4/7 ops=200000 ns_per_op=13.75 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=4 round=5/7 ops=200000 ns_per_op=15.26 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=4 round=6/7 ops=200000 ns_per_op=18.12 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=4 round=7/7 ops=200000 ns_per_op=13.90 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=16 inline_bytes=128 k=4 object_bytes=152 mean_ns_per_op=14.61 min=13.31 max=18.12 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=16 k=8 round=1/7 ops=200000 ns_per_op=22.01 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=8 round=2/7 ops=200000 ns_per_op=22.35 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=8 round=3/7 ops=200000 ns_per_op=24.12 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=8 round=4/7 ops=200000 ns_per_op=22.23 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=8 round=5/7 ops=200000 ns_per_op=23.14 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=8 round=6/7 ops=200000 ns_per_op=23.35 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=8 round=7/7 ops=200000 ns_per_op=21.79 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=16 inline_bytes=128 k=8 object_bytes=152 mean_ns_per_op=22.71 min=21.79 max=24.12 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=16 k=12 round=1/7 ops=200000 ns_per_op=32.18 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=12 round=2/7 ops=200000 ns_per_op=36.58 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=12 round=3/7 ops=200000 ns_per_op=32.69 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=12 round=4/7 ops=200000 ns_per_op=33.03 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=12 round=5/7 ops=200000 ns_per_op=35.08 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=12 round=6/7 ops=200000 ns_per_op=32.06 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=12 round=7/7 ops=200000 ns_per_op=33.99 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=16 inline_bytes=128 k=12 object_bytes=152 mean_ns_per_op=33.66 min=32.06 max=36.58 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND N=16 k=16 round=1/7 ops=200000 ns_per_op=40.33 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=16 round=2/7 ops=200000 ns_per_op=45.59 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=16 round=3/7 ops=200000 ns_per_op=43.26 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=16 round=4/7 ops=200000 ns_per_op=43.31 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=16 round=5/7 ops=200000 ns_per_op=41.64 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=16 round=6/7 ops=200000 ns_per_op=42.11 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+ROUND N=16 k=16 round=7/7 ops=200000 ns_per_op=41.05 allocs_per_op=0 frees_per_op=0 checksum_match=1 internal_match=1 alloc_match=1 free_match=1 verify=1
+MATRIX N=16 inline_bytes=128 k=16 object_bytes=152 mean_ns_per_op=42.47 min=40.33 max=45.59 allocs_per_lifecycle=0 frees_per_lifecycle=0 verify=1
+ROUND struct=std_vector k=1 round=1/7 ops=200000 ns_per_op=53.33 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=1 round=2/7 ops=200000 ns_per_op=56.02 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=1 round=3/7 ops=200000 ns_per_op=50.19 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=1 round=4/7 ops=200000 ns_per_op=50.99 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=1 round=5/7 ops=200000 ns_per_op=49.23 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=1 round=6/7 ops=200000 ns_per_op=52.61 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=1 round=7/7 ops=200000 ns_per_op=53.76 allocs_per_op=1 checksum_match=1 alloc_match=1 verify=1
+STDVEC k=1 mean_ns_per_op=52.31 min=49.23 max=56.02 allocs_per_lifecycle=1 verify=1
+ROUND struct=std_vector k=2 round=1/7 ops=200000 ns_per_op=103.62 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=2 round=2/7 ops=200000 ns_per_op=113.55 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=2 round=3/7 ops=200000 ns_per_op=107.74 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=2 round=4/7 ops=200000 ns_per_op=109.08 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=2 round=5/7 ops=200000 ns_per_op=106.18 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=2 round=6/7 ops=200000 ns_per_op=102.93 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=2 round=7/7 ops=200000 ns_per_op=109.97 allocs_per_op=2 checksum_match=1 alloc_match=1 verify=1
+STDVEC k=2 mean_ns_per_op=107.58 min=102.93 max=113.55 allocs_per_lifecycle=2 verify=1
+ROUND struct=std_vector k=4 round=1/7 ops=200000 ns_per_op=167.76 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=4 round=2/7 ops=200000 ns_per_op=166.91 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=4 round=3/7 ops=200000 ns_per_op=169.11 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=4 round=4/7 ops=200000 ns_per_op=167.37 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=4 round=5/7 ops=200000 ns_per_op=161.69 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=4 round=6/7 ops=200000 ns_per_op=165.93 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=4 round=7/7 ops=200000 ns_per_op=161.95 allocs_per_op=3 checksum_match=1 alloc_match=1 verify=1
+STDVEC k=4 mean_ns_per_op=165.82 min=161.69 max=169.11 allocs_per_lifecycle=3 verify=1
+ROUND struct=std_vector k=8 round=1/7 ops=200000 ns_per_op=223.29 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=8 round=2/7 ops=200000 ns_per_op=226.83 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=8 round=3/7 ops=200000 ns_per_op=229.66 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=8 round=4/7 ops=200000 ns_per_op=226.56 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=8 round=5/7 ops=200000 ns_per_op=228.81 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=8 round=6/7 ops=200000 ns_per_op=236.08 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=8 round=7/7 ops=200000 ns_per_op=232.33 allocs_per_op=4 checksum_match=1 alloc_match=1 verify=1
+STDVEC k=8 mean_ns_per_op=229.08 min=223.29 max=236.08 allocs_per_lifecycle=4 verify=1
+ROUND struct=std_vector k=12 round=1/7 ops=200000 ns_per_op=298.84 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=12 round=2/7 ops=200000 ns_per_op=305.67 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=12 round=3/7 ops=200000 ns_per_op=311.05 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=12 round=4/7 ops=200000 ns_per_op=299.33 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=12 round=5/7 ops=200000 ns_per_op=291.13 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=12 round=6/7 ops=200000 ns_per_op=302.59 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=12 round=7/7 ops=200000 ns_per_op=301.50 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+STDVEC k=12 mean_ns_per_op=301.44 min=291.13 max=311.05 allocs_per_lifecycle=5 verify=1
+ROUND struct=std_vector k=16 round=1/7 ops=200000 ns_per_op=312.20 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=16 round=2/7 ops=200000 ns_per_op=308.28 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=16 round=3/7 ops=200000 ns_per_op=299.64 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=16 round=4/7 ops=200000 ns_per_op=304.20 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=16 round=5/7 ops=200000 ns_per_op=308.48 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=16 round=6/7 ops=200000 ns_per_op=305.92 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+ROUND struct=std_vector k=16 round=7/7 ops=200000 ns_per_op=330.71 allocs_per_op=5 checksum_match=1 alloc_match=1 verify=1
+STDVEC k=16 mean_ns_per_op=309.92 min=299.64 max=330.71 allocs_per_lifecycle=5 verify=1
+BENCH_SUMMARY combos=30 stdvec_combos=6 failures=0 verify=1
+BENCH_DONE
+===== BUILD tests sanitize =====
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined -c src/small_vec.cpp
+BUILD: g++ -std=c++17 -O2 -Wall -Wextra -Werror -Wpedantic -Isrc -g -fno-omit-frame-pointer -fsanitize=address,undefined src/test_small_vec.cpp /work/build/small_vec_sanitize.o
+BUILD_OK mode=sanitize
+===== RUN tests (sanitize) =====
+RUN_TESTS small_vec
+SIZE small_vec N=0 bytes=24
+SIZE small_vec N=2 bytes=40
+SIZE small_vec N=4 bytes=56
+SIZE small_vec N=8 bytes=88
+SIZE small_vec N=16 bytes=152
+ALIGN small_vec N=0 bytes=8
+ALIGN small_vec N=2 bytes=8
+ALIGN small_vec N=16 bytes=8
+[PASS] size_and_layout assertions=6 failures=0
+[PASS] growth_matrix assertions=6340 failures=0
+[PASS] copy_semantics assertions=29 failures=0
+[PASS] move_semantics assertions=39 failures=0
+[PASS] nontrivial_lifetime assertions=20 failures=0
+TEST_SUMMARY tests=5 passed=5 failed=0 assertions=6434 failures=0
+RESULT=PASSED
+===== RUN_SUMMARY =====
+NATIVE_RC=0 VERIFIED=1
+BENCH_RC=0 VERIFIED=1
+SANITIZE_RC=0 CLEAN=1
+RUN_RESULT=PASS

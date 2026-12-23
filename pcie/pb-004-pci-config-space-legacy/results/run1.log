@@ -1,0 +1,99 @@
+$ GUEST_IMAGE=/opt/guest/noble-server-cloudimg-amd64.img bash run.sh
+PB004_GUEST_COLLECTION_BEGIN
+guest_time_utc=2026-12-23T18:19:41Z
+Linux 6.8.0-147-generic x86_64
+guest_os=Ubuntu 24.04.5 LTS
+lspci version 3.10.0
+
+===== PCI topology =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 440FX - 82441FX PMC [Natoma] [8086:1237] (rev 02)
+0000:00:01.0 ISA bridge [0601]: Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II] [8086:7000]
+0000:00:01.1 IDE interface [0101]: Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II] [8086:7010]
+0000:00:01.3 Bridge [0680]: Intel Corporation 82371AB/EB/MB PIIX4 ACPI [8086:7113] (rev 03)
+0000:00:02.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+0000:00:03.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCI-PCI bridge [1b36:0001]
+0000:00:04.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+0000:01:01.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCI-PCI bridge [1b36:0001]
+0000:01:02.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+0000:02:01.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+-[0000:00]-+-00.0  Intel Corporation 440FX - 82441FX PMC [Natoma]
+           +-01.0  Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II]
+           +-01.1  Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II]
+           +-01.3  Intel Corporation 82371AB/EB/MB PIIX4 ACPI
+           +-02.0  Device 1234:1111
+           +-03.0-[01-02]--+-01.0-[02]----01.0  Device 1234:11e8
+           |               \-02.0  Device 1234:11e8
+           \-04.0  Red Hat, Inc. Virtio block device
+
+===== kernel configuration access mode =====
+[    6.238067] PCI: Using configuration type 1 for base access
+0cf8-0cff : PCI conf1
+PB004_ACPI_MCFG present=no
+
+===== traced reads: setpci and direct CF8/CFC =====
+PB004_TRACE_REQUEST
+PB004_GUEST tool=setpci bdf=0000:00:02.0 reg=00.l value=0x11111234
+PB004_GUEST tool=setpci bdf=0000:01:02.0 reg=00.l value=0x11e81234
+PB004_GUEST tool=setpci bdf=0000:02:01.0 reg=00.l value=0x11e81234
+PB004_GUEST tool=setpci bdf=0000:00:03.0 reg=18.l value=0x00020100
+PB004_GUEST tool=setpci bdf=0000:01:01.0 reg=18.l value=0x00020201
+PB004_SECTION direct_cf8_probe_begin
+PB004_PORT seq=01 mode=dword bus=0 dev=2 fn=0 reg=0x00 cf8=0x80001000 rb=0x80001000 val=0x11111234
+PB004_PORT seq=02 mode=dword bus=0 dev=3 fn=0 reg=0x18 cf8=0x80001818 rb=0x80001818 val=0x00020100
+PB004_PORT seq=03 mode=dword bus=1 dev=2 fn=0 reg=0x00 cf8=0x80011000 rb=0x80011000 val=0x11e81234
+PB004_PORT seq=04 mode=dword bus=1 dev=1 fn=0 reg=0x18 cf8=0x80010818 rb=0x80010818 val=0x00020201
+PB004_PORT seq=05 mode=dword bus=2 dev=1 fn=0 reg=0x00 cf8=0x80020800 rb=0x80020800 val=0x11e81234
+PB004_PORT seq=06 mode=dword bus=3 dev=0 fn=0 reg=0x00 cf8=0x80030000 rb=0x80030000 val=0xffffffff
+PB004_PORT seq=07 mode=dword bus=1 dev=5 fn=0 reg=0x00 cf8=0x80012800 rb=0x80012800 val=0xffffffff
+PB004_PORT seq=08 mode=disabled bus=1 dev=2 fn=0 reg=0x00 cf8=0x00011000 rb=0x00011000 val=0xffffffff
+PB004_PORT seq=09 mode=misaligned bus=1 dev=2 fn=0 reg=0x01 cf8=0x80011001 rb=0x80011001 val=0x0311e812
+PB004_PORT seq=10 mode=dword bus=1 dev=2 fn=0 reg=0x04 cf8=0x80011004 rb=0x80011004 val=0x00100103
+PB004_ACC seq=11 width=2 port=0xcfc cf8=0x80001000 rb=0x80001000 val=0x1234
+PB004_ACC seq=12 width=1 port=0xcfc cf8=0x80001000 rb=0x80001000 val=0x34
+PB004_ACC seq=13 width=1 port=0xcfe cf8=0x80001000 rb=0x80001000 val=0x11
+PB004_SECTION direct_cf8_probe_end rc=0
+PB004_TRACE_END
+PB004_GUEST_COLLECTION_END
+Powering off.
+
+===== QEMU trace window: pci_cfg_read (raw lines) =====
+pci_cfg_read VGA 00:02.0 @0x0 -> 0x11111234
+pci_cfg_read edu 01:02.0 @0x0 -> 0x11e81234
+pci_cfg_read edu 02:01.0 @0x0 -> 0x11e81234
+pci_cfg_read pci-bridge 00:03.0 @0x18 -> 0x20100
+pci_cfg_read pci-bridge 01:01.0 @0x18 -> 0x20201
+pci_cfg_read VGA 00:02.0 @0x0 -> 0x11111234
+pci_cfg_read pci-bridge 00:03.0 @0x18 -> 0x20100
+pci_cfg_read edu 01:02.0 @0x0 -> 0x11e81234
+pci_cfg_read pci-bridge 01:01.0 @0x18 -> 0x20201
+pci_cfg_read edu 02:01.0 @0x0 -> 0x11e81234
+pci_cfg_read empty 03:00.0 @0x0 -> 0xffffffff
+pci_cfg_read empty 01:05.0 @0x0 -> 0xffffffff
+pci_cfg_read edu 01:02.0 @0x1 -> 0x311e812
+pci_cfg_read edu 01:02.0 @0x4 -> 0x100103
+pci_cfg_read VGA 00:02.0 @0x0 -> 0x1234
+pci_cfg_read VGA 00:02.0 @0x0 -> 0x34
+pci_cfg_read VGA 00:02.0 @0x2 -> 0x11
+
+===== decoded summary: guest reads vs pci_cfg_read trace =====
+PB004_CHECK idx=0 src=setpci id=setpci bdf=00:02.0 reg=0x00 val=0x11111234 match=yes
+PB004_CHECK idx=1 src=setpci id=setpci bdf=01:02.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=2 src=setpci id=setpci bdf=02:01.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=3 src=setpci id=setpci bdf=00:03.0 reg=0x18 val=0x00020100 match=yes
+PB004_CHECK idx=4 src=setpci id=setpci bdf=01:01.0 reg=0x18 val=0x00020201 match=yes
+PB004_CHECK idx=5 src=port id=01 bdf=00:02.0 reg=0x00 val=0x11111234 match=yes
+PB004_CHECK idx=6 src=port id=02 bdf=00:03.0 reg=0x18 val=0x00020100 match=yes
+PB004_CHECK idx=7 src=port id=03 bdf=01:02.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=8 src=port id=04 bdf=01:01.0 reg=0x18 val=0x00020201 match=yes
+PB004_CHECK idx=9 src=port id=05 bdf=02:01.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=10 src=port id=06 bdf=03:00.0 reg=0x00 val=0xffffffff match=yes
+PB004_CHECK idx=11 src=port id=07 bdf=01:05.0 reg=0x00 val=0xffffffff match=yes
+PB004_CHECK idx=12 src=port id=09 bdf=01:02.0 reg=0x01 val=0x0311e812 match=yes
+PB004_CHECK idx=13 src=port id=10 bdf=01:02.0 reg=0x04 val=0x00100103 match=yes
+PB004_CHECK idx=14 src=acc id=11 bdf=00:02.0 reg=0x00 val=0x00001234 match=yes
+PB004_CHECK idx=15 src=acc id=12 bdf=00:02.0 reg=0x00 val=0x00000034 match=yes
+PB004_CHECK idx=16 src=acc id=13 bdf=00:02.0 reg=0x02 val=0x00000011 match=yes
+PB004_ABSENT seq=08 reason=latch bit31=0, cfc=0xffffffff
+PB004_PSS seq=02 raw=0x00020100 primary=00 secondary=01 subordinate=02
+PB004_PSS seq=04 raw=0x00020201 primary=01 secondary=02 subordinate=02
+PB004_SUMMARY setpci_reads=5 port_reads=10 acc_reads=3 trace_events=17 expected_trace=17 absent_port_reads=1 failures=0

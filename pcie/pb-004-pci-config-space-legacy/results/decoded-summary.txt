@@ -1,0 +1,21 @@
+PB004_CHECK idx=0 src=setpci id=setpci bdf=00:02.0 reg=0x00 val=0x11111234 match=yes
+PB004_CHECK idx=1 src=setpci id=setpci bdf=01:02.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=2 src=setpci id=setpci bdf=02:01.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=3 src=setpci id=setpci bdf=00:03.0 reg=0x18 val=0x00020100 match=yes
+PB004_CHECK idx=4 src=setpci id=setpci bdf=01:01.0 reg=0x18 val=0x00020201 match=yes
+PB004_CHECK idx=5 src=port id=01 bdf=00:02.0 reg=0x00 val=0x11111234 match=yes
+PB004_CHECK idx=6 src=port id=02 bdf=00:03.0 reg=0x18 val=0x00020100 match=yes
+PB004_CHECK idx=7 src=port id=03 bdf=01:02.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=8 src=port id=04 bdf=01:01.0 reg=0x18 val=0x00020201 match=yes
+PB004_CHECK idx=9 src=port id=05 bdf=02:01.0 reg=0x00 val=0x11e81234 match=yes
+PB004_CHECK idx=10 src=port id=06 bdf=03:00.0 reg=0x00 val=0xffffffff match=yes
+PB004_CHECK idx=11 src=port id=07 bdf=01:05.0 reg=0x00 val=0xffffffff match=yes
+PB004_CHECK idx=12 src=port id=09 bdf=01:02.0 reg=0x01 val=0x0311e812 match=yes
+PB004_CHECK idx=13 src=port id=10 bdf=01:02.0 reg=0x04 val=0x00100103 match=yes
+PB004_CHECK idx=14 src=acc id=11 bdf=00:02.0 reg=0x00 val=0x00001234 match=yes
+PB004_CHECK idx=15 src=acc id=12 bdf=00:02.0 reg=0x00 val=0x00000034 match=yes
+PB004_CHECK idx=16 src=acc id=13 bdf=00:02.0 reg=0x02 val=0x00000011 match=yes
+PB004_ABSENT seq=08 reason=latch bit31=0, cfc=0xffffffff
+PB004_PSS seq=02 raw=0x00020100 primary=00 secondary=01 subordinate=02
+PB004_PSS seq=04 raw=0x00020201 primary=01 secondary=02 subordinate=02
+PB004_SUMMARY setpci_reads=5 port_reads=10 acc_reads=3 trace_events=17 expected_trace=17 absent_port_reads=1 failures=0

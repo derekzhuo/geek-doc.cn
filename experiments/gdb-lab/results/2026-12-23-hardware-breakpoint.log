@@ -1,0 +1,592 @@
+$ bash scripts/run-hardware-breakpoint.sh
+UTC_START=2026-12-22T21:44:40Z
+x86_64
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+
+--- src/hbreak_probe.c ---
+     1	#define _GNU_SOURCE
+     2	#include <fcntl.h>
+     3	#include <stddef.h>
+     4	#include <stdint.h>
+     5	#include <stdio.h>
+     6	#include <stdlib.h>
+     7	#include <string.h>
+     8	#include <sys/mman.h>
+     9	#include <unistd.h>
+    10	
+    11	/* 五个互不相同的叶子函数：用来占满 x86-64 的四个调试寄存器槽位。 */
+    12	__attribute__((noinline)) int slot_one(int x) { return x + 1; }
+    13	__attribute__((noinline)) int slot_two(int x) { return x + 2; }
+    14	__attribute__((noinline)) int slot_three(int x) { return x + 3; }
+    15	__attribute__((noinline)) int slot_four(int x) { return x + 4; }
+    16	__attribute__((noinline)) int slot_five(int x) { return x + 5; }
+    17	
+    18	/* 单个函数对照：hbreak 与普通 break 的命中输出差在标题与断点类型列。 */
+    19	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
+    20	
+    21	/* x86-64 机器码：mov eax, 42 ; ret */
+    22	static const unsigned char ROCODE[] = {
+    23	    0xb8, 0x2a, 0x00, 0x00, 0x00,
+    24	    0xc3
+    25	};
+    26	
+    27	static unsigned char *rocode_map(const char *path)
+    28	{
+    29	    int fd = open(path, O_CREAT | O_TRUNC | O_RDWR, 0644);
+    30	    if (fd < 0) {
+    31	        perror("open write");
+    32	        exit(2);
+    33	    }
+    34	    ssize_t n = write(fd, ROCODE, sizeof(ROCODE));
+    35	    if (n != (ssize_t)sizeof(ROCODE)) {
+    36	        perror("write");
+    37	        exit(2);
+    38	    }
+    39	    if (close(fd) != 0) {
+    40	        perror("close");
+    41	        exit(2);
+    42	    }
+    43	
+    44	    fd = open(path, O_RDONLY);
+    45	    if (fd < 0) {
+    46	        perror("open read");
+    47	        exit(2);
+    48	    }
+    49	    void *p = mmap(NULL, 4096, PROT_READ | PROT_EXEC, MAP_SHARED, fd, 0);
+    50	    if (p == MAP_FAILED) {
+    51	        perror("mmap");
+    52	        exit(2);
+    53	    }
+    54	    if (close(fd) != 0) {
+    55	        perror("close");
+    56	        exit(2);
+    57	    }
+    58	    return (unsigned char *)p;
+    59	}
+    60	
+    61	static void run_slots(void)
+    62	{
+    63	    int total = 0;
+    64	    total += slot_one(1);
+    65	    total += slot_two(1);
+    66	    total += slot_three(1);
+    67	    total += slot_four(1);
+    68	    total += slot_five(1);
+    69	    printf("SLOTS_TOTAL=%d\n", total);
+    70	}
+    71	
+    72	static void run_rocode(const char *path)
+    73	{
+    74	    unsigned char *code = rocode_map(path);
+    75	    printf("ROCODE_ADDR=%p LEN=%zu\n", (void *)code, sizeof(ROCODE));
+    76	    fflush(stdout);
+    77	    int (*code_fn)(void) = (int (*)(void))(void *)code;
+    78	    int result = code_fn();
+    79	    printf("ROCODE_RET=%d\n", result);
+    80	    fflush(stdout);
+    81	    if (munmap(code, 4096) != 0) {
+    82	        perror("munmap");
+    83	        exit(2);
+    84	    }
+    85	}
+    86	
+    87	int main(int argc, char **argv)
+    88	{
+    89	    const char *mode = argc > 1 ? argv[1] : "single";
+    90	    if (strcmp(mode, "single") == 0) {
+    91	        int r = probe_single(7);
+    92	        printf("PROBE_SINGLE=%d\n", r);
+    93	    } else if (strcmp(mode, "slots") == 0) {
+    94	        run_slots();
+    95	    } else if (strcmp(mode, "rocode") == 0) {
+    96	        run_rocode(argc > 2 ? argv[2] : "build/hbreak-probe/rocode.bin");
+    97	    } else {
+    98	        fprintf(stderr, "unknown mode %s\n", mode);
+    99	        return 2;
+   100	    }
+   101	    return 0;
+   102	}
+
+LINE_CALL=78 (breakpoint line inside run_rocode, after mmap)
+
+===== SCENARIO pre_run_hbreak_unsupported =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex hbreak\ probe_single -ex info\ breakpoints -ex run\ single
++hbreak probe_single
+No hardware breakpoint support in the target.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++run single
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+PROBE_SINGLE=21
+[Inferior 1 (process 46) exited normally]
+[gdb_exit=0]
+ASSERT_OK pre_run_hbreak_unsupported gdb_exit=0
+ASSERT_OK pre_run_hbreak_unsupported fixed=No hardware breakpoint support in the target.
+ASSERT_OK pre_run_hbreak_unsupported count=1 pattern=No hardware breakpoint support in the target\.
+ASSERT_OK pre_run_hbreak_unsupported fixed=+hbreak probe_single
+ASSERT_OK pre_run_hbreak_unsupported count=0 pattern=Hardware assisted breakpoint
+ASSERT_OK pre_run_hbreak_unsupported count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK pre_run_hbreak_unsupported fixed=PROBE_SINGLE=21
+ASSERT_OK pre_run_hbreak_unsupported contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO fn_hbreak_hit =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex start\ single -ex hbreak\ probe_single -ex info\ breakpoints -ex continue -ex p\ x -ex info\ breakpoints -ex continue
++start single
+Temporary breakpoint 1 at 0x1599: file src/hbreak_probe.c, line 89.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/hbreak_probe.c:89
+89	    const char *mode = argc > 1 ? argv[1] : "single";
++hbreak probe_single
+Hardware assisted breakpoint 2 at 0x5555555552f3: file src/hbreak_probe.c, line 19.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x00005555555552f3 in probe_single at src/hbreak_probe.c:19
++continue
+
+Breakpoint 2, probe_single (x=7) at src/hbreak_probe.c:19
+19	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$1 = 7
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x00005555555552f3 in probe_single at src/hbreak_probe.c:19
+	breakpoint already hit 1 time
++continue
+PROBE_SINGLE=21
+[Inferior 1 (process 79) exited normally]
+[gdb_exit=0]
+ASSERT_OK fn_hbreak_hit gdb_exit=0
+ASSERT_OK fn_hbreak_hit fixed=+start single
+ASSERT_OK fn_hbreak_hit contains=Temporary breakpoint 1, main \(argc=2, argv=0x[0-9a-f]+\) at src/hbreak_probe\.c:
+ASSERT_OK fn_hbreak_hit contains=Hardware assisted breakpoint 2 at 0x[0-9a-f]+: file src/hbreak_probe\.c, line 19\.
+ASSERT_OK fn_hbreak_hit count=2 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in probe_single at src/hbreak_probe\.c:19
+ASSERT_OK fn_hbreak_hit contains=^Breakpoint 2, probe_single \(x=7\) at src/hbreak_probe\.c:19
+ASSERT_OK fn_hbreak_hit fixed=$1 = 7
+ASSERT_OK fn_hbreak_hit count=1 pattern=breakpoint already hit 1 time
+ASSERT_OK fn_hbreak_hit fixed=PROBE_SINGLE=21
+ASSERT_OK fn_hbreak_hit contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK fn_hbreak_hit absent=Hardware assisted breakpoint 2,
+ASSERT_OK fn_hbreak_hit absent=Cannot insert
+ASSERT_OK fn_hbreak_hit absent=Cannot access memory
+
+===== SCENARIO fn_break_control =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex break\ probe_single -ex info\ breakpoints -ex run\ single -ex p\ x -ex continue
++break probe_single
+Breakpoint 1 at 0x12f3: file src/hbreak_probe.c, line 19.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00000000000012f3 in probe_single at src/hbreak_probe.c:19
++run single
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, probe_single (x=7) at src/hbreak_probe.c:19
+19	__attribute__((noinline)) int probe_single(int x) { return x * 3; }
++p x
+$1 = 7
++continue
+PROBE_SINGLE=21
+[Inferior 1 (process 113) exited normally]
+[gdb_exit=0]
+ASSERT_OK fn_break_control gdb_exit=0
+ASSERT_OK fn_break_control contains=^Breakpoint 1 at 0x[0-9a-f]+: file src/hbreak_probe\.c, line 19\.
+ASSERT_OK fn_break_control count=1 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in probe_single at src/hbreak_probe\.c:19
+ASSERT_OK fn_break_control contains=^Breakpoint 1, probe_single \(x=7\) at src/hbreak_probe\.c:19
+ASSERT_OK fn_break_control fixed=$1 = 7
+ASSERT_OK fn_break_control fixed=PROBE_SINGLE=21
+ASSERT_OK fn_break_control contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK fn_break_control absent=hw breakpoint
+ASSERT_OK fn_break_control absent=Hardware assisted
+
+===== SCENARIO slots_limit =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex start\ slots -ex hbreak\ slot_one -ex hbreak\ slot_two -ex hbreak\ slot_three -ex hbreak\ slot_four -ex hbreak\ slot_five -ex info\ breakpoints -ex continue -ex info\ breakpoints
++start slots
+Temporary breakpoint 1 at 0x1599: file src/hbreak_probe.c, line 89.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/hbreak_probe.c:89
+89	    const char *mode = argc > 1 ? argv[1] : "single";
++hbreak slot_one
+Hardware assisted breakpoint 2 at 0x555555555294: file src/hbreak_probe.c, line 12.
++hbreak slot_two
+Hardware assisted breakpoint 3 at 0x5555555552a7: file src/hbreak_probe.c, line 13.
++hbreak slot_three
+Hardware assisted breakpoint 4 at 0x5555555552ba: file src/hbreak_probe.c, line 14.
++hbreak slot_four
+Hardware assisted breakpoint 5 at 0x5555555552cd: file src/hbreak_probe.c, line 15.
++hbreak slot_five
+Hardware assisted breakpoint 6 at 0x5555555552e0: file src/hbreak_probe.c, line 16.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x0000555555555294 in slot_one at src/hbreak_probe.c:12
+3       hw breakpoint  keep y   0x00005555555552a7 in slot_two at src/hbreak_probe.c:13
+4       hw breakpoint  keep y   0x00005555555552ba in slot_three at src/hbreak_probe.c:14
+5       hw breakpoint  keep y   0x00005555555552cd in slot_four at src/hbreak_probe.c:15
+6       hw breakpoint  keep y   0x00005555555552e0 in slot_five at src/hbreak_probe.c:16
++continue
+Warning:
+Cannot insert hardware breakpoint 6.
+Could not insert hardware breakpoints:
+You may have requested too many hardware breakpoints/watchpoints.
+
+Command aborted.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x0000555555555294 in slot_one at src/hbreak_probe.c:12
+3       hw breakpoint  keep y   0x00005555555552a7 in slot_two at src/hbreak_probe.c:13
+4       hw breakpoint  keep y   0x00005555555552ba in slot_three at src/hbreak_probe.c:14
+5       hw breakpoint  keep y   0x00005555555552cd in slot_four at src/hbreak_probe.c:15
+6       hw breakpoint  keep y   0x00005555555552e0 in slot_five at src/hbreak_probe.c:16
+[gdb_exit=0]
+ASSERT_OK slots_limit gdb_exit=0
+ASSERT_OK slots_limit fixed=+start slots
+ASSERT_OK slots_limit count=5 pattern=^Hardware assisted breakpoint [0-9]+ at 0x[0-9a-f]+: file src/hbreak_probe\.c, line 1[2-6]\.
+ASSERT_OK slots_limit count=10 pattern=^[0-9]+[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in slot_(one|two|three|four|five) at src/hbreak_probe\.c:1[2-6]
+ASSERT_OK slots_limit fixed=Warning:
+ASSERT_OK slots_limit fixed=Cannot insert hardware breakpoint 6.
+ASSERT_OK slots_limit fixed=Could not insert hardware breakpoints:
+ASSERT_OK slots_limit fixed=You may have requested too many hardware breakpoints/watchpoints.
+ASSERT_OK slots_limit fixed=Command aborted.
+ASSERT_OK slots_limit absent=SLOTS_TOTAL
+ASSERT_OK slots_limit absent=Breakpoint 2, slot_one
+ASSERT_OK slots_limit absent=exited normally
+
+===== SCENARIO slots_release =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex start\ slots -ex hbreak\ slot_one -ex hbreak\ slot_two -ex hbreak\ slot_three -ex hbreak\ slot_four -ex delete\ 2 -ex hbreak\ slot_five -ex info\ breakpoints -ex continue -ex continue -ex continue -ex continue -ex continue
++start slots
+Temporary breakpoint 1 at 0x1599: file src/hbreak_probe.c, line 89.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/hbreak_probe.c:89
+89	    const char *mode = argc > 1 ? argv[1] : "single";
++hbreak slot_one
+Hardware assisted breakpoint 2 at 0x555555555294: file src/hbreak_probe.c, line 12.
++hbreak slot_two
+Hardware assisted breakpoint 3 at 0x5555555552a7: file src/hbreak_probe.c, line 13.
++hbreak slot_three
+Hardware assisted breakpoint 4 at 0x5555555552ba: file src/hbreak_probe.c, line 14.
++hbreak slot_four
+Hardware assisted breakpoint 5 at 0x5555555552cd: file src/hbreak_probe.c, line 15.
++delete 2
++hbreak slot_five
+Hardware assisted breakpoint 6 at 0x5555555552e0: file src/hbreak_probe.c, line 16.
++info breakpoints
+Num     Type           Disp Enb Address            What
+3       hw breakpoint  keep y   0x00005555555552a7 in slot_two at src/hbreak_probe.c:13
+4       hw breakpoint  keep y   0x00005555555552ba in slot_three at src/hbreak_probe.c:14
+5       hw breakpoint  keep y   0x00005555555552cd in slot_four at src/hbreak_probe.c:15
+6       hw breakpoint  keep y   0x00005555555552e0 in slot_five at src/hbreak_probe.c:16
++continue
+
+Breakpoint 3, slot_two (x=1) at src/hbreak_probe.c:13
+13	__attribute__((noinline)) int slot_two(int x) { return x + 2; }
++continue
+
+Breakpoint 4, slot_three (x=1) at src/hbreak_probe.c:14
+14	__attribute__((noinline)) int slot_three(int x) { return x + 3; }
++continue
+
+Breakpoint 5, slot_four (x=1) at src/hbreak_probe.c:15
+15	__attribute__((noinline)) int slot_four(int x) { return x + 4; }
++continue
+
+Breakpoint 6, slot_five (x=1) at src/hbreak_probe.c:16
+16	__attribute__((noinline)) int slot_five(int x) { return x + 5; }
++continue
+SLOTS_TOTAL=20
+[Inferior 1 (process 172) exited normally]
+[gdb_exit=0]
+ASSERT_OK slots_release gdb_exit=0
+ASSERT_OK slots_release contains=Hardware assisted breakpoint 6 at 0x[0-9a-f]+: file src/hbreak_probe\.c, line 16\.
+ASSERT_OK slots_release count=4 pattern=^[0-9]+[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in slot_(two|three|four|five) at src/hbreak_probe\.c:1[3-6]
+ASSERT_OK slots_release absent=in slot_one
+ASSERT_OK slots_release contains=^Breakpoint 3, slot_two \(x=1\) at src/hbreak_probe\.c:13
+ASSERT_OK slots_release contains=^Breakpoint 4, slot_three \(x=1\) at src/hbreak_probe\.c:14
+ASSERT_OK slots_release contains=^Breakpoint 5, slot_four \(x=1\) at src/hbreak_probe\.c:15
+ASSERT_OK slots_release contains=^Breakpoint 6, slot_five \(x=1\) at src/hbreak_probe\.c:16
+ASSERT_OK slots_release absent=Breakpoint 2, slot_one
+ASSERT_OK slots_release fixed=SLOTS_TOTAL=20
+ASSERT_OK slots_release contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK slots_release absent=Could not insert hardware breakpoints
+
+===== SCENARIO hw_disable_enable_delete =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex start\ single -ex hbreak\ probe_single -ex info\ breakpoints -ex disable\ 2 -ex info\ breakpoints -ex enable\ 2 -ex info\ breakpoints -ex delete\ 2 -ex info\ breakpoints
++start single
+Temporary breakpoint 1 at 0x1599: file src/hbreak_probe.c, line 89.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/hbreak_probe.c:89
+89	    const char *mode = argc > 1 ? argv[1] : "single";
++hbreak probe_single
+Hardware assisted breakpoint 2 at 0x5555555552f3: file src/hbreak_probe.c, line 19.
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x00005555555552f3 in probe_single at src/hbreak_probe.c:19
++disable 2
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep n   0x00005555555552f3 in probe_single at src/hbreak_probe.c:19
++enable 2
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x00005555555552f3 in probe_single at src/hbreak_probe.c:19
++delete 2
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK hw_disable_enable_delete gdb_exit=0
+ASSERT_OK hw_disable_enable_delete count=2 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in probe_single at src/hbreak_probe\.c:19
+ASSERT_OK hw_disable_enable_delete count=1 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+n[[:space:]]+0x[0-9a-f]+ in probe_single at src/hbreak_probe\.c:19
+ASSERT_OK hw_disable_enable_delete fixed=+disable 2
+ASSERT_OK hw_disable_enable_delete fixed=+enable 2
+ASSERT_OK hw_disable_enable_delete fixed=+delete 2
+ASSERT_OK hw_disable_enable_delete count=1 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK hw_disable_enable_delete absent=No breakpoint number 2
+
+===== SCENARIO hw_disable_frees_slot =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex start\ slots -ex hbreak\ slot_one -ex hbreak\ slot_two -ex hbreak\ slot_three -ex hbreak\ slot_four -ex disable\ 2 -ex hbreak\ slot_five -ex continue -ex continue -ex continue -ex continue -ex info\ breakpoints -ex enable\ 2 -ex info\ breakpoints -ex delete\ breakpoints -ex info\ breakpoints -ex continue
++start slots
+Temporary breakpoint 1 at 0x1599: file src/hbreak_probe.c, line 89.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/hbreak_probe.c:89
+89	    const char *mode = argc > 1 ? argv[1] : "single";
++hbreak slot_one
+Hardware assisted breakpoint 2 at 0x555555555294: file src/hbreak_probe.c, line 12.
++hbreak slot_two
+Hardware assisted breakpoint 3 at 0x5555555552a7: file src/hbreak_probe.c, line 13.
++hbreak slot_three
+Hardware assisted breakpoint 4 at 0x5555555552ba: file src/hbreak_probe.c, line 14.
++hbreak slot_four
+Hardware assisted breakpoint 5 at 0x5555555552cd: file src/hbreak_probe.c, line 15.
++disable 2
++hbreak slot_five
+Hardware assisted breakpoint 6 at 0x5555555552e0: file src/hbreak_probe.c, line 16.
++continue
+
+Breakpoint 3, slot_two (x=1) at src/hbreak_probe.c:13
+13	__attribute__((noinline)) int slot_two(int x) { return x + 2; }
++continue
+
+Breakpoint 4, slot_three (x=1) at src/hbreak_probe.c:14
+14	__attribute__((noinline)) int slot_three(int x) { return x + 3; }
++continue
+
+Breakpoint 5, slot_four (x=1) at src/hbreak_probe.c:15
+15	__attribute__((noinline)) int slot_four(int x) { return x + 4; }
++continue
+
+Breakpoint 6, slot_five (x=1) at src/hbreak_probe.c:16
+16	__attribute__((noinline)) int slot_five(int x) { return x + 5; }
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep n   0x0000555555555294 in slot_one at src/hbreak_probe.c:12
+3       hw breakpoint  keep y   0x00005555555552a7 in slot_two at src/hbreak_probe.c:13
+	breakpoint already hit 1 time
+4       hw breakpoint  keep y   0x00005555555552ba in slot_three at src/hbreak_probe.c:14
+	breakpoint already hit 1 time
+5       hw breakpoint  keep y   0x00005555555552cd in slot_four at src/hbreak_probe.c:15
+	breakpoint already hit 1 time
+6       hw breakpoint  keep y   0x00005555555552e0 in slot_five at src/hbreak_probe.c:16
+	breakpoint already hit 1 time
++enable 2
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x0000555555555294 in slot_one at src/hbreak_probe.c:12
+3       hw breakpoint  keep y   0x00005555555552a7 in slot_two at src/hbreak_probe.c:13
+	breakpoint already hit 1 time
+4       hw breakpoint  keep y   0x00005555555552ba in slot_three at src/hbreak_probe.c:14
+	breakpoint already hit 1 time
+5       hw breakpoint  keep y   0x00005555555552cd in slot_four at src/hbreak_probe.c:15
+	breakpoint already hit 1 time
+6       hw breakpoint  keep y   0x00005555555552e0 in slot_five at src/hbreak_probe.c:16
+	breakpoint already hit 1 time
++delete breakpoints
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++continue
+SLOTS_TOTAL=20
+[Inferior 1 (process 234) exited normally]
+[gdb_exit=0]
+ASSERT_OK hw_disable_frees_slot gdb_exit=0
+ASSERT_OK hw_disable_frees_slot count=1 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+n[[:space:]]+0x[0-9a-f]+ in slot_one at src/hbreak_probe\.c:12
+ASSERT_OK hw_disable_frees_slot count=1 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+ in slot_one at src/hbreak_probe\.c:12
+ASSERT_OK hw_disable_frees_slot contains=Hardware assisted breakpoint 6 at 0x[0-9a-f]+: file src/hbreak_probe\.c, line 16\.
+ASSERT_OK hw_disable_frees_slot contains=^Breakpoint 3, slot_two \(x=1\)
+ASSERT_OK hw_disable_frees_slot contains=^Breakpoint 4, slot_three \(x=1\)
+ASSERT_OK hw_disable_frees_slot contains=^Breakpoint 5, slot_four \(x=1\)
+ASSERT_OK hw_disable_frees_slot contains=^Breakpoint 6, slot_five \(x=1\)
+ASSERT_OK hw_disable_frees_slot absent=Breakpoint 2, slot_one
+ASSERT_OK hw_disable_frees_slot count=8 pattern=breakpoint already hit 1 time
+ASSERT_OK hw_disable_frees_slot fixed=SLOTS_TOTAL=20
+ASSERT_OK hw_disable_frees_slot contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK hw_disable_frees_slot absent=Could not insert hardware breakpoints
+
+===== SCENARIO rocode_sw_break_fails =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex break\ src/hbreak_probe.c:78 -ex run\ rocode\ /work/gdb-lab/build/hbreak-probe/rocode.bin -ex set\ \$roaddr\ =\ \(unsigned\ long\)code -ex p/x\ \$roaddr -ex x/6xb\ \$roaddr -ex break\ \*\$roaddr -ex info\ breakpoints -ex continue -ex info\ breakpoints
++break src/hbreak_probe.c:78
+Breakpoint 1 at 0x1524: file src/hbreak_probe.c, line 78.
++run rocode /work/gdb-lab/build/hbreak-probe/rocode.bin
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ROCODE_ADDR=0x7ffff7fb7000 LEN=6
+
+Breakpoint 1, run_rocode (path=0x7fffffffee52 "/work/gdb-lab/build/hbreak-probe/rocode.bin") at src/hbreak_probe.c:78
+78	    int result = code_fn();
++set $roaddr = (unsigned long)code
++p/x $roaddr
+$1 = 0x7ffff7fb7000
++x/6xb $roaddr
+0x7ffff7fb7000:	0xb8	0x2a	0x00	0x00	0x00	0xc3
++break *$roaddr
+Breakpoint 2 at 0x7ffff7fb7000
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555524 in run_rocode at src/hbreak_probe.c:78
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x00007ffff7fb7000 
++continue
+Warning:
+Cannot insert breakpoint 2.
+Cannot access memory at address 0x7ffff7fb7000
+
+Command aborted.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555524 in run_rocode at src/hbreak_probe.c:78
+	breakpoint already hit 1 time
+2       breakpoint     keep y   0x00007ffff7fb7000 
+[gdb_exit=0]
+ASSERT_OK rocode_sw_break_fails gdb_exit=0
+ASSERT_OK rocode_sw_break_fails contains=^ROCODE_ADDR=0x[0-9a-f]+ LEN=6$
+ASSERT_OK rocode_sw_break_fails contains=\$1 = 0x[0-9a-f]+
+ASSERT_OK rocode_sw_break_fails contains=0xb8[[:space:]]+0x2a[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0xc3
+ASSERT_OK rocode_sw_break_fails contains=^Breakpoint 2 at 0x[0-9a-f]+$
+ASSERT_OK rocode_sw_break_fails count=2 pattern=^2[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+[[:space:]]*$
+ASSERT_OK rocode_sw_break_fails fixed=Warning:
+ASSERT_OK rocode_sw_break_fails fixed=Cannot insert breakpoint 2.
+ASSERT_OK rocode_sw_break_fails contains=Cannot access memory at address 0x[0-9a-f]+
+ASSERT_OK rocode_sw_break_fails fixed=Command aborted.
+ASSERT_OK rocode_sw_break_fails absent=ROCODE_RET
+ASSERT_OK rocode_sw_break_fails absent=exited normally
+
+===== SCENARIO rocode_hbreak_hits =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex break\ src/hbreak_probe.c:78 -ex run\ rocode\ /work/gdb-lab/build/hbreak-probe/rocode.bin -ex set\ \$roaddr\ =\ \(unsigned\ long\)code -ex p/x\ \$roaddr -ex x/6xb\ \$roaddr -ex hbreak\ \*\$roaddr -ex info\ breakpoints -ex continue -ex info\ registers\ rip -ex p/x\ \$rip\ ==\ \(long\)\$roaddr -ex info\ breakpoints -ex continue
++break src/hbreak_probe.c:78
+Breakpoint 1 at 0x1524: file src/hbreak_probe.c, line 78.
++run rocode /work/gdb-lab/build/hbreak-probe/rocode.bin
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+ROCODE_ADDR=0x7ffff7fb7000 LEN=6
+
+Breakpoint 1, run_rocode (path=0x7fffffffee52 "/work/gdb-lab/build/hbreak-probe/rocode.bin") at src/hbreak_probe.c:78
+78	    int result = code_fn();
++set $roaddr = (unsigned long)code
++p/x $roaddr
+$1 = 0x7ffff7fb7000
++x/6xb $roaddr
+0x7ffff7fb7000:	0xb8	0x2a	0x00	0x00	0x00	0xc3
++hbreak *$roaddr
+Hardware assisted breakpoint 2 at 0x7ffff7fb7000
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555524 in run_rocode at src/hbreak_probe.c:78
+	breakpoint already hit 1 time
+2       hw breakpoint  keep y   0x00007ffff7fb7000 
++continue
+
+Breakpoint 2, 0x00007ffff7fb7000 in ?? ()
++info registers rip
+rip            0x7ffff7fb7000      0x7ffff7fb7000
++p/x $rip == (long)$roaddr
+$2 = 0x1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555524 in run_rocode at src/hbreak_probe.c:78
+	breakpoint already hit 1 time
+2       hw breakpoint  keep y   0x00007ffff7fb7000 
+	breakpoint already hit 1 time
++continue
+ROCODE_RET=42
+[Inferior 1 (process 301) exited normally]
+[gdb_exit=0]
+ASSERT_OK rocode_hbreak_hits gdb_exit=0
+ASSERT_OK rocode_hbreak_hits contains=^ROCODE_ADDR=0x[0-9a-f]+ LEN=6$
+ASSERT_OK rocode_hbreak_hits contains=\$1 = 0x[0-9a-f]+
+ASSERT_OK rocode_hbreak_hits contains=0xb8[[:space:]]+0x2a[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0x00[[:space:]]+0xc3
+ASSERT_OK rocode_hbreak_hits contains=Hardware assisted breakpoint 2 at 0x[0-9a-f]+$
+ASSERT_OK rocode_hbreak_hits count=2 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x[0-9a-f]+[[:space:]]*$
+ASSERT_OK rocode_hbreak_hits contains=^Breakpoint 2, 0x[0-9a-f]+ in \?\? \(\)$
+ASSERT_OK rocode_hbreak_hits contains=^rip[[:space:]]+0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+
+ASSERT_OK rocode_hbreak_hits fixed=$2 = 0x1
+ASSERT_OK rocode_hbreak_hits count=3 pattern=breakpoint already hit 1 time
+ASSERT_OK rocode_hbreak_hits fixed=ROCODE_RET=42
+ASSERT_OK rocode_hbreak_hits contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK rocode_hbreak_hits absent=Cannot insert
+ASSERT_OK rocode_hbreak_hits absent=Cannot access memory
+
+===== SCENARIO hw_bad_arguments =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex hbreak\ no_such_function -ex info\ breakpoints -ex hbreak\ src/hbreak_probe.c:99999 -ex hbreak -ex info\ breakpoints
++hbreak no_such_function
+Function "no_such_function" not defined.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
++hbreak src/hbreak_probe.c:99999
+No line 99999 in file "src/hbreak_probe.c".
++hbreak
+No default breakpoint address now.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
+[gdb_exit=0]
+ASSERT_OK hw_bad_arguments gdb_exit=0
+ASSERT_OK hw_bad_arguments fixed=Function "no_such_function" not defined.
+ASSERT_OK hw_bad_arguments fixed=No line 99999 in file "src/hbreak_probe.c".
+ASSERT_OK hw_bad_arguments fixed=No default breakpoint address now.
+ASSERT_OK hw_bad_arguments count=2 pattern=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK hw_bad_arguments absent=Hardware assisted breakpoint
+ASSERT_OK hw_bad_arguments absent=hw breakpoint
+
+===== SCENARIO hw_zero_address_never_fires =====
+$ gdb -q -nx -batch /work/gdb-lab/build/hbreak-probe/hbreak_probe -ex start\ single -ex hbreak\ \*0x0 -ex info\ breakpoints -ex continue
++start single
+Temporary breakpoint 1 at 0x1599: file src/hbreak_probe.c, line 89.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Temporary breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/hbreak_probe.c:89
+89	    const char *mode = argc > 1 ? argv[1] : "single";
++hbreak *0x0
+Hardware assisted breakpoint 2 at 0x0
++info breakpoints
+Num     Type           Disp Enb Address            What
+2       hw breakpoint  keep y   0x0000000000000000 
++continue
+PROBE_SINGLE=21
+[Inferior 1 (process 357) exited normally]
+[gdb_exit=0]
+ASSERT_OK hw_zero_address_never_fires gdb_exit=0
+ASSERT_OK hw_zero_address_never_fires fixed=Hardware assisted breakpoint 2 at 0x0
+ASSERT_OK hw_zero_address_never_fires count=1 pattern=^2[[:space:]]+hw breakpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+0x0000000000000000[[:space:]]*$
+ASSERT_OK hw_zero_address_never_fires fixed=+continue
+ASSERT_OK hw_zero_address_never_fires fixed=PROBE_SINGLE=21
+ASSERT_OK hw_zero_address_never_fires contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK hw_zero_address_never_fires absent=Breakpoint 2,
+UTC_END=2026-12-22T21:44:42Z
+
+ALL_HARDWARE_BREAKPOINT_ASSERTIONS checks=115 failures=0
