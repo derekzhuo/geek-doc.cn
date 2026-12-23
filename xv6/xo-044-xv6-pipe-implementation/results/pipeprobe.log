@@ -1,0 +1,15 @@
+XO044_S1 w=4 r=4 data=abcd
+XO044_SNAP s1_after alloc=1 free=1 write_calls=1 write_bytes=4 write_sleeps=0 write_wakeups=1 read_calls=1 read_bytes=4 read_sleeps=0 read_wakeups=1 close_write=1 close_read=1 last_close=1
+XO044_S2_FILL w=512
+XO044_SNAP s2_filled alloc=2 free=1 write_calls=2 write_bytes=516 write_sleeps=0 write_wakeups=2 read_calls=1 read_bytes=4 read_sleeps=0 read_wakeups=1 close_write=1 close_read=1 last_close=1
+XO044_SNAP s2_child_blocked alloc=2 free=1 write_calls=3 write_bytes=516 write_sleeps=1 write_wakeups=2 read_calls=1 read_bytes=4 read_sleeps=0 read_wakeups=1 close_write=1 close_read=1 last_close=1
+XO044_S2_DRAIN16 r=16 data=ABCDEFGHIJKLMNOP
+XO044_S2_CHILD w=4
+XO044_SNAP s2_after_wake alloc=2 free=1 write_calls=3 write_bytes=520 write_sleeps=1 write_wakeups=3 read_calls=2 read_bytes=20 read_sleeps=0 read_wakeups=2 close_write=1 close_read=1 last_close=1
+XO044_S2_DRAIN_REST r=500
+XO044_SNAP s2_done alloc=2 free=2 write_calls=3 write_bytes=520 write_sleeps=1 write_wakeups=3 read_calls=3 read_bytes=520 read_sleeps=0 read_wakeups=3 close_write=2 close_read=2 last_close=2
+XO044_S3_WRITER w=-1
+XO044_SNAP s3_reader_closed alloc=3 free=3 write_calls=4 write_bytes=520 write_sleeps=1 write_wakeups=3 read_calls=3 read_bytes=520 read_sleeps=0 read_wakeups=3 close_write=3 close_read=3 last_close=3
+XO044_S4_EOF r=0
+XO044_SNAP s4_writer_closed alloc=4 free=4 write_calls=4 write_bytes=520 write_sleeps=1 write_wakeups=3 read_calls=4 read_bytes=520 read_sleeps=0 read_wakeups=4 close_write=4 close_read=4 last_close=4
+XO044_DONE

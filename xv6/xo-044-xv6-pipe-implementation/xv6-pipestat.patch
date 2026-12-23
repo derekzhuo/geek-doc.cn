@@ -1,0 +1,199 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..162fa42 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_pipeprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/pipe.c b/kernel/pipe.c
+index d372d3e..872be44 100644
+--- a/kernel/pipe.c
++++ b/kernel/pipe.c
+@@ -10,6 +10,15 @@
+ 
+ #define PIPESIZE 512
+ 
++// XO044: read-only pipe instrumentation counters
++uint pipestat_alloc = 0, pipestat_free = 0;
++uint pipestat_write_calls = 0, pipestat_write_bytes = 0;
++uint pipestat_write_sleeps = 0, pipestat_write_wakeups = 0;
++uint pipestat_read_calls = 0, pipestat_read_bytes = 0;
++uint pipestat_read_sleeps = 0, pipestat_read_wakeups = 0;
++uint pipestat_close_write = 0, pipestat_close_read = 0;
++uint pipestat_last_close = 0;
++
+ struct pipe {
+   struct spinlock lock;
+   char data[PIPESIZE];
+@@ -35,6 +44,7 @@ pipealloc(struct file **f0, struct file **f1)
+   pi->nwrite = 0;
+   pi->nread = 0;
+   initlock(&pi->lock, "pipe");
++  pipestat_alloc++;
+   (*f0)->type = FD_PIPE;
+   (*f0)->readable = 1;
+   (*f0)->writable = 0;
+@@ -61,12 +71,16 @@ pipeclose(struct pipe *pi, int writable)
+   acquire(&pi->lock);
+   if (writable) {
+     pi->writeopen = 0;
++    pipestat_close_write++;
+     wakeup(&pi->nread);
+   } else {
+     pi->readopen = 0;
++    pipestat_close_read++;
+     wakeup(&pi->nwrite);
+   }
+   if (pi->readopen == 0 && pi->writeopen == 0) {
++    pipestat_last_close++;
++    pipestat_free++;
+     release(&pi->lock);
+     kfree((char *)pi);
+   } else
+@@ -79,6 +93,7 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
+   int i = 0;
+   struct proc *pr = myproc();
+ 
++  pipestat_write_calls++;
+   acquire(&pi->lock);
+   while (i < n) {
+     if (pi->readopen == 0 || killed(pr)) {
+@@ -86,6 +101,7 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
+       return -1;
+     }
+     if (pi->nwrite == pi->nread + PIPESIZE) { //DOC: pipewrite-full
++      pipestat_write_sleeps++;
+       wakeup(&pi->nread);
+       sleep_prepare(&pi->nwrite);
+       release(&pi->lock);
+@@ -99,10 +115,12 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
+         break;
+       }
+       pi->data[pi->nwrite++ % PIPESIZE] = ch;
++      pipestat_write_bytes++;
+       i++;
+     }
+   }
+   wakeup(&pi->nread);
++  pipestat_write_wakeups++;
+   release(&pi->lock);
+ 
+   return i;
+@@ -115,12 +133,14 @@ piperead(struct pipe *pi, uint64 addr, int n)
+   struct proc *pr = myproc();
+   char ch;
+ 
++  pipestat_read_calls++;
+   acquire(&pi->lock);
+   while (n > 0 && pi->nread == pi->nwrite && pi->writeopen) { //DOC: pipe-empty
+     if (killed(pr)) {
+       release(&pi->lock);
+       return -1;
+     }
++    pipestat_read_sleeps++;
+     sleep_prepare(&pi->nread); //DOC: piperead-sleep
+     release(&pi->lock);
+     sleep();
+@@ -136,8 +156,10 @@ piperead(struct pipe *pi, uint64 addr, int n)
+       break;
+     }
+     pi->nread++;
++    pipestat_read_bytes++;
+   }
+   wakeup(&pi->nwrite); //DOC: piperead-wakeup
++  pipestat_read_wakeups++;
+   release(&pi->lock);
+   return i;
+ }
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..9747af8 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_pipestat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_pipestat] = sys_pipestat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..429c0f5 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_pipestat 23
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..2cc2f3a 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,32 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++// XO044: copy 13 read-only pipe instrumentation counters to user space.
++uint64
++sys_pipestat(void)
++{
++  uint64 addr;
++  extern uint pipestat_alloc, pipestat_free;
++  extern uint pipestat_write_calls, pipestat_write_bytes;
++  extern uint pipestat_write_sleeps, pipestat_write_wakeups;
++  extern uint pipestat_read_calls, pipestat_read_bytes;
++  extern uint pipestat_read_sleeps, pipestat_read_wakeups;
++  extern uint pipestat_close_write, pipestat_close_read;
++  extern uint pipestat_last_close;
++
++  argaddr(0, &addr);
++  uint vals[13] = {
++    pipestat_alloc, pipestat_free,
++    pipestat_write_calls, pipestat_write_bytes,
++    pipestat_write_sleeps, pipestat_write_wakeups,
++    pipestat_read_calls, pipestat_read_bytes,
++    pipestat_read_sleeps, pipestat_read_wakeups,
++    pipestat_close_write, pipestat_close_read,
++    pipestat_last_close,
++  };
++  struct proc *p = myproc();
++  if(copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
+diff --git a/user/user.h b/user/user.h
+index 29aad59..b58bdc6 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int pipestat(uint *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..8b0830c 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("pipestat");
