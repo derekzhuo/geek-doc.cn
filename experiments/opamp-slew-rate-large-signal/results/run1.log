@@ -1,0 +1,26 @@
+COMMAND: bash scripts/run.sh
+===== ENVIRONMENT =====
+UTC 2026-12-23T21:28:51Z
+******
+******
+** ngspice-47 : Circuit level simulation program
+** Compiled with KLU Direct Linear Solver
+MODEL A_OL=46774 Imax=1mA Vtr=10mV Cdom=1nF (ideal SR=Imax/Cdom=1.000 V/us), unity-gain buffer
+===== MATRIX (6 steps + 3 sines + 1 load comparison) =====
+--- STEP RESPONSE (unity-gain buffer, 0 -> Amp) ---
+SIM tag=step_0.01V type=step amp=0.010V Rload=10k t10_90_ns=8.020 SR_max_Vus=0.99980 t_SR_ns=2.0 Vfinal=0.010000
+SIM tag=step_0.1V type=step amp=0.100V Rload=10k t10_90_ns=80.400 SR_max_Vus=0.99798 t_SR_ns=20.1 Vfinal=0.099998
+SIM tag=step_0.5V type=step amp=0.500V Rload=10k t10_90_ns=410.200 SR_max_Vus=0.99798 t_SR_ns=20.1 Vfinal=0.499989
+SIM tag=step_1V type=step amp=1.000V Rload=10k t10_90_ns=842.600 SR_max_Vus=0.99798 t_SR_ns=20.1 Vfinal=0.999979
+SIM tag=step_2V type=step amp=2.000V Rload=10k t10_90_ns=1782.600 SR_max_Vus=0.99798 t_SR_ns=20.1 Vfinal=1.999957
+SIM tag=step_3V type=step amp=3.000V Rload=10k t10_90_ns=2842.600 SR_max_Vus=0.99798 t_SR_ns=20.1 Vfinal=2.999936
+--- SINE RESPONSE (f=100kHz, unity-gain buffer) ---
+SIM tag=sine_0.2V type=sine f=100kHz Vpk_in=0.200V Vpk_out=0.20000V amp_err_pct=-0.002 SR_pos_Vus=0.12566 SR_neg_Vus=0.12566 SR_needed_Vus=0.12566
+SIM tag=sine_1V type=sine f=100kHz Vpk_in=1.000V Vpk_out=0.99998V amp_err_pct=-0.002 SR_pos_Vus=0.62831 SR_neg_Vus=0.62830 SR_needed_Vus=0.62832
+SIM tag=sine_3V type=sine f=100kHz Vpk_in=3.000V Vpk_out=2.44498V amp_err_pct=-18.501 SR_pos_Vus=1.24519 SR_neg_Vus=1.24615 SR_needed_Vus=1.88496
+--- LOAD DEPENDENCE (0 -> 3V step) ---
+SIM tag=load_10000ohm type=load amp=3.000V Rload=10000ohm t10_90_ns=2842.600 SR_max_Vus=0.99798 Vfinal=2.999936
+SIM tag=load_5000ohm type=load amp=3.000V Rload=5000ohm t10_90_ns=3573.200 SR_max_Vus=0.99597 Vfinal=2.999936
+SIM tag=load_1000ohm type=load amp=3.000V Rload=1000ohm t10_90_ns=-1.000 SR_max_Vus=0.98000 Vfinal=0.997521
+CHECK ideal_SR_Vus=1.00000 sine_limit_at_100kHz_1Vpk=0.62832
+RUN_DONE
