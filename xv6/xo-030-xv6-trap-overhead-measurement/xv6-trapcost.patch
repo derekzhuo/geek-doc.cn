@@ -1,0 +1,307 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..74955d9 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_costprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/riscv.h b/kernel/riscv.h
+index 3e982ab..f31450f 100644
+--- a/kernel/riscv.h
++++ b/kernel/riscv.h
+@@ -305,6 +305,21 @@ r_time()
+   return x;
+ }
+ 
++// cycle counter (needs mcounteren/scounteren CY, enabled in start.c)
++static inline uint64
++r_rdcycle()
++{
++  uint64 x;
++  asm volatile("csrr %0, cycle" : "=r"(x));
++  return x;
++}
++
++static inline void
++w_scounteren(uint64 x)
++{
++  asm volatile("csrw scounteren, %0" : : "r"(x));
++}
++
+ // enable device interrupts
+ static inline void
+ intr_on()
+diff --git a/kernel/start.c b/kernel/start.c
+index 62cce19..562cb91 100644
+--- a/kernel/start.c
++++ b/kernel/start.c
+@@ -59,7 +59,8 @@ timerinit()
+   w_menvcfg(r_menvcfg() | MENVCFG_STCE);
+ 
+   // allow supervisor to use stimecmp and time.
+-  w_mcounteren(r_mcounteren() | 2);
++  w_mcounteren(r_mcounteren() | 7);
++  w_scounteren(7);
+ 
+   // ask for the very first timer interrupt.
+   w_stimecmp(r_time() + 1000000);
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..d85963e 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_trapcost(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_trapcost] = sys_trapcost,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..6b6ca96 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_trapcost 23
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..ec4679a 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,32 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++extern uint64 trap_stats[32];
++extern void trap_stats_reset(void);
++extern void trap_stats_snapshot(uint64 *dst);
++
++// trap cycle counters: op 100 resets, op 200 copies all 32 words out,
++// op 0..31 reads one word.
++uint64
++sys_trapcost(void)
++{
++  int op;
++  uint64 addr;
++
++  argint(0, &op);
++  if (op == 100) {
++    trap_stats_reset();
++    return 0;
++  }
++  if (op == 200) {
++    uint64 tmp[32];
++    struct proc *p = myproc();
++    argaddr(1, &addr);
++    trap_stats_snapshot(tmp);
++    return copyout(p->pagetable, p->sz, addr, (char *)tmp, sizeof(tmp));
++  }
++  if (op < 0 || op >= 32)
++    return (uint64)-1;
++  return trap_stats[op];
++}
+diff --git a/kernel/trap.c b/kernel/trap.c
+index 00e99bc..680f16f 100644
+--- a/kernel/trap.c
++++ b/kernel/trap.c
+@@ -5,12 +5,56 @@
+ #include "spinlock.h"
+ #include "proc.h"
+ #include "defs.h"
++#include "syscall.h"
+ 
+ struct spinlock tickslock;
+ uint ticks;
+ 
+ extern char trampoline[], uservec[];
+ 
++// Cycle counters for trap overhead (index base: count, sum, min, max).
++//  0 ecall in usertrap     4 timer in usertrap    8 timer in kerneltrap
++// 12 device in usertrap   16 device in kerneltrap
++// 20 uartintr body        24 virtio_disk_intr body   28 clockintr body
++uint64 trap_stats[32];
++struct spinlock trapstatlock;
++
++void
++trap_stats_reset(void)
++{
++  acquire(&trapstatlock);
++  for (int i = 0; i < 32; i++)
++    trap_stats[i] = 0;
++  release(&trapstatlock);
++}
++
++void
++trap_stats_snapshot(uint64 *dst)
++{
++  acquire(&trapstatlock);
++  for (int i = 0; i < 32; i++)
++    dst[i] = trap_stats[i];
++  release(&trapstatlock);
++}
++
++static void
++trap_record(int base, uint64 dt)
++{
++  acquire(&trapstatlock);
++  if (trap_stats[base] == 0) {
++    trap_stats[base + 2] = dt;
++    trap_stats[base + 3] = dt;
++  } else {
++    if (dt < trap_stats[base + 2])
++      trap_stats[base + 2] = dt;
++    if (dt > trap_stats[base + 3])
++      trap_stats[base + 3] = dt;
++  }
++  trap_stats[base] += 1;
++  trap_stats[base + 1] += dt;
++  release(&trapstatlock);
++}
++
+ // in kernelvec.S, calls kerneltrap().
+ void kernelvec();
+ 
+@@ -20,6 +64,7 @@ void
+ trapinit(void)
+ {
+   initlock(&tickslock, "time");
++  initlock(&trapstatlock, "trapstat");
+ }
+ 
+ // set up to take exceptions and traps while in the kernel.
+@@ -38,6 +83,8 @@ uint64
+ usertrap(void)
+ {
+   int which_dev = 0;
++  int kind = 0; // 1 ecall, 2 timer, 3 device
++  uint64 t0 = r_rdcycle();
+ 
+   if ((r_sstatus() & SSTATUS_SPP) != 0)
+     panic("usertrap: not from user mode");
+@@ -53,6 +100,7 @@ usertrap(void)
+ 
+   if (r_scause() == 8) {
+     // system call
++    kind = 1;
+ 
+     if (killed(p))
+       kexit(-1);
+@@ -68,6 +116,7 @@ usertrap(void)
+     syscall();
+   } else if ((which_dev = devintr()) != 0) {
+     // ok
++    kind = (which_dev == 2) ? 2 : 3;
+   } else if ((r_scause() == 15 || r_scause() == 13) &&
+              vmfault(p->pagetable, p->sz, r_stval(),
+                      (r_scause() == 13) ? 1 : 0) != 0) {
+@@ -82,11 +131,18 @@ usertrap(void)
+     kexit(-1);
+ 
+   // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2)
++  if (which_dev == 2) {
++    trap_record(4, r_rdcycle() - t0);
+     yield();
++  }
+ 
+   prepare_return();
+ 
++  if (kind == 3)
++    trap_record(12, r_rdcycle() - t0);
++  if (kind == 1 && p->trapframe->a7 != SYS_trapcost)
++    trap_record(0, r_rdcycle() - t0);
++
+   // the user page table to switch to, for trampoline.S
+   uint64 satp = MAKE_SATP(p->pagetable);
+ 
+@@ -140,6 +196,7 @@ kerneltrap()
+   uint64 sepc = r_sepc();
+   uint64 sstatus = r_sstatus();
+   uint64 scause = r_scause();
++  uint64 t0 = r_rdcycle();
+ 
+   if ((sstatus & SSTATUS_SPP) == 0)
+     panic("kerneltrap: not from supervisor mode");
+@@ -154,13 +211,19 @@ kerneltrap()
+   }
+ 
+   // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2 && myproc() != 0)
+-    yield();
++  if (which_dev == 2) {
++    trap_record(8, r_rdcycle() - t0);
++    if (myproc() != 0)
++      yield();
++  }
+ 
+   // the yield() may have caused some traps to occur,
+   // so restore trap registers for use by kernelvec.S's sepc instruction.
+   w_sepc(sepc);
+   w_sstatus(sstatus);
++
++  if (which_dev == 1)
++    trap_record(16, r_rdcycle() - t0);
+ }
+ 
+ void
+@@ -196,9 +259,13 @@ devintr()
+     int irq = plic_claim();
+ 
+     if (irq == UART0_IRQ) {
++      uint64 c0 = r_rdcycle();
+       uartintr();
++      trap_record(20, r_rdcycle() - c0);
+     } else if (irq == VIRTIO0_IRQ) {
++      uint64 c0 = r_rdcycle();
+       virtio_disk_intr();
++      trap_record(24, r_rdcycle() - c0);
+     } else if (irq) {
+       printk("unexpected interrupt irq=%d\n", irq);
+     }
+@@ -212,7 +279,9 @@ devintr()
+     return 1;
+   } else if (scause == 0x8000000000000005L) {
+     // timer interrupt.
++    uint64 c0 = r_rdcycle();
+     clockintr();
++    trap_record(28, r_rdcycle() - c0);
+     return 2;
+   } else {
+     return 0;
+diff --git a/user/user.h b/user/user.h
+index 29aad59..20b9580 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -24,6 +24,7 @@ int getpid(void);
+ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
++uint64 trapcost(int, uint64);
+ int sync(void);
+ 
+ // ulib.c
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..16a99a8 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("trapcost");
