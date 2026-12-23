@@ -1,0 +1,13 @@
+$ ./run.sh && python3 verify_results.py results
+XO037_SNAP s0_start 1 3 1 1 0 1 1 1 1 0 3
+XO037_SNAP s1_zombies 4 12 4 4 0 4 1 1 4 3 6
+XO037_SNAP s1_reaped 4 12 4 4 0 4 4 4 4 0 3
+XO037_S2_CHILD pid=8 fd=3
+XO037_S2_REAP pid=8 exit=0
+XO037_SNAP s2_after 5 16 5 5 0 5 5 5 5 0 3
+XO037_S3_CHILD pid=9 grandchild=10
+XO037_S3_REAP pid=9 exit=0
+XO037_S3_GRANDCHILD pid=10
+XO037_SNAP s3_orphan 7 22 7 7 1 7 7 7 7 0 3
+XO037_DONE
+checks=92 errors=0

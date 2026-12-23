@@ -1,0 +1,187 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..8f76860 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_reapprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..3c4a358 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -12,6 +12,12 @@ struct proc proc[NPROC];
+ 
+ struct proc *initproc;
+ 
++// XO037: read-only exit/wait/reaping counters.
++uint reapstat_exit = 0, reapstat_close_fd = 0, reapstat_iput_cwd = 0;
++uint reapstat_reparent_calls = 0, reapstat_reparent_children = 0;
++uint reapstat_zombie = 0, reapstat_freeproc = 0, reapstat_wait_reaped = 0;
++uint reapstat_wakeup_parent = 0;
++
+ int nextpid = 1;
+ struct spinlock pid_lock;
+ 
+@@ -155,6 +161,7 @@ found:
+ static void
+ freeproc(struct proc *p)
+ {
++  reapstat_freeproc++; // XO037
+   if (p->trapframe)
+     kfree((void *)p->trapframe);
+   p->trapframe = 0;
+@@ -311,9 +318,12 @@ reparent(struct proc *p)
+ {
+   struct proc *pp;
+ 
++  reapstat_reparent_calls++; // XO037
++
+   for (pp = proc; pp < &proc[NPROC]; pp++) {
+     if (pp->parent == p) {
+       pp->parent = initproc;
++      reapstat_reparent_children++; // XO037
+       wakeup(initproc);
+     }
+   }
+@@ -330,16 +340,19 @@ kexit(int status)
+   if (p == initproc)
+     panic("init exiting");
+ 
++  reapstat_exit++; // XO037
+   // Close all open files.
+   for (int fd = 0; fd < NOFILE; fd++) {
+     if (p->ofile[fd]) {
+       struct file *f = p->ofile[fd];
++      reapstat_close_fd++; // XO037
+       fileclose(f);
+       p->ofile[fd] = 0;
+     }
+   }
+ 
+   begin_op();
++  reapstat_iput_cwd++; // XO037
+   iput(p->cwd);
+   end_op();
+   p->cwd = 0;
+@@ -350,11 +363,13 @@ kexit(int status)
+   reparent(p);
+ 
+   // Parent might be sleeping in wait().
++  reapstat_wakeup_parent++; // XO037
+   wakeup(p->parent);
+ 
+   acquire(&p->lock);
+ 
+   p->xstate = status;
++  reapstat_zombie++; // XO037
+   p->state = ZOMBIE;
+ 
+   release(&wait_lock);
+@@ -395,6 +410,7 @@ kwait(uint64 addr)
+             return -1;
+           }
+           pp->parent = 0;
++          reapstat_wait_reaped++; // XO037
+           freeproc(pp);
+           release(&pp->lock);
+           release(&wait_lock);
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..0fabac8 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_reapstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_reapstat] = sys_reapstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..16445d2 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_reapstat 28
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..8d47a23 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -16,6 +16,40 @@ sys_exit(void)
+   return 0; // not reached
+ }
+ 
++// XO037: read-only exit/wait/reaping counters.
++extern uint reapstat_exit, reapstat_close_fd, reapstat_iput_cwd;
++extern uint reapstat_reparent_calls, reapstat_reparent_children;
++extern uint reapstat_zombie, reapstat_freeproc, reapstat_wait_reaped;
++extern uint reapstat_wakeup_parent;
++extern struct proc proc[];
++
++uint64
++sys_reapstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  uint zombie_now = 0, used_now = 0;
++
++  argaddr(0, &addr);
++  for (struct proc *pp = proc; pp < &proc[NPROC]; pp++) {
++    acquire(&pp->lock);
++    if (pp->state == ZOMBIE)
++      zombie_now++;
++    if (pp->state != UNUSED)
++      used_now++;
++    release(&pp->lock);
++  }
++  uint vals[11] = {
++    reapstat_exit, reapstat_close_fd, reapstat_iput_cwd,
++    reapstat_reparent_calls, reapstat_reparent_children,
++    reapstat_zombie, reapstat_freeproc, reapstat_wait_reaped,
++    reapstat_wakeup_parent, zombie_now, used_now,
++  };
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_getpid(void)
+ {
+diff --git a/user/user.h b/user/user.h
+index 29aad59..0e6a7c5 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -23,6 +23,7 @@ int dup(int);
+ int getpid(void);
+ char *sys_sbrk(int, int);
+ int pause(int);
++int reapstat(uint *);
+ int uptime(void);
+ int sync(void);
+ 
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..d3d49bf 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("reapstat");

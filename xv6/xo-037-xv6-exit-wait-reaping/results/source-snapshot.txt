@@ -1,0 +1,144 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=e2fec3c4a2157d1de7f29015563d85de78c8a3f9e8f943c1a2e6db176ce5e767
+reapprobe_c_sha256=f27268049f04ffb4ac986146f5c2da4cf915e5b9d08babde94a77cd9c2cba2f6
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/proc.c    | 16 ++++++++++++++++
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysproc.c | 34 ++++++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 7 files changed, 56 insertions(+)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_reapstat 28
+--- kernel/syscall.c: sys_reapstat registration ---
+106:extern uint64 sys_reapstat(void);
+134:  [SYS_reapstat] = sys_reapstat,
+--- kernel/proc.c: counter declarations ---
+// XO037: read-only exit/wait/reaping counters.
+uint reapstat_exit = 0, reapstat_close_fd = 0, reapstat_iput_cwd = 0;
+uint reapstat_reparent_calls = 0, reapstat_reparent_children = 0;
+uint reapstat_zombie = 0, reapstat_freeproc = 0, reapstat_wait_reaped = 0;
+uint reapstat_wakeup_parent = 0;
+
+--- kernel/proc.c: reparent ---
+reparent(struct proc *p)
+{
+  struct proc *pp;
+
+  reapstat_reparent_calls++; // XO037
+
+  for (pp = proc; pp < &proc[NPROC]; pp++) {
+    if (pp->parent == p) {
+      pp->parent = initproc;
+      reapstat_reparent_children++; // XO037
+      wakeup(initproc);
+    }
+  }
+}
+--- kernel/proc.c: kexit ---
+kexit(int status)
+{
+  struct proc *p = myproc();
+
+  if (p == initproc)
+    panic("init exiting");
+
+  reapstat_exit++; // XO037
+  // Close all open files.
+  for (int fd = 0; fd < NOFILE; fd++) {
+    if (p->ofile[fd]) {
+      struct file *f = p->ofile[fd];
+      reapstat_close_fd++; // XO037
+      fileclose(f);
+      p->ofile[fd] = 0;
+    }
+  }
+
+  begin_op();
+  reapstat_iput_cwd++; // XO037
+  iput(p->cwd);
+  end_op();
+  p->cwd = 0;
+
+  acquire(&wait_lock);
+
+  // Give any children to init.
+  reparent(p);
+
+  // Parent might be sleeping in wait().
+  reapstat_wakeup_parent++; // XO037
+  wakeup(p->parent);
+
+  acquire(&p->lock);
+
+  p->xstate = status;
+  reapstat_zombie++; // XO037
+  p->state = ZOMBIE;
+
+  release(&wait_lock);
+
+  // Jump into the scheduler, never to return.
+  sched();
+  panic("zombie exit");
+}
+--- kernel/proc.c: freeproc ---
+freeproc(struct proc *p)
+{
+  reapstat_freeproc++; // XO037
+  if (p->trapframe)
+    kfree((void *)p->trapframe);
+  p->trapframe = 0;
+  if (p->pagetable)
+    proc_freepagetable(p->pagetable, p->sz);
+  p->pagetable = 0;
+  p->sz = 0;
+  p->pid = 0;
+  p->name[0] = 0;
+  p->chan = 0;
+  p->killed = 0;
+  p->xstate = 0;
+  p->state = UNUSED;
+}
+--- kernel/proc.c: kwait reap line ---
+18:uint reapstat_zombie = 0, reapstat_freeproc = 0, reapstat_wait_reaped = 0;
+413:          reapstat_wait_reaped++; // XO037
+414:          freeproc(pp);
+--- kernel/sysproc.c: sys_reapstat ---
+sys_reapstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  uint zombie_now = 0, used_now = 0;
+
+  argaddr(0, &addr);
+  for (struct proc *pp = proc; pp < &proc[NPROC]; pp++) {
+    acquire(&pp->lock);
+    if (pp->state == ZOMBIE)
+      zombie_now++;
+    if (pp->state != UNUSED)
+      used_now++;
+    release(&pp->lock);
+  }
+  uint vals[11] = {
+    reapstat_exit, reapstat_close_fd, reapstat_iput_cwd,
+    reapstat_reparent_calls, reapstat_reparent_children,
+    reapstat_zombie, reapstat_freeproc, reapstat_wait_reaped,
+    reapstat_wakeup_parent, zombie_now, used_now,
+  };
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _reapprobe ---
+154:	$U/_reapprobe\
+--- user/user.h reapstat ---
+26:int reapstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("reapstat");
