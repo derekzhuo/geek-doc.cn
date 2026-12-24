@@ -215,7 +215,10 @@ def main():
             w = csv.DictWriter(fh, fieldnames=list(write_rows[0].keys()))
             w.writeheader(); w.writerows(write_rows)
 
-        summary = []
+        summary = [
+            "$ python3 run_experiments.py",
+            "ngspice-47; LEVEL=1; VDD=1.2 V; L=0.5 um; Cbl=Cblb=500 fF",
+        ]
         summary.append("== SRAM 6T read sweep ==")
         for r in read_rows:
             summary.append(f"CR={r['cr']:.2f} (Wd={r['wd']}um Wa={r['wa']}um): vq_max={r['vq_max_v']:.4f} V delta_bl={r['delta_bl_v']:.4f} V flipped={r['flipped']} q_final={r['q_final_v']:.4f} qb_final={r['qb_final_v']:.4f}")
