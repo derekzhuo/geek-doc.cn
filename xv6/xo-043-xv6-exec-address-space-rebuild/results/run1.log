@@ -1,0 +1,75 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17480
+grep           2 6 40280
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58664
+stressfs       2 14 36544
+usertests      2 15 205168
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35024
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+execprobe      2 23 55960
+console        3 24 0
+$ execprobe
+XO043_CRAFT echo phoff=64 phnum=3 ptload_index=1 memsz=2345 filesz=2345 vaddr=0
+XO043_CRAFT bad ELF copies ready
+XO043_SNAP f0_start 3 0 0 4 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 21 6 1 24576
+XO043_F1_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F1_WAIT pid=5 forkpid=5 status=0
+XO043_SNAP f1_nofile 4 0 0 5 4 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 21 6 1 24576
+XO043_F2_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F2_WAIT pid=6 forkpid=6 status=0
+XO043_SNAP f2_badmagic 5 0 0 6 4 2 1 0 1 0 0 0 0 0 0 0 0 0 0 1 0 0 4 0 0 21 6 1 24576
+XO043_F3_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F3_WAIT pid=7 forkpid=7 status=0
+XO043_SNAP f3_shorthdr 6 0 0 7 4 3 1 1 1 0 0 0 0 0 0 0 0 0 0 2 0 0 4 0 0 21 6 1 24576
+XO043_F4_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F4_WAIT pid=8 forkpid=8 status=0
+XO043_SNAP f4_memszlt 7 0 0 8 4 4 1 1 1 0 0 1 0 0 0 0 0 0 0 3 1 1 4 0 0 21 6 1 24576
+XO043_F5_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F5_WAIT pid=9 forkpid=9 status=0
+XO043_SNAP f5_overflow 8 0 0 9 4 5 1 1 1 0 0 1 1 0 0 0 0 0 0 4 2 2 4 0 0 21 6 1 24576
+XO043_F6_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F6_WAIT pid=10 forkpid=10 status=0
+XO043_SNAP f6_unaligned 9 0 0 10 4 6 1 1 1 0 0 1 1 1 0 0 0 0 0 5 3 3 4 0 0 21 6 1 24576
+XO043_F7_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F7_WAIT pid=11 forkpid=11 status=0
+XO043_SNAP f7_segalloc 10 0 0 11 4 7 1 1 1 0 0 1 1 1 1 0 0 0 0 6 4 4 4 0 0 21 6 1 24576
+XO043_F8_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F8_WAIT pid=12 forkpid=12 status=0
+XO043_SNAP f8_loadseg 11 0 0 12 4 8 1 1 1 0 0 1 1 1 1 1 0 0 0 7 5 5 4 2345 1 21 6 1 24576
+usertrap(): unexpected scause 0xf pid=13
+            sepc=0xa stval=0x2ff8
+XO043_F9_WAIT pid=13 forkpid=13 status=-1
+XO043_SNAP f9_boundary 12 0 0 13 5 8 1 1 1 0 0 1 1 1 1 1 0 0 0 7 5 5 5 2345 1 6 4 2 24576
+XO043_F10_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F10_WAIT pid=14 forkpid=14 status=0
+XO043_SNAP f10_argspace 13 0 0 14 5 9 1 1 1 0 0 1 1 1 1 1 0 1 0 8 6 6 5 16384 4 6 4 2 24576
+XO043_F11_CHILD ret=-1 before_sz=24576 after_sz=24576
+XO043_F11_WAIT pid=15 forkpid=15 status=0
+XO043_SNAP f11_argfail 14 0 1 14 5 9 1 1 1 0 0 1 1 1 1 1 0 1 0 8 6 6 5 16384 4 6 4 2 24576
+XO043_OK
+XO043_F12_WAIT pid=16 forkpid=16 status=0
+XO043_SNAP f12_ok 15 0 1 15 6 9 1 1 1 0 0 1 1 1 1 1 0 1 0 8 6 6 6 16384 4 6 4 2 24576
+XO043_DONE
+$ echo xo043-session-end
+xo043-session-end
+$ 

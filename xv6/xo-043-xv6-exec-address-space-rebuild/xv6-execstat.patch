@@ -1,0 +1,335 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..8ec9e52 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_execprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/exec.c b/kernel/exec.c
+index 8c9673f..8c0cf83 100644
+--- a/kernel/exec.c
++++ b/kernel/exec.c
+@@ -7,6 +7,19 @@
+ #include "defs.h"
+ #include "elf.h"
+ 
++// XO043: read-only exec address-space rebuild counters.
++uint execstat_call = 0, execstat_path_fail = 0, execstat_arg_fail = 0;
++uint execstat_exec = 0, execstat_ok = 0, execstat_fail = 0, execstat_nofile = 0;
++uint execstat_short_hdr = 0, execstat_bad_magic = 0, execstat_pt_fail = 0;
++uint execstat_ph_read = 0, execstat_memsz_lt = 0, execstat_overflow = 0;
++uint execstat_unaligned = 0, execstat_seg_alloc = 0, execstat_loadseg = 0;
++uint execstat_stack_alloc = 0, execstat_arg_space = 0, execstat_arg_copyout = 0;
++uint execstat_bad_total = 0, execstat_bad_pt_free = 0, execstat_bad_kept_old = 0;
++uint execstat_commit_old_free = 0;
++uint execstat_last_bad_sz = 0, execstat_last_bad_pages = 0;
++uint execstat_last_old_pages = 0, execstat_last_new_pages = 0;
++uint execstat_last_argc = 0;
++
+ static int loadseg(pde_t *, uint64, struct inode *, uint, uint);
+ 
+ // map ELF permissions to PTE permission bits.
+@@ -36,45 +49,66 @@ kexec(char *path, char **argv)
+   pagetable_t pagetable = 0, oldpagetable;
+   struct proc *p = myproc();
+ 
++  execstat_exec++; // XO043
+   begin_op();
+ 
+   // Open the executable file.
+   if ((ip = namei(path)) == 0) {
++    execstat_nofile++; // XO043
++    execstat_fail++;   // XO043
+     end_op();
+     return -1;
+   }
+   ilock(ip);
+ 
+   // Read the ELF header.
+-  if (readi(ip, 0, (uint64)&elf, 0, sizeof(elf)) != sizeof(elf))
++  if (readi(ip, 0, (uint64)&elf, 0, sizeof(elf)) != sizeof(elf)) {
++    execstat_short_hdr++; // XO043
+     goto bad;
++  }
+ 
+   // Is this really an ELF file?
+-  if (elf.magic != ELF_MAGIC)
++  if (elf.magic != ELF_MAGIC) {
++    execstat_bad_magic++; // XO043
+     goto bad;
++  }
+ 
+-  if ((pagetable = proc_pagetable(p)) == 0)
++  if ((pagetable = proc_pagetable(p)) == 0) {
++    execstat_pt_fail++; // XO043
+     goto bad;
++  }
+ 
+   // Load program into memory.
+   for (i = 0, off = elf.phoff; i < elf.phnum; i++, off += sizeof(ph)) {
+-    if (readi(ip, 0, (uint64)&ph, off, sizeof(ph)) != sizeof(ph))
++    if (readi(ip, 0, (uint64)&ph, off, sizeof(ph)) != sizeof(ph)) {
++      execstat_ph_read++; // XO043
+       goto bad;
++    }
+     if (ph.type != ELF_PROG_LOAD)
+       continue;
+-    if (ph.memsz < ph.filesz)
++    if (ph.memsz < ph.filesz) {
++      execstat_memsz_lt++; // XO043
+       goto bad;
+-    if (ph.vaddr + ph.memsz < ph.vaddr)
++    }
++    if (ph.vaddr + ph.memsz < ph.vaddr) {
++      execstat_overflow++; // XO043
+       goto bad;
+-    if (ph.vaddr % PGSIZE != 0)
++    }
++    if (ph.vaddr % PGSIZE != 0) {
++      execstat_unaligned++; // XO043
+       goto bad;
++    }
+     uint64 sz1;
+     if ((sz1 = uvmalloc(pagetable, sz, ph.vaddr + ph.memsz,
+-                        flags2perm(ph.flags))) == 0)
++                        flags2perm(ph.flags))) == 0) {
++      execstat_seg_alloc++; // XO043
+       goto bad;
++    }
+     sz = sz1;
+-    if (loadseg(pagetable, ph.vaddr, ip, ph.off, ph.filesz) < 0)
++    if (loadseg(pagetable, ph.vaddr, ip, ph.off, ph.filesz) < 0) {
++      execstat_loadseg++; // XO043
+       goto bad;
++    }
+   }
+   iunlockput(ip);
+   end_op();
+@@ -89,8 +123,10 @@ kexec(char *path, char **argv)
+   sz = PGROUNDUP(sz);
+   uint64 sz1;
+   if ((sz1 = uvmalloc(pagetable, sz, sz + (USERSTACK + 1) * PGSIZE, PTE_W)) ==
+-      0)
++      0) {
++    execstat_stack_alloc++; // XO043
+     goto bad;
++  }
+   sz = sz1;
+   uvmclear(pagetable, sz - (USERSTACK + 1) * PGSIZE);
+   sp = sz;
+@@ -101,10 +137,14 @@ kexec(char *path, char **argv)
+   for (argc = 0; argv[argc]; argc++) {
+     sp -= strlen(argv[argc]) + 1;
+     sp -= sp % 16; // riscv sp must be 16-byte aligned
+-    if (sp < stackbase)
++    if (sp < stackbase) {
++      execstat_arg_space++; // XO043
+       goto bad;
+-    if (copyout(pagetable, sz, sp, argv[argc], strlen(argv[argc]) + 1) < 0)
++    }
++    if (copyout(pagetable, sz, sp, argv[argc], strlen(argv[argc]) + 1) < 0) {
++      execstat_arg_copyout++; // XO043
+       goto bad;
++    }
+     ustack[argc] = sp;
+   }
+   ustack[argc] = 0;
+@@ -112,11 +152,15 @@ kexec(char *path, char **argv)
+   // push a copy of ustack[], the array of argv[] pointers.
+   sp -= (argc + 1) * sizeof(uint64);
+   sp -= sp % 16;
+-  if (sp < stackbase)
++  if (sp < stackbase) {
++    execstat_arg_space++; // XO043
+     goto bad;
++  }
+   if (copyout(pagetable, sz, sp, (char *)ustack, (argc + 1) * sizeof(uint64)) <
+-      0)
++      0) {
++    execstat_arg_copyout++; // XO043
+     goto bad;
++  }
+ 
+   // a0 and a1 contain arguments to user main(argc, argv)
+   // argc is returned via the system call return
+@@ -137,11 +181,25 @@ kexec(char *path, char **argv)
+   p->trapframe->sp = sp;         // initial stack pointer
+   proc_freepagetable(oldpagetable, oldsz);
+ 
++  execstat_ok++; // XO043
++  execstat_commit_old_free++; // XO043
++  execstat_last_old_pages = PGROUNDUP(oldsz) / PGSIZE; // XO043
++  execstat_last_new_pages = PGROUNDUP(sz) / PGSIZE; // XO043
++  execstat_last_argc = argc; // XO043
++
+   return argc; // this ends up in a0, the first argument to main(argc, argv)
+ 
+ bad:
+-  if (pagetable)
++  execstat_bad_total++; // XO043
++  execstat_fail++; // XO043
++  execstat_last_bad_sz = sz; // XO043
++  execstat_last_bad_pages = PGROUNDUP(sz) / PGSIZE; // XO043
++  if (pagetable) {
+     proc_freepagetable(pagetable, sz);
++    execstat_bad_pt_free++; // XO043
++    if (myproc()->pagetable != pagetable)
++      execstat_bad_kept_old++; // XO043
++  }
+   if (ip) {
+     iunlockput(ip);
+     end_op();
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..c4711ce 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_execstat(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_execstat] = sys_execstat,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..b2bac49 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_execstat 34
+diff --git a/kernel/sysfile.c b/kernel/sysfile.c
+index 7781287..d46c7d6 100644
+--- a/kernel/sysfile.c
++++ b/kernel/sysfile.c
+@@ -455,6 +455,9 @@ sys_chdir(void)
+   return 0;
+ }
+ 
++// XO043: counters live in kernel/exec.c.
++extern uint execstat_call, execstat_path_fail, execstat_arg_fail;
++
+ uint64
+ sys_exec(void)
+ {
+@@ -462,8 +465,10 @@ sys_exec(void)
+   int i;
+   uint64 uargv, uarg;
+ 
++  execstat_call++; // XO043
+   argaddr(1, &uargv);
+   if (argstr(0, path, MAXPATH) < 0) {
++    execstat_path_fail++; // XO043
+     return -1;
+   }
+   memset(argv, 0, sizeof(argv));
+@@ -493,6 +498,7 @@ sys_exec(void)
+   return ret;
+ 
+ bad:
++  execstat_arg_fail++; // XO043
+   for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+     kfree(argv[i]);
+   return -1;
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..f7465d2 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -7,6 +7,61 @@
+ #include "proc.h"
+ #include "vm.h"
+ 
++// XO043: read-only exec address-space rebuild counters (defined in kernel/exec.c).
++extern uint execstat_call, execstat_path_fail, execstat_arg_fail;
++extern uint execstat_exec, execstat_ok, execstat_fail, execstat_nofile;
++extern uint execstat_short_hdr, execstat_bad_magic, execstat_pt_fail;
++extern uint execstat_ph_read, execstat_memsz_lt, execstat_overflow;
++extern uint execstat_unaligned, execstat_seg_alloc, execstat_loadseg;
++extern uint execstat_stack_alloc, execstat_arg_space, execstat_arg_copyout;
++extern uint execstat_bad_total, execstat_bad_pt_free, execstat_bad_kept_old;
++extern uint execstat_commit_old_free;
++extern uint execstat_last_bad_sz, execstat_last_bad_pages;
++extern uint execstat_last_old_pages, execstat_last_new_pages;
++extern uint execstat_last_argc;
++
++uint64
++sys_execstat(void)
++{
++  uint64 addr;
++  struct proc *p = myproc();
++  uint vals[29];
++
++  argaddr(0, &addr);
++  vals[0] = execstat_call;
++  vals[1] = execstat_path_fail;
++  vals[2] = execstat_arg_fail;
++  vals[3] = execstat_exec;
++  vals[4] = execstat_ok;
++  vals[5] = execstat_fail;
++  vals[6] = execstat_nofile;
++  vals[7] = execstat_short_hdr;
++  vals[8] = execstat_bad_magic;
++  vals[9] = execstat_pt_fail;
++  vals[10] = execstat_ph_read;
++  vals[11] = execstat_memsz_lt;
++  vals[12] = execstat_overflow;
++  vals[13] = execstat_unaligned;
++  vals[14] = execstat_seg_alloc;
++  vals[15] = execstat_loadseg;
++  vals[16] = execstat_stack_alloc;
++  vals[17] = execstat_arg_space;
++  vals[18] = execstat_arg_copyout;
++  vals[19] = execstat_bad_total;
++  vals[20] = execstat_bad_pt_free;
++  vals[21] = execstat_bad_kept_old;
++  vals[22] = execstat_commit_old_free;
++  vals[23] = execstat_last_bad_sz;
++  vals[24] = execstat_last_bad_pages;
++  vals[25] = execstat_last_old_pages;
++  vals[26] = execstat_last_new_pages;
++  vals[27] = execstat_last_argc;
++  vals[28] = p->sz;
++  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
++    return -1;
++  return 0;
++}
++
+ uint64
+ sys_exit(void)
+ {
+diff --git a/user/user.h b/user/user.h
+index 29aad59..65d2d22 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int execstat(uint *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..d1ec2a0 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("execstat");

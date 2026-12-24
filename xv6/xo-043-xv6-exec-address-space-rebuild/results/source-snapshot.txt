@@ -1,0 +1,181 @@
+commit=fa2ddcb7ca87a77af579380a6eafd5aff163b44f
+patch_sha256=cd0e794dc96d4fb35f70ac652300738162b9b6be82e360db1894f4a2736b4331
+execprobe_c_sha256=63d9538064ea49651a88c6d2b936a73cbf337245c9157a5b91062055880ecacf
+--- git diff --stat (instrumented) ---
+ Makefile         |  1 +
+ kernel/exec.c    | 88 ++++++++++++++++++++++++++++++++++++++++++++++----------
+ kernel/syscall.c |  2 ++
+ kernel/syscall.h |  1 +
+ kernel/sysfile.c |  6 ++++
+ kernel/sysproc.c | 55 +++++++++++++++++++++++++++++++++++
+ user/user.h      |  1 +
+ user/usys.pl     |  1 +
+ 8 files changed, 140 insertions(+), 15 deletions(-)
+--- kernel/syscall.h tail ---
+#define SYS_mkdir  20
+#define SYS_close  21
+#define SYS_sync   22
+#define SYS_execstat 34
+--- kernel/syscall.c: sys_execstat registration ---
+106:extern uint64 sys_execstat(void);
+134:  [SYS_execstat] = sys_execstat,
+--- kernel/exec.c: counter declarations ---
+// XO043: read-only exec address-space rebuild counters.
+uint execstat_call = 0, execstat_path_fail = 0, execstat_arg_fail = 0;
+uint execstat_exec = 0, execstat_ok = 0, execstat_fail = 0, execstat_nofile = 0;
+uint execstat_short_hdr = 0, execstat_bad_magic = 0, execstat_pt_fail = 0;
+uint execstat_ph_read = 0, execstat_memsz_lt = 0, execstat_overflow = 0;
+uint execstat_unaligned = 0, execstat_seg_alloc = 0, execstat_loadseg = 0;
+uint execstat_stack_alloc = 0, execstat_arg_space = 0, execstat_arg_copyout = 0;
+uint execstat_bad_total = 0, execstat_bad_pt_free = 0, execstat_bad_kept_old = 0;
+uint execstat_commit_old_free = 0;
+uint execstat_last_bad_sz = 0, execstat_last_bad_pages = 0;
+uint execstat_last_old_pages = 0, execstat_last_new_pages = 0;
+uint execstat_last_argc = 0;
+
+--- kernel/exec.c: XO043 counter sites ---
+10:// XO043: read-only exec address-space rebuild counters.
+52:  execstat_exec++; // XO043
+57:    execstat_nofile++; // XO043
+58:    execstat_fail++;   // XO043
+66:    execstat_short_hdr++; // XO043
+72:    execstat_bad_magic++; // XO043
+77:    execstat_pt_fail++; // XO043
+84:      execstat_ph_read++; // XO043
+90:      execstat_memsz_lt++; // XO043
+94:      execstat_overflow++; // XO043
+98:      execstat_unaligned++; // XO043
+104:      execstat_seg_alloc++; // XO043
+109:      execstat_loadseg++; // XO043
+127:    execstat_stack_alloc++; // XO043
+141:      execstat_arg_space++; // XO043
+145:      execstat_arg_copyout++; // XO043
+156:    execstat_arg_space++; // XO043
+161:    execstat_arg_copyout++; // XO043
+184:  execstat_ok++; // XO043
+185:  execstat_commit_old_free++; // XO043
+186:  execstat_last_old_pages = PGROUNDUP(oldsz) / PGSIZE; // XO043
+187:  execstat_last_new_pages = PGROUNDUP(sz) / PGSIZE; // XO043
+188:  execstat_last_argc = argc; // XO043
+193:  execstat_bad_total++; // XO043
+194:  execstat_fail++; // XO043
+195:  execstat_last_bad_sz = sz; // XO043
+196:  execstat_last_bad_pages = PGROUNDUP(sz) / PGSIZE; // XO043
+199:    execstat_bad_pt_free++; // XO043
+201:      execstat_bad_kept_old++; // XO043
+--- kernel/exec.c: bad path ---
+bad:
+  execstat_bad_total++; // XO043
+  execstat_fail++; // XO043
+  execstat_last_bad_sz = sz; // XO043
+  execstat_last_bad_pages = PGROUNDUP(sz) / PGSIZE; // XO043
+  if (pagetable) {
+    proc_freepagetable(pagetable, sz);
+    execstat_bad_pt_free++; // XO043
+    if (myproc()->pagetable != pagetable)
+      execstat_bad_kept_old++; // XO043
+  }
+  if (ip) {
+    iunlockput(ip);
+    end_op();
+  }
+  return -1;
+}
+--- kernel/sysfile.c: sys_exec ---
+// XO043: counters live in kernel/exec.c.
+extern uint execstat_call, execstat_path_fail, execstat_arg_fail;
+
+uint64
+sys_exec(void)
+{
+  char path[MAXPATH], *argv[MAXARG];
+  int i;
+  uint64 uargv, uarg;
+
+  execstat_call++; // XO043
+  argaddr(1, &uargv);
+  if (argstr(0, path, MAXPATH) < 0) {
+    execstat_path_fail++; // XO043
+    return -1;
+  }
+  memset(argv, 0, sizeof(argv));
+  for (i = 0;; i++) {
+    if (i >= NELEM(argv)) {
+      goto bad;
+    }
+    if (fetchaddr(uargv + sizeof(uint64) * i, (uint64 *)&uarg) < 0) {
+      goto bad;
+    }
+    if (uarg == 0) {
+      argv[i] = 0;
+      break;
+    }
+    argv[i] = kalloc();
+    if (argv[i] == 0)
+      goto bad;
+    if (fetchstr(uarg, argv[i], PGSIZE) < 0)
+      goto bad;
+  }
+
+  int ret = kexec(path, argv);
+
+  for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+    kfree(argv[i]);
+
+  return ret;
+
+bad:
+  execstat_arg_fail++; // XO043
+  for (i = 0; i < NELEM(argv) && argv[i] != 0; i++)
+    kfree(argv[i]);
+  return -1;
+}
+--- kernel/sysproc.c: sys_execstat ---
+sys_execstat(void)
+{
+  uint64 addr;
+  struct proc *p = myproc();
+  uint vals[29];
+
+  argaddr(0, &addr);
+  vals[0] = execstat_call;
+  vals[1] = execstat_path_fail;
+  vals[2] = execstat_arg_fail;
+  vals[3] = execstat_exec;
+  vals[4] = execstat_ok;
+  vals[5] = execstat_fail;
+  vals[6] = execstat_nofile;
+  vals[7] = execstat_short_hdr;
+  vals[8] = execstat_bad_magic;
+  vals[9] = execstat_pt_fail;
+  vals[10] = execstat_ph_read;
+  vals[11] = execstat_memsz_lt;
+  vals[12] = execstat_overflow;
+  vals[13] = execstat_unaligned;
+  vals[14] = execstat_seg_alloc;
+  vals[15] = execstat_loadseg;
+  vals[16] = execstat_stack_alloc;
+  vals[17] = execstat_arg_space;
+  vals[18] = execstat_arg_copyout;
+  vals[19] = execstat_bad_total;
+  vals[20] = execstat_bad_pt_free;
+  vals[21] = execstat_bad_kept_old;
+  vals[22] = execstat_commit_old_free;
+  vals[23] = execstat_last_bad_sz;
+  vals[24] = execstat_last_bad_pages;
+  vals[25] = execstat_last_old_pages;
+  vals[26] = execstat_last_new_pages;
+  vals[27] = execstat_last_argc;
+  vals[28] = p->sz;
+  if (copyout(p->pagetable, p->sz, addr, (char *)vals, sizeof(vals)) < 0)
+    return -1;
+  return 0;
+}
+--- Makefile _execprobe ---
+154:	$U/_execprobe\
+--- user/user.h execstat ---
+28:int execstat(uint *);
+--- user/usys.pl tail ---
+entry("uptime");
+entry("sync");
+entry("execstat");
