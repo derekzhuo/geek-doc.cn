@@ -1,0 +1,225 @@
+$ GUEST_IMAGE=/opt/guest/noble-server-cloudimg-amd64.img bash run.sh
+PB005_GUEST_COLLECTION_BEGIN
+guest_time_utc=2026-12-23T19:03:23Z
+Linux 6.8.0-147-generic x86_64
+guest_os=Ubuntu 24.04.5 LTS
+lspci version 3.10.0
+Python 3.12.3
+
+===== legacy NIC binding and link-up =====
+PB005_BIND bdf=0000:00:03.0 driver=8139cp
+PB005_NETIF bdf=0000:00:03.0 if=ens3 operstate=up
+PB005_BIND bdf=0000:00:07.0 driver=8139cp
+PB005_NETIF bdf=0000:00:07.0 if=ens7 operstate=up
+
+===== PCI topology =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 440FX - 82441FX PMC [Natoma] [8086:1237] (rev 02)
+0000:00:01.0 ISA bridge [0601]: Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II] [8086:7000]
+0000:00:01.1 IDE interface [0101]: Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II] [8086:7010]
+0000:00:01.3 Bridge [0680]: Intel Corporation 82371AB/EB/MB PIIX4 ACPI [8086:7113] (rev 03)
+0000:00:02.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+0000:00:03.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL-8100/8101L/8139 PCI Fast Ethernet Adapter [10ec:8139] (rev 20)
+0000:00:04.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+0000:00:07.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL-8100/8101L/8139 PCI Fast Ethernet Adapter [10ec:8139] (rev 20)
+
+-[0000:00]-+-00.0  Intel Corporation 440FX - 82441FX PMC [Natoma]
+           +-01.0  Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II]
+           +-01.1  Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II]
+           +-01.3  Intel Corporation 82371AB/EB/MB PIIX4 ACPI
+           +-02.0  Device 1234:1111
+           +-03.0  Realtek Semiconductor Co., Ltd. RTL-8100/8101L/8139 PCI Fast Ethernet Adapter
+           +-04.0  Red Hat, Inc. Virtio block device
+           \-07.0  Realtek Semiconductor Co., Ltd. RTL-8100/8101L/8139 PCI Fast Ethernet Adapter
+
+===== /proc/iomem interrupt controller regions =====
+fec00000-fec003ff : IOAPIC 0
+fed00000-fed003ff : HPET 0
+
+===== kernel messages: IOAPIC, PCI interrupt links, MSI =====
+[    0.248199] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    1.885618] PCI: Using configuration type 1 for base access
+[    2.243138] ACPI: Using IOAPIC for interrupt routing
+[    2.246916] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    2.247387] PCI: Using E820 reservations for host bridge windows
+[    2.410040] acpi PNP0A03:00: _OSC: OS supports [ASPM ClockPM Segments MSI EDR HPX-Type3]
+[    2.414888] acpi PNP0A03:00: _OSC: not requesting OS control; OS requires [ExtendedConfig ASPM ClockPM MSI]
+[    2.879469] PCI: Using ACPI for IRQ routing
+
+===== /proc/interrupts =====
+           CPU0       CPU1       
+  0:        635          0   IO-APIC   2-edge      timer
+  1:          9          0   IO-APIC   1-edge      i8042
+  3:        140          0   IO-APIC   3-edge      ttyS1
+  4:       1096          0   IO-APIC   4-edge      ttyS0
+  6:          0         11   IO-APIC   6-edge      floppy
+  7:          0          0   IO-APIC   7-edge      parport0
+  8:          0          1   IO-APIC   8-edge      rtc0
+  9:          0          0   IO-APIC   9-fasteoi   acpi
+ 10:          0        447   IO-APIC  10-fasteoi   ens3, ens7
+ 12:          0        144   IO-APIC  12-edge      i8042
+ 14:          0        682   IO-APIC  14-edge      ata_piix
+ 15:        644          0   IO-APIC  15-edge      ata_piix
+ 24:          0          0  PCI-MSIX-0000:00:04.0   0-edge      virtio0-config
+ 25:       3342          0  PCI-MSIX-0000:00:04.0   1-edge      virtio0-req.0
+ 26:          0       2537  PCI-MSIX-0000:00:04.0   2-edge      virtio0-req.1
+NMI:          0          0   Non-maskable interrupts
+LOC:     359308     351185   Local timer interrupts
+SPU:          0          0   Spurious interrupts
+PMI:          0          0   Performance monitoring interrupts
+IWI:          0          0   IRQ work interrupts
+RTR:          0          0   APIC ICR read retries
+RES:      11309       9948   Rescheduling interrupts
+CAL:      14006      11778   Function call interrupts
+TLB:         21         27   TLB shootdowns
+TRM:          0          0   Thermal event interrupts
+THR:          0          0   Threshold APIC interrupts
+DFR:          0          0   Deferred Error APIC interrupts
+MCE:          0          0   Machine check exceptions
+MCP:          2          2   Machine check polls
+ERR:          0
+MIS:          0
+PIN:          0          0   Posted-interrupt notification event
+NPI:          0          0   Nested posted-interrupt event
+PIW:          0          0   Posted-interrupt wakeup event
+
+===== lspci -D -nnvvv =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 440FX - 82441FX PMC [Natoma] [8086:1237] (rev 02)
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:01.0 ISA bridge [0601]: Intel Corporation 82371SB PIIX3 ISA [Natoma/Triton II] [8086:7000]
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:01.1 IDE interface [0101]: Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II] [8086:7010] (prog-if 80 [ISA Compatibility mode-only controller, supports bus mastering])
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Region 0: I/O ports at 01f0 [size=8]
+	Region 1: I/O ports at 03f4
+	Region 2: I/O ports at 0170 [size=8]
+	Region 3: I/O ports at 0374
+	Region 4: I/O ports at c280 [size=16]
+	Kernel driver in use: ata_piix
+
+0000:00:01.3 Bridge [0680]: Intel Corporation 82371AB/EB/MB PIIX4 ACPI [8086:7113] (rev 03)
+	Subsystem: Red Hat, Inc. Qemu virtual machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 9
+
+0000:00:02.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02) (prog-if 00 [VGA controller])
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Region 0: Memory at fd000000 (32-bit, prefetchable) [size=16M]
+	Region 2: Memory at feb90000 (32-bit, non-prefetchable) [size=4K]
+	Expansion ROM at 000c0000 [disabled] [size=128K]
+
+0000:00:03.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL-8100/8101L/8139 PCI Fast Ethernet Adapter [10ec:8139] (rev 20)
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Physical Slot: 3
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0, Cache Line Size: 64 bytes
+	Interrupt: pin A routed to IRQ 10
+	Region 0: I/O ports at c000 [size=256]
+	Region 1: Memory at feb91000 (32-bit, non-prefetchable) [size=256]
+	Expansion ROM at fea80000 [disabled] [size=512K]
+	Kernel driver in use: 8139cp
+	Kernel modules: 8139cp, 8139too
+
+0000:00:04.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+	Subsystem: Red Hat, Inc. Virtio block device [1af4:0002]
+	Physical Slot: 4
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 11
+	Region 0: I/O ports at c200 [size=128]
+	Region 1: Memory at feb92000 (32-bit, non-prefetchable) [size=4K]
+	Region 4: Memory at fe000000 (64-bit, prefetchable) [size=16K]
+	Capabilities: [98] MSI-X: Enable+ Count=3 Masked-
+		Vector table: BAR=1 offset=00000000
+		PBA: BAR=1 offset=00000800
+	Capabilities: [84] Vendor Specific Information: VirtIO: <unknown>
+		BAR=0 offset=00000000 size=00000000
+	Capabilities: [70] Vendor Specific Information: VirtIO: Notify
+		BAR=4 offset=00003000 size=00001000 multiplier=00000004
+	Capabilities: [60] Vendor Specific Information: VirtIO: DeviceCfg
+		BAR=4 offset=00002000 size=00001000
+	Capabilities: [50] Vendor Specific Information: VirtIO: ISR
+		BAR=4 offset=00001000 size=00001000
+	Capabilities: [40] Vendor Specific Information: VirtIO: CommonCfg
+		BAR=4 offset=00000000 size=00001000
+	Kernel driver in use: virtio-pci
+
+0000:00:07.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL-8100/8101L/8139 PCI Fast Ethernet Adapter [10ec:8139] (rev 20)
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Physical Slot: 7
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0, Cache Line Size: 64 bytes
+	Interrupt: pin A routed to IRQ 10
+	Region 0: I/O ports at c100 [size=256]
+	Region 1: Memory at feb93000 (32-bit, non-prefetchable) [size=256]
+	Expansion ROM at feb00000 [disabled] [size=512K]
+	Kernel driver in use: 8139cp
+	Kernel modules: 8139cp, 8139too
+
+
+===== sysfs config and IRQ probe =====
+PB005_PROBE_BEGIN
+PB005_PCI bdf=0000:00:00.0 id=8086:1237 hdr=0x00 cmd=0x0103 io=1 mem=1 busmaster=0 intx_disable=0 int_line=0x00 pin=none sysfs_irq=0 driver=none caps=none
+PB005_PCI bdf=0000:00:01.0 id=8086:7000 hdr=0x00 cmd=0x0103 io=1 mem=1 busmaster=0 intx_disable=0 int_line=0x00 pin=none sysfs_irq=0 driver=none caps=none
+PB005_PCI bdf=0000:00:01.1 id=8086:7010 hdr=0x00 cmd=0x0107 io=1 mem=1 busmaster=1 intx_disable=0 int_line=0x00 pin=none sysfs_irq=0 driver=ata_piix caps=none
+PB005_PCI bdf=0000:00:01.3 id=8086:7113 hdr=0x00 cmd=0x0103 io=1 mem=1 busmaster=0 intx_disable=0 int_line=0x09 pin=A sysfs_irq=9 driver=none caps=none
+PB005_PCI bdf=0000:00:02.0 id=1234:1111 hdr=0x00 cmd=0x0103 io=1 mem=1 busmaster=0 intx_disable=0 int_line=0x00 pin=none sysfs_irq=0 driver=none caps=none
+PB005_PCI bdf=0000:00:03.0 id=10ec:8139 hdr=0x00 cmd=0x0107 io=1 mem=1 busmaster=1 intx_disable=0 int_line=0x0b pin=A sysfs_irq=10 driver=8139cp caps=none
+PB005_PCI bdf=0000:00:04.0 id=1af4:1001 hdr=0x00 cmd=0x0507 io=1 mem=1 busmaster=1 intx_disable=1 int_line=0x0b pin=A sysfs_irq=11 driver=virtio-pci caps=MSIX(ctrl=0x8002,en=1,size=3);Vendor;Vendor;Vendor;Vendor;Vendor
+PB005_PCI bdf=0000:00:07.0 id=10ec:8139 hdr=0x00 cmd=0x0107 io=1 mem=1 busmaster=1 intx_disable=0 int_line=0x0b pin=A sysfs_irq=10 driver=8139cp caps=none
+PB005_IRQ irq=0 counts=635/0 chip=IO-APIC hwirq=2-edge names=1 actions=[timer] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[timer]
+PB005_IRQ irq=1 counts=9/0 chip=IO-APIC hwirq=1-edge names=1 actions=[i8042] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[i8042]
+PB005_IRQ irq=3 counts=349/0 chip=IO-APIC hwirq=3-edge names=1 actions=[ttyS1] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[ttyS1]
+PB005_IRQ irq=4 counts=1096/0 chip=IO-APIC hwirq=4-edge names=1 actions=[ttyS0] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[ttyS0]
+PB005_IRQ irq=6 counts=0/11 chip=IO-APIC hwirq=6-edge names=1 actions=[floppy] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[floppy]
+PB005_IRQ irq=7 counts=0/0 chip=IO-APIC hwirq=7-edge names=1 actions=[parport0] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[parport0]
+PB005_IRQ irq=8 counts=0/1 chip=IO-APIC hwirq=8-edge names=1 actions=[rtc0] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[rtc0]
+PB005_IRQ irq=9 counts=0/0 chip=IO-APIC hwirq=9-fasteoi names=1 actions=[acpi] sysfs_chip=IO-APIC sysfs_type=level sysfs_actions=[acpi]
+PB005_IRQ irq=10 counts=0/449 chip=IO-APIC hwirq=10-fasteoi names=2 actions=[ens3, ens7] sysfs_chip=IO-APIC sysfs_type=level sysfs_actions=[ens3,ens7]
+PB005_IRQ irq=12 counts=0/144 chip=IO-APIC hwirq=12-edge names=1 actions=[i8042] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[i8042]
+PB005_IRQ irq=14 counts=0/684 chip=IO-APIC hwirq=14-edge names=1 actions=[ata_piix] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[ata_piix]
+PB005_IRQ irq=15 counts=646/0 chip=IO-APIC hwirq=15-edge names=1 actions=[ata_piix] sysfs_chip=IO-APIC sysfs_type=edge sysfs_actions=[ata_piix]
+PB005_IRQ irq=24 counts=0/0 chip=PCI-MSIX-0000:00:04.0 hwirq=0-edge names=1 actions=[virtio0-config] sysfs_chip=PCI-MSIX-0000:00:04.0 sysfs_type=edge sysfs_actions=[virtio0-config]
+PB005_IRQ irq=25 counts=3343/0 chip=PCI-MSIX-0000:00:04.0 hwirq=1-edge names=1 actions=[virtio0-req.0] sysfs_chip=PCI-MSIX-0000:00:04.0 sysfs_type=edge sysfs_actions=[virtio0-req.0]
+PB005_IRQ irq=26 counts=0/2539 chip=PCI-MSIX-0000:00:04.0 hwirq=2-edge names=1 actions=[virtio0-req.1] sysfs_chip=PCI-MSIX-0000:00:04.0 sysfs_type=edge sysfs_actions=[virtio0-req.1]
+PB005_IOMMU sysfs_entries=0 iommu_groups=0 entries=[]
+PB005_PROBE_END
+PB005_PROBE_RC=0
+
+===== IOMMU presence =====
+PB005_IOMMU_DMESG dmar_or_amdv=0 iommu_word=2
+PB005_IOMMU_DMESG_LINE [    2.782569] iommu: Default domain type: Translated
+PB005_IOMMU_DMESG_LINE [    2.783053] iommu: DMA domain TLB invalidation policy: lazy mode
+
+PB005_GUEST_COLLECTION_END
+Powering off.
+
+===== decoded summary: legacy INTx sharing vs MSI-X =====
+PB005_SUMMARY legacy_devices=2 0000:00:03.0,0000:00:07.0
+PB005_SUMMARY legacy bdf=0000:00:03.0 pin=A sysfs_irq=10 cfg_int_line=0x0x0b busmaster=1 driver=8139cp caps=none
+PB005_SUMMARY legacy bdf=0000:00:07.0 pin=A sysfs_irq=10 cfg_int_line=0x0x0b busmaster=1 driver=8139cp caps=none
+PB005_SUMMARY shared_irq=10 chip=IO-APIC hwirq=10-fasteoi names=2 actions=[ens3, ens7] sysfs_chip=IO-APIC type=level counts=0/449
+PB005_SUMMARY msix bdf=0000:00:04.0 sysfs_irq=11 intx_disable=1 busmaster=1 cap=MSIX(ctrl=0x8002,en=1,size=3) vectors=3 rows=3
+PB005_SUMMARY msix_row irq=24 chip=PCI-MSIX-0000:00:04.0 hwirq=0-edge actions=[virtio0-config] counts=0/0 sysfs_chip=PCI-MSIX-0000:00:04.0 type=edge
+PB005_SUMMARY msix_row irq=25 chip=PCI-MSIX-0000:00:04.0 hwirq=1-edge actions=[virtio0-req.0] counts=3343/0 sysfs_chip=PCI-MSIX-0000:00:04.0 type=edge
+PB005_SUMMARY msix_row irq=26 chip=PCI-MSIX-0000:00:04.0 hwirq=2-edge actions=[virtio0-req.1] counts=0/2539 sysfs_chip=PCI-MSIX-0000:00:04.0 type=edge
+PB005_SUMMARY msix legacy_intx_route=11 ioapic_row_present=0
+PB005_SUMMARY iommu sysfs_entries=0 iommu_groups=0
+PB005_SUMMARY iommu_dmesg dmar_or_amdv=0 iommu_word=2
+PB005_SUMMARY iommu_dmesg_line=[    2.782569] iommu: Default domain type: Translated
+PB005_SUMMARY iommu_dmesg_line=[    2.783053] iommu: DMA domain TLB invalidation policy: lazy mode
+PB005_SUMMARY RESULT=PASS

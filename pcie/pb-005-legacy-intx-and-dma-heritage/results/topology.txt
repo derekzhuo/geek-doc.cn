@@ -1,0 +1,7 @@
+machine=pc (i440FX + PIIX3), root bus 00
+00:03.0 rtl8139 (10ec:8139) bus=pci.0, addr=0x3 -> INTA# -> PIIX3 PIRQ router -> IO-APIC GSI 10
+00:07.0 rtl8139 (10ec:8139) bus=pci.0, addr=0x7 -> INTA# -> same PIRQ/GSI 10 (shared IRQ 10)
+00:04.0 virtio-blk (1af4:1001) root disk -> MSI-X Enable+ Count=3; INTx disabled (command bit10=1)
+00:02.0 VGA (1234:1111), 00:01.3 PIIX4 ACPI (8086:7113) -> legacy INTx routing in lspci (ACPI -> IRQ 9)
+network: two QEMU user-mode netdevs (n0, n1), no external access needed
+note: lspci Interrupt line comes from ACPI/sysfs routing; raw config 0x3c may hold a stale BIOS value
