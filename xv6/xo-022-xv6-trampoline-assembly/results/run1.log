@@ -1,0 +1,439 @@
+$ gdb-multiarch -q -x gdb-trampoline.gdb
+The target architecture is set to "riscv:rv64".
+s_sstatus (x=2) at kernel/riscv.h:67
+67	  __asm__ __volatile__("csrs sstatus, %0" ::"rK"(x) : "memory");
+
+=== CHECK 0: attach, halted in kernel ===
+  Id   Target Id                    Frame 
+* 1    Thread 1.1 (CPU#0 [halted ]) s_sstatus (x=2) at kernel/riscv.h:67
+pc             0x80001dec	0x80001dec <scheduler+158>
+sp             0x80008810	0x80008810 <stack0+3968>
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+stvec          0x80005570	2147505520
+sstatus        0x200000020	8589934624
+sepc           0x80001df0	2147491312
+scause         0x8000000000000005	-9223372036854775803
+stval          0x0	0
+sscratch       0x0	0
+#0  s_sstatus (x=2) at kernel/riscv.h:67
+#1  intr_on () at kernel/riscv.h:312
+#2  scheduler () at kernel/proc.c:441
+$1 = 0x80006000
+$2 = 0x80006000
+$3 = 0x8000609c
+$4 = 0x80005570
+$5 = 0x8000259a
+$6 = 0x8000245e
+$7 = 0x80007890
+$8 = 0x0
+$9 = 0x9c
+$10 = 0x0
+Dump of assembler code from 0x80006000 to 0x80006124:
+   0x0000000080006000 <uservec+0>:	csrw	sscratch,a0
+   0x0000000080006004 <uservec+4>:	lui	a0,0x2000
+   0x0000000080006008 <uservec+8>:	addiw	a0,a0,-1 # 0x1ffffff
+   0x000000008000600a <uservec+10>:	slli	a0,a0,0xd
+   0x000000008000600c <uservec+12>:	sd	ra,40(a0)
+   0x0000000080006010 <uservec+16>:	sd	sp,48(a0)
+   0x0000000080006014 <uservec+20>:	sd	gp,56(a0)
+   0x0000000080006018 <uservec+24>:	sd	tp,64(a0)
+   0x000000008000601c <uservec+28>:	sd	t0,72(a0)
+   0x0000000080006020 <uservec+32>:	sd	t1,80(a0)
+   0x0000000080006024 <uservec+36>:	sd	t2,88(a0)
+   0x0000000080006028 <uservec+40>:	sd	s0,96(a0)
+   0x000000008000602a <uservec+42>:	sd	s1,104(a0)
+   0x000000008000602c <uservec+44>:	sd	a1,120(a0)
+   0x000000008000602e <uservec+46>:	sd	a2,128(a0)
+   0x0000000080006030 <uservec+48>:	sd	a3,136(a0)
+   0x0000000080006032 <uservec+50>:	sd	a4,144(a0)
+   0x0000000080006034 <uservec+52>:	sd	a5,152(a0)
+   0x0000000080006036 <uservec+54>:	sd	a6,160(a0)
+   0x000000008000603a <uservec+58>:	sd	a7,168(a0)
+   0x000000008000603e <uservec+62>:	sd	s2,176(a0)
+   0x0000000080006042 <uservec+66>:	sd	s3,184(a0)
+   0x0000000080006046 <uservec+70>:	sd	s4,192(a0)
+   0x000000008000604a <uservec+74>:	sd	s5,200(a0)
+   0x000000008000604e <uservec+78>:	sd	s6,208(a0)
+   0x0000000080006052 <uservec+82>:	sd	s7,216(a0)
+   0x0000000080006056 <uservec+86>:	sd	s8,224(a0)
+   0x000000008000605a <uservec+90>:	sd	s9,232(a0)
+   0x000000008000605e <uservec+94>:	sd	s10,240(a0)
+   0x0000000080006062 <uservec+98>:	sd	s11,248(a0)
+   0x0000000080006066 <uservec+102>:	sd	t3,256(a0)
+   0x000000008000606a <uservec+106>:	sd	t4,264(a0)
+   0x000000008000606e <uservec+110>:	sd	t5,272(a0)
+   0x0000000080006072 <uservec+114>:	sd	t6,280(a0)
+   0x0000000080006076 <uservec+118>:	csrr	t0,sscratch
+   0x000000008000607a <uservec+122>:	sd	t0,112(a0)
+   0x000000008000607e <uservec+126>:	ld	sp,8(a0)
+   0x0000000080006082 <uservec+130>:	ld	tp,32(a0)
+   0x0000000080006086 <uservec+134>:	ld	t0,16(a0)
+   0x000000008000608a <uservec+138>:	ld	t1,0(a0)
+   0x000000008000608e <uservec+142>:	sfence.vma
+   0x0000000080006092 <uservec+146>:	csrw	satp,t1
+   0x0000000080006096 <uservec+150>:	sfence.vma
+   0x000000008000609a <uservec+154>:	jalr	t0
+   0x000000008000609c <userret+0>:	fence.i
+   0x00000000800060a0 <userret+4>:	sfence.vma
+   0x00000000800060a4 <userret+8>:	csrw	satp,a0
+   0x00000000800060a8 <userret+12>:	sfence.vma
+   0x00000000800060ac <userret+16>:	lui	a0,0x2000
+   0x00000000800060b0 <userret+20>:	addiw	a0,a0,-1 # 0x1ffffff
+   0x00000000800060b2 <userret+22>:	slli	a0,a0,0xd
+   0x00000000800060b4 <userret+24>:	ld	ra,40(a0)
+   0x00000000800060b8 <userret+28>:	ld	sp,48(a0)
+   0x00000000800060bc <userret+32>:	ld	gp,56(a0)
+   0x00000000800060c0 <userret+36>:	ld	tp,64(a0)
+   0x00000000800060c4 <userret+40>:	ld	t0,72(a0)
+   0x00000000800060c8 <userret+44>:	ld	t1,80(a0)
+   0x00000000800060cc <userret+48>:	ld	t2,88(a0)
+   0x00000000800060d0 <userret+52>:	ld	s0,96(a0)
+   0x00000000800060d2 <userret+54>:	ld	s1,104(a0)
+   0x00000000800060d4 <userret+56>:	ld	a1,120(a0)
+   0x00000000800060d6 <userret+58>:	ld	a2,128(a0)
+   0x00000000800060d8 <userret+60>:	ld	a3,136(a0)
+   0x00000000800060da <userret+62>:	ld	a4,144(a0)
+   0x00000000800060dc <userret+64>:	ld	a5,152(a0)
+   0x00000000800060de <userret+66>:	ld	a6,160(a0)
+   0x00000000800060e2 <userret+70>:	ld	a7,168(a0)
+   0x00000000800060e6 <userret+74>:	ld	s2,176(a0)
+   0x00000000800060ea <userret+78>:	ld	s3,184(a0)
+   0x00000000800060ee <userret+82>:	ld	s4,192(a0)
+   0x00000000800060f2 <userret+86>:	ld	s5,200(a0)
+   0x00000000800060f6 <userret+90>:	ld	s6,208(a0)
+   0x00000000800060fa <userret+94>:	ld	s7,216(a0)
+   0x00000000800060fe <userret+98>:	ld	s8,224(a0)
+   0x0000000080006102 <userret+102>:	ld	s9,232(a0)
+   0x0000000080006106 <userret+106>:	ld	s10,240(a0)
+   0x000000008000610a <userret+110>:	ld	s11,248(a0)
+   0x000000008000610e <userret+114>:	ld	t3,256(a0)
+   0x0000000080006112 <userret+118>:	ld	t4,264(a0)
+   0x0000000080006116 <userret+122>:	ld	t5,272(a0)
+   0x000000008000611a <userret+126>:	ld	t6,280(a0)
+   0x000000008000611e <userret+130>:	ld	a0,112(a0)
+   0x0000000080006120 <userret+132>:	sret
+End of assembler dump.
+Breakpoint 1 at 0x80005570: file kernel/kernelvec.S, line 14.
+
+Breakpoint 1, kernelvec () at kernel/kernelvec.S:14
+14	        addi sp, sp, -256
+
+=== CHECK 1: kernel-mode trap enters kernelvec, not trampoline ===
+pc             0x80005570	0x80005570 <kernelvec>
+sp             0x80008810	0x80008810 <stack0+3968>
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+stvec          0x80005570	2147505520
+sstatus        0x200000120	8589934880
+sepc           0x80001df0	2147491312
+scause         0x8000000000000005	-9223372036854775803
+stval          0x0	0
+sscratch       0x0	0
+=> 0x80005570 <kernelvec>:	addi	sp,sp,-256
+   0x80001df0 <scheduler+162>:	csrci	sstatus,2
+#0  kernelvec () at kernel/kernelvec.S:14
+#1  0x0000000080001daa in scheduler () at kernel/proc.c:463
+#2  0x0000000080000e70 in main () at kernel/main.c:44
+Breakpoint 2 at 0x3ffffff000
+Breakpoint 3 at 0x3ffffff09c
+Breakpoint 4 at 0x8000259a: file kernel/trap.c, line 39.
+Breakpoint 5 at 0x8000245e: file kernel/trap.c, line 102.
+Num     Type           Disp Enb Address            What
+2       breakpoint     keep y   0x0000003ffffff000 
+3       breakpoint     keep y   0x0000003ffffff09c 
+4       breakpoint     keep y   0x000000008000259a in usertrap 
+                                                   at kernel/trap.c:39
+5       breakpoint     keep y   0x000000008000245e in prepare_return 
+                                                   at kernel/trap.c:102
+
+Breakpoint 5, prepare_return () at kernel/trap.c:102
+102	{
+
+=== CHECK 2: prepare_return entry, first pass after console wakeup ===
+pc             0x8000245e	0x8000245e <prepare_return>
+sp             0x3fffffbfe0	0x3fffffbfe0
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+stvec          0x80005570	2147505520
+sstatus        0x200000022	8589934626
+sepc           0x80001df0	2147491312
+scause         0x8000000000000009	-9223372036854775799
+stval          0x0	0
+sscratch       0x0	0
+a0             0x0	0
+a1             0x3fffffbf10	274877890320
+a7             0x5	5
+#0  prepare_return () at kernel/trap.c:102
+#1  0x000000008000264c in usertrap () at kernel/trap.c:88
+#2  0x0000003ffffff09c in ?? ()
+pid=2 name=sh
+$11 = 0x87f55000
+$12 = 0x3fffffb000
+$13 = 0xc4c
+
+Breakpoint 3, 0x0000003ffffff09c in ?? ()
+
+=== CHECK 3: userret entry, a0 carries user satp ===
+pc             0x3ffffff09c	0x3ffffff09c
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+stvec          0x3ffffff000	274877902848
+sstatus        0x200000020	8589934624
+sepc           0xc4c	3148
+scause         0x8000000000000009	-9223372036854775799
+stval          0x0	0
+sscratch       0x0	0
+a0             0x8000000000087f41	-9223372036854218943
+$14 = 0x3fffffc000
+$15 = 0x8000000000087fff
+$16 = 0x3fffffc000
+$17 = 0x8000259a
+$18 = 0x0
+$19 = 0xc4c
+$20 = 0x1
+
+=== CHECK 4: stepi through userret ===
+0x0000003ffffff0a0 in ?? ()
+RET 01 pc=0x3ffffff0a0 a0=0x8000000000087f41 sp=0x3fffffc000 satp=0x8000000000087fff sstatus=0x200000020
+0x0000003ffffff0a4 in ?? ()
+RET 02 pc=0x3ffffff0a4 a0=0x8000000000087f41 sp=0x3fffffc000 satp=0x8000000000087fff sstatus=0x200000020
+0x0000003ffffff0a8 in ?? ()
+RET 03 pc=0x3ffffff0a8 a0=0x8000000000087f41 sp=0x3fffffc000 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0ac in ?? ()
+RET 04 pc=0x3ffffff0ac a0=0x8000000000087f41 sp=0x3fffffc000 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0b0 in ?? ()
+RET 05 pc=0x3ffffff0b0 a0=0x2000000 sp=0x3fffffc000 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0b2 in ?? ()
+RET 06 pc=0x3ffffff0b2 a0=0x1ffffff sp=0x3fffffc000 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0b4 in ?? ()
+RET 07 pc=0x3ffffff0b4 a0=0x3fffffe000 sp=0x3fffffc000 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0b8 in ?? ()
+RET 08 pc=0x3ffffff0b8 a0=0x3fffffe000 sp=0x3fffffc000 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0bc in ?? ()
+RET 09 pc=0x3ffffff0bc a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0c0 in ?? ()
+RET 10 pc=0x3ffffff0c0 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0c4 in ?? ()
+RET 11 pc=0x3ffffff0c4 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0c8 in ?? ()
+RET 12 pc=0x3ffffff0c8 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0cc in ?? ()
+RET 13 pc=0x3ffffff0cc a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0d0 in ?? ()
+RET 14 pc=0x3ffffff0d0 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0d2 in ?? ()
+RET 15 pc=0x3ffffff0d2 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0d4 in ?? ()
+RET 16 pc=0x3ffffff0d4 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0d6 in ?? ()
+RET 17 pc=0x3ffffff0d6 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0d8 in ?? ()
+RET 18 pc=0x3ffffff0d8 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0da in ?? ()
+RET 19 pc=0x3ffffff0da a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0dc in ?? ()
+RET 20 pc=0x3ffffff0dc a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0de in ?? ()
+RET 21 pc=0x3ffffff0de a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0e2 in ?? ()
+RET 22 pc=0x3ffffff0e2 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0e6 in ?? ()
+RET 23 pc=0x3ffffff0e6 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0ea in ?? ()
+RET 24 pc=0x3ffffff0ea a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0ee in ?? ()
+RET 25 pc=0x3ffffff0ee a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0f2 in ?? ()
+RET 26 pc=0x3ffffff0f2 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0f6 in ?? ()
+RET 27 pc=0x3ffffff0f6 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0fa in ?? ()
+RET 28 pc=0x3ffffff0fa a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff0fe in ?? ()
+RET 29 pc=0x3ffffff0fe a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff102 in ?? ()
+RET 30 pc=0x3ffffff102 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff106 in ?? ()
+RET 31 pc=0x3ffffff106 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff10a in ?? ()
+RET 32 pc=0x3ffffff10a a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff10e in ?? ()
+RET 33 pc=0x3ffffff10e a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff112 in ?? ()
+RET 34 pc=0x3ffffff112 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff116 in ?? ()
+RET 35 pc=0x3ffffff116 a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff11a in ?? ()
+RET 36 pc=0x3ffffff11a a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff11e in ?? ()
+RET 37 pc=0x3ffffff11e a0=0x3fffffe000 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+0x0000003ffffff120 in ?? ()
+RET 38 pc=0x3ffffff120 a0=0x1 sp=0x4f10 satp=0x8000000000087f41 sstatus=0x200000020
+RET_STEPS=38 SRET_PC=0x3ffffff120
+
+=== CHECK 4B: execute sret, land on user epc ===
+user_epc=0xc4c
+Temporary breakpoint 6 at 0xc4c
+
+Temporary breakpoint 6, 0x0000000000000c4c in ?? ()
+AFTER_SRET pc=0xc4c sp=0x4f10 tp=0x505050505050505 satp=0x8000000000087f41 stvec=0x3ffffff000 sstatus=0x200000022 sepc=0xc4c a0=0x1 a1=0x4f1f a7=0x5
+
+Breakpoint 2, 0x0000003ffffff000 in ?? ()
+
+=== CHECK 5: uservec entry, ecall read from sh ===
+pc             0x3ffffff000	0x3ffffff000
+sp             0x4f10	0x4f10
+tp             0x505050505050505	0x505050505050505
+satp           0x8000000000087f41	-9223372036854218943
+stvec          0x3ffffff000	274877902848
+sstatus        0x200000020	8589934624
+sepc           0xc48	3144
+scause         0x8	8
+stval          0x0	0
+sscratch       0x0	0
+a0             0x0	0
+a1             0x4f1f	20255
+a2             0x1	1
+a7             0x5	5
+=> 0x3ffffff000:	csrw	sscratch,a0
+
+=== CHECK 6: stepi through uservec ===
+0x0000003ffffff004 in ?? ()
+VEC 01 pc=0x3ffffff004 a0=0 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff008 in ?? ()
+VEC 02 pc=0x3ffffff008 a0=0x2000000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff00a in ?? ()
+VEC 03 pc=0x3ffffff00a a0=0x1ffffff t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff00c in ?? ()
+VEC 04 pc=0x3ffffff00c a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff010 in ?? ()
+VEC 05 pc=0x3ffffff010 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff014 in ?? ()
+VEC 06 pc=0x3ffffff014 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff018 in ?? ()
+VEC 07 pc=0x3ffffff018 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff01c in ?? ()
+VEC 08 pc=0x3ffffff01c a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff020 in ?? ()
+VEC 09 pc=0x3ffffff020 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff024 in ?? ()
+VEC 10 pc=0x3ffffff024 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff028 in ?? ()
+VEC 11 pc=0x3ffffff028 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff02a in ?? ()
+VEC 12 pc=0x3ffffff02a a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff02c in ?? ()
+VEC 13 pc=0x3ffffff02c a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff02e in ?? ()
+VEC 14 pc=0x3ffffff02e a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff030 in ?? ()
+VEC 15 pc=0x3ffffff030 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff032 in ?? ()
+VEC 16 pc=0x3ffffff032 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff034 in ?? ()
+VEC 17 pc=0x3ffffff034 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff036 in ?? ()
+VEC 18 pc=0x3ffffff036 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff03a in ?? ()
+VEC 19 pc=0x3ffffff03a a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff03e in ?? ()
+VEC 20 pc=0x3ffffff03e a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff042 in ?? ()
+VEC 21 pc=0x3ffffff042 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff046 in ?? ()
+VEC 22 pc=0x3ffffff046 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff04a in ?? ()
+VEC 23 pc=0x3ffffff04a a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff04e in ?? ()
+VEC 24 pc=0x3ffffff04e a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff052 in ?? ()
+VEC 25 pc=0x3ffffff052 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff056 in ?? ()
+VEC 26 pc=0x3ffffff056 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff05a in ?? ()
+VEC 27 pc=0x3ffffff05a a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff05e in ?? ()
+VEC 28 pc=0x3ffffff05e a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff062 in ?? ()
+VEC 29 pc=0x3ffffff062 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff066 in ?? ()
+VEC 30 pc=0x3ffffff066 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff06a in ?? ()
+VEC 31 pc=0x3ffffff06a a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff06e in ?? ()
+VEC 32 pc=0x3ffffff06e a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff072 in ?? ()
+VEC 33 pc=0x3ffffff072 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff076 in ?? ()
+VEC 34 pc=0x3ffffff076 a0=0x3fffffe000 t0=0x505050505050505 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff07a in ?? ()
+VEC 35 pc=0x3ffffff07a a0=0x3fffffe000 t0=0 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff07e in ?? ()
+VEC 36 pc=0x3ffffff07e a0=0x3fffffe000 t0=0 sp=0x4f10 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff082 in ?? ()
+VEC 37 pc=0x3ffffff082 a0=0x3fffffe000 t0=0 sp=0x3fffffc000 tp=0x505050505050505 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff086 in ?? ()
+VEC 38 pc=0x3ffffff086 a0=0x3fffffe000 t0=0 sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff08a in ?? ()
+VEC 39 pc=0x3ffffff08a a0=0x3fffffe000 t0=0x8000259a sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff08e in ?? ()
+VEC 40 pc=0x3ffffff08e a0=0x3fffffe000 t0=0x8000259a sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff092 in ?? ()
+VEC 41 pc=0x3ffffff092 a0=0x3fffffe000 t0=0x8000259a sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087f41
+0x0000003ffffff096 in ?? ()
+VEC 42 pc=0x3ffffff096 a0=0x3fffffe000 t0=0x8000259a sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087fff
+0x0000003ffffff09a in ?? ()
+VEC 43 pc=0x3ffffff09a a0=0x3fffffe000 t0=0x8000259a sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087fff
+
+Breakpoint 4, usertrap () at kernel/trap.c:39
+39	{
+VEC 44 pc=0x8000259a a0=0x3fffffe000 t0=0x8000259a sp=0x3fffffc000 tp=0 sscratch=0 satp=0x8000000000087fff
+VEC_STEPS=44 ENTER_USERTRAP_PC=0x8000259a
+
+=== CHECK 7: usertrap entry, kernel stack and kernel page table active ===
+pc             0x8000259a	0x8000259a <usertrap>
+sp             0x3fffffc000	0x3fffffc000
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+stvec          0x3ffffff000	274877902848
+sstatus        0x200000020	8589934624
+sepc           0xc48	3144
+scause         0x8	8
+stval          0x0	0
+sscratch       0x0	0
+a0             0x3fffffe000	274877898752
+a1             0x4f1f	20255
+a7             0x5	5
+#0  usertrap () at kernel/trap.c:39
+#1  0x0000003ffffff09c in ?? ()
+$21 = 0xc4c
+$22 = 0x0
+$23 = 0x4f1f
+$24 = 0x1
+$25 = 0x5
+$26 = 0x4f10
+$27 = 0x505050505050505
+
+Breakpoint 5, prepare_return () at kernel/trap.c:102
+102	{
+
+=== CHECK 8: prepare_return entry, stvec points back at kernelvec ===
+pc             0x8000245e	0x8000245e <prepare_return>
+sp             0x3fffffbfe0	0x3fffffbfe0
+tp             0x0	0x0
+satp           0x8000000000087fff	-9223372036854218753
+stvec          0x80005570	2147505520
+sstatus        0x200000022	8589934626
+sepc           0xc48	3144
+scause         0x8	8
+stval          0x0	0
+sscratch       0x0	0
+a0             0x0	0
+a1             0x3fffffbf10	274877890320
+a7             0x5	5
+#0  prepare_return () at kernel/trap.c:102
+#1  0x000000008000264c in usertrap () at kernel/trap.c:88
+#2  0x0000003ffffff09c in ?? ()
+[Inferior 1 (process 1) detached]
+gdb_rc=0

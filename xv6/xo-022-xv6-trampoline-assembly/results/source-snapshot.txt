@@ -1,0 +1,379 @@
+===== kernel/trampoline.S =====
+    14	#include "memlayout.h"
+    15	
+    16	.section trampsec
+    17	.globl trampoline
+    18	trampoline:
+    19	.align 4
+    20	.globl uservec
+    21	uservec:    
+    22		#
+    23	        # trap.c sets stvec to point here, so
+    24	        # traps from user space start here,
+    25	        # in supervisor mode, but with a
+    26	        # user page table.
+    27	        #
+    28	
+    29	        # save user a0 in sscratch so
+    30	        # a0 can be used to get at TRAPFRAME.
+    31	        csrw sscratch, a0
+    32	
+    33	        # each process has a separate p->trapframe memory area,
+    34	        # but it's mapped to the same virtual address
+    35	        # (TRAPFRAME) in every process's user page table.
+    36	        li a0, TRAPFRAME
+    37	        
+    38	        # save the user registers in TRAPFRAME
+    39	        sd ra, 40(a0)
+    40	        sd sp, 48(a0)
+    41	        sd gp, 56(a0)
+    42	        sd tp, 64(a0)
+    43	        sd t0, 72(a0)
+    44	        sd t1, 80(a0)
+    45	        sd t2, 88(a0)
+    46	        sd s0, 96(a0)
+    47	        sd s1, 104(a0)
+    48	        sd a1, 120(a0)
+    49	        sd a2, 128(a0)
+    50	        sd a3, 136(a0)
+    51	        sd a4, 144(a0)
+    52	        sd a5, 152(a0)
+    53	        sd a6, 160(a0)
+    54	        sd a7, 168(a0)
+    55	        sd s2, 176(a0)
+    56	        sd s3, 184(a0)
+    57	        sd s4, 192(a0)
+    58	        sd s5, 200(a0)
+    59	        sd s6, 208(a0)
+    60	        sd s7, 216(a0)
+    61	        sd s8, 224(a0)
+    62	        sd s9, 232(a0)
+    63	        sd s10, 240(a0)
+    64	        sd s11, 248(a0)
+    65	        sd t3, 256(a0)
+    66	        sd t4, 264(a0)
+    67	        sd t5, 272(a0)
+    68	        sd t6, 280(a0)
+    69	
+    70		# save the user a0 in p->trapframe->a0
+    71	        csrr t0, sscratch
+    72	        sd t0, 112(a0)
+    73	
+    74	        # initialize kernel stack pointer, from p->trapframe->kernel_sp
+    75	        ld sp, 8(a0)
+    76	
+    77	        # make tp hold the current hartid, from p->trapframe->kernel_hartid
+    78	        ld tp, 32(a0)
+    79	
+    80	        # load the address of usertrap(), from p->trapframe->kernel_trap
+    81	        ld t0, 16(a0)
+    82	
+    83	        # fetch the kernel page table address, from p->trapframe->kernel_satp.
+    84	        ld t1, 0(a0)
+    85	
+    86	        # wait for any previous memory operations to complete, so that
+    87	        # they use the user page table.
+    88	        sfence.vma zero, zero
+    89	
+    90	        # install the kernel page table.
+    91	        csrw satp, t1
+    92	
+    93	        # flush now-stale user entries from the TLB.
+    94	        sfence.vma zero, zero
+    95	
+    96	        # call usertrap()
+    97	        jalr t0
+    98	
+    99	.globl userret
+   100	userret:
+   101	        # usertrap() returns here, with user satp in a0.
+   102	        # return from kernel to user.
+   103	
+   104	        # flush icache, in case this is the first time
+   105	        # we're running this proc on this hart.
+   106	        fence.i
+   107	
+   108	        # switch to the user page table.
+   109	        sfence.vma zero, zero
+   110	        csrw satp, a0
+   111	        sfence.vma zero, zero
+   112	
+   113	        li a0, TRAPFRAME
+   114	
+   115	        # restore all but a0 from TRAPFRAME
+   116	        ld ra, 40(a0)
+   117	        ld sp, 48(a0)
+   118	        ld gp, 56(a0)
+   119	        ld tp, 64(a0)
+   120	        ld t0, 72(a0)
+   121	        ld t1, 80(a0)
+   122	        ld t2, 88(a0)
+   123	        ld s0, 96(a0)
+   124	        ld s1, 104(a0)
+   125	        ld a1, 120(a0)
+   126	        ld a2, 128(a0)
+   127	        ld a3, 136(a0)
+   128	        ld a4, 144(a0)
+   129	        ld a5, 152(a0)
+   130	        ld a6, 160(a0)
+   131	        ld a7, 168(a0)
+   132	        ld s2, 176(a0)
+   133	        ld s3, 184(a0)
+   134	        ld s4, 192(a0)
+   135	        ld s5, 200(a0)
+   136	        ld s6, 208(a0)
+   137	        ld s7, 216(a0)
+   138	        ld s8, 224(a0)
+   139	        ld s9, 232(a0)
+   140	        ld s10, 240(a0)
+   141	        ld s11, 248(a0)
+   142	        ld t3, 256(a0)
+   143	        ld t4, 264(a0)
+   144	        ld t5, 272(a0)
+   145	        ld t6, 280(a0)
+   146	
+   147		# restore user a0
+   148	        ld a0, 112(a0)
+   149	        
+   150	        # return to user mode and user pc.
+   151	        # prepare_return() sets up sstatus and sepc.
+   152	        sret
+===== kernel/kernelvec.S =====
+     1	        #
+     2	        # interrupts and exceptions while in supervisor
+     3	        # mode come here.
+     4	        #
+     5	        # the current stack is a kernel stack.
+     6	        # push registers, call kerneltrap().
+     7	        # when kerneltrap() returns, restore registers, return.
+     8	        #
+     9	.globl kerneltrap
+    10	.globl kernelvec
+    11	.align 4
+    12	kernelvec:
+    13	        # make room to save registers.
+    14	        addi sp, sp, -256
+    15	
+    16	        # save caller-saved registers.
+    17	        sd ra, 0(sp)
+    18	        # sd sp, 8(sp)
+    19	        sd gp, 16(sp)
+    20	        # sd tp, 24(sp)
+    21	        sd t0, 32(sp)
+    22	        sd t1, 40(sp)
+    23	        sd t2, 48(sp)
+    24	        sd a0, 72(sp)
+    25	        sd a1, 80(sp)
+    26	        sd a2, 88(sp)
+    27	        sd a3, 96(sp)
+    28	        sd a4, 104(sp)
+    29	        sd a5, 112(sp)
+    30	        sd a6, 120(sp)
+    31	        sd a7, 128(sp)
+    32	        sd t3, 216(sp)
+    33	        sd t4, 224(sp)
+    34	        sd t5, 232(sp)
+    35	        sd t6, 240(sp)
+    36	
+    37	        # call the C trap handler in trap.c
+    38	        call kerneltrap
+    39	
+    40	        # restore registers.
+    41	        ld ra, 0(sp)
+    42	        # ld sp, 8(sp)
+    43	        ld gp, 16(sp)
+    44	        # not tp (contains hartid), in case we moved CPUs
+    45	        ld t0, 32(sp)
+    46	        ld t1, 40(sp)
+    47	        ld t2, 48(sp)
+    48	        ld a0, 72(sp)
+    49	        ld a1, 80(sp)
+    50	        ld a2, 88(sp)
+    51	        ld a3, 96(sp)
+    52	        ld a4, 104(sp)
+    53	        ld a5, 112(sp)
+    54	        ld a6, 120(sp)
+    55	        ld a7, 128(sp)
+    56	        ld t3, 216(sp)
+    57	        ld t4, 224(sp)
+    58	        ld t5, 232(sp)
+    59	        ld t6, 240(sp)
+    60	
+    61	        addi sp, sp, 256
+    62	
+    63	        # return to whatever we were doing in the kernel.
+    64	        sret
+===== kernel/trap.c: usertrap / prepare_return =====
+    34	// called from, and returns to, trampoline.S
+    35	// return value is user satp for trampoline.S to switch to.
+    36	//
+    37	uint64
+    38	usertrap(void)
+    39	{
+    40	  int which_dev = 0;
+    41	
+    42	  if ((r_sstatus() & SSTATUS_SPP) != 0)
+    43	    panic("usertrap: not from user mode");
+    44	
+    45	  // send interrupts and exceptions to kerneltrap(),
+    46	  // since we're now in the kernel.
+    47	  w_stvec((uint64)kernelvec); //DOC: kernelvec
+    48	
+    49	  struct proc *p = myproc();
+    50	
+    51	  // save user program counter.
+    52	  p->trapframe->epc = r_sepc();
+    53	
+    54	  if (r_scause() == 8) {
+    55	    // system call
+    56	
+    57	    if (killed(p))
+    58	      kexit(-1);
+    59	
+    60	    // sepc points to the ecall instruction,
+    61	    // but we want to return to the next instruction.
+    62	    p->trapframe->epc += 4;
+    63	
+    64	    // an interrupt will change sepc, scause, and sstatus,
+    65	    // so enable only now that we're done with those registers.
+    66	    intr_on();
+    67	
+    68	    syscall();
+    69	  } else if ((which_dev = devintr()) != 0) {
+    70	    // ok
+    71	  } else if ((r_scause() == 15 || r_scause() == 13) &&
+    72	             vmfault(p->pagetable, p->sz, r_stval(),
+    73	                     (r_scause() == 13) ? 1 : 0) != 0) {
+    74	    // page fault on lazily-allocated page
+    75	  } else {
+    76	    printk("usertrap(): unexpected scause 0x%lx pid=%d\n", r_scause(), p->pid);
+    77	    printk("            sepc=0x%lx stval=0x%lx\n", r_sepc(), r_stval());
+    78	    setkilled(p);
+    79	  }
+    80	
+    81	  if (killed(p))
+    82	    kexit(-1);
+    83	
+    84	  // give up the CPU if this is a timer interrupt.
+    85	  if (which_dev == 2)
+    86	    yield();
+    87	
+    88	  prepare_return();
+    89	
+    90	  // the user page table to switch to, for trampoline.S
+    91	  uint64 satp = MAKE_SATP(p->pagetable);
+    92	
+    93	  // return to trampoline.S; satp value in a0.
+    94	  return satp;
+    95	}
+    96	
+    97	//
+    98	// set up trapframe and control registers for a return to user space
+    99	//
+   100	void
+   101	prepare_return(void)
+   102	{
+   103	  struct proc *p = myproc();
+   104	
+   105	  // we're about to switch the destination of traps from
+   106	  // kerneltrap() to usertrap(). because a trap from kernel
+   107	  // code to usertrap would be a disaster, turn off interrupts.
+   108	  intr_off();
+   109	
+   110	  // send syscalls, interrupts, and exceptions to uservec in trampoline.S
+   111	  uint64 trampoline_uservec = TRAMPOLINE + (uservec - trampoline);
+   112	  w_stvec(trampoline_uservec);
+   113	
+   114	  // set up trapframe values that uservec will need when
+   115	  // the process next traps into the kernel.
+   116	  p->trapframe->kernel_satp = r_satp();         // kernel page table
+   117	  p->trapframe->kernel_sp = p->kstack + PGSIZE; // process's kernel stack
+   118	  p->trapframe->kernel_trap = (uint64)usertrap;
+   119	  p->trapframe->kernel_hartid = r_tp(); // hartid for cpuid()
+   120	
+   121	  // set up the registers that trampoline.S's sret will use
+   122	  // to get to user space.
+   123	
+   124	  // set S Previous Privilege mode to User.
+   125	  unsigned long x = r_sstatus();
+   126	  x &= ~SSTATUS_SPP; // clear SPP to 0 for user mode
+   127	  x |= SSTATUS_SPIE; // enable interrupts in user mode
+   128	  w_sstatus(x);
+   129	
+   130	  // set S Exception Program Counter to the saved user pc.
+   131	  w_sepc(p->trapframe->epc);
+   132	}
+   133	
+   134	// interrupts and exceptions from kernel code go here via kernelvec,
+   135	// on whatever the current kernel stack is.
+===== kernel/proc.h: struct trapframe =====
+    41	  /*   0 */ uint64 kernel_satp;   // kernel page table
+    42	  /*   8 */ uint64 kernel_sp;     // top of process's kernel stack
+    43	  /*  16 */ uint64 kernel_trap;   // usertrap()
+    44	  /*  24 */ uint64 epc;           // saved user program counter
+    45	  /*  32 */ uint64 kernel_hartid; // saved kernel tp
+    46	  /*  40 */ uint64 ra;
+    47	  /*  48 */ uint64 sp;
+    48	  /*  56 */ uint64 gp;
+    49	  /*  64 */ uint64 tp;
+    50	  /*  72 */ uint64 t0;
+    51	  /*  80 */ uint64 t1;
+    52	  /*  88 */ uint64 t2;
+    53	  /*  96 */ uint64 s0;
+    54	  /* 104 */ uint64 s1;
+    55	  /* 112 */ uint64 a0;
+    56	  /* 120 */ uint64 a1;
+    57	  /* 128 */ uint64 a2;
+    58	  /* 136 */ uint64 a3;
+    59	  /* 144 */ uint64 a4;
+    60	  /* 152 */ uint64 a5;
+    61	  /* 160 */ uint64 a6;
+    62	  /* 168 */ uint64 a7;
+    63	  /* 176 */ uint64 s2;
+    64	  /* 184 */ uint64 s3;
+    65	  /* 192 */ uint64 s4;
+    66	  /* 200 */ uint64 s5;
+    67	  /* 208 */ uint64 s6;
+    68	  /* 216 */ uint64 s7;
+    69	  /* 224 */ uint64 s8;
+    70	  /* 232 */ uint64 s9;
+    71	  /* 240 */ uint64 s10;
+    72	  /* 248 */ uint64 s11;
+    73	  /* 256 */ uint64 t3;
+    74	  /* 264 */ uint64 t4;
+    75	  /* 272 */ uint64 t5;
+    76	  /* 280 */ uint64 t6;
+    77	};
+    78	
+    79	enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
+    80	
+    81	// Per-process state
+    82	struct proc {
+    83	  struct spinlock lock;
+    84	
+    85	  // p->lock must be held when using these:
+    86	  enum procstate state; // Process state
+    87	  void *chan;           // If non-zero, sleeping on chan
+    88	  int killed;           // If non-zero, have been killed
+    89	  int xstate;           // Exit status to be returned to parent's wait
+    90	  int pid;              // Process ID
+===== kernel/memlayout.h: TRAMPOLINE / TRAPFRAME / KSTACK =====
+    45	
+    46	// map the trampoline page to the highest address,
+    47	// in both user and kernel space.
+    48	#define TRAMPOLINE (MAXVA - PGSIZE)
+    49	
+    50	// map kernel stacks beneath the trampoline,
+    51	// each surrounded by invalid guard pages.
+    52	#define KSTACK(p) (TRAMPOLINE - ((p) + 1) * 2 * PGSIZE)
+    53	
+    54	// User memory layout.
+    55	// Address zero first:
+    56	//   text
+    57	//   original data and bss
+    58	//   fixed-size stack
+    59	//   expandable heap
+    60	//   ...
+    61	//   TRAPFRAME (p->trapframe, used by the trampoline)
+    62	//   TRAMPOLINE (the same page as in the kernel)
+    63	#define TRAPFRAME (TRAMPOLINE - PGSIZE)
