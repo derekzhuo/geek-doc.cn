@@ -23,7 +23,7 @@ python3 verify_results.py results
 ## 文件
 
 - `xv6-execstat.patch`：只读计数补丁（8 文件 +140/−15，含 `SYS_execstat 34`）
-- `execprobe.c`：十一个坏场景 + 一个成功对照的用户态探针
+- `execprobe.c`：七个坏 ELF 副本、不存在路径、坏 argv 指针、两个栈边界参数与正常对照，共十二个场景
 - `qemu_driver.py` / `experiment.sh` / `run.sh`：串口驱动、构建、跑测与还原
 - `verify_results.py`：离线校验
 - `results/`：环境、源码快照、探针日志、摘要、串口日志、还原校验与 `upstream-*.diff`
