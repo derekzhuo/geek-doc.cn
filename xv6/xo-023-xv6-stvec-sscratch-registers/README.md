@@ -7,7 +7,7 @@
 - ecall 前后：用户态 `0xc48` 处 `ecall` 前 `stvec=0x3ffffff000`、`sstatus=0x200000022`、`sepc=0xc4c`、`scause=0x8000000000000009`、`sscratch=0`、`a7=5`、`a0=0`；执行后硬件把 `pc` 送到 `stvec=0x3ffffff000`，`sepc=0xc48`（`ecall` 本身地址）、`scause=8`、`stval=0`、`sstatus=0x200000020`（SPP=0、SPIE=1、SIE=0），`stvec` 与 `sscratch` 没被硬件改，`a0`、`a7` 也保持原值。
 - 连续四次陷入的 `uservec` 入口日志：`read`（`sepc=0xc48`、`a7=0x5`、`a0=0`）、`fork`（`sepc=0xc28`、`a7=0x1`、`a0=0`）、`wait`（`sepc=0xc38`、`a7=0x3`、`a0=0`）、`sbrk`（`sepc=0xcb8`、`a7=0xc`、`a0=0x10000`，`satp=0x8000000000087f54`、`sp=0x4e20` 是 fork 后子进程）。第四个是第一个 `a0` 非零的系统调用。
 - sscratch 的实测用途：xv6 里 `sscratch` 不是内核栈指针（内核栈来自 `trapframe->kernel_sp` 的 `ld sp,8(a0)`），只做用户 `a0` 的临时交换。`sbrk` 入口 `sscratch=0`，`uservec` 第一条 `csrw sscratch,a0` 后变成 `0x10000`；`li a0,TRAPFRAME` 三条之后 `t0` 仍是 `0x505050505050505`，`csrr t0,sscratch` 得 `t0=0x10000`，`sd t0,112(a0)` 把 `trapframe->a0` 槽从 `0` 写成 `0x10000`。
-- 陷入深处到回程：`usertrap` 入口 `stvec` 仍是 `0x3ffffff000`、`sepc=0xcb8`、`scause=8`、`sscratch=0x10000` 原样留在内核里；`prepare_return` 入口 `stvec` 已变回 `0x80005570`、`sepc=0xcb8` 尚未重写、`sscratch` 仍为 `0x10000`；到 `userret` 入口 `stvec=0x3ffffff000`、`sepc=0xcbc`（`prepare_return` 写了 `trapframe->epc`）、`scause=8`、`a0=0x8000000000087f54`。
+- 陷入深处到回程：`usertrap` 入口 `stvec` 仍是 `0x3ffffff000`、`sepc=0xcb8`、`scause=8`、`sscratch=0x10000` 原样留在内核里；`prepare_return` 入口 `stvec` 已变回 `0x80005570`、`sepc=0xcb8` 尚未重写、`sscratch` 仍为 `0x10000`；到 `userret` 入口 `stvec=0x3ffffff000`、`sepc=0xcbc`（`prepare_return` 末尾用 `w_sepc(p->trapframe->epc)` 写 `sepc`，`trapframe->epc` 由 `usertrap` 把 `sepc` 加 4 得到）、`scause=8`、`a0=0x8000000000087f54`。
 
 `verify_results.py` 离线校验 214 项全过。
 
