@@ -1,0 +1,362 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..e066d90 100644
+--- a/Makefile
++++ b/Makefile
+@@ -151,6 +151,7 @@ UPROGS=\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+ 	$U/_sync\
++	$U/_sbrkprobe\
+ 
+ fs.img: mkfs/mkfs README $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UPROGS)
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..9a59519 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -5,6 +5,7 @@
+ #include "spinlock.h"
+ #include "proc.h"
+ #include "defs.h"
++#include "sbrkstat.h"
+ 
+ struct cpu cpus[NCPU];
+ 
+@@ -238,12 +239,15 @@ growproc(int n)
+   uint64 sz;
+   struct proc *p = myproc();
+ 
++  sbrkst.grow_calls++;
+   sz = p->sz;
+   if (n > 0) {
+     if (sz + n > TRAPFRAME) {
++      sbrkst.grow_limit_fail++;
+       return -1;
+     }
+     if ((sz = uvmalloc(p->pagetable, sz, sz + n, PTE_W)) == 0) {
++      sbrkst.grow_alloc_fail++;
+       return -1;
+     }
+   } else if (n < 0) {
+diff --git a/kernel/sbrkstat.h b/kernel/sbrkstat.h
+new file mode 100644
+index 0000000..6ce5164
+--- /dev/null
++++ b/kernel/sbrkstat.h
+@@ -0,0 +1,41 @@
++// XO017: read-only counters for sbrk / growproc / uvmalloc / uvmdealloc / vmfault.
++// Field order is also the wire order of SYS_sbrkstat (array of uint64).
++#ifndef _SBRKSTAT_H_
++#define _SBRKSTAT_H_
++
++struct sbrkstat {
++  uint64 calls;            // 0  sys_sbrk entries
++  uint64 eager_path;       // 1  n >= 0 && t == SBRK_EAGER
++  uint64 lazy_path;        // 2  n >= 0 && t != SBRK_EAGER
++  uint64 shrink_path;      // 3  n < 0
++  uint64 zero_req;         // 4  n == 0
++  uint64 sysfail;          // 5  sys_sbrk returned -1
++  uint64 lazy_wrap_fail;   // 6  lazy: addr + n < addr
++  uint64 lazy_limit_fail;  // 7  lazy: addr + n > TRAPFRAME
++  uint64 grow_calls;       // 8  growproc entries
++  uint64 grow_limit_fail;  // 9  growproc: sz + n > TRAPFRAME
++  uint64 grow_alloc_fail;  // 10 growproc: uvmalloc returned 0
++  uint64 uvmalloc_calls;   // 11 uvmalloc entries with newsz >= oldsz
++  uint64 pages_alloc;      // 12 pages mapped by uvmalloc
++  uint64 kalloc_fail;      // 13 uvmalloc: kalloc returned 0
++  uint64 map_fail;         // 14 uvmalloc: mappages failed
++  uint64 rollback_pages;   // 15 pages freed by uvmalloc rollback
++  uint64 dealloc_calls;    // 16 uvmdealloc entries with newsz < oldsz
++  uint64 dealloc_noop;     // 17 uvmdealloc: same PGROUNDUP, 0 pages freed
++  uint64 dealloc_pages;    // 18 pages unmapped by uvmdealloc
++  uint64 fault_pages;      // 19 vmfault allocations succeeded
++  uint64 fault_fail;       // 20 vmfault kalloc/mappages failed
++  uint64 cur_sz;           // 21 myproc()->sz at SYS_sbrkstat
++  uint64 last_n;           // 22 signed n of last sys_sbrk
++  uint64 last_t;           // 23 t of last sys_sbrk
++  uint64 last_ret;         // 24 return value of last sys_sbrk
++  uint64 last_old_sz;      // 25 sz before last sys_sbrk
++  uint64 last_new_sz;      // 26 sz after last sys_sbrk
++  uint64 last_pages;       // 27 pages_alloc delta during last sys_sbrk
++  uint64 last_freed;       // 28 dealloc_pages delta during last sys_sbrk
++  uint64 last_fault_va;    // 29 page-aligned va of last vmfault allocation
++};
++
++extern struct sbrkstat sbrkst;
++
++#endif
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..cefd90d 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,8 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_sbrkstat(void);
++extern uint64 sys_sbrkpt(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +132,8 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_sbrkstat] = sys_sbrkstat,
++  [SYS_sbrkpt]  = sys_sbrkpt,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..61be622 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,5 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_sbrkstat 35
++#define SYS_sbrkpt  36
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..747c521 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -6,6 +6,9 @@
+ #include "spinlock.h"
+ #include "proc.h"
+ #include "vm.h"
++#include "sbrkstat.h"
++
++struct sbrkstat sbrkst;
+ 
+ uint64
+ sys_exit(void)
+@@ -36,34 +39,124 @@ sys_wait(void)
+   return kwait(p);
+ }
+ 
++// XO017: bookkeeping shared by every -1 exit of sys_sbrk.
++static uint64
++sbrk_record_fail(uint64 p0, uint64 f0)
++{
++  sbrkst.sysfail++;
++  sbrkst.last_ret = (uint64)-1;
++  sbrkst.last_new_sz = myproc()->sz;
++  sbrkst.last_pages = sbrkst.pages_alloc - p0;
++  sbrkst.last_freed = sbrkst.dealloc_pages - f0;
++  return -1;
++}
++
+ uint64
+ sys_sbrk(void)
+ {
+   uint64 addr;
+   int t;
+   int n;
++  uint64 p0, f0;
+ 
+   argint(0, &n);
+   argint(1, &t);
++  p0 = sbrkst.pages_alloc;
++  f0 = sbrkst.dealloc_pages;
++  sbrkst.calls++;
++  if (n < 0)
++    sbrkst.shrink_path++;
++  else if (t == SBRK_EAGER)
++    sbrkst.eager_path++;
++  else
++    sbrkst.lazy_path++;
++  if (n == 0)
++    sbrkst.zero_req++;
++  sbrkst.last_n = (uint64)n;
++  sbrkst.last_t = (uint64)t;
+   addr = myproc()->sz;
++  sbrkst.last_old_sz = addr;
+ 
+   if (t == SBRK_EAGER || n < 0) {
+     if (growproc(n) < 0) {
+-      return -1;
++      return sbrk_record_fail(p0, f0);
+     }
+   } else {
+     // Lazily allocate memory for this process: increase its memory
+     // size but don't allocate memory. If the processes uses the
+     // memory, vmfault() will allocate it.
+-    if (addr + n < addr)
+-      return -1;
+-    if (addr + n > TRAPFRAME)
+-      return -1;
++    if (addr + n < addr) {
++      sbrkst.lazy_wrap_fail++;
++      return sbrk_record_fail(p0, f0);
++    }
++    if (addr + n > TRAPFRAME) {
++      sbrkst.lazy_limit_fail++;
++      return sbrk_record_fail(p0, f0);
++    }
+     myproc()->sz += n;
+   }
++  sbrkst.last_ret = addr;
++  sbrkst.last_new_sz = myproc()->sz;
++  sbrkst.last_pages = sbrkst.pages_alloc - p0;
++  sbrkst.last_freed = sbrkst.dealloc_pages - f0;
+   return addr;
+ }
+ 
++// XO017: copy the read-only counters out (returns number of uint64 written).
++uint64
++sys_sbrkstat(void)
++{
++  uint64 buf;
++  int n, cnt;
++  struct proc *p = myproc();
++  uint64 vals[32];
++
++  argaddr(0, &buf);
++  argint(1, &n);
++  cnt = (int)(sizeof(struct sbrkstat) / sizeof(uint64));
++  if (n <= 0)
++    return -1;
++  if (n > cnt)
++    n = cnt;
++  memset(vals, 0, sizeof(vals));
++  sbrkst.cur_sz = p->sz;
++  memmove(vals, &sbrkst, sizeof(struct sbrkstat));
++  if (copyout(p->pagetable, p->sz, buf, (char *)vals, n * sizeof(uint64)) < 0)
++    return -1;
++  return n;
++}
++
++// XO017: dump raw PTEs of npages pages starting at page-aligned va.
++uint64
++sys_sbrkpt(void)
++{
++  uint64 va, buf;
++  int npages, i;
++  struct proc *p = myproc();
++  uint64 vals[64];
++  pte_t *pte;
++
++  argaddr(0, &va);
++  argint(1, &npages);
++  argaddr(2, &buf);
++  if (npages <= 0 || npages > 64)
++    return -1;
++  if (va % PGSIZE != 0)
++    return -1;
++  if (va >= MAXVA || va > MAXVA - (uint64)npages * PGSIZE)
++    return -1;
++  for (i = 0; i < npages; i++) {
++    pte = walk(p->pagetable, va + (uint64)i * PGSIZE, 0);
++    if (pte == 0 || (*pte & PTE_V) == 0)
++      vals[i] = 0;
++    else
++      vals[i] = (uint64)(*pte);
++  }
++  if (copyout(p->pagetable, p->sz, buf, (char *)vals, npages * sizeof(uint64)) < 0)
++    return -1;
++  return npages;
++}
++
+ uint64
+ sys_pause(void)
+ {
+diff --git a/kernel/vm.c b/kernel/vm.c
+index f50650b..4dab0ea 100644
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -7,6 +7,7 @@
+ #include "spinlock.h"
+ #include "proc.h"
+ #include "fs.h"
++#include "sbrkstat.h"
+ 
+ /*
+  * the kernel's page table.
+@@ -220,6 +221,7 @@ uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int xperm)
+   char *mem;
+   uint64 a;
+ 
++  sbrkst.uvmalloc_calls++;
+   if (newsz < oldsz)
+     return oldsz;
+ 
+@@ -227,6 +229,8 @@ uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int xperm)
+   for (a = oldsz; a < newsz; a += PGSIZE) {
+     mem = kalloc();
+     if (mem == 0) {
++      sbrkst.kalloc_fail++;
++      sbrkst.rollback_pages += (a - oldsz) / PGSIZE;
+       uvmdealloc(pagetable, a, oldsz);
+       return 0;
+     }
+@@ -234,9 +238,12 @@ uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int xperm)
+     if (mappages(pagetable, a, PGSIZE, (uint64)mem, PTE_R | PTE_U | xperm) !=
+         0) {
+       kfree(mem);
++      sbrkst.map_fail++;
++      sbrkst.rollback_pages += (a - oldsz) / PGSIZE;
+       uvmdealloc(pagetable, a, oldsz);
+       return 0;
+     }
++    sbrkst.pages_alloc++;
+   }
+   return newsz;
+ }
+@@ -251,9 +258,13 @@ uvmdealloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz)
+   if (newsz >= oldsz)
+     return oldsz;
+ 
++  sbrkst.dealloc_calls++;
+   if (PGROUNDUP(newsz) < PGROUNDUP(oldsz)) {
+     int npages = (PGROUNDUP(oldsz) - PGROUNDUP(newsz)) / PGSIZE;
++    sbrkst.dealloc_pages += npages;
+     uvmunmap(pagetable, PGROUNDUP(newsz), npages, 1);
++  } else {
++    sbrkst.dealloc_noop++;
+   }
+ 
+   return newsz;
+@@ -467,13 +478,18 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
+     return 0;
+   }
+   mem = (uint64)kalloc();
+-  if (mem == 0)
++  if (mem == 0) {
++    sbrkst.fault_fail++;
+     return 0;
++  }
+   memset((void *)mem, 0, PGSIZE);
+   if (mappages(pagetable, va, PGSIZE, mem, PTE_W | PTE_U | PTE_R) != 0) {
+     kfree((void *)mem);
++    sbrkst.fault_fail++;
+     return 0;
+   }
++  sbrkst.fault_pages++;
++  sbrkst.last_fault_va = va;
+   return mem;
+ }
+ 
+diff --git a/user/user.h b/user/user.h
+index 29aad59..0ee3b17 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,8 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int sbrkstat(uint64 *, int);
++int sbrkpt(uint64, int, uint64 *);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..b4e575d 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,5 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("sbrkstat");
++entry("sbrkpt");
