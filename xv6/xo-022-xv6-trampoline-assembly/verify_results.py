@@ -177,7 +177,8 @@ def main():
     for i, exp in ((14, "0x3fffffc000"), (15, "0x8000000000087fff"), (16, "0x3fffffc000"),
                    (17, "0x8000259a"), (18, "0x0"), (19, "0xc4c"), (20, "0x1")):
         c.chk(f"${i} = {exp}" in b, f"userret gdb value ${i} = {exp}")
-    c.chk(reg(b, "pc") == "0x3ffffff09c" and "$14 = 0x3fffffc000" in b, "sp equals trapframe->kernel_sp")
+    c.chk(reg(b, "pc") == "0x3ffffff09c" and "$14 = 0x3fffffc000" in b and "$16 = 0x3fffffc000" in b,
+          "sp equals trapframe->kernel_sp")
     c.chk("$20 = 0x1" in b, "trapframe->a0 holds read return value 1")
 
     c.group("check4 userret instruction trace")
