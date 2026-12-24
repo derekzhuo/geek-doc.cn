@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>BJT 电流增益：发射极注入、基区输运与集电极收集</title>
+  <style>
+    :root { color-scheme: light; --blue: #2c7be5; --ink: #183247; --muted: #5b6b8c; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f4f7fb; color: var(--ink); }
+    body { overflow-x: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    main { position: relative; width: 100%; max-width: 1080px; margin: 0 auto; }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 608; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .controls {
+      position: fixed; right: 18px; top: 18px; z-index: 2;
+      display: flex; gap: 7px; align-items: center;
+      padding: 6px; border: 1px solid #d7e2ef; border-radius: 12px;
+      background: rgba(255,255,255,.92); box-shadow: 0 5px 18px rgba(24,50,71,.10);
+      backdrop-filter: blur(8px);
+    }
+    .controls button {
+      min-width: 38px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px;
+      background: #eaf2fe; color: #245da8; font: 600 14px/1 inherit; cursor: pointer;
+    }
+    .controls button:hover { background: #d9e8fd; }
+    .controls button:focus-visible { outline: 3px solid rgba(44,123,229,.35); outline-offset: 2px; }
+    .controls .play { min-width: 62px; background: var(--blue); color: #fff; }
+    .controls .play:hover { background: #2269c7; }
+    html.static-frame, html.static-frame body { overflow: hidden; }
+    html.static-frame .controls { display: none; }
+    @media (max-width: 640px) {
+      .controls { right: 6px; top: 6px; gap: 4px; padding: 4px; }
+      .controls button { min-width: 36px; height: 38px; padding: 0 6px; font-size: 12px; }
+      .controls .play { min-width: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .controls { transition: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">BJT 电流增益：发射极注入、基区输运与集电极收集</h1>
+  <canvas id="scene" width="1080" height="608" role="img" aria-labelledby="canvas-description"></canvas>
+  <p id="canvas-description" class="sr-only">NPN 双极晶体管在正向放大区的四阶段示意：发射结正偏，重掺杂发射区向薄基区注入电子，基区只向发射区回注少量空穴；电子作为基区少子扩散穿过薄基区，途中少量复合；到达反偏集电结边缘的电子被电场扫入集电区；最后合成共基电流增益 alpha 等于发射极效率、基区输运因子与收集系数的乘积，共射电流增益 beta 等于 alpha 除以一减 alpha。</p>
+  <div class="controls" aria-label="动画控制">
+    <button id="reset" type="button" title="回到开头">重置</button>
+    <button id="prev" type="button" title="上一阶段" aria-label="上一阶段">←</button>
+    <button id="toggle" class="play" type="button" aria-label="暂停动画">暂停</button>
+    <button id="next" type="button" title="下一阶段" aria-label="下一阶段">→</button>
+  </div>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const W = 1080;
+  const H = 608;
+  const PERIOD = 12;
+  const STAGE_DURATION = 3;
+  const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+  const INK = '#183247';
+  const MUTED = '#5b6b8c';
+  const LINE = '#d7e2ef';
+  const BLUE = '#2c7be5';
+  const ORANGE = '#e8853a';
+  const GREEN = '#16a34a';
+  const RED = '#c2410c';
+
+  // 器件几何：N+ 发射区 → P 薄基区 → N 集电区
+  const DEV = { x0: 40, x1: 640, y0: 54, y1: 408 };
+  const REG_Y0 = 92, REG_Y1 = 356;
+  const EMIT_X0 = 84, EB_X = 214, BC_X = 356, COLL_X1 = 604;
+  const DEPL_X0 = BC_X - 12, DEPL_X1 = BC_X + 12;
+  const LANES = [178, 218, 258, 298, 330];
+
+  const STAGES = [
+    {
+      id: 'inject', scene: 'inject', accent: '#2c7be5',
+      head: '① 发射结正偏：电子从发射区注入基区',
+      c1: '发射区重掺杂，正偏发射结向基区注入大量电子；',
+      c2: '基区回注的空穴少得多 → 发射极效率 γ 接近 1。',
+      tag: '① 发射极注入效率 γ',
+      f1: 'γ = I_En / (I_En + I_Ep)',
+      f2: 'γ ≈ 0.995',
+      notes: ['发射区重掺杂（N_D ≫ N_A）', '电子注入 ≫ 空穴回注', '99.5% 的发射极电流是电子']
+    },
+    {
+      id: 'transport', scene: 'transport', accent: '#d97706',
+      head: '② 基区输运：少数载流子扩散穿过薄基区',
+      c1: '电子在基区是少数载流子，靠扩散从发射结走向集电结；',
+      c2: '基区越薄、少子寿命越长，复合越少 → α_T 接近 1。',
+      tag: '② 基区输运因子 α_T',
+      f1: 'α_T = 1 / cosh(W_B / L_nB)',
+      f2: 'α_T ≈ 0.995',
+      notes: ['薄基区缩短渡越、减少复合', 'W_B = 1 µm，L_nB = 10 µm', '到达集电结的电子：99.5%']
+    },
+    {
+      id: 'collect', scene: 'collect', accent: '#0d9488',
+      head: '③ 集电结反偏：到达的电子被扫入集电区',
+      c1: '反偏集电结的电场由集电区指向基区，电子受力方向相反，',
+      c2: '被迅速扫入集电区；正常偏置下收集系数 M ≈ 1。',
+      tag: '③ 集电极收集系数 M',
+      f1: 'M = I_Cn / 初级电子流',
+      f2: 'M ≈ 1.00',
+      notes: ['反偏电场把电子扫入集电区', '电子受力方向与电场相反', '远离雪崩击穿时无倍增']
+    },
+    {
+      id: 'combine', scene: 'combine', accent: '#7c3aed',
+      head: '④ 合成电流增益：α = γ·α_T·M，β = α/(1−α)',
+      c1: 'γ 与 α_T 各损失约 0.5%，两项损失相加把 β 定在约 100：',
+      c2: 'β ≈ 0.99007 / 0.00993 ≈ 99.7，I_E = I_C + I_B 始终成立。',
+      tag: '④ 合成电流增益 α 与 β',
+      f1: 'α = γ · α_T · M ≈ 0.990',
+      f2: 'β = α/(1−α) ≈ 99.7',
+      notes: ['I_E 100 → I_C 99.0，I_B 1.0', '', 'β ≈ 1 / [(1−γ)+(1−α_T)] ≈ 100']
+    }
+  ];
+  const SCENE_MAP = {};
+  STAGES.forEach((s, i) => { SCENE_MAP[s.id] = i; SCENE_MAP[s.scene] = i; });
+
+  const root = document.documentElement;
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const status = document.getElementById('status');
+  const toggleButton = document.getElementById('toggle');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function stageAt(t) { return Math.min(STAGES.length - 1, Math.floor(clamp(t, 0, PERIOD - 1e-6) / STAGE_DURATION)); }
+  function stageAlpha(i, t) {
+    const start = i * STAGE_DURATION;
+    const end = i === STAGES.length - 1 ? PERIOD + 1 : start + STAGE_DURATION;
+    return t >= start && t < end ? 1 : 0;
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function electron(x, y, alpha, r) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r || 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = BLUE;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 3.6, y);
+    ctx.lineTo(x + 3.6, y);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function hole(x, y, alpha, r) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r || 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff3e6';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = ORANGE;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 3.4, y);
+    ctx.lineTo(x + 3.4, y);
+    ctx.moveTo(x, y - 3.4);
+    ctx.lineTo(x, y + 3.4);
+    ctx.strokeStyle = ORANGE;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function arrow(x0, y0, x1, y1, color, width, head) {
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    const hd = head || 9;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - hd * Math.cos(ang - 0.42), y1 - hd * Math.sin(ang - 0.42));
+    ctx.lineTo(x1 - hd * Math.cos(ang + 0.42), y1 - hd * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBackground() {
+    ctx.fillStyle = '#f4f7fb';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawHeader(t, si, stage) {
+    ctx.save();
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = INK;
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillText('NPN 双极晶体管：发射极注入 → 基区输运 → 集电极收集', 32, 36);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = stage.accent;
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillText('阶段 ' + (si + 1) + ' / 4', 1046, 36);
+    ctx.restore();
+  }
+
+  function drawDevice(t, si, s, u, stage) {
+    ctx.save();
+    // 外框
+    roundRect(DEV.x0, DEV.y0, DEV.x1 - DEV.x0, DEV.y1 - DEV.y0, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = LINE;
+    ctx.stroke();
+
+    // 三个区域
+    ctx.fillStyle = '#dbeafe';
+    ctx.fillRect(EMIT_X0, REG_Y0, EB_X - EMIT_X0, REG_Y1 - REG_Y0);
+    ctx.fillStyle = si === 1 ? '#ffe0c2' : '#ffe9d6';
+    ctx.fillRect(EB_X, REG_Y0, BC_X - EB_X, REG_Y1 - REG_Y0);
+    ctx.fillStyle = '#dcfce7';
+    ctx.fillRect(BC_X, REG_Y0, COLL_X1 - BC_X, REG_Y1 - REG_Y0);
+
+    // 集电结耗尽带（反偏 → 较宽）
+    ctx.fillStyle = 'rgba(100,116,139,.18)';
+    ctx.fillRect(DEPL_X0, REG_Y0, DEPL_X1 - DEPL_X0, REG_Y1 - REG_Y0);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(DEPL_X0, REG_Y0, DEPL_X1 - DEPL_X0, REG_Y1 - REG_Y0);
+
+    // 区域边界
+    ctx.strokeStyle = BLUE;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(EB_X, REG_Y0); ctx.lineTo(EB_X, REG_Y1); ctx.stroke();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(EMIT_X0, REG_Y0); ctx.lineTo(EMIT_X0, REG_Y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(COLL_X1, REG_Y0); ctx.lineTo(COLL_X1, REG_Y1); ctx.stroke();
+
+    // 电极引线与端子名
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(52, 252); ctx.lineTo(EMIT_X0, 252); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(490, 66); ctx.lineTo(490, 66); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(285, 66); ctx.lineTo(285, REG_Y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(COLL_X1, 252); ctx.lineTo(626, 252); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.font = '700 26px ' + FONT;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('E', 28, 242);
+    ctx.fillText('B', 298, 86);
+    ctx.textAlign = 'right';
+    ctx.fillText('C', 634, 242);
+
+    // 区域名
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#1e40af';
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillText('N+ 发射区', (EMIT_X0 + EB_X) / 2, 122);
+    ctx.font = '500 20px ' + FONT;
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillText('重掺杂', (EMIT_X0 + EB_X) / 2, 146);
+    ctx.fillStyle = '#9a3412';
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillText('P 基区', (EB_X + BC_X) / 2, 122);
+    ctx.font = '500 20px ' + FONT;
+    ctx.fillStyle = '#b45309';
+    ctx.fillText('薄：W_B', (EB_X + BC_X) / 2, 146);
+    ctx.fillStyle = '#166534';
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillText('N 集电区', (BC_X + COLL_X1) / 2, 122);
+
+    // 结与偏置标注
+    ctx.font = '700 24px ' + FONT;
+    ctx.fillStyle = '#15803d';
+    ctx.fillText('发射结正偏', EB_X, 388);
+    ctx.fillStyle = RED;
+    ctx.fillText('集电结反偏', BC_X, 388);
+
+    // 图例（右上角留白处）
+    ctx.textAlign = 'left';
+    ctx.font = '500 21px ' + FONT;
+    ctx.fillStyle = MUTED;
+    ctx.fillText('● 电子  ○ 空穴（示意）', 392, 80);
+
+    // ---------- 阶段 1：发射极注入 ----------
+    const a1 = stageAlpha(0, t);
+    if (a1 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a1;
+      for (let i = 0; i < 9; i++) {
+        const ph = i / 9;
+        const frac = (u * 0.95 + ph) % 1;
+        const xx = lerp(98, 268, frac);
+        const fade = Math.sin(Math.PI * frac);
+        electron(xx, LANES[i % 4], fade);
+      }
+      for (let j = 0; j < 2; j++) {
+        const frac = (u * 0.8 + j * 0.5) % 1;
+        const xx = lerp(206, 138, frac);
+        hole(xx, LANES[(j * 2) + 1], Math.sin(Math.PI * frac) * 0.95);
+      }
+      // 注入箭头
+      arrow(104, 314, 194, 314, BLUE, 4, 10);
+      ctx.fillStyle = BLUE;
+      ctx.font = '700 22px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.fillText('电子注入', 112, 342);
+      arrow(342, 314, 236, 314, ORANGE, 3, 9);
+      ctx.fillStyle = ORANGE;
+      ctx.font = '700 18px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.fillText('空穴回注（少）', 222, 300);
+      ctx.restore();
+    }
+
+    // ---------- 阶段 2：基区输运 ----------
+    const a2 = stageAlpha(1, t);
+    if (a2 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a2;
+      for (let i = 0; i < 9; i++) {
+        if (i === 3) continue; // 留给复合事件
+        const ph = i / 9;
+        const frac = (u * 0.95 + ph) % 1;
+        const xx = lerp(222, 350, frac);
+        const fade = Math.sin(Math.PI * frac);
+        electron(xx, LANES[i % 5], fade);
+      }
+      // 一次复合事件：s 从 0.7 到 2.0
+      if (s > 0.7 && s < 2.1) {
+        const k = clamp((s - 0.7) / 1.0, 0, 1);
+        const ex = lerp(226, 272, Math.min(1, k * 2));
+        const flash = s > 1.25 && s < 1.75 ? 1 - Math.abs(s - 1.5) / 0.25 : 0;
+        const fadeOut = s > 1.5 ? clamp(1 - (s - 1.5) / 0.6, 0, 1) : 1;
+        electron(ex, 232, fadeOut);
+        hole(276, 232, fadeOut);
+        if (flash > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = a2 * flash;
+          ctx.strokeStyle = RED;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(260, 216); ctx.lineTo(288, 244);
+          ctx.moveTo(288, 216); ctx.lineTo(260, 244);
+          ctx.stroke();
+          ctx.fillStyle = RED;
+          ctx.font = '700 22px ' + FONT;
+          ctx.textAlign = 'left';
+          ctx.fillText('复合', 292, 250);
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = '#b45309';
+      ctx.font = '700 22px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.fillText('电子扩散 →', 226, 336);
+      ctx.restore();
+    }
+
+    // ---------- 阶段 3 与 4：集电结收集 / 合成 ----------
+    const a3 = stageAlpha(2, t);
+    if (a3 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a3;
+      // 耗尽带内向左的电场箭头
+      const pulse = 0.65 + 0.35 * Math.sin(s * 3.2);
+      for (let k = 0; k < 5; k++) {
+        const yy = 128 + k * 48;
+        arrow(DEPL_X1 + 10, yy, DEPL_X0 - 6, yy, 'rgba(71,85,105,' + (0.55 * pulse + 0.25).toFixed(2) + ')', 2.5, 8);
+      }
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 22px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.fillText('← 反偏电场 E', 500, 152);
+      for (let i = 0; i < 9; i++) {
+        const ph = i / 9;
+        const frac = (u * 1.15 + ph) % 1;
+        const xx = lerp(324, 592, frac);
+        const fade = Math.sin(Math.PI * Math.min(1, frac * 1.02));
+        electron(xx, LANES[i % 4], fade);
+      }
+      ctx.restore();
+    }
+
+    const a4 = stageAlpha(3, t);
+    if (a4 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a4;
+      for (let i = 0; i < 10; i++) {
+        const ph = i / 10;
+        const frac = (u * 1.5 + ph) % 1;
+        const xx = lerp(102, 594, frac);
+        electron(xx, LANES[i % 5], 0.95);
+      }
+      // 常规电流箭头：I_E 流出、I_C 流入、I_B 流入
+      arrow(84, 252, 22, 252, '#7c3aed', 4, 11);
+      ctx.fillStyle = '#7c3aed';
+      ctx.font = '700 24px ' + FONT;
+      ctx.textAlign = 'left';
+      ctx.fillText('I_E', 22, 210);
+      arrow(626, 252, 600, 252, '#7c3aed', 4, 11);
+      ctx.textAlign = 'right';
+      ctx.fillText('I_C', 634, 210);
+      arrow(285, 66, 285, REG_Y0 - 2, '#7c3aed', 4, 11);
+      ctx.textAlign = 'right';
+      ctx.fillText('I_B', 268, 84);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawPanel(t, si, s, u, stage) {
+    const px0 = 656, py0 = 54, pw = 1048 - 656, ph = 408 - 54;
+    ctx.save();
+    roundRect(px0, py0, pw, ph, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = LINE;
+    ctx.stroke();
+
+    const a = stageAlpha(si, t);
+    ctx.globalAlpha = a;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = stage.accent;
+    ctx.font = '700 26px ' + FONT;
+    ctx.fillText(stage.tag, 678, 98);
+
+    if (si < 3) {
+      ctx.fillStyle = INK;
+      ctx.font = '600 24px ' + FONT;
+      ctx.fillText(stage.f1, 678, 150);
+      ctx.fillStyle = stage.accent;
+      ctx.font = '700 38px ' + FONT;
+      ctx.fillText(stage.f2, 678, 212);
+      ctx.fillStyle = MUTED;
+      ctx.font = '500 24px ' + FONT;
+      stage.notes.forEach((line, i) => ctx.fillText(line, 678, 268 + i * 36));
+    } else {
+      ctx.fillStyle = INK;
+      ctx.font = '600 24px ' + FONT;
+      ctx.fillText(stage.f1, 678, 140);
+      ctx.fillStyle = stage.accent;
+      ctx.font = '700 32px ' + FONT;
+      ctx.fillText(stage.f2, 678, 196);
+      ctx.fillStyle = MUTED;
+      ctx.font = '500 24px ' + FONT;
+      ctx.fillText('I_E 100 → I_C 99.0，I_B 1.0', 678, 240);
+      // 电流预算条
+      const bx = 678, by = 254, bw = 340, bh = 24;
+      roundRect(bx, by, bw, bh, 6);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.save();
+      roundRect(bx, by, bw, bh, 6);
+      ctx.clip();
+      ctx.fillStyle = '#2c7be5';
+      ctx.fillRect(bx, by, bw * 0.99, bh);
+      ctx.fillStyle = ORANGE;
+      ctx.fillRect(bx + bw * 0.99, by, Math.max(6, bw * 0.01), bh);
+      ctx.restore();
+      ctx.font = '700 22px ' + FONT;
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText('I_C 99.0%', 678, 308);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#b45309';
+      ctx.fillText('I_B 1.0%', 1022, 308);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = INK;
+      ctx.font = '600 24px ' + FONT;
+      ctx.fillText('β ≈ 1 / [(1−γ) + (1−α_T)] ≈ 100', 678, 350);
+      ctx.fillStyle = MUTED;
+      ctx.font = '500 22px ' + FONT;
+      ctx.fillText('两项小损失相加，决定 β 的量级', 678, 382);
+    }
+    ctx.restore();
+  }
+
+  function drawBottom(t, stage) {
+    const a = stageAlpha(stageAt(t), t);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = stage.accent;
+    ctx.fillRect(40, 432, 5, 32);
+    ctx.font = '700 30px ' + FONT;
+    ctx.fillStyle = stage.accent;
+    ctx.fillText(stage.head, 56, 458);
+    ctx.font = '500 29px ' + FONT;
+    ctx.fillStyle = INK;
+    ctx.fillText(stage.c1, 40, 502);
+    ctx.fillText(stage.c2, 40, 544);
+    ctx.restore();
+
+    // 进度条
+    const y = 594, xa = 40, xb = 1040;
+    ctx.save();
+    ctx.strokeStyle = '#d7e2ef';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xb, y); ctx.stroke();
+    ctx.strokeStyle = stage.accent;
+    ctx.beginPath(); ctx.moveTo(xa, y); ctx.lineTo(xa + (xb - xa) * clamp(t / PERIOD, 0, 1), y); ctx.stroke();
+    for (let i = 1; i < 4; i++) {
+      const x = xa + (xb - xa) * (i / 4);
+      ctx.beginPath();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#b6c6da';
+      ctx.lineWidth = 2;
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  let currentT = 0;
+
+  function draw(t) {
+    let tt = t % PERIOD;
+    if (tt < 0) tt += PERIOD;
+    currentT = tt;
+    const si = stageAt(tt);
+    const stage = STAGES[si];
+    const s = tt - si * STAGE_DURATION;
+    const u = s / STAGE_DURATION;
+    drawBackground();
+    drawHeader(tt, si, stage);
+    drawDevice(tt, si, s, u, stage);
+    drawPanel(tt, si, s, u, stage);
+    drawBottom(tt, stage);
+    root.setAttribute('data-stage', String(si + 1));
+    root.setAttribute('data-scene', stage.scene);
+    status.textContent = '阶段 ' + (si + 1) + '：' + stage.head;
+  }
+
+  // ---------- 播放控制 ----------
+  let paused = false;
+  let staticFrame = false;
+  let rafId = 0;
+  let lastNow = null;
+  let position = 0;
+
+  function setPaused(next) {
+    paused = next;
+    toggleButton.textContent = paused ? '播放' : '暂停';
+    toggleButton.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+    if (!paused) { lastNow = null; if (!rafId) rafId = requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    rafId = 0;
+    if (paused || staticFrame) return;
+    if (lastNow == null) lastNow = now;
+    const dt = Math.min(0.12, (now - lastNow) / 1000);
+    lastNow = now;
+    position = (position + dt) % PERIOD;
+    draw(position);
+    rafId = requestAnimationFrame(tick);
+  }
+  function jumpStage(delta) {
+    const cur = stageAt(position);
+    const next = (cur + delta + STAGES.length) % STAGES.length;
+    position = next * STAGE_DURATION + 0.05;
+    draw(position);
+    setPaused(true);
+  }
+  toggleButton.addEventListener('click', () => setPaused(!paused));
+  document.getElementById('prev').addEventListener('click', () => jumpStage(-1));
+  document.getElementById('next').addEventListener('click', () => jumpStage(1));
+  document.getElementById('reset').addEventListener('click', () => {
+    position = 0; draw(0); setPaused(true);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); jumpStage(1); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); jumpStage(-1); }
+    else if (e.key === 'r' || e.key === 'R') { position = 0; draw(0); setPaused(true); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (!staticFrame) setPaused(true);
+    } else {
+      lastNow = null;
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const hasTime = params.has('t');
+  const hasScene = params.has('scene');
+  const hasStep = params.has('step');
+  const validTime = Number.parseFloat(params.get('t'));
+  const sceneIndex = SCENE_MAP[String(params.get('scene') || '').toLowerCase()];
+  const step = Number.parseInt(params.get('step'), 10);
+
+  if (hasTime && Number.isFinite(validTime)) {
+    staticFrame = true;
+    position = ((validTime % PERIOD) + PERIOD) % PERIOD;
+    draw(position);
+  } else if (hasScene && Number.isInteger(sceneIndex)) {
+    staticFrame = true;
+    position = sceneIndex * STAGE_DURATION + 1.35;
+    draw(position);
+  } else if (hasStep && step >= 1 && step <= 4) {
+    staticFrame = true;
+    position = (step - 1) * STAGE_DURATION + 1.35;
+    draw(position);
+  } else {
+    if (hasTime || hasScene || hasStep) position = 0;
+    if (reducedMotion) {
+      position = 2 * STAGE_DURATION + 1.35;
+      paused = true;
+      toggleButton.textContent = '播放';
+      toggleButton.setAttribute('aria-label', '播放动画');
+      draw(position);
+    } else {
+      draw(0);
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  if (staticFrame) {
+    root.classList.add('static-frame');
+    document.body.classList.add('static-frame');
+    paused = true;
+    toggleButton.textContent = '播放';
+  }
+  root.setAttribute('data-ready', 'true');
+
+  window.__bjtGainDemo = {
+    renderAt: (t) => { position = ((t % PERIOD) + PERIOD) % PERIOD; draw(position); },
+    getState: () => ({ t: currentT, stage: stageAt(currentT) + 1, paused, staticFrame })
+  };
+})();
+</script>
+</body>
+</html>
