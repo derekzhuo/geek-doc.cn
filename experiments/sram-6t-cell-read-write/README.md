@@ -24,9 +24,10 @@
 
 ```bash
 make results          # = python3 run_experiments.py --out results
+make plots            # = python3 make_site_charts.py --out figures（需 matplotlib）
 ```
 
-依赖：本地 `ngspice`（实测 ngspice-47），Python 3 标准库。
+依赖：本地 `ngspice`（实测 ngspice-47），Python 3 标准库；`make plots` 另需 matplotlib。
 
 ## 结果摘要（见 `results/run1.log`）
 
@@ -44,4 +45,5 @@ LEVEL=1 平方律模型无亚阈值、无 DIBL/失配/寄生结电容、内部�
 |---|---|
 | `run_experiments.py` | 网表生成、ngspice 运行、波形解析与 `results/*.csv` / `run1.log` 输出 |
 | `results/` | `read_sweep.csv`、`write_sweep.csv`、`trip_points.csv`、`read_cr*.csv`、`write_pr*.csv`、`run1.log` |
-| `Makefile` | `make results` |
+| `make_site_charts.py` | 从三个汇总 CSV 生成站点 SVG 图（读扫描 `sram-6t-read-disturb.svg`、写扫描 `sram-6t-write-flip.svg`） |
+| `Makefile` | `make results` / `make plots` |
