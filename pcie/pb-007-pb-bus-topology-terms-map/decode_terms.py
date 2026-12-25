@@ -131,8 +131,8 @@ checks = {
     'multifunction': len(multifunction) >= 1,
     'ecam': len(ecam) == 1,
     'tree': len(tree) >= 8,
-    'trace': trace_read >= 1000,
-    'trace_bdf_match': set(trace_addrs) & set(devices) != set(),
+    'cfg_events': trace_read >= 1000,
+    'cfg_bdf_match': set(trace_addrs) & set(devices) != set(),
 }
 result = 'PASS' if all(checks.values()) else 'FAIL'
 
