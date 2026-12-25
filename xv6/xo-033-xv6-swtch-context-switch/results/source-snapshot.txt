@@ -1,0 +1,316 @@
+===== kernel/swtch.S =====
+     1	# Context switch
+     2	#
+     3	#   void swtch(struct context *old, struct context *new);
+     4	# 
+     5	# Save current registers in old. Load from new.	
+     6	
+     7	
+     8	.globl swtch
+     9	swtch:
+    10	        sd ra, 0(a0)
+    11	        sd sp, 8(a0)
+    12	        sd s0, 16(a0)
+    13	        sd s1, 24(a0)
+    14	        sd s2, 32(a0)
+    15	        sd s3, 40(a0)
+    16	        sd s4, 48(a0)
+    17	        sd s5, 56(a0)
+    18	        sd s6, 64(a0)
+    19	        sd s7, 72(a0)
+    20	        sd s8, 80(a0)
+    21	        sd s9, 88(a0)
+    22	        sd s10, 96(a0)
+    23	        sd s11, 104(a0)
+    24	
+    25	        ld ra, 0(a1)
+    26	        ld sp, 8(a1)
+    27	        ld s0, 16(a1)
+    28	        ld s1, 24(a1)
+    29	        ld s2, 32(a1)
+    30	        ld s3, 40(a1)
+    31	        ld s4, 48(a1)
+    32	        ld s5, 56(a1)
+    33	        ld s6, 64(a1)
+    34	        ld s7, 72(a1)
+    35	        ld s8, 80(a1)
+    36	        ld s9, 88(a1)
+    37	        ld s10, 96(a1)
+    38	        ld s11, 104(a1)
+    39	        
+    40	        ret
+    41	
+    42		
+===== kernel/proc.h: struct context / struct cpu / struct proc =====
+     1	// Saved registers for kernel context switches.
+     2	struct context {
+     3	  uint64 ra;
+     4	  uint64 sp;
+     5	
+     6	  // callee-saved
+     7	  uint64 s0;
+     8	  uint64 s1;
+     9	  uint64 s2;
+    10	  uint64 s3;
+    11	  uint64 s4;
+    12	  uint64 s5;
+    13	  uint64 s6;
+    14	  uint64 s7;
+    15	  uint64 s8;
+    16	  uint64 s9;
+    17	  uint64 s10;
+    18	  uint64 s11;
+    19	};
+    20	
+    21	// Per-CPU state.
+    22	struct cpu {
+    23	  struct proc *proc;      // The process running on this cpu, or null.
+    24	  struct context context; // swtch() here to enter scheduler().
+    25	  int noff;               // Depth of push_off() nesting.
+    26	  int intena;             // Were interrupts enabled before push_off()?
+    27	};
+    28	
+    29	extern struct cpu cpus[NCPU];
+    30	
+    88	  int killed;           // If non-zero, have been killed
+    89	  int xstate;           // Exit status to be returned to parent's wait
+    90	  int pid;              // Process ID
+    91	
+    92	  // wait_lock must be held when using this:
+    93	  struct proc *parent; // Parent process
+    94	
+    95	  // these are private to the process, so p->lock need not be held.
+    96	  uint64 kstack;               // Virtual address of kernel stack
+    97	  uint64 sz;                   // Size of process memory (bytes)
+    98	  pagetable_t pagetable;       // User page table
+    99	  struct trapframe *trapframe; // data page for trampoline.S
+   100	  struct context context;      // swtch() here to run process
+   101	  struct file *ofile[NOFILE];  // Open files
+   102	  struct inode *cwd;           // Current directory
+   103	  char name[16];               // Process name (debugging)
+   104	};
+===== kernel/proc.c: allocproc context init =====
+   109	static struct proc *
+   110	allocproc(void)
+   111	{
+   112	  struct proc *p;
+   113	
+   114	  for (p = proc; p < &proc[NPROC]; p++) {
+   115	    acquire(&p->lock);
+   116	    if (p->state == UNUSED) {
+   117	      goto found;
+   118	    } else {
+   119	      release(&p->lock);
+   120	    }
+   121	  }
+   122	  return 0;
+   123	
+   124	found:
+   125	  p->pid = allocpid();
+   126	  p->state = USED;
+   127	
+   128	  // Allocate a trapframe page.
+   129	  if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
+   130	    freeproc(p);
+   131	    release(&p->lock);
+   132	    return 0;
+   133	  }
+   134	
+   135	  // An empty user page table.
+   136	  p->pagetable = proc_pagetable(p);
+   137	  if (p->pagetable == 0) {
+   138	    freeproc(p);
+   139	    release(&p->lock);
+   140	    return 0;
+   141	  }
+   142	
+   143	  // Set up new context to start executing at forkret,
+   144	  // which returns to user space.
+   145	  memset(&p->context, 0, sizeof(p->context));
+   146	  p->context.ra = (uint64)forkret;
+   147	  p->context.sp = p->kstack + PGSIZE;
+   148	
+   149	  return p;
+   150	}
+===== kernel/proc.c: kexit =====
+   322	// Exit the current process.  Does not return.
+   323	// An exited process remains in the zombie state
+   324	// until its parent calls wait().
+   325	void
+   326	kexit(int status)
+   327	{
+   328	  struct proc *p = myproc();
+   329	
+   330	  if (p == initproc)
+   331	    panic("init exiting");
+   332	
+   333	  // Close all open files.
+   334	  for (int fd = 0; fd < NOFILE; fd++) {
+   335	    if (p->ofile[fd]) {
+   336	      struct file *f = p->ofile[fd];
+   337	      fileclose(f);
+   338	      p->ofile[fd] = 0;
+   339	    }
+   340	  }
+   341	
+   342	  begin_op();
+   343	  iput(p->cwd);
+   344	  end_op();
+   345	  p->cwd = 0;
+   346	
+   347	  acquire(&wait_lock);
+   348	
+   349	  // Give any children to init.
+   350	  reparent(p);
+   351	
+   352	  // Parent might be sleeping in wait().
+   353	  wakeup(p->parent);
+   354	
+   355	  acquire(&p->lock);
+   356	
+   357	  p->xstate = status;
+   358	  p->state = ZOMBIE;
+   359	
+   360	  release(&wait_lock);
+   361	
+   362	  // Jump into the scheduler, never to return.
+   363	  sched();
+   364	  panic("zombie exit");
+   365	}
+   366	
+===== kernel/proc.c: scheduler / sched / yield =====
+   428	void
+   429	scheduler(void)
+   430	{
+   431	  struct proc *p;
+   432	  struct cpu *c = mycpu();
+   433	
+   434	  c->proc = 0;
+   435	  for (;;) {
+   436	    // The most recent process to run may have had interrupts
+   437	    // turned off; enable them to avoid a deadlock if all
+   438	    // processes are waiting. Then turn them back off
+   439	    // to avoid a possible race between an interrupt
+   440	    // and wfi.
+   441	    intr_on();
+   442	    intr_off();
+   443	
+   444	    int found = 0;
+   445	    for (p = proc; p < &proc[NPROC]; p++) {
+   446	      acquire(&p->lock);
+   447	      if (p->state == RUNNABLE) {
+   448	        // Switch to chosen process.  It is the process's job
+   449	        // to release its lock and then reacquire it
+   450	        // before jumping back to us.
+   451	        p->state = RUNNING;
+   452	        c->proc = p;
+   453	        swtch(&c->context, &p->context);
+   454	
+   455	        // Don't re-enable interrupts on release.
+   456	        mycpu()->intena = 0;
+   457	
+   458	        // Process is done running for now.
+   459	        // It should have changed its p->state before coming back.
+   460	        c->proc = 0;
+   461	        found = 1;
+   462	      }
+   463	      release(&p->lock);
+   464	    }
+   465	    if (found == 0) {
+   466	      // nothing to run; stop running on this core until an interrupt.
+   467	      asm volatile("wfi");
+   468	    }
+   469	  }
+   470	}
+   471	
+   472	// Switch to scheduler.  Must hold only p->lock
+   473	// and have changed proc->state. Saves and restores
+   474	// intena because intena is a property of this
+   475	// kernel thread, not this CPU. It should
+   476	// be proc->intena and proc->noff, but that would
+   477	// break in the few places where a lock is held but
+   478	// there's no process.
+   479	void
+   480	sched(void)
+   481	{
+   482	  int intena;
+   483	  struct proc *p = myproc();
+   484	
+   485	  if (!holding(&p->lock))
+   486	    panic("sched p->lock");
+   487	  if (mycpu()->noff != 1)
+   488	    panic("sched locks");
+   489	  if (p->state == RUNNING)
+   490	    panic("sched RUNNING");
+   491	  if (intr_get())
+   492	    panic("sched interruptible");
+   493	
+   494	  intena = mycpu()->intena;
+   495	  swtch(&p->context, &mycpu()->context);
+   496	  mycpu()->intena = intena;
+   497	}
+   498	
+   499	// Give up the CPU for one scheduling round.
+   500	void
+   501	yield(void)
+   502	{
+   503	  struct proc *p = myproc();
+   504	  acquire(&p->lock);
+   505	  p->state = RUNNABLE;
+   506	  sched();
+   507	  release(&p->lock);
+   508	}
+   509	
+===== kernel/proc.c: forkret =====
+   510	// A fork child's very first scheduling by scheduler()
+   511	// will swtch to forkret.
+   512	void
+   513	forkret(void)
+   514	{
+   515	  extern char userret[];
+   516	  static int first = 1;
+   517	  struct proc *p = myproc();
+   518	
+   519	  // Still holding p->lock from scheduler.
+   520	  release(&p->lock);
+   521	
+   522	  if (first) {
+   523	    first = 0;
+   524	
+   525	    // File system initialization must be run in the context of a
+   526	    // regular process (e.g., because it calls sleep), and thus cannot
+   527	    // be run from main().
+   528	    fsinit(ROOTDEV);
+   529	
+   530	    // We can invoke kexec() now that file system is initialized.
+   531	    // Put the return value (argc) of kexec into a0.
+   532	    p->trapframe->a0 = kexec("/init", (char *[]){"/init", 0});
+   533	    if (p->trapframe->a0 == -1) {
+   534	      panic("exec");
+   535	    }
+   536	  }
+   537	
+   538	  // return to user space, mimicing usertrap()'s return.
+   539	  prepare_return();
+   540	  uint64 satp = MAKE_SATP(p->pagetable);
+   541	  uint64 trampoline_userret = TRAMPOLINE + (userret - trampoline);
+   542	  ((void (*)(uint64))trampoline_userret)(satp);
+   543	}
+   544	
+===== kernel/proc.c: sleep =====
+   561	void
+   562	sleep(void)
+   563	{
+   564	  struct proc *p = myproc();
+   565	
+   566	  acquire(&p->lock);
+   567	  if (p->chan != 0) {
+   568	    p->state = SLEEPING;
+   569	    sched();
+   570	  }
+   571	  release(&p->lock);
+   572	}
+   573	
+===== kernel/defs.h: swtch prototype =====
+   107	// swtch.S
+   108	void            swtch(struct context*, struct context*);
