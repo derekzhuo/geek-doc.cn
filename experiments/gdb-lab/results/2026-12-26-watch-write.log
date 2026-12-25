@@ -1,0 +1,680 @@
+$ bash scripts/run-watch-write.sh
+UTC_START=2026-12-25T17:12:08Z
+x86_64
+6.5.11-linuxkit
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+
+--- src/watchpoint_probe.c ---
+     1	/*
+     2	 * watchpoint_probe.c —— GDB 观察点实验样本（watch / rwatch / awatch）
+     3	 *
+     4	 * 编译：gcc -g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+     5	 * 用法：./watchpoint_probe [counter|scope|rw|big|wide]
+     6	 *
+     7	 * 模式说明：
+     8	 *   counter  多个函数依次改写全局 g_counter，并穿插只读访问，用来定位「谁改了变量」
+     9	 *   scope    局部变量进出作用域，检查观察点随符号失效的行为
+    10	 *   rw       一次写、一次读的固定序列，用来对比 watch / rwatch / awatch 的触发面
+    11	 *   big      16 字节 volatile 数组，检查超过硬件调试寄存器宽度时的观察点实现
+    12	 *   wide     4 个独立全局量，加上第 5 个，检查 x86-64 硬件观察点槽位上限
+    13	 */
+    14	#include <stdio.h>
+    15	#include <stdint.h>
+    16	#include <string.h>
+    17	
+    18	volatile int g_counter = 0;
+    19	volatile int g_probe = 0;
+    20	volatile int g_slot0 = 0;
+    21	volatile int g_slot1 = 0;
+    22	volatile int g_slot2 = 0;
+    23	volatile int g_slot3 = 0;
+    24	volatile int g_slot4 = 0;
+    25	volatile unsigned char g_big[16] = {0};
+    26	
+    27	static int sink = 0;
+    28	
+    29	__attribute__((noinline)) static void bump_a(int delta)
+    30	{
+    31	    g_counter += delta;                 /* 写入者 A：读改写，编译为 load + store */
+    32	}
+    33	
+    34	__attribute__((noinline)) static void bump_b(int delta)
+    35	{
+    36	    g_counter = g_counter * 2 + delta;  /* 写入者 B：先读后写 */
+    37	}
+    38	
+    39	__attribute__((noinline)) static void bump_c(int delta)
+    40	{
+    41	    g_counter -= delta;                 /* 写入者 C：读改写 */
+    42	}
+    43	
+    44	__attribute__((noinline)) static int peek_counter(void)
+    45	{
+    46	    return g_counter;                   /* 只读，不写 g_counter */
+    47	}
+    48	
+    49	__attribute__((noinline)) static void inner_scope(void)
+    50	{
+    51	    volatile int local = 100;
+    52	    local = 101;
+    53	    local = 102;
+    54	    sink += local;
+    55	}
+    56	
+    57	__attribute__((noinline)) static void rw_sequence(void)
+    58	{
+    59	    g_probe = 11;    /* W1 */
+    60	    sink = g_probe;  /* R1 */
+    61	    g_probe = 22;    /* W2 */
+    62	    sink += g_probe; /* R2 */
+    63	    g_probe = 33;    /* W3 */
+    64	    sink += g_probe; /* R3 */
+    65	}
+    66	
+    67	__attribute__((noinline)) static void write_all_slots(void)
+    68	{
+    69	    g_slot0 = 1;
+    70	    g_slot1 = 2;
+    71	    g_slot2 = 3;
+    72	    g_slot3 = 4;
+    73	    g_slot4 = 5;
+    74	}
+    75	
+    76	int main(int argc, char **argv)
+    77	{
+    78	    const char *mode = argc > 1 ? argv[1] : "counter";
+    79	
+    80	    if (strcmp(mode, "counter") == 0) {
+    81	        bump_a(3);
+    82	        sink += peek_counter();
+    83	        bump_b(2);
+    84	        sink += peek_counter();
+    85	        bump_c(1);
+    86	        printf("COUNTER_FINAL=%d SINK=%d\n", g_counter, sink);
+    87	    } else if (strcmp(mode, "scope") == 0) {
+    88	        inner_scope();
+    89	        printf("SCOPE_DONE sink=%d\n", sink);
+    90	    } else if (strcmp(mode, "rw") == 0) {
+    91	        rw_sequence();
+    92	        printf("RW_FINAL=%d SINK=%d\n", g_probe, sink);
+    93	    } else if (strcmp(mode, "big") == 0) {
+    94	        g_big[0] = 7;
+    95	        g_big[15] = 9;
+    96	        printf("BIG_FINAL=%d,%d\n", g_big[0], g_big[15]);
+    97	    } else if (strcmp(mode, "wide") == 0) {
+    98	        write_all_slots();
+    99	        printf("WIDE_FINAL=%d,%d,%d,%d,%d\n",
+   100	               g_slot0, g_slot1, g_slot2, g_slot3, g_slot4);
+   101	    } else {
+   102	        printf("UNKNOWN_MODE=%s\n", mode);
+   103	    }
+   104	    return 0;
+   105	}
+
+===== SCENARIO hw_write_traces =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ bump_a -ex run\ counter -ex watch\ g_counter -ex info\ breakpoints -ex disassemble\ /m\ bump_a -ex continue -ex bt -ex info\ registers\ rip -ex p\ g_counter -ex continue -ex bt -ex continue -ex bt -ex continue
++break bump_a
+Breakpoint 1 at 0x1174: file src/watchpoint_probe.c, line 31.
++run counter
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, bump_a (delta=3) at src/watchpoint_probe.c:31
+31	    g_counter += delta;                 /* 写入者 A：读改写，编译为 load + store */
++watch g_counter
+Hardware watchpoint 2: g_counter
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555174 in bump_a at src/watchpoint_probe.c:31
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      g_counter
++disassemble /m bump_a
+Dump of assembler code for function bump_a:
+30	{
+   0x0000555555555169 <+0>:	endbr64
+   0x000055555555516d <+4>:	push   %rbp
+   0x000055555555516e <+5>:	mov    %rsp,%rbp
+   0x0000555555555171 <+8>:	mov    %edi,-0x4(%rbp)
+
+31	    g_counter += delta;                 /* 写入者 A：读改写，编译为 load + store */
+=> 0x0000555555555174 <+11>:	mov    0x2ea6(%rip),%edx        # 0x555555558020 <g_counter>
+   0x000055555555517a <+17>:	mov    -0x4(%rbp),%eax
+   0x000055555555517d <+20>:	add    %edx,%eax
+   0x000055555555517f <+22>:	mov    %eax,0x2e9b(%rip)        # 0x555555558020 <g_counter>
+
+32	}
+   0x0000555555555185 <+28>:	nop
+   0x0000555555555186 <+29>:	pop    %rbp
+   0x0000555555555187 <+30>:	ret
+
+End of assembler dump.
++continue
+
+Hardware watchpoint 2: g_counter
+
+Old value = 0
+New value = 3
+bump_a (delta=3) at src/watchpoint_probe.c:32
+32	}
++bt
+#0  bump_a (delta=3) at src/watchpoint_probe.c:32
+#1  0x00005555555552f4 in main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:81
++info registers rip
+rip            0x555555555185      0x555555555185 <bump_a+28>
++p g_counter
+$1 = 3
++continue
+
+Hardware watchpoint 2: g_counter
+
+Old value = 3
+New value = 8
+bump_b (delta=2) at src/watchpoint_probe.c:37
+37	}
++bt
+#0  bump_b (delta=2) at src/watchpoint_probe.c:37
+#1  0x0000555555555311 in main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:83
++continue
+
+Hardware watchpoint 2: g_counter
+
+Old value = 8
+New value = 7
+bump_c (delta=1) at src/watchpoint_probe.c:42
+42	}
++bt
+#0  bump_c (delta=1) at src/watchpoint_probe.c:42
+#1  0x000055555555532e in main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:85
++continue
+COUNTER_FINAL=7 SINK=11
+[Inferior 1 (process 46) exited normally]
+[gdb_exit=0]
+ASSERT_OK hw_write_traces gdb_exit=0
+ASSERT_OK hw_write_traces fixed=Hardware watchpoint 2: g_counter
+ASSERT_OK hw_write_traces count=1 pattern=^2[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK hw_write_traces count=4 pattern=Hardware watchpoint 2: g_counter
+ASSERT_OK hw_write_traces fixed=Old value = 0
+ASSERT_OK hw_write_traces fixed=New value = 3
+ASSERT_OK hw_write_traces fixed=Old value = 3
+ASSERT_OK hw_write_traces fixed=New value = 8
+ASSERT_OK hw_write_traces fixed=Old value = 8
+ASSERT_OK hw_write_traces fixed=New value = 7
+ASSERT_OK hw_write_traces count=1 pattern=#0[[:space:]]+bump_a \(delta=3\)
+ASSERT_OK hw_write_traces count=1 pattern=#0[[:space:]]+bump_b \(delta=2\)
+ASSERT_OK hw_write_traces count=1 pattern=#0[[:space:]]+bump_c \(delta=1\)
+ASSERT_OK hw_write_traces contains=rip[[:space:]]+0x[0-9a-f]+[[:space:]]+0x[0-9a-f]+ <bump_a\+28>
+ASSERT_OK hw_write_traces contains=0x000055555555517f <\+22>:[[:space:]]+mov[[:space:]]+%eax,0x2e9b\(%rip\).*# 0x555555558020 <g_counter>
+ASSERT_OK hw_write_traces fixed=0x0000555555555185 <+28>:	nop
+ASSERT_OK hw_write_traces fixed=$1 = 3
+ASSERT_OK hw_write_traces fixed=COUNTER_FINAL=7 SINK=11
+ASSERT_OK hw_write_traces contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO read_does_not_trigger =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ peek_counter -ex run\ counter -ex watch\ g_counter -ex continue -ex info\ breakpoints -ex p\ g_counter -ex continue -ex bt -ex continue -ex continue
++break peek_counter
+Breakpoint 1 at 0x11cf: file src/watchpoint_probe.c, line 46.
++run counter
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, peek_counter () at src/watchpoint_probe.c:46
+46	    return g_counter;                   /* 只读，不写 g_counter */
++watch g_counter
+Hardware watchpoint 2: g_counter
++continue
+
+Hardware watchpoint 2: g_counter
+
+Old value = 3
+New value = 8
+bump_b (delta=2) at src/watchpoint_probe.c:37
+37	}
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551cf in peek_counter at src/watchpoint_probe.c:46
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      g_counter
+	breakpoint already hit 1 time
++p g_counter
+$1 = 8
++continue
+
+Breakpoint 1, peek_counter () at src/watchpoint_probe.c:46
+46	    return g_counter;                   /* 只读，不写 g_counter */
++bt
+#0  peek_counter () at src/watchpoint_probe.c:46
+#1  0x0000555555555316 in main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:84
++continue
+
+Hardware watchpoint 2: g_counter
+
+Old value = 8
+New value = 7
+bump_c (delta=1) at src/watchpoint_probe.c:42
+42	}
++continue
+COUNTER_FINAL=7 SINK=11
+[Inferior 1 (process 98) exited normally]
+[gdb_exit=0]
+ASSERT_OK read_does_not_trigger gdb_exit=0
+ASSERT_OK read_does_not_trigger fixed=Breakpoint 1, peek_counter ()
+ASSERT_OK read_does_not_trigger fixed=Old value = 3
+ASSERT_OK read_does_not_trigger fixed=New value = 8
+ASSERT_OK read_does_not_trigger count=1 pattern=^2[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+.*g_counter$
+ASSERT_OK read_does_not_trigger fixed=breakpoint already hit 1 time
+ASSERT_OK read_does_not_trigger fixed=$1 = 8
+ASSERT_OK read_does_not_trigger count=2 pattern=Breakpoint 1, peek_counter \(\)
+ASSERT_OK read_does_not_trigger contains=#0[[:space:]]+peek_counter \(\)
+ASSERT_OK read_does_not_trigger count=3 pattern=Hardware watchpoint 2: g_counter
+ASSERT_OK read_does_not_trigger fixed=Old value = 8
+ASSERT_OK read_does_not_trigger fixed=New value = 7
+ASSERT_OK read_does_not_trigger fixed=COUNTER_FINAL=7 SINK=11
+ASSERT_OK read_does_not_trigger contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO software_watch_fallback =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex set\ can-use-hw-watchpoints\ 0 -ex break\ bump_a -ex run\ counter -ex watch\ g_counter -ex info\ breakpoints -ex continue -ex continue -ex continue -ex continue
++set can-use-hw-watchpoints 0
++break bump_a
+Breakpoint 1 at 0x1174: file src/watchpoint_probe.c, line 31.
++run counter
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, bump_a (delta=3) at src/watchpoint_probe.c:31
+31	    g_counter += delta;                 /* 写入者 A：读改写，编译为 load + store */
++watch g_counter
+Watchpoint 2: g_counter
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555174 in bump_a at src/watchpoint_probe.c:31
+	breakpoint already hit 1 time
+2       watchpoint     keep y                      g_counter
++continue
+
+Watchpoint 2: g_counter
+
+Old value = 0
+New value = 3
+bump_a (delta=3) at src/watchpoint_probe.c:32
+32	}
++continue
+
+Watchpoint 2: g_counter
+
+Old value = 3
+New value = 8
+bump_b (delta=2) at src/watchpoint_probe.c:37
+37	}
++continue
+
+Watchpoint 2: g_counter
+
+Old value = 8
+New value = 7
+bump_c (delta=1) at src/watchpoint_probe.c:42
+42	}
++continue
+COUNTER_FINAL=7 SINK=11
+[Inferior 1 (process 137) exited normally]
+[gdb_exit=0]
+ASSERT_OK software_watch_fallback gdb_exit=0
+ASSERT_OK software_watch_fallback fixed=Watchpoint 2: g_counter
+ASSERT_OK software_watch_fallback count=1 pattern=^2[[:space:]]+watchpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK software_watch_fallback absent=Hardware watchpoint 2:
+ASSERT_OK software_watch_fallback count=4 pattern=^Watchpoint 2: g_counter$
+ASSERT_OK software_watch_fallback fixed=Old value = 0
+ASSERT_OK software_watch_fallback fixed=New value = 3
+ASSERT_OK software_watch_fallback fixed=Old value = 3
+ASSERT_OK software_watch_fallback fixed=New value = 8
+ASSERT_OK software_watch_fallback fixed=Old value = 8
+ASSERT_OK software_watch_fallback fixed=New value = 7
+ASSERT_OK software_watch_fallback fixed=COUNTER_FINAL=7 SINK=11
+ASSERT_OK software_watch_fallback contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO local_scope_deleted =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ inner_scope -ex run\ scope -ex watch\ local -ex p\ \&local -ex info\ breakpoints -ex continue -ex continue -ex continue -ex info\ breakpoints -ex continue -ex info\ breakpoints -ex continue
++break inner_scope
+Breakpoint 1 at 0x11df: file src/watchpoint_probe.c, line 51.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_scope () at src/watchpoint_probe.c:51
+51	    volatile int local = 100;
++watch local
+Hardware watchpoint 2: local
++p &local
+$1 = (volatile int *) 0x7fffffffeadc
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551df in inner_scope at src/watchpoint_probe.c:51
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      local
++continue
+
+Hardware watchpoint 2: local
+
+Old value = 0
+New value = 100
+inner_scope () at src/watchpoint_probe.c:52
+52	    local = 101;
++continue
+
+Hardware watchpoint 2: local
+
+Old value = 100
+New value = 101
+inner_scope () at src/watchpoint_probe.c:53
+53	    local = 102;
++continue
+
+Hardware watchpoint 2: local
+
+Old value = 101
+New value = 102
+inner_scope () at src/watchpoint_probe.c:54
+54	    sink += local;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551df in inner_scope at src/watchpoint_probe.c:51
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      local
+	breakpoint already hit 3 times
++continue
+
+Watchpoint 2 deleted because the program has left the block in
+which its expression is valid.
+main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:89
+89	        printf("SCOPE_DONE sink=%d\n", sink);
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551df in inner_scope at src/watchpoint_probe.c:51
+	breakpoint already hit 1 time
++continue
+SCOPE_DONE sink=102
+[Inferior 1 (process 171) exited normally]
+[gdb_exit=0]
+ASSERT_OK local_scope_deleted gdb_exit=0
+ASSERT_OK local_scope_deleted fixed=Hardware watchpoint 2: local
+ASSERT_OK local_scope_deleted contains=p &local
+ASSERT_OK local_scope_deleted count=2 pattern=^2[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK local_scope_deleted fixed=Old value = 0
+ASSERT_OK local_scope_deleted fixed=New value = 100
+ASSERT_OK local_scope_deleted fixed=Old value = 100
+ASSERT_OK local_scope_deleted fixed=New value = 101
+ASSERT_OK local_scope_deleted fixed=Old value = 101
+ASSERT_OK local_scope_deleted fixed=New value = 102
+ASSERT_OK local_scope_deleted fixed=breakpoint already hit 3 times
+ASSERT_OK local_scope_deleted fixed=Watchpoint 2 deleted because the program has left the block in
+ASSERT_OK local_scope_deleted fixed=which its expression is valid.
+ASSERT_OK local_scope_deleted count=2 pattern=^2[[:space:]]+hw watchpoint
+ASSERT_OK local_scope_deleted fixed=SCOPE_DONE sink=102
+ASSERT_OK local_scope_deleted contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO local_before_scope =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ main -ex run\ scope -ex watch\ local -ex info\ breakpoints -ex continue
++break main
+Breakpoint 1 at 0x12b5: file src/watchpoint_probe.c, line 78.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:78
+78	    const char *mode = argc > 1 ? argv[1] : "counter";
++watch local
+No symbol "local" in current context.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555552b5 in main at src/watchpoint_probe.c:78
+	breakpoint already hit 1 time
++continue
+SCOPE_DONE sink=102
+[Inferior 1 (process 208) exited normally]
+[gdb_exit=0]
+ASSERT_OK local_before_scope gdb_exit=0
+ASSERT_OK local_before_scope fixed=No symbol "local" in current context.
+ASSERT_OK local_before_scope count=1 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK local_before_scope absent=^2[[:space:]]+hw watchpoint
+ASSERT_OK local_before_scope fixed=SCOPE_DONE sink=102
+ASSERT_OK local_before_scope contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO expression_watch =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ bump_a -ex run\ counter -ex watch\ g_counter\ +\ 1 -ex info\ breakpoints -ex continue -ex continue -ex continue -ex continue
++break bump_a
+Breakpoint 1 at 0x1174: file src/watchpoint_probe.c, line 31.
++run counter
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, bump_a (delta=3) at src/watchpoint_probe.c:31
+31	    g_counter += delta;                 /* 写入者 A：读改写，编译为 load + store */
++watch g_counter + 1
+Hardware watchpoint 2: g_counter + 1
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555174 in bump_a at src/watchpoint_probe.c:31
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      g_counter + 1
++continue
+
+Hardware watchpoint 2: g_counter + 1
+
+Old value = 1
+New value = 4
+bump_a (delta=3) at src/watchpoint_probe.c:32
+32	}
++continue
+
+Hardware watchpoint 2: g_counter + 1
+
+Old value = 4
+New value = 9
+bump_b (delta=2) at src/watchpoint_probe.c:37
+37	}
++continue
+
+Hardware watchpoint 2: g_counter + 1
+
+Old value = 9
+New value = 8
+bump_c (delta=1) at src/watchpoint_probe.c:42
+42	}
++continue
+COUNTER_FINAL=7 SINK=11
+[Inferior 1 (process 231) exited normally]
+[gdb_exit=0]
+ASSERT_OK expression_watch gdb_exit=0
+ASSERT_OK expression_watch fixed=Hardware watchpoint 2: g_counter + 1
+ASSERT_OK expression_watch count=1 pattern=^2[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+.*g_counter \+ 1$
+ASSERT_OK expression_watch fixed=Old value = 1
+ASSERT_OK expression_watch fixed=New value = 4
+ASSERT_OK expression_watch fixed=Old value = 4
+ASSERT_OK expression_watch fixed=New value = 9
+ASSERT_OK expression_watch fixed=Old value = 9
+ASSERT_OK expression_watch fixed=New value = 8
+ASSERT_OK expression_watch fixed=COUNTER_FINAL=7 SINK=11
+ASSERT_OK expression_watch contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO wide_object_watch =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ main -ex run\ big -ex watch\ g_big -ex info\ breakpoints -ex continue -ex continue -ex continue
++break main
+Breakpoint 1 at 0x12b5: file src/watchpoint_probe.c, line 78.
++run big
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:78
+78	    const char *mode = argc > 1 ? argv[1] : "counter";
++watch g_big
+Hardware watchpoint 2: g_big
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555552b5 in main at src/watchpoint_probe.c:78
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      g_big
++continue
+
+Hardware watchpoint 2: g_big
+
+Old value = '\000' <repeats 15 times>
+New value = "\a", '\000' <repeats 14 times>
+main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:95
+95	        g_big[15] = 9;
++continue
+
+Hardware watchpoint 2: g_big
+
+Old value = "\a", '\000' <repeats 14 times>
+New value = "\a", '\000' <repeats 14 times>, "\t"
+main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:96
+96	        printf("BIG_FINAL=%d,%d\n", g_big[0], g_big[15]);
++continue
+BIG_FINAL=7,9
+[Inferior 1 (process 259) exited normally]
+[gdb_exit=0]
+ASSERT_OK wide_object_watch gdb_exit=0
+ASSERT_OK wide_object_watch fixed=Hardware watchpoint 2: g_big
+ASSERT_OK wide_object_watch fixed=Old value = '\000' <repeats 15 times>
+ASSERT_OK wide_object_watch contains=New value = "\\a",
+ASSERT_OK wide_object_watch contains=, "\\t"$
+ASSERT_OK wide_object_watch fixed=BIG_FINAL=7,9
+ASSERT_OK wide_object_watch contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO hw_slot_limit =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ write_all_slots -ex run\ wide -ex watch\ g_slot0 -ex watch\ g_slot1 -ex watch\ g_slot2 -ex watch\ g_slot3 -ex watch\ g_slot4 -ex info\ breakpoints -ex continue -ex delete\ 6 -ex continue -ex info\ breakpoints -ex continue -ex continue -ex continue -ex continue
++break write_all_slots
+Breakpoint 1 at 0x126d: file src/watchpoint_probe.c, line 69.
++run wide
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, write_all_slots () at src/watchpoint_probe.c:69
+69	    g_slot0 = 1;
++watch g_slot0
+Hardware watchpoint 2: g_slot0
++watch g_slot1
+Hardware watchpoint 3: g_slot1
++watch g_slot2
+Hardware watchpoint 4: g_slot2
++watch g_slot3
+Hardware watchpoint 5: g_slot3
++watch g_slot4
+Hardware watchpoint 6: g_slot4
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000055555555526d in write_all_slots at src/watchpoint_probe.c:69
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      g_slot0
+3       hw watchpoint  keep y                      g_slot1
+4       hw watchpoint  keep y                      g_slot2
+5       hw watchpoint  keep y                      g_slot3
+6       hw watchpoint  keep y                      g_slot4
++continue
+Warning:
+Could not insert hardware watchpoint 6.
+Could not insert hardware breakpoints:
+You may have requested too many hardware breakpoints/watchpoints.
+
+Command aborted.
++delete 6
++continue
+
+Hardware watchpoint 2: g_slot0
+
+Old value = 0
+New value = 1
+write_all_slots () at src/watchpoint_probe.c:70
+70	    g_slot1 = 2;
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x000055555555526d in write_all_slots at src/watchpoint_probe.c:69
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      g_slot0
+	breakpoint already hit 1 time
+3       hw watchpoint  keep y                      g_slot1
+4       hw watchpoint  keep y                      g_slot2
+5       hw watchpoint  keep y                      g_slot3
++continue
+
+Hardware watchpoint 3: g_slot1
+
+Old value = 0
+New value = 2
+write_all_slots () at src/watchpoint_probe.c:71
+71	    g_slot2 = 3;
++continue
+
+Hardware watchpoint 4: g_slot2
+
+Old value = 0
+New value = 3
+write_all_slots () at src/watchpoint_probe.c:72
+72	    g_slot3 = 4;
++continue
+
+Hardware watchpoint 5: g_slot3
+
+Old value = 0
+New value = 4
+write_all_slots () at src/watchpoint_probe.c:73
+73	    g_slot4 = 5;
++continue
+WIDE_FINAL=1,2,3,4,5
+[Inferior 1 (process 279) exited normally]
+[gdb_exit=0]
+ASSERT_OK hw_slot_limit gdb_exit=0
+ASSERT_OK hw_slot_limit count=9 pattern=Hardware watchpoint [2-6]: g_slot
+ASSERT_OK hw_slot_limit count=9 pattern=^([2-6])[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK hw_slot_limit fixed=Warning:
+ASSERT_OK hw_slot_limit fixed=Could not insert hardware watchpoint 6.
+ASSERT_OK hw_slot_limit fixed=Could not insert hardware breakpoints:
+ASSERT_OK hw_slot_limit fixed=You may have requested too many hardware breakpoints/watchpoints.
+ASSERT_OK hw_slot_limit fixed=Command aborted.
+ASSERT_OK hw_slot_limit fixed=Hardware watchpoint 2: g_slot0
+ASSERT_OK hw_slot_limit fixed=Hardware watchpoint 3: g_slot1
+ASSERT_OK hw_slot_limit fixed=Hardware watchpoint 4: g_slot2
+ASSERT_OK hw_slot_limit fixed=Hardware watchpoint 5: g_slot3
+ASSERT_OK hw_slot_limit fixed=WIDE_FINAL=1,2,3,4,5
+ASSERT_OK hw_slot_limit contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO bad_watch_arguments =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watch-write/watchpoint_probe -ex break\ main -ex run\ counter -ex watch\ no_such_global -ex watch -ex info\ breakpoints -ex continue
++break main
+Breakpoint 1 at 0x12b5: file src/watchpoint_probe.c, line 78.
++run counter
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, main (argc=2, argv=0x7fffffffec38) at src/watchpoint_probe.c:78
+78	    const char *mode = argc > 1 ? argv[1] : "counter";
++watch no_such_global
+No symbol "no_such_global" in current context.
++watch
+Argument required (expression to compute).
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555552b5 in main at src/watchpoint_probe.c:78
+	breakpoint already hit 1 time
++continue
+COUNTER_FINAL=7 SINK=11
+[Inferior 1 (process 314) exited normally]
+[gdb_exit=0]
+ASSERT_OK bad_watch_arguments gdb_exit=0
+ASSERT_OK bad_watch_arguments fixed=No symbol "no_such_global" in current context.
+ASSERT_OK bad_watch_arguments fixed=Argument required (expression to compute).
+ASSERT_OK bad_watch_arguments count=1 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK bad_watch_arguments absent=hw watchpoint
+ASSERT_OK bad_watch_arguments fixed=COUNTER_FINAL=7 SINK=11
+ASSERT_OK bad_watch_arguments contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+UTC_END=2026-12-25T17:12:12Z
+
+ALL_WATCH_WRITE_ASSERTIONS checks=107 failures=0

@@ -545,3 +545,43 @@ docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
 ```
 
 脚本覆盖 13 个场景：默认 `always-inserted off` 下停在断点时内存已恢复原字节（入口 `break *probe_single` 读到 `0xf3`），`break probe_single` 跳过 11 字节 prologue 后停在 `probe_single+11`；`set breakpoint always-inserted on` 时 `/proc/<pid>/mem` 在该地址读到 `0xCC`（`0xcc`），而 GDB 自己的 `x`/`p` 仍显示原字节；`stepi` 跨过断点后启用状态下该地址重新变成 `0xCC`、`disable` 或 `delete` 后恢复原字节、`enable` 后重新写回；裸 `int3` 命中时 `rip` 等于 `int3` 地址加 1；`MAP_SHARED` 只读文件页（`r-xs`）上软件 `break *$addr` 在 `continue` 时报 `Cannot insert breakpoint 2.` 与 `Cannot access memory at address ...`，同页 `hbreak *$addr` 可命中；`r-xp` 私有匿名页与 `MAP_PRIVATE` 私有文件页上软件断点均能写入 `0xCC` 并命中返回 42；`break *0x0` 设置时被接受、`run` 时才报插入失败，未知函数、越界行号、裸 `break` 立即报错。155 项断言全部通过时输出 `ALL_SOFTWARE_INT3_ASSERTIONS checks=155 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-24-software-int3.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、其他内核/容器安全策略、`-O2`、其他映射形态或其他 GDB 版本。
+
+## watch 写入观察点定位「谁改了变量」实验
+
+`watchpoint_probe.c` 提供五个模式：`counter` 用 `bump_a`、`bump_b`、`bump_c` 依次改写全局 `g_counter` 并穿插 `peek_counter` 只读访问，`scope` 在 `inner_scope` 内改写局部变量 `local`，`rw` 对 `g_probe` 执行固定三次写与三次读，`big` 改写 16 字节数组 `g_big`，`wide` 依次写 `g_slot0` 到 `g_slot4`。两个脚本共用此样本，固定 `-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer` 与 `-nx`，并关闭 debuginfod、分页、确认提示与 pending breakpoint。
+
+在本目录执行：
+
+```bash
+bash scripts/run-watch-write.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-watch-write.sh
+```
+
+脚本覆盖 9 个场景：硬件 `watch g_counter` 先报 `Hardware watchpoint 2: g_counter`，三次命中分别给出 `Old/New` 0→3、3→8、8→7 与 `bt` 中的 `bump_a`/`bump_b`/`bump_c`，配合 `disassemble /m bump_a` 与 `info registers rip` 可见停止在写入指令 `mov %eax,0x2e9b(%rip)` 之后的 `<bump_a+28>`；`peek_counter` 的两次只读访问只报软件断点 1、不触发写观察点；`set can-use-hw-watchpoints 0` 下 `watch` 降级为 `Type=watchpoint` 的软件观察点，停止行与 `Old/New` 一致；局部变量 `local` 在作用域内可以命中三次，离开块时 GDB 报 `Watchpoint 2 deleted because the program has left the block in which its expression is valid.`，而在进入作用域前 `watch local` 直接报 `No symbol "local" in current context.`；`watch g_counter + 1` 在停止时重算表达式；16 字节 `g_big` 由多个 8 字节硬件槽位实现；5 个 4 字节硬件观察点全部创建成功但 `continue` 报 `Could not insert hardware watchpoint 6.` 与 `You may have requested too many hardware breakpoints/watchpoints.`，`delete 6` 后其余命中并正常退出；未知符号与裸 `watch` 当场拒绝。107 项断言全部通过时输出 `ALL_WATCH_WRITE_ASSERTIONS checks=107 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-26-watch-write.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他内核/容器安全策略或其他 GDB 版本。
+
+## rwatch、awatch 与读写观察点区别实验
+
+在本目录执行：
+
+```bash
+bash scripts/run-rwatch-awatch.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-rwatch-awatch.sh
+```
+
+脚本在 `rw` 模式的固定三次写与三次读序列上对比三种观察点：`watch g_probe`（`hw watchpoint`）只停在 3 次写之后，给出 `Old/New` 0→11、11→22、22→33；`rwatch g_probe`（`read watchpoint`）只停在 3 次序列读加 `main` 里 `printf` 参数求值的 1 次读之后，给出 `Value = 11/22/33/33`，不出现 `Old/New`；`awatch g_probe`（`acc watchpoint`）两者都停，共 7 次，分别给出 3 组 `Old/New` 与 4 组 `Value`。配合 `disassemble /m rw_sequence` 与 `info registers rip`，三类观察点都停在访问指令的**下一条**指令（写后 `+18/+40/+70`，读后 `+24/+46/+76`）。`p g_probe` 是调试器经 ptrace 读内存，不触发 `rwatch`；`set can-use-hw-watchpoints 0` 下 `rwatch`/`awatch` 均报 `Can't set read/access watchpoint when hardware watchpoints are disabled.`，说明读/访问观察点必须依赖硬件；`watch` 与 `rwatch` 叠加同一地址需两个槽位、停止消息交替，而一个 `awatch` 加四个 `watch` 共 5 个请求在 `continue` 时触发槽位上限；五个 `rwatch` 同样受 4 槽限制且该场景 `[gdb_exit=1]`；未知符号、越界局部变量与裸 `rwatch` 当场被拒。109 项断言全部通过时输出 `ALL_RWATCH_AWATCH_ASSERTIONS checks=109 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-26-rwatch-awatch.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他内核/容器安全策略或其他 GDB 版本。
