@@ -177,7 +177,9 @@ def main():
 
     sch = callers.get("scheduler", [])
     scd = callers.get("sched", [])
-    c.chk(len(sch) > 10 and len(scd) > 10, "scheduler and sched disassembled")
+    c.eq(len(sch), 62, "scheduler disassembled to 62 instructions")
+    c.eq(len(scd), 65, "sched disassembled to 65 instructions")
+    c.chk(any(r[0] == 0x80001E8A and r[2] == "ret" for r in scd), "sched() own ret sits at 0x80001e8a")
     sch_jal = [r for r in sch if "jal" in r[2] and "800023b8 <swtch>" in r[2]]
     scd_jal = [r for r in scd if "jal" in r[2] and "800023b8 <swtch>" in r[2]]
     c.eq(len(sch_jal), 1, "scheduler has exactly one call to swtch")
@@ -195,9 +197,9 @@ def main():
     c.chk(any("addi\ts1,s1,360" in r[2] for r in sch), "sizeof(struct proc) = 360 from scheduler loop")
     c.chk(any("li\ts2,3" in r[2] for r in sch), "scheduler compares p->state with RUNNABLE (3)")
     c.chk(any("li\ts8,4" in r[2] for r in sch), "scheduler writes RUNNING (4)")
-    c.chk("===== yield =====" in (out / "callers-disassembly.txt").read_text(encoding="utf-8", errors="replace") and len(callers.get("yield", [])) > 3, "yield disassembled")
-    c.chk(len(callers.get("sleep", [])) > 3, "sleep disassembled")
-    c.chk(len(callers.get("forkret", [])) > 3, "forkret disassembled")
+    c.eq(len(callers.get("yield", [])), 18, "yield disassembled to 18 instructions")
+    c.eq(len(callers.get("sleep", [])), 20, "sleep disassembled to 20 instructions")
+    c.eq(len(callers.get("forkret", [])), 51, "forkret disassembled to 51 instructions")
 
     c.group("swtch disassembly and source")
     rows = parse_swtch_dis(dis)
@@ -256,9 +258,8 @@ def main():
     sw = parse_run1(run1)
     ks = sorted(sw)
     n = len(ks)
-    c.chk(n >= 8, f"captured at least 8 switches (got {n})")
-    c.eq(ks, list(range(1, n + 1)), "switch indices are contiguous from 1")
-    c.chk(n <= 80, "switch count within LIMIT 80")
+    c.eq(n, 24, "24 switches captured")
+    c.eq(ks, list(range(1, 25)), "switch indices are exactly SW01..SW24")
     c.eq(len(re.findall(r"^SW\d+ ENTRY ", run1, re.M)), n, "one ENTRY per switch")
     c.eq(len(re.findall(r"^SW\d+ SAVED ", run1, re.M)), n, "one SAVED per switch")
     c.eq(len(re.findall(r"^SW\d+ LOADED ", run1, re.M)), n, "one LOADED per switch")
@@ -267,7 +268,6 @@ def main():
     c.chk(all(hx(sw[k]["ENTRY"]["pc"]) == SWTCH for k in ks), "every ENTRY pc is swtch entry")
     c.chk(all(hx(sw[k]["SAVED"]["pc"]) == SAVED_PC for k in ks), "every SAVED pc is first ld")
     c.chk(all(hx(sw[k]["LOADED"]["pc"]) == RET_PC for k in ks), "every LOADED pc is ret")
-    c.chk(all(hx(sw[k]["LOADED"]["pc"]) == RET_PC for k in ks), "every LOADED pc is ret (repeat)")
 
     cpu_ctx = sym["cpus"] + 8
     proc_base = sym["proc"]
@@ -277,7 +277,6 @@ def main():
         return proc_base + ctx_off + idx * proc_size
     c.eq(ctx_of(1), 0x8000FF80, "proc[1].context address")
     c.eq(ctx_of(2), 0x800100E8, "proc[2].context address")
-    c.eq(ctx_of(1), ctx_of(1), "proc[1].context formula")
 
     c.group("run1 entry classification and stack ranges")
     all_ctx_valid = True
@@ -343,7 +342,6 @@ def main():
     for k in ks:
         e = sw[k]["ENTRY"]
         l = sw[k]["LOADED"]
-        _, _, newmem, loaded = saved_vals[k]
         _, oldmem, newmem, loaded = saved_vals[k]
         if e["old_kind"] == "CPU":
             c.chk(stack0 <= hx(e["sp"]) < stack0_end, f"SW{k:02d} CPU old sp in stack0 range")
@@ -365,17 +363,18 @@ def main():
     c.group("run1 switch categories")
     cpu_to_proc = [k for k in ks if sw[k]["ENTRY"]["old_kind"] == "CPU" and sw[k]["ENTRY"]["new_kind"].startswith("proc")]
     proc_to_cpu = [k for k in ks if sw[k]["ENTRY"]["old_kind"].startswith("proc") and sw[k]["ENTRY"]["new_kind"] == "CPU"]
-    c.chk(len(cpu_to_proc) >= 1, "scheduler -> RUNNABLE process present")
-    c.chk(len(proc_to_cpu) >= 1, "process -> scheduler present")
-    c.chk(len(cpu_to_proc) + len(proc_to_cpu) == n, "all switches classified into the two directions")
+    c.eq(cpu_to_proc, [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23], "12 CPU->proc switches are the odd SW01..SW23")
+    c.eq(proc_to_cpu, [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24], "12 proc->CPU switches are the even SW02..SW24")
+    c.eq(len(cpu_to_proc) + len(proc_to_cpu), n, "all 24 switches classified into the two directions")
     sleep_sw = [k for k in proc_to_cpu if sw[k]["ENTRY"]["old_state"] == "2"]
     yield_sw = [k for k in proc_to_cpu if sw[k]["ENTRY"]["old_state"] == "3"]
     zombie_sw = [k for k in proc_to_cpu if sw[k]["ENTRY"]["old_state"] == "5"]
-    c.chk(len(sleep_sw) >= 1, f"sleep -> scheduler switch present (states=2: {sleep_sw})")
-    c.chk(len(yield_sw) >= 1, f"yield -> scheduler switch present (states=3: {yield_sw[:6]}...)")
-    c.chk(len(zombie_sw) >= 1, f"exit (ZOMBIE) -> scheduler switch present (states=5: {zombie_sw})")
+    c.eq(sleep_sw, [2, 6], "sleep -> scheduler switches are SW02 and SW06")
+    c.eq(yield_sw, [4, 8, 10, 12, 14, 16, 18, 20, 24], "yield -> scheduler switches are 9 even SW04..SW24")
+    c.eq(zombie_sw, [22], "exit (ZOMBIE) -> scheduler switch is SW22")
     c.chk(all(sw[k]["ENTRY"]["old_name"] in ("sh", "ls") for k in proc_to_cpu), "proc->CPU switches come from sh/ls")
     c.chk(all(sw[k]["LANDING"]["pc"] == f"0x{SCHED_RET:x}" for k in proc_to_cpu), "all proc->CPU switches land in scheduler")
+    c.eq([k for k in cpu_to_proc if hx(sw[k]["LANDING"]["pc"]) == FORKRET], [3], "only SW03 lands at forkret among CPU->proc")
     for k in ks:
         e = sw[k]["ENTRY"]
         land_pc = hx(sw[k]["LANDING"]["pc"])
@@ -390,7 +389,8 @@ def main():
         _, _, newmem, loaded = saved_vals[k]
         if e["new_name"] == "sh" and loaded[0] == FORKRET:
             first_children.append(k)
-    c.chk(len(first_children) >= 1, "fork child first scheduling via context.ra=forkret present")
+    c.eq(len(first_children), 1, "exactly one fork child first scheduling via context.ra=forkret")
+    c.eq(first_children, [3], "fork child first scheduling is SW03")
     if first_children:
         k = first_children[0]
         e = sw[k]["ENTRY"]
@@ -409,13 +409,13 @@ def main():
         c.eq(hx(sw[zk]["LANDING"]["pc"]), SCHED_RET, "exit switch lands back in scheduler, not in exiting proc")
         c.chk(all(old_ctxs[k] != zctx and new_ctxs[k] != zctx for k in ks if k > zk), "exited proc context is never loaded again in log")
         later_parent = [k for k in ks if k > zk and sw[k]["ENTRY"]["old_kind"] == "CPU" and sw[k]["ENTRY"]["new_kind"] == "proc1"]
-        c.chk(len(later_parent) >= 1, "scheduler switches back to parent sh after child exit")
+        c.eq(later_parent, [23], "scheduler switches back to parent sh (SW23) after child exit")
         c.eq(sw[zk]["SAVED"]["oldmem"].split(",")[0], f"0x{SCHED_FN_RET:x}", "exit saved context.ra is sched return address")
 
     c.group("run2 29-instruction single step")
     steps = parse_step(run2)
     c.eq(sorted(steps), list(range(30)), "STEP 00..29 present")
-    c.chk(all(len(rows) >= i + 1 for i in range(29)), "disassembly covers 29 steps")
+    c.eq(len(rows), 29, "29 disassembly rows cover the 30 step states")
     pc_ok = True
     for i in range(0, 29):
         pc_ok = pc_ok and hx(steps[i]["pc"]) == rows[i][0]
@@ -437,7 +437,7 @@ def main():
     c.eq(hx(steps[29]["pc"]), newmem2[0], "STEP 29 ret lands at new->ra")
     c.eq(hx(steps[29]["sp"]), newmem2[1], "STEP 29 sp equals new->sp")
     c.eq(hx(steps[29]["ra"]), newmem2[0], "STEP 29 ra equals new->ra")
-    c.chk(hx(steps[29]["pc"]) in (SCHED_FN_RET, FORKRET, SCHED_RET), "run2 landing is a valid swtch return address")
+    c.eq(hx(steps[29]["pc"]), SCHED_FN_RET, "run2 landing is sched() swtch return address 0x80001e72")
     c.eq(hx(steps[0]["pc"]), SWTCH, "STEP 00 starts at swtch")
     c.chk(steps[15]["ra"] != steps[14]["ra"], "ra changes on STEP 15 (loaded from new context)")
 

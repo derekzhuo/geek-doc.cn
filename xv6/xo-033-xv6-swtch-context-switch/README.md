@@ -13,7 +13,7 @@
 - 栈分离：所有 CPU→进程切换前 `sp=0x80008810`（`stack0` 区间内），切回 CPU 后恢复的 `sp` 恒为 `0x80008810`；proc1（pid 2，sh）的 `sp` 全落在 `0x3fffffb000`–`0x3fffffc000`，proc2（pid 3，sh→ls）全落在 `0x3fffff9000`–`0x3fffffa000`。`a0`/`a1` 在 `swtch` 中不被改写，落地后仍分别抱着 old/new context 指针（`cpus[0].context=0x8000f9c0`、`proc[1].context=0x8000ff80`、`proc[2].context=0x800100e8`）。
 - 退出不再返回：SW22 把 ZOMBIE 的 `ls` 上下文存进 `proc[2].context` 后落回 scheduler（`0x80001dd0`），其后日志里其 context 地址再未被加载；随后 SW23 调度回父进程 sh。xv6 里不存在进程→进程的直接切换，每次都是进程→调度器、调度器→进程交替。
 - run2（`gdb-swtch-step.gdb`）单步 29 步 STEP 00–29：STEP 00–14 的 14 个寄存器与入口一致，STEP 14 停在第一条 `ld ra`（`0x800023ec`），`oldmem` 等于入口寄存器；STEP 15 执行 `ld sp` 后到 STEP 16 `sp` 从 `0x80008810` 变为 `0x3fffffbeb0`；STEP 28 停在 `ret`（`0x80002420`）时 14 个寄存器已全部等于 `newmem`；STEP 29 `ret` 落地 `pc=0x80001e72`、`sp=0x3fffffbeb0`、`ra=0x80001e72`。
-- `verify_results.py` 离线校验 555 项全过：`checks=555 passed=555 errors=0`。
+- `verify_results.py` 离线校验 556 项全过：`checks=556 passed=556 errors=0`。
 
 ## 复现
 
@@ -22,7 +22,7 @@
 python3 verify_results.py results
 ```
 
-`run.sh` 末尾本身已调用一次 `verify_results.py`；单独再跑一遍得到同样结果：`checks=555 passed=555 errors=0`。
+`run.sh` 末尾本身已调用一次 `verify_results.py`；单独再跑一遍得到同样结果：`checks=556 passed=556 errors=0`。
 
 ## 文件
 
