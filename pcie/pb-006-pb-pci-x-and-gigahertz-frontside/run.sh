@@ -170,6 +170,9 @@ python3 "$ROOT/decode_trace.py" "$RESULTS_DIR/guest-serial.log" "$QEMU_TRACE" > 
     cat "$RESULTS_DIR/decoded-summary.txt"
 } >> "$RESULTS_DIR/run1.log"
 
+# 脱敏：客户机虚拟网卡的 Device Serial Number 是 QEMU OUI MAC，归一为占位后落盘
+sed -E 's/([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}/52-54-00-xx-xx-xx/g' "$RESULTS_DIR/run1.log" > "$RESULTS_DIR/run1.log.tmp" && mv "$RESULTS_DIR/run1.log.tmp" "$RESULTS_DIR/run1.log"
+
 echo
 echo "===== complete guest collection and decoded summary ====="
 cat "$RESULTS_DIR/decoded-summary.txt"
