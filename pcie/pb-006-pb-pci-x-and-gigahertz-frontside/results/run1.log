@@ -1,0 +1,428 @@
+$ GUEST_IMAGE=/opt/guest/noble-server-cloudimg-amd64.img bash run.sh
+PB006_GUEST_COLLECTION_BEGIN
+guest_time_utc=2026-12-25T17:27:04Z
+Linux 6.8.0-147-generic x86_64
+guest_os=Ubuntu 24.04.5 LTS
+lspci version 3.10.0
+Python 3.12.3
+
+===== PCI topology =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller [8086:29c0]
+0000:00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+0000:00:02.0 Ethernet controller [0200]: Intel Corporation 82574L Gigabit Network Connection [8086:10d3]
+0000:00:03.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+0000:00:1c.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCIe Root port [1b36:000c]
+0000:00:1f.0 ISA bridge [0601]: Intel Corporation 82801IB (ICH9) LPC Interface Controller [8086:2918] (rev 02)
+0000:00:1f.2 SATA controller [0106]: Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode] [8086:2922] (rev 02)
+0000:00:1f.3 SMBus [0c05]: Intel Corporation 82801I (ICH9 Family) SMBus Controller [8086:2930] (rev 02)
+0000:01:00.0 Non-Volatile memory controller [0108]: Red Hat, Inc. QEMU NVM Express Controller [1b36:0010] (rev 02)
+
+-[0000:00]-+-00.0  Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller
+           +-01.0  Device 1234:1111
+           +-02.0  Intel Corporation 82574L Gigabit Network Connection
+           +-03.0  Red Hat, Inc. Virtio block device
+           +-1c.0-[01]----00.0  Red Hat, Inc. QEMU NVM Express Controller
+           +-1f.0  Intel Corporation 82801IB (ICH9) LPC Interface Controller
+           +-1f.2  Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode]
+           \-1f.3  Intel Corporation 82801I (ICH9 Family) SMBus Controller
+
+===== /proc/iomem =====
+00000000-00000fff : Reserved
+00001000-0009fbff : System RAM
+0009fc00-0009ffff : Reserved
+000a0000-000bffff : PCI Bus 0000:00
+000c0000-000c99ff : Video ROM
+000ca000-000cadff : Adapter ROM
+000f0000-000fffff : Reserved
+  000f0000-000fffff : System ROM
+00100000-3ffd3fff : System RAM
+  1a000000-1b5fffff : Kernel code
+  1b600000-1c419fff : Kernel rodata
+  1c600000-1ca5677f : Kernel data
+  1cf57000-1d3fffff : Kernel bss
+3ffd4000-3fffffff : Reserved
+40000000-afffffff : PCI Bus 0000:00
+b0000000-bfffffff : PCI ECAM 0000 [bus 00-ff]
+  b0000000-bfffffff : Reserved
+    b0000000-bfffffff : pnp 00:06
+c0000000-febfffff : PCI Bus 0000:00
+  fd000000-fdffffff : 0000:00:01.0
+  fe000000-fe1fffff : PCI Bus 0000:01
+  fe200000-fe203fff : 0000:00:03.0
+    fe200000-fe203fff : virtio-pci-modern
+  fe800000-fe9fffff : PCI Bus 0000:01
+    fe800000-fe803fff : 0000:01:00.0
+      fe800000-fe803fff : nvme
+  fea00000-fea7ffff : 0000:00:02.0
+  fea80000-fea9ffff : 0000:00:02.0
+    fea80000-fea9ffff : e1000e
+  feaa0000-feabffff : 0000:00:02.0
+    feaa0000-feabffff : e1000e
+  fead0000-fead3fff : 0000:00:02.0
+    fead0000-fead3fff : e1000e
+  fead4000-fead4fff : 0000:00:01.0
+  fead5000-fead5fff : 0000:00:03.0
+  fead6000-fead6fff : 0000:00:1c.0
+  fead7000-fead7fff : 0000:00:1f.2
+    fead7000-fead7fff : ahci
+fec00000-fec003ff : IOAPIC 0
+fed00000-fed003ff : HPET 0
+  fed00000-fed003ff : PNP0103:00
+fed1c000-fed1ffff : Reserved
+fffc0000-ffffffff : Reserved
+100000000-8ffffffff : PCI Bus 0000:00
+fd00000000-ffffffffff : Reserved
+
+===== kernel messages: PCIe / NVMe =====
+[    0.291212] [mem 0x40000000-0xafffffff] available for PCI devices
+[    1.867630] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    1.875569] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    1.877362] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    1.881301] PCI: Using configuration type 1 for base access
+[    2.200606] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    2.201948] PCI: Using E820 reservations for host bridge windows
+[    2.376036] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    2.381966] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR DPC]
+[    2.387924] acpi PNP0A08:00: _OSC: OS now controls [SHPCHotplug PME AER PCIeCapability]
+[    2.417077] PCI host bridge to bus 0000:00
+[    2.418121] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    2.419030] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    2.419654] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    2.420737] pci_bus 0000:00: root bus resource [mem 0x40000000-0xafffffff window]
+[    2.421710] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    2.422745] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    2.423786] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    2.429531] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    2.465273] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    2.474864] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    2.477457] pci 0000:00:01.0: BAR 2 [mem 0xfead4000-0xfead4fff]
+[    2.479457] pci 0000:00:01.0: ROM [mem 0xfeac0000-0xfeacffff pref]
+[    2.484776] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    2.497809] pci 0000:00:02.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    2.505532] pci 0000:00:02.0: BAR 0 [mem 0xfea80000-0xfea9ffff]
+[    2.507457] pci 0000:00:02.0: BAR 1 [mem 0xfeaa0000-0xfeabffff]
+[    2.508490] pci 0000:00:02.0: BAR 2 [io  0xc0c0-0xc0df]
+[    2.509457] pci 0000:00:02.0: BAR 3 [mem 0xfead0000-0xfead3fff]
+[    2.511457] pci 0000:00:02.0: ROM [mem 0xfea00000-0xfea7ffff pref]
+[    2.542457] pci 0000:00:03.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    2.546862] pci 0000:00:03.0: BAR 0 [io  0xc000-0xc07f]
+[    2.547931] pci 0000:00:03.0: BAR 1 [mem 0xfead5000-0xfead5fff]
+[    2.550182] pci 0000:00:03.0: BAR 4 [mem 0xfe200000-0xfe203fff 64bit pref]
+[    2.580516] pci 0000:00:1c.0: [1b36:000c] type 01 class 0x060400 PCIe Root Port
+[    2.587533] pci 0000:00:1c.0: BAR 0 [mem 0xfead6000-0xfead6fff]
+[    2.591614] pci 0000:00:1c.0: PCI bridge to [bus 01]
+[    2.595457] pci 0000:00:1c.0:   bridge window [mem 0xfe800000-0xfe9fffff]
+[    2.601530] pci 0000:00:1c.0:   bridge window [mem 0xfe000000-0xfe1fffff 64bit pref]
+[    2.629854] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+
+===== lspci -D -nnvvv =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller [8086:29c0]
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02) (prog-if 00 [VGA controller])
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Region 0: Memory at fd000000 (32-bit, prefetchable) [size=16M]
+	Region 2: Memory at fead4000 (32-bit, non-prefetchable) [size=4K]
+	Expansion ROM at 000c0000 [disabled] [size=128K]
+
+0000:00:02.0 Ethernet controller [0200]: Intel Corporation 82574L Gigabit Network Connection [8086:10d3]
+	Subsystem: Intel Corporation 82574L Gigabit Network Connection [8086:0000]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 22
+	Region 0: Memory at fea80000 (32-bit, non-prefetchable) [size=128K]
+	Region 1: Memory at feaa0000 (32-bit, non-prefetchable) [size=128K]
+	Region 2: I/O ports at c0c0 [size=32]
+	Region 3: Memory at fead0000 (32-bit, non-prefetchable) [size=16K]
+	Expansion ROM at fea00000 [disabled] [size=512K]
+	Capabilities: [c8] Power Management version 2
+		Flags: PMEClk- DSI+ D1- D2- AuxCurrent=0mA PME(D0-,D1-,D2-,D3hot-,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=0 PME-
+	Capabilities: [d0] MSI: Enable- Count=1/1 Maskable- 64bit+
+		Address: 0000000000000000  Data: 0000
+	Capabilities: [e0] Express (v1) Root Complex Integrated Endpoint, MSI 00
+		DevCap:	MaxPayload 128 bytes, PhantFunc 0
+			ExtTag- RBE+ FLReset-
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			RlxdOrd- ExtTag- PhantFunc- AuxPwr- NoSnoop-
+			MaxPayload 128 bytes, MaxReadReq 128 bytes
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr- TransPend-
+	Capabilities: [a0] MSI-X: Enable+ Count=5 Masked-
+		Vector table: BAR=3 offset=00000000
+		PBA: BAR=3 offset=00002000
+	Capabilities: [100 v2] Advanced Error Reporting
+		UESta:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UEMsk:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UESvrt:	DLP+ SDES+ TLP- FCP+ CmpltTO- CmpltAbrt- UnxCmplt- RxOF+ MalfTLP+ ECRC- UnsupReq- ACSViol-
+		CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr-
+		CEMsk:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr+
+		AERCap:	First Error Pointer: 00, ECRCGenCap+ ECRCGenEn- ECRCChkCap+ ECRCChkEn-
+			MultHdrRecCap- MultHdrRecEn- TLPPfxPres- HdrLogCap-
+		HeaderLog: 00000000 00000000 00000000 00000000
+	Capabilities: [140 v1] Device Serial Number 52-54-00-ff-ff-12-34-56
+	Kernel driver in use: e1000e
+	Kernel modules: e1000e
+
+0000:00:03.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+	Subsystem: Red Hat, Inc. Virtio block device [1af4:0002]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 23
+	Region 0: I/O ports at c000 [size=128]
+	Region 1: Memory at fead5000 (32-bit, non-prefetchable) [size=4K]
+	Region 4: Memory at fe200000 (64-bit, prefetchable) [size=16K]
+	Capabilities: [98] MSI-X: Enable+ Count=3 Masked-
+		Vector table: BAR=1 offset=00000000
+		PBA: BAR=1 offset=00000800
+	Capabilities: [84] Vendor Specific Information: VirtIO: <unknown>
+		BAR=0 offset=00000000 size=00000000
+	Capabilities: [70] Vendor Specific Information: VirtIO: Notify
+		BAR=4 offset=00003000 size=00001000 multiplier=00000004
+	Capabilities: [60] Vendor Specific Information: VirtIO: DeviceCfg
+		BAR=4 offset=00002000 size=00001000
+	Capabilities: [50] Vendor Specific Information: VirtIO: ISR
+		BAR=4 offset=00001000 size=00001000
+	Capabilities: [40] Vendor Specific Information: VirtIO: CommonCfg
+		BAR=4 offset=00000000 size=00001000
+	Kernel driver in use: virtio-pci
+
+0000:00:1c.0 PCI bridge [0604]: Red Hat, Inc. QEMU PCIe Root port [1b36:000c] (prog-if 00 [Normal decode])
+	Subsystem: Red Hat, Inc. QEMU PCIe Root port [1b36:0000]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 16
+	Region 0: Memory at fead6000 (32-bit, non-prefetchable) [size=4K]
+	Bus: primary=00, secondary=01, subordinate=01, sec-latency=0
+	I/O behind bridge: 1000-1fff [size=4K] [16-bit]
+	Memory behind bridge: fe800000-fe9fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: fe000000-fe1fffff [size=2M] [32-bit]
+	Secondary status: 66MHz- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- <SERR- <PERR-
+	BridgeCtl: Parity- SERR+ NoISA- VGA- VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [54] Express (v2) Root Port (Slot+), MSI 00
+		DevCap:	MaxPayload 128 bytes, PhantFunc 0
+			ExtTag- RBE+
+		DevCtl:	CorrErr+ NonFatalErr+ FatalErr+ UnsupReq+
+			RlxdOrd- ExtTag- PhantFunc- AuxPwr- NoSnoop-
+			MaxPayload 128 bytes, MaxReadReq 128 bytes
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr- TransPend-
+		LnkCap:	Port #0, Speed 16GT/s, Width x32, ASPM L0s, Exit Latency L0s <64ns
+			ClockPM- Surprise- LLActRep+ BwNot+ ASPMOptComp-
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+			ExtSynch- ClockPM- AutWidDis- BWInt- AutBWInt-
+		LnkSta:	Speed 2.5GT/s, Width x1
+			TrErr- Train- SlotClk- DLActive- BWMgmt- ABWMgmt-
+		SltCap:	AttnBtn+ PwrCtrl+ MRL- AttnInd+ PwrInd+ HotPlug+ Surprise+
+			Slot #1, PowerLimit 0W; Interlock+ NoCompl-
+		SltCtl:	Enable: AttnBtn- PwrFlt- MRL- PresDet- CmdCplt- HPIrq- LinkChg-
+			Control: AttnInd Off, PwrInd Off, Power- Interlock-
+		SltSta:	Status: AttnBtn- PowerFlt- MRL- CmdCplt- PresDet- Interlock-
+			Changed: MRL- PresDet- LinkState-
+		RootCap: CRSVisible-
+		RootCtl: ErrCorrectable- ErrNon-Fatal- ErrFatal- PMEIntEna- CRSVisible-
+		RootSta: PME ReqID 0000, PMEStatus- PMEPending-
+		DevCap2: Completion Timeout: Not Supported, TimeoutDis- NROPrPrP- LTR-
+			 10BitTagComp- 10BitTagReq- OBFF Not Supported, ExtFmt+ EETLPPrefix+, MaxEETLPPrefixes 4
+			 EmergencyPowerReduction Not Supported, EmergencyPowerReductionInit-
+			 FRS- LN System CLS Not Supported, TPHComp- ExtTPHComp- ARIFwd+
+			 AtomicOpsCap: Routing- 32bit- 64bit- 128bitCAS-
+		DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled, ARIFwd-
+			 AtomicOpsCtl: ReqEn- EgressBlck-
+		LnkCap2: Supported Link Speeds: 2.5-16GT/s, Crosslink- Retimer- 2Retimers- DRS-
+		LnkCtl2: Target Link Speed: 16GT/s, EnterCompliance- SpeedDis-
+			 Transmit Margin: Normal Operating Range, EnterModifiedCompliance- ComplianceSOS-
+			 Compliance Preset/De-emphasis: -6dB de-emphasis, 0dB preshoot
+		LnkSta2: Current De-emphasis Level: -6dB, EqualizationComplete- EqualizationPhase1-
+			 EqualizationPhase2- EqualizationPhase3- LinkEqualizationRequest-
+			 Retimer- 2Retimers- CrosslinkRes: unsupported
+	Capabilities: [48] MSI-X: Enable+ Count=1 Masked-
+		Vector table: BAR=0 offset=00000000
+		PBA: BAR=0 offset=00000800
+	Capabilities: [40] Subsystem: Red Hat, Inc. QEMU PCIe Root port [1b36:0000]
+	Capabilities: [100 v2] Advanced Error Reporting
+		UESta:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UEMsk:	DLP- SDES- TLP- FCP- CmpltTO- CmpltAbrt- UnxCmplt- RxOF- MalfTLP- ECRC- UnsupReq- ACSViol-
+		UESvrt:	DLP+ SDES+ TLP- FCP+ CmpltTO- CmpltAbrt- UnxCmplt- RxOF+ MalfTLP+ ECRC- UnsupReq- ACSViol-
+		CESta:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr-
+		CEMsk:	RxErr- BadTLP- BadDLLP- Rollover- Timeout- AdvNonFatalErr+
+		AERCap:	First Error Pointer: 00, ECRCGenCap+ ECRCGenEn- ECRCChkCap+ ECRCChkEn-
+			MultHdrRecCap+ MultHdrRecEn- TLPPfxPres- HdrLogCap-
+		HeaderLog: 00000000 00000000 00000000 00000000
+		RootCmd: CERptEn+ NFERptEn+ FERptEn+
+		RootSta: CERcvd- MultCERcvd- UERcvd- MultUERcvd-
+			 FirstFatal- NonFatalMsg- FatalMsg- IntMsg 0
+		ErrorSrc: ERR_COR: 0000 ERR_FATAL/NONFATAL: 0000
+	Capabilities: [148 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+	Kernel driver in use: pcieport
+
+0000:00:1f.0 ISA bridge [0601]: Intel Corporation 82801IB (ICH9) LPC Interface Controller [8086:2918] (rev 02)
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+
+0000:00:1f.2 SATA controller [0106]: Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode] [8086:2922] (rev 02) (prog-if 01 [AHCI 1.0])
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 28
+	Region 4: I/O ports at c0e0 [size=32]
+	Region 5: Memory at fead7000 (32-bit, non-prefetchable) [size=4K]
+	Capabilities: [80] MSI: Enable+ Count=1/1 Maskable- 64bit+
+		Address: 00000000fee00000  Data: 0024
+	Capabilities: [a8] SATA HBA v1.0 BAR4 Offset=00000004
+	Kernel driver in use: ahci
+	Kernel modules: ahci
+
+0000:00:1f.3 SMBus [0c05]: Intel Corporation 82801I (ICH9 Family) SMBus Controller [8086:2930] (rev 02)
+	Subsystem: Red Hat, Inc. QEMU Virtual Machine [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 10
+	Region 4: I/O ports at 0700 [size=64]
+
+0000:01:00.0 Non-Volatile memory controller [0108]: Red Hat, Inc. QEMU NVM Express Controller [1b36:0010] (rev 02) (prog-if 02 [NVM Express])
+	Subsystem: Red Hat, Inc. QEMU NVM Express Controller [1af4:1100]
+	Physical Slot: 0
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupt: pin A routed to IRQ 16
+	Region 0: Memory at fe800000 (64-bit, non-prefetchable) [size=16K]
+	Capabilities: [40] MSI-X: Enable+ Count=65 Masked-
+		Vector table: BAR=0 offset=00002000
+		PBA: BAR=0 offset=00003000
+	Capabilities: [80] Express (v2) Endpoint, MSI 00
+		DevCap:	MaxPayload 128 bytes, PhantFunc 0, Latency L0s <64ns, L1 <1us
+			ExtTag- AttnBtn- AttnInd- PwrInd- RBE+ FLReset+ SlotPowerLimit 0W
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			RlxdOrd- ExtTag- PhantFunc- AuxPwr- NoSnoop- FLReset-
+			MaxPayload 128 bytes, MaxReadReq 128 bytes
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr- TransPend-
+		LnkCap:	Port #0, Speed 2.5GT/s, Width x1, ASPM L0s, Exit Latency L0s <64ns
+			ClockPM- Surprise- LLActRep- BwNot- ASPMOptComp-
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+			ExtSynch- ClockPM- AutWidDis- BWInt- AutBWInt-
+		LnkSta:	Speed 2.5GT/s, Width x1
+			TrErr- Train- SlotClk- DLActive- BWMgmt- ABWMgmt-
+		DevCap2: Completion Timeout: Not Supported, TimeoutDis- NROPrPrP- LTR-
+			 10BitTagComp- 10BitTagReq- OBFF Not Supported, ExtFmt+ EETLPPrefix+, MaxEETLPPrefixes 4
+			 EmergencyPowerReduction Not Supported, EmergencyPowerReductionInit-
+			 FRS- TPHComp- ExtTPHComp-
+			 AtomicOpsCap: 32bit- 64bit- 128bitCAS-
+		DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled,
+			 AtomicOpsCtl: ReqEn-
+		LnkCtl2: Target Link Speed: 2.5GT/s, EnterCompliance- SpeedDis-
+			 Transmit Margin: Normal Operating Range, EnterModifiedCompliance- ComplianceSOS-
+			 Compliance Preset/De-emphasis: -6dB de-emphasis, 0dB preshoot
+		LnkSta2: Current De-emphasis Level: -6dB, EqualizationComplete- EqualizationPhase1-
+			 EqualizationPhase2- EqualizationPhase3- LinkEqualizationRequest-
+			 Retimer- 2Retimers- CrosslinkRes: unsupported
+	Capabilities: [60] Power Management version 3
+		Flags: PMEClk- DSI- D1- D2- AuxCurrent=0mA PME(D0-,D1-,D2-,D3hot-,D3cold-)
+		Status: D0 NoSoftRst+ PME-Enable- DSel=0 DScale=0 PME-
+	Kernel driver in use: nvme
+	Kernel modules: nvme
+
+
+===== setpci config-space read probe (paired with QEMU pci_cfg_read trace) =====
+PB006_TRACE_PROBE_BEGIN
+PROBE_CMD setpci -s 01:00.0 0x00.w 0x02.w 0x08.l 0x34.b 0x3c.b 0x3d.b
+PB006_EP_CFG 1b36
+PB006_EP_CFG 0010
+PB006_EP_CFG 01080202
+PB006_EP_CFG 40
+PB006_EP_CFG 0a
+PB006_EP_CFG 01
+PROBE_CMD setpci -s 01:00.0 CAP_EXP+0x02.w
+PB006_EP_EXP_FLAGS 0002
+PROBE_CMD setpci -s 01:00.0 CAP_EXP+0x04.l
+PB006_EP_DEVCAP 10008000
+PROBE_CMD setpci -s 01:00.0 CAP_EXP+0x0c.l
+PB006_EP_LNKCAP 00000411
+PROBE_CMD setpci -s 01:00.0 CAP_EXP+0x12.w
+PB006_EP_LNKSTA 0011
+PROBE_CMD setpci -s 00:1c.0 CAP_EXP+0x12.w
+PB006_RP_LNKSTA 0011
+PB006_TRACE_PROBE_END
+
+PB006_GUEST_COLLECTION_END
+Powering off.
+
+===== QEMU trace: pci_cfg_read / pci_cfg_write (excerpt, full trace in results/qemu.trace) =====
+trace_total_lines=19547
+trace_target_bdf_lines=953
+----- last 40 pci_cfg_read lines for 01:00.0 / 00:1c.0 -----
+pci_cfg_read nvme 01:00.0 @0x60 -> 0x1
+pci_cfg_read nvme 01:00.0 @0x61 -> 0x0
+pci_cfg_read nvme 01:00.0 @0x84 -> 0x10008000
+pci_cfg_read nvme 01:00.0 @0x6 -> 0x10
+pci_cfg_read nvme 01:00.0 @0x34 -> 0x40
+pci_cfg_read nvme 01:00.0 @0x40 -> 0x11
+pci_cfg_read nvme 01:00.0 @0x41 -> 0x80
+pci_cfg_read nvme 01:00.0 @0x80 -> 0x10
+pci_cfg_read nvme 01:00.0 @0x81 -> 0x60
+pci_cfg_read nvme 01:00.0 @0x60 -> 0x1
+pci_cfg_read nvme 01:00.0 @0x61 -> 0x0
+pci_cfg_read nvme 01:00.0 @0x8c -> 0x411
+pci_cfg_read nvme 01:00.0 @0x6 -> 0x10
+pci_cfg_read nvme 01:00.0 @0x34 -> 0x40
+pci_cfg_read nvme 01:00.0 @0x40 -> 0x11
+pci_cfg_read nvme 01:00.0 @0x41 -> 0x80
+pci_cfg_read nvme 01:00.0 @0x80 -> 0x10
+pci_cfg_read nvme 01:00.0 @0x81 -> 0x60
+pci_cfg_read nvme 01:00.0 @0x60 -> 0x1
+pci_cfg_read nvme 01:00.0 @0x61 -> 0x0
+pci_cfg_read nvme 01:00.0 @0x92 -> 0x11
+pci_cfg_read pcie-root-port 00:1c.0 @0x6 -> 0x10
+pci_cfg_read pcie-root-port 00:1c.0 @0x34 -> 0x54
+pci_cfg_read pcie-root-port 00:1c.0 @0x54 -> 0x10
+pci_cfg_read pcie-root-port 00:1c.0 @0x55 -> 0x48
+pci_cfg_read pcie-root-port 00:1c.0 @0x48 -> 0x11
+pci_cfg_read pcie-root-port 00:1c.0 @0x49 -> 0x40
+pci_cfg_read pcie-root-port 00:1c.0 @0x40 -> 0xd
+pci_cfg_read pcie-root-port 00:1c.0 @0x41 -> 0x0
+pci_cfg_read pcie-root-port 00:1c.0 @0x66 -> 0x11
+pci_cfg_read nvme 01:00.0 @0x0 -> 0x101b36
+pci_cfg_read nvme 01:00.0 @0x42 -> 0x8040
+pci_cfg_read nvme 01:00.0 @0x4 -> 0x507
+pci_cfg_read nvme 01:00.0 @0x4 -> 0x107
+pci_cfg_read pcie-root-port 00:1c.0 @0x70 -> 0x0
+pci_cfg_read pcie-root-port 00:1c.0 @0x74 -> 0x0
+pci_cfg_read pcie-root-port 00:1c.0 @0x12c -> 0x7
+pci_cfg_read pcie-root-port 00:1c.0 @0x130 -> 0x0
+pci_cfg_read pcie-root-port 00:1c.0 @0x4a -> 0x8000
+pci_cfg_read pcie-root-port 00:1c.0 @0x4 -> 0x507
+
+===== decoded summary: PCIe capability and config-read trace correlation =====
+PB006_SUMMARY correlate ep_cfg_0x0 bdf=01:00.0 @0x0 guest=0x1b36 trace_dev=nvme trace_val=0x101b36
+PB006_SUMMARY correlate ep_cfg_0x2 bdf=01:00.0 @0x2 guest=0x10 trace_dev=nvme trace_val=0x10
+PB006_SUMMARY correlate ep_cfg_0x8 bdf=01:00.0 @0x8 guest=0x1080202 trace_dev=nvme trace_val=0x1080202
+PB006_SUMMARY correlate ep_cfg_0x34 bdf=01:00.0 @0x34 guest=0x40 trace_dev=nvme trace_val=0x40
+PB006_SUMMARY correlate ep_cfg_0x3c bdf=01:00.0 @0x3c guest=0xa trace_dev=nvme trace_val=0xa
+PB006_SUMMARY correlate ep_cfg_0x3d bdf=01:00.0 @0x3d guest=0x1 trace_dev=nvme trace_val=0x1
+PB006_SUMMARY correlate ep_exp_flags bdf=01:00.0 @0x82 guest=0x2 trace_dev=nvme trace_val=0x2
+PB006_SUMMARY correlate ep_devcap bdf=01:00.0 @0x84 guest=0x10008000 trace_dev=nvme trace_val=0x10008000
+PB006_SUMMARY correlate ep_lnkcap bdf=01:00.0 @0x8c guest=0x411 trace_dev=nvme trace_val=0x411
+PB006_SUMMARY correlate ep_lnksta bdf=01:00.0 @0x92 guest=0x11 trace_dev=nvme trace_val=0x11
+PB006_SUMMARY correlate rp_lnksta bdf=00:1c.0 @0x66 guest=0x11 trace_dev=pcie-root-port trace_val=0x11
+PB006_SUMMARY lspci_lnkcap LnkCap:	Port #0, Speed 16GT/s, Width x32
+PB006_SUMMARY lspci_lnkcap LnkCap:	Port #0, Speed 2.5GT/s, Width x1
+PB006_SUMMARY lspci_lnksta LnkSta:	Speed 2.5GT/s, Width x1
+PB006_SUMMARY lspci_lnksta LnkSta:	Speed 2.5GT/s, Width x1
+PB006_SUMMARY lspci_devcap DevCap:	MaxPayload 128 bytes, PhantFunc 0
+PB006_SUMMARY lspci_devcap DevCap:	MaxPayload 128 bytes, PhantFunc 0
+PB006_SUMMARY lspci_devcap DevCap:	MaxPayload 128 bytes, PhantFunc 0, Latency L0s <64ns, L1 <1us
+PB006_SUMMARY lspci_devctl2 DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled, ARIFwd-
+PB006_SUMMARY lspci_devctl2 DevCtl2: Completion Timeout: 50us to 50ms, TimeoutDis- LTR- 10BitTagReq- OBFF Disabled,
+PB006_SUMMARY trace_rows=19086 ep_cap=0x80 rp_cap=0x54
+PB006_SUMMARY RESULT=PASS

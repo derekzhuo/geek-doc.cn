@@ -1,0 +1,7 @@
+machine=q35 (Q35 + ICH9), root bus 00
+00:1c.0 pcie-root-port (8086:2922), chassis=1, slot=1, downstream bus 01
+01:00.0 nvme (1b36:010d) PCIe Endpoint on rp0, serial=PB006, 8 MiB raw backing disk
+root disk: virtio-blk (overlay of noble-server-cloudimg-amd64.img)
+QEMU trace: pci_cfg_read / pci_cfg_write via -trace "enable=pci_cfg_*,file=results/qemu.trace"
+boundary: QEMU models config-space access and device registers, not PCI-X split
+          transaction signaling nor PCIe completion TLPs / electrical link training.
