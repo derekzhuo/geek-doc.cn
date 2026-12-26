@@ -1,0 +1,436 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog rtl/riscv_regfile_32x64_reset_all.v; hierarchy -top riscv_regfile_32x64_reset_all; proc; opt; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/riscv_regfile_32x64_reset_all.v
+Parsing Verilog input from `rtl/riscv_regfile_32x64_reset_all.v' to AST representation.
+Generating RTLIL representation for module `\riscv_regfile_32x64_reset_all'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \riscv_regfile_32x64_reset_all
+
+2.2. Analyzing design hierarchy..
+Top module:  \riscv_regfile_32x64_reset_all
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $proc$rtl/riscv_regfile_32x64_reset_all.v:21$35 in module riscv_regfile_32x64_reset_all.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 36 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~2 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+     1/39: $2$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_EN[63:0]$111
+     2/39: $2$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_DATA[63:0]$110
+     3/39: $2$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_ADDR[4:0]$109
+     4/39: $1\i[31:0]
+     5/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$33_EN[63:0]$103
+     6/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$32_EN[63:0]$102
+     7/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$31_EN[63:0]$101
+     8/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$30_EN[63:0]$100
+     9/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$29_EN[63:0]$99
+    10/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$28_EN[63:0]$98
+    11/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$27_EN[63:0]$97
+    12/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$26_EN[63:0]$96
+    13/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$25_EN[63:0]$95
+    14/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$24_EN[63:0]$94
+    15/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$23_EN[63:0]$93
+    16/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$22_EN[63:0]$92
+    17/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$21_EN[63:0]$91
+    18/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$20_EN[63:0]$90
+    19/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$19_EN[63:0]$89
+    20/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$18_EN[63:0]$88
+    21/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$17_EN[63:0]$87
+    22/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$16_EN[63:0]$86
+    23/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$15_EN[63:0]$85
+    24/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$14_EN[63:0]$84
+    25/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$13_EN[63:0]$83
+    26/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$12_EN[63:0]$82
+    27/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$11_EN[63:0]$81
+    28/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$10_EN[63:0]$80
+    29/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$9_EN[63:0]$79
+    30/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$8_EN[63:0]$78
+    31/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$7_EN[63:0]$77
+    32/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$6_EN[63:0]$76
+    33/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$5_EN[63:0]$75
+    34/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$4_EN[63:0]$74
+    35/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$3_EN[63:0]$73
+    36/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$2_EN[63:0]$72
+    37/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_EN[63:0]$106
+    38/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_DATA[63:0]$105
+    39/39: $1$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_ADDR[4:0]$104
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\riscv_regfile_32x64_reset_all.\i' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$244' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$2_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$245' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$3_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$246' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$4_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$247' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$5_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$248' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$6_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$249' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$7_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$250' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$8_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$251' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$9_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$252' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$10_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$253' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$11_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$254' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$12_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$255' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$13_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$256' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$14_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$257' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$15_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$258' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$16_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$259' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$17_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$260' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$18_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$261' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$19_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$262' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$20_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$263' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$21_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$264' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$22_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$265' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$23_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$266' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$24_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$267' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$25_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$268' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$26_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$269' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$27_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$270' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$28_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$271' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$29_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$272' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$30_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$273' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$31_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$274' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$32_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$275' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:24$33_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$276' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_ADDR' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$277' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_DATA' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$278' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64_reset_all.$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_EN' using process `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+  created $dff cell `$procdff$279' with positive edge clock.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 2 empty switches in `\riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+Removing empty process `riscv_regfile_32x64_reset_all.$proc$rtl/riscv_regfile_32x64_reset_all.v:21$35'.
+Cleaned up 2 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64_reset_all.
+<suppressed ~42 debug messages>
+
+4. Executing OPT pass (performing simple optimizations).
+
+4.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64_reset_all.
+
+4.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\riscv_regfile_32x64_reset_all'.
+Removed a total of 0 cells.
+
+4.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \riscv_regfile_32x64_reset_all..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$134.
+    dead port 2/2 on $mux $procmux$128.
+    dead port 2/2 on $mux $procmux$122.
+Removed 3 multiplexer ports.
+<suppressed ~38 debug messages>
+
+4.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \riscv_regfile_32x64_reset_all.
+    Consolidated identical input bits for $mux cell $procmux$233:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$233_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$233_Y [0]
+      New connections: $procmux$233_Y [63:1] = { $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] $procmux$233_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$230:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$230_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$230_Y [0]
+      New connections: $procmux$230_Y [63:1] = { $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] $procmux$230_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$227:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$227_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$227_Y [0]
+      New connections: $procmux$227_Y [63:1] = { $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] $procmux$227_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$224:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$224_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$224_Y [0]
+      New connections: $procmux$224_Y [63:1] = { $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] $procmux$224_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$221:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$221_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$221_Y [0]
+      New connections: $procmux$221_Y [63:1] = { $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] $procmux$221_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$218:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$218_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$218_Y [0]
+      New connections: $procmux$218_Y [63:1] = { $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] $procmux$218_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$215:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$215_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$215_Y [0]
+      New connections: $procmux$215_Y [63:1] = { $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] $procmux$215_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$212:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$212_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$212_Y [0]
+      New connections: $procmux$212_Y [63:1] = { $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] $procmux$212_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$209:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$209_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$209_Y [0]
+      New connections: $procmux$209_Y [63:1] = { $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] $procmux$209_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$206:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$206_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$206_Y [0]
+      New connections: $procmux$206_Y [63:1] = { $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] $procmux$206_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$203:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$203_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$203_Y [0]
+      New connections: $procmux$203_Y [63:1] = { $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] $procmux$203_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$200:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$200_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$200_Y [0]
+      New connections: $procmux$200_Y [63:1] = { $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] $procmux$200_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$197:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$197_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$197_Y [0]
+      New connections: $procmux$197_Y [63:1] = { $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] $procmux$197_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$194:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$194_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$194_Y [0]
+      New connections: $procmux$194_Y [63:1] = { $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] $procmux$194_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$191:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$191_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$191_Y [0]
+      New connections: $procmux$191_Y [63:1] = { $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] $procmux$191_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$188:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$188_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$188_Y [0]
+      New connections: $procmux$188_Y [63:1] = { $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] $procmux$188_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$185:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$185_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$185_Y [0]
+      New connections: $procmux$185_Y [63:1] = { $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] $procmux$185_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$182:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$182_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$182_Y [0]
+      New connections: $procmux$182_Y [63:1] = { $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] $procmux$182_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$179:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$179_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$179_Y [0]
+      New connections: $procmux$179_Y [63:1] = { $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] $procmux$179_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$176:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$176_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$176_Y [0]
+      New connections: $procmux$176_Y [63:1] = { $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] $procmux$176_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$173:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$173_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$173_Y [0]
+      New connections: $procmux$173_Y [63:1] = { $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] $procmux$173_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$170:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$170_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$170_Y [0]
+      New connections: $procmux$170_Y [63:1] = { $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] $procmux$170_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$167:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$167_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$167_Y [0]
+      New connections: $procmux$167_Y [63:1] = { $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] $procmux$167_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$164:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$164_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$164_Y [0]
+      New connections: $procmux$164_Y [63:1] = { $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] $procmux$164_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$161:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$161_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$161_Y [0]
+      New connections: $procmux$161_Y [63:1] = { $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] $procmux$161_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$158:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$158_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$158_Y [0]
+      New connections: $procmux$158_Y [63:1] = { $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] $procmux$158_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$155:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$155_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$155_Y [0]
+      New connections: $procmux$155_Y [63:1] = { $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] $procmux$155_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$152:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$152_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$152_Y [0]
+      New connections: $procmux$152_Y [63:1] = { $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] $procmux$152_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$149:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$149_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$149_Y [0]
+      New connections: $procmux$149_Y [63:1] = { $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] $procmux$149_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$146:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$146_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$146_Y [0]
+      New connections: $procmux$146_Y [63:1] = { $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] $procmux$146_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$143:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$143_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$143_Y [0]
+      New connections: $procmux$143_Y [63:1] = { $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] $procmux$143_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$140:
+      Old ports: A=64'1111111111111111111111111111111111111111111111111111111111111111, B=64'0000000000000000000000000000000000000000000000000000000000000000, Y=$procmux$140_Y
+      New ports: A=1'1, B=1'0, Y=$procmux$140_Y [0]
+      New connections: $procmux$140_Y [63:1] = { $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] $procmux$140_Y [0] }
+    Consolidated identical input bits for $mux cell $procmux$119:
+      Old ports: A=64'0000000000000000000000000000000000000000000000000000000000000000, B=64'1111111111111111111111111111111111111111111111111111111111111111, Y=$procmux$119_Y
+      New ports: A=1'0, B=1'1, Y=$procmux$119_Y [0]
+      New connections: $procmux$119_Y [63:1] = { $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] $procmux$119_Y [0] }
+  Optimizing cells in module \riscv_regfile_32x64_reset_all.
+    Consolidated identical input bits for $mux cell $procmux$236:
+      Old ports: A=64'0000000000000000000000000000000000000000000000000000000000000000, B=$2$memwr$\mem$rtl/riscv_regfile_32x64_reset_all.v:26$34_EN[63:0]$111, Y=$procmux$236_Y
+      New ports: A=1'0, B=$procmux$119_Y [0], Y=$procmux$236_Y [0]
+      New connections: $procmux$236_Y [63:1] = { $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] $procmux$236_Y [0] }
+  Optimizing cells in module \riscv_regfile_32x64_reset_all.
+Performed a total of 34 changes.
+
+4.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\riscv_regfile_32x64_reset_all'.
+<suppressed ~186 debug messages>
+Removed a total of 62 cells.
+
+4.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$244 ($dff) from module riscv_regfile_32x64_reset_all (D = 32, Q = \i).
+Setting constant 0-bit at position 0 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 1 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 2 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 3 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 4 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 1-bit at position 5 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 6 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 7 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 8 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 9 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 10 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 11 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 12 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 13 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 14 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 15 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 16 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 17 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 18 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 19 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 20 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 21 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 22 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 23 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 24 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 25 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 26 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 27 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 28 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 29 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 30 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+Setting constant 0-bit at position 31 on $auto$ff.cc:266:slice$313 ($dffe) from module riscv_regfile_32x64_reset_all.
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \riscv_regfile_32x64_reset_all..
+Removed 6 unused cells and 190 unused wires.
+<suppressed ~7 debug messages>
+
+4.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64_reset_all.
+
+4.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \riscv_regfile_32x64_reset_all..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+4.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \riscv_regfile_32x64_reset_all.
+Performed a total of 0 changes.
+
+4.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\riscv_regfile_32x64_reset_all'.
+Removed a total of 0 cells.
+
+4.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \riscv_regfile_32x64_reset_all..
+
+4.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64_reset_all.
+
+4.16. Finished OPT passes. (There is nothing left to do.)
+
+5. Printing statistics.
+
+=== riscv_regfile_32x64_reset_all ===
+
+   Number of wires:                 23
+   Number of wire bits:            704
+   Number of public wires:          10
+   Number of public wire bits:     242
+   Number of ports:                  9
+   Number of port bits:            210
+   Number of memories:               1
+   Number of memory bits:         2048
+   Number of processes:              0
+   Number of cells:                 48
+     $logic_and                      1
+     $logic_not                      2
+     $memrd                          2
+     $memwr_v2                      33
+     $mux                            9
+     $reduce_bool                    1
+
+End of script. Logfile hash: 092b2998aa, CPU: user 0.15s system 0.01s, MEM: 13.14 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 17% 2x opt_clean (0 sec), 14% 2x read_verilog (0 sec), ...

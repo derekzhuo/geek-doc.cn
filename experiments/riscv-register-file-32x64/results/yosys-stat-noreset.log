@@ -1,0 +1,164 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog rtl/riscv_regfile_32x64.v; hierarchy -top riscv_regfile_32x64; proc; opt; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/riscv_regfile_32x64.v
+Parsing Verilog input from `rtl/riscv_regfile_32x64.v' to AST representation.
+Generating RTLIL representation for module `\riscv_regfile_32x64'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \riscv_regfile_32x64
+
+2.2. Analyzing design hierarchy..
+Top module:  \riscv_regfile_32x64
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/riscv_regfile_32x64.v:22$2 in module riscv_regfile_32x64.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 3 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~1 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\riscv_regfile_32x64.$proc$rtl/riscv_regfile_32x64.v:22$2'.
+     1/3: $1$memwr$\mem$rtl/riscv_regfile_32x64.v:24$1_EN[63:0]$11
+     2/3: $1$memwr$\mem$rtl/riscv_regfile_32x64.v:24$1_DATA[63:0]$10
+     3/3: $1$memwr$\mem$rtl/riscv_regfile_32x64.v:24$1_ADDR[4:0]$9
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\riscv_regfile_32x64.$memwr$\mem$rtl/riscv_regfile_32x64.v:24$1_ADDR' using process `\riscv_regfile_32x64.$proc$rtl/riscv_regfile_32x64.v:22$2'.
+  created $dff cell `$procdff$27' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64.$memwr$\mem$rtl/riscv_regfile_32x64.v:24$1_DATA' using process `\riscv_regfile_32x64.$proc$rtl/riscv_regfile_32x64.v:22$2'.
+  created $dff cell `$procdff$28' with positive edge clock.
+Creating register for signal `\riscv_regfile_32x64.$memwr$\mem$rtl/riscv_regfile_32x64.v:24$1_EN' using process `\riscv_regfile_32x64.$proc$rtl/riscv_regfile_32x64.v:22$2'.
+  created $dff cell `$procdff$29' with positive edge clock.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\riscv_regfile_32x64.$proc$rtl/riscv_regfile_32x64.v:22$2'.
+Removing empty process `riscv_regfile_32x64.$proc$rtl/riscv_regfile_32x64.v:22$2'.
+Cleaned up 1 empty switch.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64.
+<suppressed ~3 debug messages>
+
+4. Executing OPT pass (performing simple optimizations).
+
+4.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64.
+
+4.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\riscv_regfile_32x64'.
+Removed a total of 0 cells.
+
+4.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \riscv_regfile_32x64..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \riscv_regfile_32x64.
+    Consolidated identical input bits for $mux cell $procmux$19:
+      Old ports: A=64'0000000000000000000000000000000000000000000000000000000000000000, B=64'1111111111111111111111111111111111111111111111111111111111111111, Y=$procmux$19_Y
+      New ports: A=1'0, B=1'1, Y=$procmux$19_Y [0]
+      New connections: $procmux$19_Y [63:1] = { $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] $procmux$19_Y [0] }
+  Optimizing cells in module \riscv_regfile_32x64.
+Performed a total of 1 changes.
+
+4.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\riscv_regfile_32x64'.
+Removed a total of 0 cells.
+
+4.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \riscv_regfile_32x64..
+Removed 3 unused cells and 14 unused wires.
+<suppressed ~4 debug messages>
+
+4.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64.
+
+4.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \riscv_regfile_32x64..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \riscv_regfile_32x64.
+Performed a total of 0 changes.
+
+4.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\riscv_regfile_32x64'.
+Removed a total of 0 cells.
+
+4.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \riscv_regfile_32x64..
+
+4.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module riscv_regfile_32x64.
+
+4.16. Finished OPT passes. (There is nothing left to do.)
+
+5. Printing statistics.
+
+=== riscv_regfile_32x64 ===
+
+   Number of wires:                 19
+   Number of wire bits:            476
+   Number of public wires:           9
+   Number of public wire bits:     210
+   Number of ports:                  9
+   Number of port bits:            210
+   Number of memories:               1
+   Number of memory bits:         2048
+   Number of processes:              0
+   Number of cells:                 13
+     $logic_and                      2
+     $logic_not                      2
+     $memrd                          2
+     $memwr_v2                       1
+     $mux                            5
+     $reduce_bool                    1
+
+End of script. Logfile hash: 3bac747ca9, CPU: user 0.06s system 0.01s, MEM: 8.31 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 33% 4x opt_expr (0 sec), 21% 2x opt_clean (0 sec), ...
