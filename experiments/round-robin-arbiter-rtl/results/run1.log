@@ -1,0 +1,48 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.035 MB sources in 3 modules, into 0.029 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.038 s (elab=0.007, cvt=0.013, bld=0.000); cpu 0.024 s on 1 threads; allocated 8.238 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 3 modules, into 0.028 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.012 s (elab=0.001, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.668 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 3 modules, into 0.025 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.014 s (elab=0.001, cvt=0.004, bld=0.000); cpu 0.014 s on 1 threads; allocated 7.625 MB
+VERILATOR_LINT=PASS
+---- yosys generic cells: round_robin_arbiter N=4 ----
+   Number of cells:                 32
+     $and                            8
+     $logic_and                      1
+     $mux                            3
+     $not                            7
+     $or                             5
+     $reduce_or                      4
+     $sdff                           2
+     $sdffe                          1
+     $sub                            1
+---- iverilog + vvp ----
+DIR m2_only: req=0100 -> grant=0100 (m2 独占), 授权沿之后 ptr 指向 m3
+DIR ptr_after_m2: 撤请求后 req=1111 -> grant=1000 (m3 起步，不是回到 m0)
+DIR wrap_after_m3: req=1111 -> grant=0001 (m3 之后回绕到 m0)
+DIR handoff: req=1110 (m0 撤请求) -> grant=0010 (m1 当拍接手)
+PHASE directed: cycles=11 checks=189 fails=0
+ORDER same_load rr first8=m0,m1,m2,m3,m0,m1,m2,m3
+ORDER same_load fp first8=m0,m1,m0,m1,m0,m1,m0,m1
+PHASE same_load_rr: cycles=400 checks=6407 fails=0
+  grants m0..m3=100/100/100/100 max_wait_cycles=3 starved=0 fair=PASS
+PHASE same_load_fp: cycles=400
+  grants m0..m3=200/200/0/0 max_wait_cycles=400 starved=2 fair=FAIL
+PHASE mutant_stuck_ptr: cycles=400
+  grants m0..m3=200/200/0/0 max_wait_cycles=400 starved=2 fair=FAIL flagged=1
+PHASE burst_rr: bursts=40 cycles=480 checks=7967 fails=0
+  bursts_won=10/10/10/10 grants=100/100/100/100 max_wait_bursts=3 max_wait_cycles=36 starved=0
+PHASE burst_fp: bursts=40 cycles=480
+  bursts_won=40/0/0/0 grants=400/0/0/0 max_wait_bursts=40 max_wait_cycles=480 starved=3
+RESULT=PASS checks=14563 fails=0
+tb/tb_round_robin_arbiter.v:524: $finish called at 8976000 (1ps)
