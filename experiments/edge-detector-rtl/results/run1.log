@@ -1,0 +1,30 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.033 MB sources in 3 modules, into 0.020 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.001, cvt=0.004, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.332 MB
+VERILATOR_LINT=PASS
+---- yosys stat ----
+   Number of cells:                  6
+     $and                            2
+     $not                            2
+     $sdff                           2
+---- iverilog + vvp ----
+VCD info: dumpfile results/edge_detector.vcd opened for output.
+CASE1 reset: sync_level=0 rise_pulse=0 fall_pulse=0; reset release with high input -> rise_pulses=1 fall_pulses=0
+CASE2 hold_high 8 cycles: rise=1 fall=0
+CASE2 hold_low 8 cycles: rise=0 fall=1
+CASE3 glitch_1ns: direct_rise_events=1 sync_rise_pulses=0 sync_level=0
+CASE3 glitch_3ns: direct_rise_events=1 sync_rise_pulses=0 sync_level=0
+CASE4 alternating 8 cycles: rise=3 fall=3 max_rise_run=1 max_fall_run=1
+CASE4b 0->1->0: rise=1 fall=1
+CASE4c 1->0->1: rise=1 fall=1
+CASE5 reset_from_high: level=0 pulses_during_reset=0
+CASE6 random 200 cycles: rise=60 fall=58 direct_rise=62 direct_fall=59
+RESULT=PASS checks=278 fails=0
+tb/tb_edge_detector.v:236: $finish called at 2606000 (1ps)
