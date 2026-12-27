@@ -1,0 +1,35 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 3 modules, into 0.025 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.015 s (elab=0.001, cvt=0.006, bld=0.000); cpu 0.015 s on 1 threads; allocated 7.777 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.033 MB sources in 3 modules, into 0.015 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.007 s (elab=0.000, cvt=0.002, bld=0.000); cpu 0.007 s on 1 threads; allocated 6.941 MB
+VERILATOR_LINT=PASS
+---- yosys generic cells: fixed_priority_arbiter N=4 ----
+   Number of cells:                 17
+     $and                            4
+     $logic_and                      1
+     $mux                            2
+     $not                            3
+     $or                             2
+     $reduce_or                      3
+     $sdff                           2
+---- iverilog + vvp ----
+DIR same_cycle req=1111 -> grant=0001 (m0, 未等下一拍)
+DIR handoff req=1110 after m0 drop -> grant=0010 (m1, 同拍交接)
+PHASE same_cycle: cycles=7 checks=51 fails=0 hold_cycles=1 preempt_blocked=0
+DIR hold req=0101 while m2 owns -> grant=0100 (m0 插队不抢占)
+PHASE hold: cycles=8 checks=61 fails=0 hold_cycles=4 preempt_blocked=3
+PHASE random: seed=C0FFEE42 cycles=2000 checks=12909 fails=0 grants_m0=688 grants_m1=578 grants_m2=384 grants_m3=228 hold_cycles=907 preempt_blocked=371
+PHASE starve: req=1111 cycles=3000 checks=21001 fails=0 grants_m0=3000 grants_m1=0 grants_m2=0 grants_m3=0 starved_masters=3
+PHASE mutant: seed=5EED1234 cycles=256 multi_grant_cycles=163 flagged_by_onehot0=163 single_grant_cycles=73
+MUTANT req=1111 -> bad_grant=1111 onehot0=0 (四主同时被授权)
+RESULT=PASS checks=34024 fails=0
+tb/tb_fixed_priority_arbiter.v:283: $finish called at 52826000 (1ps)
