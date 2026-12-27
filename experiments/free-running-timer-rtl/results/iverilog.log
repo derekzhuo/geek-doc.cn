@@ -1,0 +1,7 @@
+CASE1 reset: cnt=0000000000000000 snap=0000000000000000 match=0
+CASE2 preset near carry: cnt=00000000fffffffe match=0
+CASE3 match at FFFFFFFF: cnt=00000000ffffffff snap=00000000fffffffe match=1
+CASE4 carry across 32-bit boundary: cnt=0000000100000000 snap=00000000ffffffff match=0
+CASE4 naive torn read would be 00000001ffffffff (neither old nor new)
+RESULT=PASS checks=504
+tb/tb_free_running_timer.v:84: $finish called at 5046000 (1ps)
