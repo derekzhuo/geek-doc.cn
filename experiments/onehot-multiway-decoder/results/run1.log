@@ -1,0 +1,133 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+PYTHON Python 3.15.2
+---- generate vectors (python3 scripts/gen_vectors.py) ----
+GEN_VECTOR_FILE vectors/onehot_decoder_vectors.txt
+  group n3_en_off: vectors=8 mapped=0 unmapped=0 disabled=8
+  group n3_en_on_mapped: vectors=6 mapped=6 unmapped=0 disabled=0
+  group n3_en_on_unmapped: vectors=2 mapped=0 unmapped=2 disabled=0
+  group n4_en_off: vectors=16 mapped=0 unmapped=0 disabled=16
+  group n4_en_on_mapped: vectors=12 mapped=12 unmapped=0 disabled=0
+  group n4_en_on_unmapped: vectors=4 mapped=0 unmapped=4 disabled=0
+GEN_TOTAL vectors=48 mapped=18 unmapped=6 disabled=24
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.049 MB sources in 4 modules, into 0.015 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.011 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.011 s on 1 threads; allocated 7.469 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.033 MB sources in 3 modules, into 0.017 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.013 s (elab=0.001, cvt=0.005, bld=0.000); cpu 0.013 s on 1 threads; allocated 7.707 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.033 MB sources in 3 modules, into 0.017 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.009 s (elab=0.001, cvt=0.003, bld=0.000); cpu 0.009 s on 1 threads; allocated 7.234 MB
+VERILATOR_LINT=PASS
+---- yosys: area / gate count comparison ----
+---- yosys generic cells: onehot_decoder N=3 (with onehot0 check) ----
+   Number of cells:                  8
+     $and                            2
+     $logic_not                      1
+     $mux                            1
+     $not                            1
+     $reduce_or                      1
+     $shl                            1
+     $sub                            1
+---- yosys synth gates: onehot_decoder N=3 (with onehot0 check) ----
+   Number of cells:                 53
+     $_ANDNOT_                      23
+     $_AND_                          1
+     $_NAND_                         2
+     $_NOR_                          2
+     $_NOT_                          4
+     $_ORNOT_                        4
+     $_OR_                          17
+---- yosys generic cells: onehot_decoder N=3 (decode core only, CHECK_EN=0) ----
+   Number of cells:                  5
+     $and                            1
+     $mux                            1
+     $not                            1
+     $reduce_or                      1
+     $shl                            1
+---- yosys synth gates: onehot_decoder N=3 (decode core only, CHECK_EN=0) ----
+   Number of cells:                 25
+     $_ANDNOT_                      10
+     $_AND_                          1
+     $_NAND_                         1
+     $_NOT_                          1
+     $_ORNOT_                        2
+     $_OR_                          10
+---- yosys generic cells: onehot_decoder N=4 (with onehot0 check) ----
+   Number of cells:                  8
+     $and                            2
+     $logic_not                      1
+     $mux                            1
+     $not                            1
+     $reduce_or                      1
+     $shl                            1
+     $sub                            1
+---- yosys synth gates: onehot_decoder N=4 (with onehot0 check) ----
+   Number of cells:                119
+     $_ANDNOT_                      50
+     $_AND_                          1
+     $_NAND_                         2
+     $_NOR_                          1
+     $_NOT_                          9
+     $_ORNOT_                        3
+     $_OR_                          53
+---- yosys generic cells: onehot0_check W=8 (standalone) ----
+   Number of cells:                  3
+     $and                            1
+     $logic_not                      1
+     $sub                            1
+---- yosys synth gates: onehot0_check W=8 (standalone) ----
+   Number of cells:                 28
+     $_ANDNOT_                      13
+     $_NAND_                         1
+     $_NOR_                          2
+     $_NOT_                          3
+     $_ORNOT_                        2
+     $_OR_                           7
+---- yosys generic cells: priority_encoder N=3 ----
+   Number of cells:                 24
+     $mux                           23
+     $reduce_or                      1
+---- yosys synth gates: priority_encoder N=3 ----
+   Number of cells:                 56
+     $_ANDNOT_                      17
+     $_NAND_                         2
+     $_NOR_                          1
+     $_NOT_                          3
+     $_ORNOT_                        5
+     $_OR_                          28
+---- yosys generic cells: priority_chain_nonmutex N=3 (fault contrast) ----
+   Number of cells:                 24
+     $ge                             8
+     $mux                           16
+---- yosys synth gates: priority_chain_nonmutex N=3 (fault contrast) ----
+   Number of cells:                 25
+     $_ANDNOT_                      12
+     $_AND_                          3
+     $_NAND_                         1
+     $_NOT_                          1
+     $_ORNOT_                        2
+     $_OR_                           6
+---- iverilog + vvp ----
+TB_BEGIN vector_file=vectors/onehot_decoder_vectors.txt
+PHASE vectors: vec_n3=16 vec_n4=32 disabled=24 disabled_zero=24 mapped=18 unmapped=6 onehot0_ok=48
+PHASE onehot0_check_exhaustive: patterns=256 onehot0=9 multi_hot=247
+PHASE priority_encoder_exhaustive: patterns=256 valid=255 invalid=1 grant_onehot0=256
+CONTRAST addr=0 sel=01 popcount=1 onehot0=1 enc_idx=0 exp_idx=0
+CONTRAST addr=1 sel=03 popcount=2 onehot0=0 enc_idx=0 exp_idx=1
+CONTRAST addr=2 sel=07 popcount=3 onehot0=0 enc_idx=0 exp_idx=2
+CONTRAST addr=3 sel=0f popcount=4 onehot0=0 enc_idx=0 exp_idx=3
+CONTRAST addr=4 sel=1f popcount=5 onehot0=0 enc_idx=0 exp_idx=4
+CONTRAST addr=5 sel=3f popcount=6 onehot0=0 enc_idx=0 exp_idx=5
+CONTRAST addr=6 sel=7f popcount=7 onehot0=0 enc_idx=0 exp_idx=6
+CONTRAST addr=7 sel=ff popcount=8 onehot0=0 enc_idx=0 exp_idx=7
+PHASE contrast_nonmutex: addrs=8 multi_hot_addrs=7 max_popcount=8 flagged_multi_hot=7 silent_wrong_index=7
+TB_DONE checks=577 fails=0 vec_n3=16 vec_n4=32 disabled=24 mapped=18 unmapped=6 multi_hot_addrs=7 silent_wrong_index=7
+RESULT=PASS checks=577 fails=0 vec_n3=16 vec_n4=32 disabled=24 mapped=18 unmapped=6 multi_hot_addrs=7 silent_wrong_index=7
+tb/tb_onehot_multiway_decoder.v:265: $finish called at 569000 (1ps)
