@@ -1,0 +1,50 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+PYTHON Python 3.15.2
+---- generate vectors (python3 scripts/gen_vectors.py) ----
+GEN_VECTOR_FILE vectors/rv64i_subset_vectors.txt
+  group legal_directed: vectors=626 legal=626 illegal=0
+  group illegal_directed: vectors=103 legal=0 illegal=103
+  group opcode_sweep: vectors=128 legal=11 illegal=117
+  group op_f7_sweep: vectors=1024 legal=10 illegal=1014
+  group op32_f7_sweep: vectors=1024 legal=5 illegal=1019
+  group opimm32_f7_sweep: vectors=1024 legal=131 illegal=893
+  group opimm_shift_f7_sweep: vectors=256 legal=6 illegal=250
+  group random_any: vectors=600 legal=24 illegal=576
+  group random_legal: vectors=400 legal=400 illegal=0
+GEN_TOTAL vectors=5185 legal=1213 illegal=3972
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.044 MB sources in 3 modules, into 0.039 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.026 s (elab=0.002, cvt=0.012, bld=0.000); cpu 0.026 s on 1 threads; allocated 8.402 MB
+VERILATOR_LINT=PASS
+---- yosys stat ----
+=== riscv_simple_decoder ===
+
+   Number of wires:                153
+   Number of wire bits:           1018
+   Number of public wires:          38
+   Number of public wire bits:     519
+   Number of ports:                 25
+   Number of port bits:            149
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                133
+     $eq                            22
+     $logic_and                      3
+     $logic_not                      6
+     $logic_or                       3
+     $mux                           73
+     $pmux                          14
+     $reduce_or                     12
+
+---- iverilog + vvp ----
+TB_BEGIN vector_file=vectors/rv64i_subset_vectors.txt
+TB_DONE checks=5185 fails=0 legal=1213 illegal=3972 illegal_zero_ctrl=3972
+RESULT=PASS checks=5185 fails=0 legal=1213 illegal=3972
+tb/tb_riscv_simple_decoder.v:150: $finish called at 5185000 (1ps)

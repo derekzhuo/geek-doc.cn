@@ -1,0 +1,6 @@
+$ sed "s/illegal = 1'b1;/illegal = 1'b0;/g" rtl/riscv_simple_decoder.v > /tmp/riscv_simple_decoder_nop.v
+$ iverilog -g2005 -o /tmp/tb_nop.vvp /tmp/riscv_simple_decoder_nop.v tb/tb_riscv_simple_decoder.v
+$ vvp /tmp/tb_nop.vvp +VEC=vectors/rv64i_subset_vectors.txt
+TB_DONE checks=5185 fails=3972 legal=1213 illegal=3972 illegal_zero_ctrl=714
+RESULT=FAIL checks=5185 fails=3972
+tb/tb_riscv_simple_decoder.v:150: $finish called at 5185000 (1ps)
