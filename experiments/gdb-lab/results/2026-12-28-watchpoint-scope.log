@@ -1,0 +1,899 @@
+$ bash scripts/run-gdb030-watchpoint-scope.sh
+UTC_START=2026-12-27T19:49:34Z
+x86_64
+6.5.11-linuxkit
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+
+--- src/watchpoint_scope.c ---
+     1	/*
+     2	 * watchpoint_scope.c —— GDB 观察点作用域与地址生命周期实验样本（GDB-030）
+     3	 *
+     4	 * 编译：gcc -g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+     5	 * 用法：./watchpoint_scope [scope|slots]
+     6	 *
+     7	 * 模式说明：
+     8	 *   scope  inner_scope 改写局部 local 后返回，reuse_stack 在同一栈槽改写 other，
+     9	 *          pointer_scope 通过局部指针 p 改写全局 g_target，最后 final_mark 收尾，
+    10	 *          用来对比表达式观察点（随作用域删除）与 -location 观察点（地址常驻）
+    11	 *   slots  slot_owner 的三个局部量被 -location 观察点盯住后函数返回，
+    12	 *          再写 g_slot[0..3]，用来验证陈旧地址观察点仍占硬件槽位
+    13	 */
+    14	#include <stdio.h>
+    15	#include <string.h>
+    16	
+    17	volatile int g_target = 0;
+    18	volatile int g_slot[4] = {0};
+    19	static int sink = 0;
+    20	
+    21	__attribute__((noinline)) static void inner_scope(void)
+    22	{
+    23	    volatile int local = 100;
+    24	    local = 101;
+    25	    local = 102;
+    26	    sink += local;
+    27	}
+    28	
+    29	__attribute__((noinline)) static void reuse_stack(void)
+    30	{
+    31	    volatile int other = 200;
+    32	    other = 201;
+    33	    other = 202;
+    34	    sink += other;
+    35	}
+    36	
+    37	__attribute__((noinline)) static void pointer_scope(void)
+    38	{
+    39	    volatile int *p = &g_target;
+    40	    *p = 10;
+    41	    *p = 20;
+    42	    g_target = 30;
+    43	}
+    44	
+    45	__attribute__((noinline)) static void final_mark(void)
+    46	{
+    47	    sink += 1;
+    48	}
+    49	
+    50	__attribute__((noinline)) static void slot_owner(void)
+    51	{
+    52	    volatile int hole_a;
+    53	    volatile int hole_b;
+    54	    volatile int hole_c;
+    55	    hole_a = 1;
+    56	    hole_b = 2;
+    57	    hole_c = 3;
+    58	    sink += hole_a + hole_b + hole_c;
+    59	}
+    60	
+    61	__attribute__((noinline)) static void write_slots(void)
+    62	{
+    63	    g_slot[0] = 1;
+    64	    g_slot[1] = 2;
+    65	    g_slot[2] = 3;
+    66	    g_slot[3] = 4;
+    67	}
+    68	
+    69	int main(int argc, char **argv)
+    70	{
+    71	    const char *mode = argc > 1 ? argv[1] : "scope";
+    72	
+    73	    if (strcmp(mode, "slots") == 0) {
+    74	        slot_owner();
+    75	        write_slots();
+    76	        printf("SLOTS_DONE sink=%d g=%d,%d,%d,%d\n",
+    77	               sink, g_slot[0], g_slot[1], g_slot[2], g_slot[3]);
+    78	    } else {
+    79	        inner_scope();
+    80	        reuse_stack();
+    81	        pointer_scope();
+    82	        final_mark();
+    83	        printf("SCOPE_DONE sink=%d g_target=%d\n", sink, g_target);
+    84	    }
+    85	    return 0;
+    86	}
+
+===== SCENARIO local_expr_deleted =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ inner_scope -ex run\ scope -ex p\ \&local -ex watch\ local -ex info\ watchpoints -ex info\ breakpoints -ex continue -ex continue -ex continue -ex info\ watchpoints -ex continue -ex info\ watchpoints -ex p\ local -ex continue
++break inner_scope
+Breakpoint 1 at 0x1171: file src/watchpoint_scope.c, line 23.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_scope () at src/watchpoint_scope.c:23
+23	    volatile int local = 100;
++p &local
+$1 = (volatile int *) 0x7fffffffeacc
++watch local
+Hardware watchpoint 2: local
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       hw watchpoint  keep y                      local
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x0000555555555171 in inner_scope at src/watchpoint_scope.c:23
+	breakpoint already hit 1 time
+2       hw watchpoint  keep y                      local
++continue
+
+Hardware watchpoint 2: local
+
+Old value = 0
+New value = 100
+inner_scope () at src/watchpoint_scope.c:24
+24	    local = 101;
++continue
+
+Hardware watchpoint 2: local
+
+Old value = 100
+New value = 101
+inner_scope () at src/watchpoint_scope.c:25
+25	    local = 102;
++continue
+
+Hardware watchpoint 2: local
+
+Old value = 101
+New value = 102
+inner_scope () at src/watchpoint_scope.c:26
+26	    sink += local;
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       hw watchpoint  keep y                      local
+	breakpoint already hit 3 times
++continue
+
+Watchpoint 2 deleted because the program has left the block in
+which its expression is valid.
+main (argc=2, argv=0x7fffffffec28) at src/watchpoint_scope.c:80
+80	        reuse_stack();
++info watchpoints
+No watchpoints.
++p local
+No symbol "local" in current context.
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 46) exited normally]
+[gdb_exit=0]
+ASSERT_OK local_expr_deleted gdb_exit=0
+ASSERT_OK local_expr_deleted fixed=Hardware watchpoint 2: local
+ASSERT_OK local_expr_deleted count=4 pattern=Hardware watchpoint 2: local
+ASSERT_OK local_expr_deleted count=3 pattern=^2[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+local$
+ASSERT_OK local_expr_deleted fixed=Old value = 0
+ASSERT_OK local_expr_deleted fixed=New value = 100
+ASSERT_OK local_expr_deleted fixed=Old value = 100
+ASSERT_OK local_expr_deleted fixed=New value = 101
+ASSERT_OK local_expr_deleted fixed=Old value = 101
+ASSERT_OK local_expr_deleted fixed=New value = 102
+ASSERT_OK local_expr_deleted fixed=breakpoint already hit 3 times
+ASSERT_OK local_expr_deleted contains=Watchpoint 2 deleted because the program has left the block in
+ASSERT_OK local_expr_deleted fixed=which its expression is valid.
+ASSERT_OK local_expr_deleted fixed=No watchpoints.
+ASSERT_OK local_expr_deleted fixed=No symbol "local" in current context.
+ASSERT_OK local_expr_deleted absent=Watchpoint 2 deleted.*reuse_stack|reuse_stack.*Old value
+ASSERT_OK local_expr_deleted fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK local_expr_deleted contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO local_location_persists =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ inner_scope -ex break\ final_mark -ex run\ scope -ex p\ \&local -ex watch\ -l\ local -ex info\ watchpoints -ex continue -ex continue -ex continue -ex info\ watchpoints -ex continue -ex p\ \&other -ex p\ local -ex bt -ex continue -ex continue -ex info\ watchpoints -ex continue -ex continue -ex info\ watchpoints -ex p\ g_target -ex delete\ 3 -ex info\ watchpoints -ex continue
++break inner_scope
+Breakpoint 1 at 0x1171: file src/watchpoint_scope.c, line 23.
++break final_mark
+Breakpoint 2 at 0x1207: file src/watchpoint_scope.c, line 47.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_scope () at src/watchpoint_scope.c:23
+23	    volatile int local = 100;
++p &local
+$1 = (volatile int *) 0x7fffffffeacc
++watch -l local
+Hardware watchpoint 3: -location local
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location local
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 0
+New value = 100
+inner_scope () at src/watchpoint_scope.c:24
+24	    local = 101;
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 100
+New value = 101
+inner_scope () at src/watchpoint_scope.c:25
+25	    local = 102;
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 101
+New value = 102
+inner_scope () at src/watchpoint_scope.c:26
+26	    sink += local;
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location local
+	breakpoint already hit 3 times
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 102
+New value = 200
+reuse_stack () at src/watchpoint_scope.c:32
+32	    other = 201;
++p &other
+$2 = (volatile int *) 0x7fffffffeacc
++p local
+No symbol "local" in current context.
++bt
+#0  reuse_stack () at src/watchpoint_scope.c:32
+#1  0x000055555555531f in main (argc=2, argv=0x7fffffffec28) at src/watchpoint_scope.c:80
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 200
+New value = 201
+reuse_stack () at src/watchpoint_scope.c:33
+33	    other = 202;
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 201
+New value = 202
+reuse_stack () at src/watchpoint_scope.c:34
+34	    sink += other;
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location local
+	breakpoint already hit 6 times
++continue
+
+Hardware watchpoint 3: -location local
+
+Old value = 202
+New value = 21845
+pointer_scope () at src/watchpoint_scope.c:40
+40	    *p = 10;
++continue
+
+Breakpoint 2, final_mark () at src/watchpoint_scope.c:47
+47	    sink += 1;
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location local
+	breakpoint already hit 7 times
++p g_target
+$3 = 30
++delete 3
++info watchpoints
+No watchpoints.
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 85) exited normally]
+[gdb_exit=0]
+ASSERT_OK local_location_persists gdb_exit=0
+ASSERT_OK local_location_persists fixed=Hardware watchpoint 3: -location local
+ASSERT_OK local_location_persists count=8 pattern=Hardware watchpoint 3: -location local
+ASSERT_OK local_location_persists count=4 pattern=^3[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location local$
+ASSERT_OK local_location_persists fixed=$1 = (volatile int *) 0x7fffffffeacc
+ASSERT_OK local_location_persists fixed=$2 = (volatile int *) 0x7fffffffeacc
+ASSERT_OK local_location_persists fixed=Old value = 0
+ASSERT_OK local_location_persists fixed=New value = 100
+ASSERT_OK local_location_persists fixed=Old value = 100
+ASSERT_OK local_location_persists fixed=New value = 101
+ASSERT_OK local_location_persists fixed=Old value = 101
+ASSERT_OK local_location_persists fixed=New value = 102
+ASSERT_OK local_location_persists fixed=Old value = 102
+ASSERT_OK local_location_persists fixed=New value = 200
+ASSERT_OK local_location_persists fixed=Old value = 200
+ASSERT_OK local_location_persists fixed=New value = 201
+ASSERT_OK local_location_persists fixed=Old value = 201
+ASSERT_OK local_location_persists fixed=New value = 202
+ASSERT_OK local_location_persists contains=reuse_stack \(\) at src/watchpoint_scope\.c:32
+ASSERT_OK local_location_persists contains=reuse_stack \(\) at src/watchpoint_scope\.c:33
+ASSERT_OK local_location_persists contains=reuse_stack \(\) at src/watchpoint_scope\.c:34
+ASSERT_OK local_location_persists fixed=breakpoint already hit 3 times
+ASSERT_OK local_location_persists fixed=breakpoint already hit 6 times
+ASSERT_OK local_location_persists fixed=breakpoint already hit 7 times
+ASSERT_OK local_location_persists fixed=No symbol "local" in current context.
+ASSERT_OK local_location_persists contains=^#0[[:space:]]+reuse_stack \(\) at src/watchpoint_scope\.c:32$
+ASSERT_OK local_location_persists contains=^#1[[:space:]]+0x[0-9a-f]+ in main \(
+ASSERT_OK local_location_persists absent=deleted because the program has left the block
+ASSERT_OK local_location_persists fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK local_location_persists contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO pointer_expr_deleted =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ pointer_scope -ex run\ scope -ex next -ex p\ p -ex p\ \&g_target -ex watch\ \*p -ex info\ watchpoints -ex continue -ex continue -ex continue -ex continue -ex info\ watchpoints -ex continue
++break pointer_scope
+Breakpoint 1 at 0x11d3: file src/watchpoint_scope.c, line 39.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, pointer_scope () at src/watchpoint_scope.c:39
+39	    volatile int *p = &g_target;
++next
+40	    *p = 10;
++p p
+$1 = (volatile int *) 0x555555558020 <g_target>
++p &g_target
+$2 = (volatile int *) 0x555555558020 <g_target>
++watch *p
+Hardware watchpoint 2: *p
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       hw watchpoint  keep y                      *p
++continue
+
+Hardware watchpoint 2: *p
+
+Old value = 0
+New value = 10
+pointer_scope () at src/watchpoint_scope.c:41
+41	    *p = 20;
++continue
+
+Hardware watchpoint 2: *p
+
+Old value = 10
+New value = 20
+pointer_scope () at src/watchpoint_scope.c:42
+42	    g_target = 30;
++continue
+
+Hardware watchpoint 2: *p
+
+Old value = 20
+New value = 30
+pointer_scope () at src/watchpoint_scope.c:43
+43	}
++continue
+
+Watchpoint 2 deleted because the program has left the block in
+which its expression is valid.
+main (argc=2, argv=0x7fffffffec28) at src/watchpoint_scope.c:82
+82	        final_mark();
++info watchpoints
+No watchpoints.
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 136) exited normally]
+[gdb_exit=0]
+ASSERT_OK pointer_expr_deleted gdb_exit=0
+ASSERT_OK pointer_expr_deleted fixed=Hardware watchpoint 2: *p
+ASSERT_OK pointer_expr_deleted count=4 pattern=Hardware watchpoint 2: \*p
+ASSERT_OK pointer_expr_deleted count=1 pattern=^2[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+\*p$
+ASSERT_OK pointer_expr_deleted fixed=Old value = 0
+ASSERT_OK pointer_expr_deleted fixed=New value = 10
+ASSERT_OK pointer_expr_deleted fixed=Old value = 10
+ASSERT_OK pointer_expr_deleted fixed=New value = 20
+ASSERT_OK pointer_expr_deleted fixed=Old value = 20
+ASSERT_OK pointer_expr_deleted fixed=New value = 30
+ASSERT_OK pointer_expr_deleted contains=Watchpoint 2 deleted because the program has left the block in
+ASSERT_OK pointer_expr_deleted fixed=which its expression is valid.
+ASSERT_OK pointer_expr_deleted fixed=No watchpoints.
+ASSERT_OK pointer_expr_deleted fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK pointer_expr_deleted contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO pointer_location_persists =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ pointer_scope -ex break\ final_mark -ex run\ scope -ex next -ex watch\ -location\ \*p -ex info\ watchpoints -ex continue -ex continue -ex continue -ex continue -ex info\ watchpoints -ex p\ g_target -ex continue
++break pointer_scope
+Breakpoint 1 at 0x11d3: file src/watchpoint_scope.c, line 39.
++break final_mark
+Breakpoint 2 at 0x1207: file src/watchpoint_scope.c, line 47.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, pointer_scope () at src/watchpoint_scope.c:39
+39	    volatile int *p = &g_target;
++next
+40	    *p = 10;
++watch -location *p
+Hardware watchpoint 3: -location *p
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location *p
++continue
+
+Hardware watchpoint 3: -location *p
+
+Old value = 0
+New value = 10
+pointer_scope () at src/watchpoint_scope.c:41
+41	    *p = 20;
++continue
+
+Hardware watchpoint 3: -location *p
+
+Old value = 10
+New value = 20
+pointer_scope () at src/watchpoint_scope.c:42
+42	    g_target = 30;
++continue
+
+Hardware watchpoint 3: -location *p
+
+Old value = 20
+New value = 30
+pointer_scope () at src/watchpoint_scope.c:43
+43	}
++continue
+
+Breakpoint 2, final_mark () at src/watchpoint_scope.c:47
+47	    sink += 1;
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location *p
+	breakpoint already hit 3 times
++p g_target
+$1 = 30
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 172) exited normally]
+[gdb_exit=0]
+ASSERT_OK pointer_location_persists gdb_exit=0
+ASSERT_OK pointer_location_persists fixed=Hardware watchpoint 3: -location *p
+ASSERT_OK pointer_location_persists count=4 pattern=Hardware watchpoint 3: -location \*p
+ASSERT_OK pointer_location_persists count=2 pattern=^3[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location \*p$
+ASSERT_OK pointer_location_persists fixed=Old value = 0
+ASSERT_OK pointer_location_persists fixed=New value = 10
+ASSERT_OK pointer_location_persists fixed=Old value = 10
+ASSERT_OK pointer_location_persists fixed=New value = 20
+ASSERT_OK pointer_location_persists fixed=Old value = 20
+ASSERT_OK pointer_location_persists fixed=New value = 30
+ASSERT_OK pointer_location_persists fixed=breakpoint already hit 3 times
+ASSERT_OK pointer_location_persists contains=Breakpoint 2, final_mark \(\) at src/watchpoint_scope\.c:47
+ASSERT_OK pointer_location_persists fixed=$1 = 30
+ASSERT_OK pointer_location_persists absent=deleted because the program has left the block
+ASSERT_OK pointer_location_persists fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK pointer_location_persists contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO stale_location_slots =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ slot_owner -ex break\ write_slots -ex run\ slots -ex watch\ -l\ hole_a -ex watch\ -l\ hole_b -ex watch\ -l\ hole_c -ex p\ \&hole_a -ex p\ \&hole_b -ex p\ \&hole_c -ex info\ watchpoints -ex continue -ex continue -ex continue -ex continue -ex p\ \&hole_a -ex info\ watchpoints -ex watch\ g_slot\[0\] -ex watch\ g_slot\[1\] -ex watch\ g_slot\[2\] -ex continue -ex delete\ 3\ 4\ 5 -ex info\ watchpoints -ex continue -ex continue -ex continue -ex continue
++break slot_owner
+Breakpoint 1 at 0x1221: file src/watchpoint_scope.c, line 55.
++break write_slots
+Breakpoint 2 at 0x125c: file src/watchpoint_scope.c, line 63.
++run slots
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, slot_owner () at src/watchpoint_scope.c:55
+55	    hole_a = 1;
++watch -l hole_a
+Hardware watchpoint 3: -location hole_a
++watch -l hole_b
+Hardware watchpoint 4: -location hole_b
++watch -l hole_c
+Hardware watchpoint 5: -location hole_c
++p &hole_a
+$1 = (volatile int *) 0x7fffffffeac4
++p &hole_b
+$2 = (volatile int *) 0x7fffffffeac8
++p &hole_c
+$3 = (volatile int *) 0x7fffffffeacc
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location hole_a
+4       hw watchpoint  keep y                      -location hole_b
+5       hw watchpoint  keep y                      -location hole_c
++continue
+
+Hardware watchpoint 3: -location hole_a
+
+Old value = 0
+New value = 1
+slot_owner () at src/watchpoint_scope.c:56
+56	    hole_b = 2;
++continue
+
+Hardware watchpoint 4: -location hole_b
+
+Old value = 0
+New value = 2
+slot_owner () at src/watchpoint_scope.c:57
+57	    hole_c = 3;
++continue
+
+Hardware watchpoint 5: -location hole_c
+
+Old value = 0
+New value = 3
+slot_owner () at src/watchpoint_scope.c:58
+58	    sink += hole_a + hole_b + hole_c;
++continue
+
+Breakpoint 2, write_slots () at src/watchpoint_scope.c:63
+63	    g_slot[0] = 1;
++p &hole_a
+No symbol "hole_a" in current context.
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location hole_a
+	breakpoint already hit 1 time
+4       hw watchpoint  keep y                      -location hole_b
+	breakpoint already hit 1 time
+5       hw watchpoint  keep y                      -location hole_c
+	breakpoint already hit 1 time
++watch g_slot[0]
+Hardware watchpoint 6: g_slot[0]
++watch g_slot[1]
+Hardware watchpoint 7: g_slot[1]
++watch g_slot[2]
+Hardware watchpoint 8: g_slot[2]
++continue
+Warning:
+Could not insert hardware watchpoint 4.
+Could not insert hardware watchpoint 5.
+Could not insert hardware breakpoints:
+You may have requested too many hardware breakpoints/watchpoints.
+
+Command aborted.
++delete 3 4 5
++info watchpoints
+Num     Type           Disp Enb Address            What
+6       hw watchpoint  keep y                      g_slot[0]
+7       hw watchpoint  keep y                      g_slot[1]
+8       hw watchpoint  keep y                      g_slot[2]
++continue
+
+Hardware watchpoint 6: g_slot[0]
+
+Old value = 0
+New value = 1
+write_slots () at src/watchpoint_scope.c:64
+64	    g_slot[1] = 2;
++continue
+
+Hardware watchpoint 7: g_slot[1]
+
+Old value = 0
+New value = 2
+write_slots () at src/watchpoint_scope.c:65
+65	    g_slot[2] = 3;
++continue
+
+Hardware watchpoint 8: g_slot[2]
+
+Old value = 0
+New value = 3
+write_slots () at src/watchpoint_scope.c:66
+66	    g_slot[3] = 4;
++continue
+SLOTS_DONE sink=6 g=1,2,3,4
+[Inferior 1 (process 209) exited normally]
+[gdb_exit=0]
+ASSERT_OK stale_location_slots gdb_exit=0
+ASSERT_OK stale_location_slots fixed=Hardware watchpoint 3: -location hole_a
+ASSERT_OK stale_location_slots fixed=Hardware watchpoint 4: -location hole_b
+ASSERT_OK stale_location_slots fixed=Hardware watchpoint 5: -location hole_c
+ASSERT_OK stale_location_slots fixed=New value = 1
+ASSERT_OK stale_location_slots fixed=New value = 2
+ASSERT_OK stale_location_slots fixed=New value = 3
+ASSERT_OK stale_location_slots contains=Breakpoint 2, write_slots \(\) at src/watchpoint_scope\.c:63
+ASSERT_OK stale_location_slots fixed=No symbol "hole_a" in current context.
+ASSERT_OK stale_location_slots count=2 pattern=^3[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location hole_a$
+ASSERT_OK stale_location_slots count=2 pattern=^4[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location hole_b$
+ASSERT_OK stale_location_slots count=2 pattern=^5[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location hole_c$
+ASSERT_OK stale_location_slots fixed=Warning:
+ASSERT_OK stale_location_slots fixed=Could not insert hardware watchpoint 4.
+ASSERT_OK stale_location_slots fixed=Could not insert hardware watchpoint 5.
+ASSERT_OK stale_location_slots fixed=Could not insert hardware breakpoints:
+ASSERT_OK stale_location_slots fixed=You may have requested too many hardware breakpoints/watchpoints.
+ASSERT_OK stale_location_slots fixed=Command aborted.
+ASSERT_OK stale_location_slots absent=Could not insert hardware watchpoint 6
+ASSERT_OK stale_location_slots absent=Could not insert hardware watchpoint 7
+ASSERT_OK stale_location_slots absent=Could not insert hardware watchpoint 8
+ASSERT_OK stale_location_slots fixed=Hardware watchpoint 6: g_slot[0]
+ASSERT_OK stale_location_slots fixed=Hardware watchpoint 7: g_slot[1]
+ASSERT_OK stale_location_slots fixed=Hardware watchpoint 8: g_slot[2]
+ASSERT_OK stale_location_slots fixed=SLOTS_DONE sink=6 g=1,2,3,4
+ASSERT_OK stale_location_slots contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO software_local_deleted =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex set\ can-use-hw-watchpoints\ 0 -ex break\ inner_scope -ex run\ scope -ex watch\ local -ex info\ watchpoints -ex continue -ex continue -ex continue -ex continue -ex info\ watchpoints -ex continue
++set can-use-hw-watchpoints 0
++break inner_scope
+Breakpoint 1 at 0x1171: file src/watchpoint_scope.c, line 23.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_scope () at src/watchpoint_scope.c:23
+23	    volatile int local = 100;
++watch local
+Watchpoint 2: local
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       watchpoint     keep y                      local
++continue
+
+Watchpoint 2: local
+
+Old value = 0
+New value = 100
+inner_scope () at src/watchpoint_scope.c:24
+24	    local = 101;
++continue
+
+Watchpoint 2: local
+
+Old value = 100
+New value = 101
+inner_scope () at src/watchpoint_scope.c:25
+25	    local = 102;
++continue
+
+Watchpoint 2: local
+
+Old value = 101
+New value = 102
+inner_scope () at src/watchpoint_scope.c:26
+26	    sink += local;
++continue
+
+Watchpoint 2 deleted because the program has left the block in
+which its expression is valid.
+main (argc=2, argv=0x7fffffffec28) at src/watchpoint_scope.c:80
+80	        reuse_stack();
++info watchpoints
+No watchpoints.
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 260) exited normally]
+[gdb_exit=0]
+ASSERT_OK software_local_deleted gdb_exit=0
+ASSERT_OK software_local_deleted fixed=Watchpoint 2: local
+ASSERT_OK software_local_deleted count=4 pattern=^Watchpoint 2: local$
+ASSERT_OK software_local_deleted count=1 pattern=^2[[:space:]]+watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+local$
+ASSERT_OK software_local_deleted absent=Hardware watchpoint
+ASSERT_OK software_local_deleted fixed=Old value = 0
+ASSERT_OK software_local_deleted fixed=New value = 100
+ASSERT_OK software_local_deleted fixed=Old value = 100
+ASSERT_OK software_local_deleted fixed=New value = 101
+ASSERT_OK software_local_deleted fixed=Old value = 101
+ASSERT_OK software_local_deleted fixed=New value = 102
+ASSERT_OK software_local_deleted contains=Watchpoint 2 deleted because the program has left the block in
+ASSERT_OK software_local_deleted fixed=No watchpoints.
+ASSERT_OK software_local_deleted fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK software_local_deleted contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO software_location_stale =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex set\ can-use-hw-watchpoints\ 0 -ex break\ inner_scope -ex run\ scope -ex watch\ -l\ local -ex info\ watchpoints -ex continue -ex continue -ex continue -ex continue -ex info\ watchpoints -ex p\ \&other -ex continue -ex continue -ex info\ watchpoints -ex delete\ 2 -ex info\ watchpoints -ex continue
++set can-use-hw-watchpoints 0
++break inner_scope
+Breakpoint 1 at 0x1171: file src/watchpoint_scope.c, line 23.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_scope () at src/watchpoint_scope.c:23
+23	    volatile int local = 100;
++watch -l local
+Watchpoint 2: -location local
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       watchpoint     keep y                      -location local
++continue
+
+Watchpoint 2: -location local
+
+Old value = 0
+New value = 100
+inner_scope () at src/watchpoint_scope.c:24
+24	    local = 101;
++continue
+
+Watchpoint 2: -location local
+
+Old value = 100
+New value = 101
+inner_scope () at src/watchpoint_scope.c:25
+25	    local = 102;
++continue
+
+Watchpoint 2: -location local
+
+Old value = 101
+New value = 102
+inner_scope () at src/watchpoint_scope.c:26
+26	    sink += local;
++continue
+
+Watchpoint 2: -location local
+
+Old value = 102
+New value = 200
+reuse_stack () at src/watchpoint_scope.c:32
+32	    other = 201;
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       watchpoint     keep y                      -location local
+	breakpoint already hit 4 times
++p &other
+$1 = (volatile int *) 0x7fffffffeacc
++continue
+
+Watchpoint 2: -location local
+
+Old value = 200
+New value = 201
+reuse_stack () at src/watchpoint_scope.c:33
+33	    other = 202;
++continue
+
+Watchpoint 2: -location local
+
+Old value = 201
+New value = 202
+reuse_stack () at src/watchpoint_scope.c:34
+34	    sink += other;
++info watchpoints
+Num     Type           Disp Enb Address            What
+2       watchpoint     keep y                      -location local
+	breakpoint already hit 6 times
++delete 2
++info watchpoints
+No watchpoints.
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 296) exited normally]
+[gdb_exit=0]
+ASSERT_OK software_location_stale gdb_exit=0
+ASSERT_OK software_location_stale fixed=Watchpoint 2: -location local
+ASSERT_OK software_location_stale count=3 pattern=^2[[:space:]]+watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location local$
+ASSERT_OK software_location_stale absent=Hardware watchpoint
+ASSERT_OK software_location_stale fixed=Old value = 102
+ASSERT_OK software_location_stale fixed=New value = 200
+ASSERT_OK software_location_stale fixed=Old value = 200
+ASSERT_OK software_location_stale fixed=New value = 201
+ASSERT_OK software_location_stale fixed=Old value = 201
+ASSERT_OK software_location_stale fixed=New value = 202
+ASSERT_OK software_location_stale contains=reuse_stack \(\) at src/watchpoint_scope\.c:32
+ASSERT_OK software_location_stale fixed=breakpoint already hit 4 times
+ASSERT_OK software_location_stale fixed=breakpoint already hit 6 times
+ASSERT_OK software_location_stale absent=deleted because the program has left the block
+ASSERT_OK software_location_stale fixed=No watchpoints.
+ASSERT_OK software_location_stale fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK software_location_stale contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO out_of_scope_symbols =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ reuse_stack -ex run\ scope -ex watch\ local -ex watch\ -l\ local -ex watch\ local\ +\ g_target -ex watch\ \*p -ex info\ watchpoints -ex info\ breakpoints -ex continue
++break reuse_stack
+Breakpoint 1 at 0x11a2: file src/watchpoint_scope.c, line 31.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, reuse_stack () at src/watchpoint_scope.c:31
+31	    volatile int other = 200;
++watch local
+No symbol "local" in current context.
++watch -l local
+No symbol "local" in current context.
++watch local + g_target
+No symbol "local" in current context.
++watch *p
+No symbol "p" in current context.
++info watchpoints
+No watchpoints.
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555551a2 in reuse_stack at src/watchpoint_scope.c:31
+	breakpoint already hit 1 time
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 330) exited normally]
+[gdb_exit=0]
+ASSERT_OK out_of_scope_symbols gdb_exit=0
+ASSERT_OK out_of_scope_symbols count=3 pattern=No symbol "local" in current context\.
+ASSERT_OK out_of_scope_symbols fixed=No symbol "p" in current context.
+ASSERT_OK out_of_scope_symbols fixed=No watchpoints.
+ASSERT_OK out_of_scope_symbols count=1 pattern=^1[[:space:]]+breakpoint[[:space:]]+keep[[:space:]]+y
+ASSERT_OK out_of_scope_symbols absent=hw watchpoint
+ASSERT_OK out_of_scope_symbols fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK out_of_scope_symbols contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO address_literal_watch =====
+$ gdb -q -nx -batch /work/gdb-lab/build/watchpoint-scope/watchpoint_scope -ex break\ inner_scope -ex break\ reuse_stack -ex run\ scope -ex p\ \&local -ex continue -ex p\ local -ex p\ \&other -ex watch\ -l\ \*\(int\*\)\$1 -ex info\ watchpoints -ex continue -ex continue -ex continue -ex info\ watchpoints -ex delete\ 3 -ex info\ watchpoints -ex continue
++break inner_scope
+Breakpoint 1 at 0x1171: file src/watchpoint_scope.c, line 23.
++break reuse_stack
+Breakpoint 2 at 0x11a2: file src/watchpoint_scope.c, line 31.
++run scope
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inner_scope () at src/watchpoint_scope.c:23
+23	    volatile int local = 100;
++p &local
+$1 = (volatile int *) 0x7fffffffeacc
++continue
+
+Breakpoint 2, reuse_stack () at src/watchpoint_scope.c:31
+31	    volatile int other = 200;
++p local
+No symbol "local" in current context.
++p &other
+$2 = (volatile int *) 0x7fffffffeacc
++watch -l *(int*)$1
+Hardware watchpoint 3: -location *(int*)$1
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location *(int*)$1
++continue
+
+Hardware watchpoint 3: -location *(int*)$1
+
+Old value = 102
+New value = 200
+reuse_stack () at src/watchpoint_scope.c:32
+32	    other = 201;
++continue
+
+Hardware watchpoint 3: -location *(int*)$1
+
+Old value = 200
+New value = 201
+reuse_stack () at src/watchpoint_scope.c:33
+33	    other = 202;
++continue
+
+Hardware watchpoint 3: -location *(int*)$1
+
+Old value = 201
+New value = 202
+reuse_stack () at src/watchpoint_scope.c:34
+34	    sink += other;
++info watchpoints
+Num     Type           Disp Enb Address            What
+3       hw watchpoint  keep y                      -location *(int*)$1
+	breakpoint already hit 3 times
++delete 3
++info watchpoints
+No watchpoints.
++continue
+SCOPE_DONE sink=305 g_target=30
+[Inferior 1 (process 359) exited normally]
+[gdb_exit=0]
+ASSERT_OK address_literal_watch gdb_exit=0
+ASSERT_OK address_literal_watch fixed=Hardware watchpoint 3: -location *(int*)$1
+ASSERT_OK address_literal_watch count=4 pattern=Hardware watchpoint 3: -location \*\(int\*\)\$1
+ASSERT_OK address_literal_watch count=2 pattern=^3[[:space:]]+hw watchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+-location \*\(int\*\)\$1$
+ASSERT_OK address_literal_watch fixed=No symbol "local" in current context.
+ASSERT_OK address_literal_watch fixed=Old value = 102
+ASSERT_OK address_literal_watch fixed=New value = 200
+ASSERT_OK address_literal_watch fixed=Old value = 200
+ASSERT_OK address_literal_watch fixed=New value = 201
+ASSERT_OK address_literal_watch fixed=Old value = 201
+ASSERT_OK address_literal_watch fixed=New value = 202
+ASSERT_OK address_literal_watch contains=reuse_stack \(\) at src/watchpoint_scope\.c:32
+ASSERT_OK address_literal_watch fixed=breakpoint already hit 3 times
+ASSERT_OK address_literal_watch absent=deleted because the program has left the block
+ASSERT_OK address_literal_watch fixed=No watchpoints.
+ASSERT_OK address_literal_watch fixed=SCOPE_DONE sink=305 g_target=30
+ASSERT_OK address_literal_watch contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+UTC_END=2026-12-27T19:49:36Z
+
+ALL_WATCHPOINT_SCOPE_ASSERTIONS checks=162 failures=0

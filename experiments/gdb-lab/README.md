@@ -585,3 +585,24 @@ docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
 ```
 
 脚本在 `rw` 模式的固定三次写与三次读序列上对比三种观察点：`watch g_probe`（`hw watchpoint`）只停在 3 次写之后，给出 `Old/New` 0→11、11→22、22→33；`rwatch g_probe`（`read watchpoint`）只停在 3 次序列读加 `main` 里 `printf` 参数求值的 1 次读之后，给出 `Value = 11/22/33/33`，不出现 `Old/New`；`awatch g_probe`（`acc watchpoint`）两者都停，共 7 次，分别给出 3 组 `Old/New` 与 4 组 `Value`。配合 `disassemble /m rw_sequence` 与 `info registers rip`，三类观察点都停在访问指令的**下一条**指令（写后 `+18/+40/+70`，读后 `+24/+46/+76`）。`p g_probe` 是调试器经 ptrace 读内存，不触发 `rwatch`；`set can-use-hw-watchpoints 0` 下 `rwatch`/`awatch` 均报 `Can't set read/access watchpoint when hardware watchpoints are disabled.`，说明读/访问观察点必须依赖硬件；`watch` 与 `rwatch` 叠加同一地址需两个槽位、停止消息交替，而一个 `awatch` 加四个 `watch` 共 5 个请求在 `continue` 时触发槽位上限；五个 `rwatch` 同样受 4 槽限制且该场景 `[gdb_exit=1]`；未知符号、越界局部变量与裸 `rwatch` 当场被拒。109 项断言全部通过时输出 `ALL_RWATCH_AWATCH_ASSERTIONS checks=109 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-26-rwatch-awatch.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他内核/容器安全策略或其他 GDB 版本。
+
+## 观察点作用域、地址生命周期与局部变量失效实验
+
+`src/watchpoint_scope.c` 提供两个模式：`scope` 先由 `inner_scope` 把 `volatile int local` 从 100 改成 101、102，紧接着 `reuse_stack` 用同形栈帧改写 `volatile int other`（200、201、202），随后 `pointer_scope` 经局部指针 `p` 写全局 `g_target` 两次（`*p = 10`、`*p = 20`）再直接写 `g_target = 30`，最后 `final_mark` 收尾，输出 `SCOPE_DONE sink=305 g_target=30`；`slots` 模式先由 `slot_owner` 写 `hole_a`/`hole_b`/`hole_c` 三个局部量（1、2、3），再由 `write_slots` 写 `g_slot[0..3]`，输出 `SLOTS_DONE sink=6 g=1,2,3,4`。脚本固定 `-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer` 与 `-nx`，关闭 debuginfod、分页、确认提示与 pending breakpoint，并开启 `set trace-commands on`。
+
+在本目录执行：
+
+```bash
+bash scripts/run-gdb030-watchpoint-scope.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb030-watchpoint-scope.sh
+```
+
+脚本覆盖 9 个场景：`watch local` 在 `inner_scope` 内报 `Hardware watchpoint 2: local` 并命中三次（`Old/New` 0→100、100→101、101→102），离开代码块时 GDB 打印 `Watchpoint 2 deleted because the program has left the block in which its expression is valid.`，`info watchpoints` 变 `No watchpoints.`；`watch -l local` 报 `Hardware watchpoint 3: -location local`，出块后不删除，`reuse_stack` 复用同一栈槽时以 `102→200`、`200→201`、`201→202` 等 7 次命中误触发；`watch *p` 盯住全局 `g_target` 仍因表达式引用局部 `p` 在出块时被删除（三次命中 0→10、10→20、20→30），而 `watch -location *p` 跨块驻留，`final_mark` 处仍在 `info watchpoints` 表中并记为 `breakpoint already hit 3 times`；`stale_location_slots` 中三个失效的 `-location hole_*` 观察点仍占硬件槽，与随后 `watch g_slot[0]`、`g_slot[1]`、`g_slot[2]` 合计六个请求，`continue` 才报 `Warning:`、`Could not insert hardware watchpoint 4.`、`Could not insert hardware watchpoint 5.`、`Could not insert hardware breakpoints:`、`You may have requested too many hardware breakpoints/watchpoints.` 与 `Command aborted.`，`delete 3 4 5` 后余下三个观察点恢复正常命中（0→1、0→2、0→3）并退出；`set can-use-hw-watchpoints 0` 下软件观察点 `Type` 变为 `watchpoint`，作用域规则不变——`watch local` 同样出块即删，`watch -l local` 同样跨块在 `reuse_stack` 命中；在 `reuse_stack` 内再敲 `watch local`、`watch -l local`、`watch local + g_target`、`watch *p` 均当场报 `No symbol ... in current context.` 且不建表项；`address_literal_watch` 从 `inner_scope` 抄下 `p &local` 的地址 `0x7fffffffeacc`，进 `reuse_stack` 后 `p &other` 给出同一地址（`p local` 报 `No symbol`），用 `watch -l *(int*)$1` 建观察点会在 `other` 上命中 `102→200`、`200→201`、`201→202` 三次。162 项断言全部通过时输出 `ALL_WATCHPOINT_SCOPE_ASSERTIONS checks=162 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-28-watchpoint-scope.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他内核/容器安全策略或其他 GDB 版本。
