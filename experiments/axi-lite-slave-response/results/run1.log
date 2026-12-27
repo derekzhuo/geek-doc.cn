@@ -1,0 +1,45 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.039 MB sources in 3 modules, into 0.055 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.058 s (elab=0.009, cvt=0.023, bld=0.000); cpu 0.038 s on 1 threads; allocated 8.953 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.034 MB sources in 3 modules, into 0.026 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.014 s (elab=0.001, cvt=0.004, bld=0.000); cpu 0.014 s on 1 threads; allocated 7.762 MB
+VERILATOR_LINT=PASS
+---- yosys generic cells: axi_lite_slave_resp ----
+   Number of cells:                125
+     $and                            8
+     $eq                             2
+     $logic_not                      3
+     $memrd                          1
+     $memwr_v2                      20
+     $mux                           64
+     $not                            6
+     $or                             2
+     $reduce_and                     2
+     $reduce_bool                    4
+     $reduce_or                      2
+     $sdffe                         11
+---- iverilog + vvp ----
+PHASE directed_aw_first: cycles=9 checks=38 fails=0
+PHASE directed_w_first: cycles=9 checks=36 fails=0
+PHASE directed_wlast0: cycles=4 checks=17 fails=0
+PHASE directed_misaligned: cycles=10 checks=40 fails=0
+PHASE directed_ro: cycles=8 checks=33 fails=0
+PHASE directed_unmapped: cycles=8 checks=32 fails=0
+PHASE directed_zero_ready: cycles=16 checks=99 fails=0
+PHASE directed_back_to_back: cycles=64 (16 笔写) checks=274 fails=0
+PHASE random: cycles=3003 writes=859 reads=823 checks=15955 fails=0
+  BRESP b_okay=396 b_slverr=362 b_decerr=101 | RRESP r_okay=525 r_slverr=179 r_decerr=119
+  STALL b_cycles=873 b_max_run=5 | r_cycles=785 r_max_run=8
+  ARRIVAL aw_first=118 w_first=90 same_cycle=651
+PHASE mutant_early_b: cycles=5 checks=21 fails=0 flagged_early_b=1 flagged_wrong_bresp=1
+TOTAL writes=886 writes_b=886 reads=852 reads_r=852
+RESULT=PASS checks=16545 fails=0
+tb/tb_axi_lite_slave_resp.v:884: $finish called at 31390000 (1ps)
