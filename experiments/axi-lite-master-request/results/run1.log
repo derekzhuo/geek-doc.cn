@@ -1,0 +1,45 @@
+$ bash run.sh
+DATE 2026-12-28
+PLATFORM Darwin x86_64
+IVERILOG Icarus Verilog version 13.0 (stable) (v13_0)
+VERILATOR Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+YOSYS Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+---- verilator lint-only ----
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.040 MB sources in 3 modules, into 0.051 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.018 s (elab=0.002, cvt=0.006, bld=0.000); cpu 0.018 s on 1 threads; allocated 8.062 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.061 MB sources in 4 modules, into 0.060 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.026 s (elab=0.004, cvt=0.009, bld=0.000); cpu 0.026 s on 1 threads; allocated 8.715 MB
+VERILATOR_LINT=PASS
+---- yosys generic cells: axi_lite_master_req ----
+   Number of cells:                111
+     $add                            1
+     $and                            6
+     $eq                             5
+     $logic_not                      1
+     $mux                           44
+     $ne                            11
+     $not                            1
+     $or                             2
+     $pmux                          11
+     $reduce_and                     9
+     $reduce_bool                    5
+     $sdff                           1
+     $sdffe                         14
+---- iverilog + vvp ----
+PHASE directed_write_read_ok: cycles=7 checks=59 fails=0 | write 0x004 OKAY, readback=0x12345678
+PHASE directed_read_ro: cycles=4 checks=32 fails=0 | 0x044 -> 0xa5a50001
+PHASE directed_slverr: cycles=13 checks=113 fails=0 | RO write, misaligned read, WLAST=0 all SLVERR
+PHASE directed_decerr: cycles=7 checks=60 fails=0 | 0x080 write & 0x0C0 read DECERR
+PHASE directed_slow_backpressure: cycles=21 checks=160 fails=0 | lat=10 readback=0xcafebabe
+PHASE directed_resp_hold: cycles=13 checks=118 fails=0 | held 6 with BREADY=0, no timeout, 0x0badf00d
+PHASE directed_timeout_write: cycles=25 checks=195 fails=0 | timeout after 16 blank, late BVALID ignored
+PHASE directed_timeout_read: cycles=19 checks=119 fails=0 | timeout after 16 blank cycles
+PHASE directed_outstanding1: cycles=7 checks=63 fails=0 | 2nd cmd held off 2 cycles, read=0xa5a51234
+PHASE random: cycles=3003 writes=222 reads=271 checks=23602 fails=0
+  RESP okay=358 slverr=81 decerr=69 | timeouts=2
+  HANDSHAKE aw=230 w=230 b=229 ar=280 r=279 | cmds write=230 read=280
+TOTAL writes=230 writes_b=229 reads=280 reads_r=279 timeouts=2
+RESULT=PASS checks=24521 fails=0
+tb/tb_axi_lite_master_req.v:588: $finish called at 31350000 (1ps)
