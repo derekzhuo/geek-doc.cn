@@ -586,6 +586,27 @@ docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
 
 脚本在 `rw` 模式的固定三次写与三次读序列上对比三种观察点：`watch g_probe`（`hw watchpoint`）只停在 3 次写之后，给出 `Old/New` 0→11、11→22、22→33；`rwatch g_probe`（`read watchpoint`）只停在 3 次序列读加 `main` 里 `printf` 参数求值的 1 次读之后，给出 `Value = 11/22/33/33`，不出现 `Old/New`；`awatch g_probe`（`acc watchpoint`）两者都停，共 7 次，分别给出 3 组 `Old/New` 与 4 组 `Value`。配合 `disassemble /m rw_sequence` 与 `info registers rip`，三类观察点都停在访问指令的**下一条**指令（写后 `+18/+40/+70`，读后 `+24/+46/+76`）。`p g_probe` 是调试器经 ptrace 读内存，不触发 `rwatch`；`set can-use-hw-watchpoints 0` 下 `rwatch`/`awatch` 均报 `Can't set read/access watchpoint when hardware watchpoints are disabled.`，说明读/访问观察点必须依赖硬件；`watch` 与 `rwatch` 叠加同一地址需两个槽位、停止消息交替，而一个 `awatch` 加四个 `watch` 共 5 个请求在 `continue` 时触发槽位上限；五个 `rwatch` 同样受 4 槽限制且该场景 `[gdb_exit=1]`；未知符号、越界局部变量与裸 `rwatch` 当场被拒。109 项断言全部通过时输出 `ALL_RWATCH_AWATCH_ASSERTIONS checks=109 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-26-rwatch-awatch.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他内核/容器安全策略或其他 GDB 版本。
 
+## catch throw / catch catch 捕获 C++ 异常抛出与传播实验
+
+`src/catch_exception_probe.cpp` 提供六个模式：`throw` 由 `catcher_outer → middle`（带 `FrameGuard` 析构观察哨）`→ thrower` 抛出 `Payload{42, "payload-from-thrower"}`；`other` 抛出第二种异常类型 `OtherError{7}`；`rethrow` 在内层 `catch` 打印后 `throw;` 重抛、由外层 `catch` 接住；`loop` 循环 3 次抛出并当场捕获 `Payload{i*11, "loop"}`；`noexcept` 在 `noexcept` 函数 `must_not_throw()` 内抛出、必然走 `std::terminate`；`quiet` 是无异常路径。脚本固定 `-g -O0 -std=c++17 -Wall -Wextra -fno-omit-frame-pointer` 与 `-nx`，关闭 debuginfod、分页、确认提示与 pending breakpoint。
+
+在本目录执行：
+
+```bash
+bash scripts/run-gdb031-catch-throw.sh
+```
+
+使用已有的 `geek-eda:xv6` 本地镜像时，也可执行：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb031-catch-throw.sh
+```
+
+脚本覆盖 11 个场景：`catch throw` 停在 `__cxa_throw`，`bt` 回溯到 `thrower` 第 37 行，`p $_exception` 给出 `{code = 42, msg = "payload-from-thrower\000\000\000"}`，`$rdi` 与 `&$_exception` 同为异常对象地址 `0x55555556b330`，`$rsi` 指向 `typeinfo for Payload`，`frame 1`/`frame 2` 的 `info locals` 分别看到 `local_marker = 420` 与 `guard = {name = ... "middle"}`；`catch catch` 单独使用时只在 `__cxa_begin_catch` 停（`catcher_outer` 第 49 行），`UNWIND guard middle` 在停点之前已打印，不出现抛点停止；两者同下时抛点先停、`UNWIND` 夹在两个停点之间、捕获点后停，两个 catchpoint 的命中计数各为 1。`catch throw Payload` 在 `info breakpoints` 里显示 `matching: Payload` 并命中，换成 `catch throw OtherError` 则不报错也不停；`OtherError` 模式用两个带过滤的 catchpoint 各命中一次，`$_exception` 为 `{id = 7}`。`catch rethrow` 场景依次停在 `__cxa_throw`（`:74`）、`__cxa_begin_catch`（`:75`）、`__cxa_rethrow`（`:78`，`$_exception` 为 code 9）与第二次 `__cxa_begin_catch`（`:80`），命中计数为 throw 1、rethrow 1、catch 2，`catch throw` 不在重抛时重复命中。`loop` 模式 `catch throw` 命中 3 次（code 0/11/22），三次 `$rdi` 是同一地址。`quiet` 模式两个 catchpoint 零命中；`noexcept` 模式 `catch throw` 命中在 `must_not_throw` 第 101 行，继续后 `catch catch` 在 `__cxa_call_terminate` 内部命中两次，程序仍以 `Program terminated with signal SIGABRT, Aborted.` 结束且不出现 `MAIN_DONE`，该场景 `[gdb_exit=0]`。`info catch` 在 GDB 15.1 报 `Undefined info command: "catch".  Try "help info".`，`catch nosuch` 报 `Undefined catch command: "nosuch".  Try "help catch".`，`catch throw Payload extra` 把多余词并入正则（`matching: Payload extra`）从而失败不匹配。176 项断言全部通过时输出 `ALL_CATCH_THROW_ASSERTIONS checks=176 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-28-catch-cpp-exceptions.log`；结论只覆盖该日志记录的 GDB 15.1、G++ 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他 libstdc++ 版本或其他内核/容器安全策略。
+
 ## 观察点作用域、地址生命周期与局部变量失效实验
 
 `src/watchpoint_scope.c` 提供两个模式：`scope` 先由 `inner_scope` 把 `volatile int local` 从 100 改成 101、102，紧接着 `reuse_stack` 用同形栈帧改写 `volatile int other`（200、201、202），随后 `pointer_scope` 经局部指针 `p` 写全局 `g_target` 两次（`*p = 10`、`*p = 20`）再直接写 `g_target = 30`，最后 `final_mark` 收尾，输出 `SCOPE_DONE sink=305 g_target=30`；`slots` 模式先由 `slot_owner` 写 `hole_a`/`hole_b`/`hole_c` 三个局部量（1、2、3），再由 `write_slots` 写 `g_slot[0..3]`，输出 `SLOTS_DONE sink=6 g=1,2,3,4`。脚本固定 `-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer` 与 `-nx`，关闭 debuginfod、分页、确认提示与 pending breakpoint，并开启 `set trace-commands on`。

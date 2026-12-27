@@ -1,0 +1,751 @@
+$ bash scripts/run-gdb031-catch-throw.sh
+UTC_START=2026-12-27T19:52:56Z
+x86_64
+6.5.11-linuxkit
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CXX=g++
+CXXFLAGS=-g -O0 -std=c++17 -Wall -Wextra -fno-omit-frame-pointer
+src/catch_exception_probe.cpp: In function 'void must_not_throw()':
+src/catch_exception_probe.cpp:101:5: warning: 'throw' will always call 'terminate' [-Wterminate]
+  101 |     throw Payload(7, "from-noexcept");
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+--- src/catch_exception_probe.cpp ---
+     1	// GDB-031: catch throw / catch catch 捕获 C++ 异常抛出与传播
+     2	// 编译：g++ -g -O0 -std=c++17 -Wall -Wextra -fno-omit-frame-pointer
+     3	#include <cstdio>
+     4	#include <cstring>
+     5	
+     6	// 自定义异常类型：带 int 字段与固定长度字符数组，便于在 catch throw 停点用 $_exception 读字段
+     7	struct Payload {
+     8	    int code;
+     9	    char msg[24];
+    10	    Payload(int c, const char* m) : code(c) {
+    11	        std::strncpy(msg, m, sizeof(msg) - 1);
+    12	        msg[sizeof(msg) - 1] = '\0';
+    13	    }
+    14	};
+    15	
+    16	// 第二种异常类型：只用于 catch throw 过滤条件区分匹配/不匹配
+    17	struct OtherError {
+    18	    int id;
+    19	    explicit OtherError(int v) : id(v) {}
+    20	};
+    21	
+    22	// 栈展开（unwinding）观察哨：析构时打印，证明经过该栈帧时对象被销毁
+    23	struct FrameGuard {
+    24	    const char* name;
+    25	    explicit FrameGuard(const char* n) : name(n) {}
+    26	    ~FrameGuard() {
+    27	        std::printf("UNWIND guard %s\n", name);
+    28	        std::fflush(stdout);
+    29	    }
+    30	};
+    31	
+    32	__attribute__((noinline)) static void thrower(int code) {
+    33	    int local_marker = code * 10;
+    34	    (void)local_marker;
+    35	    std::printf("THROWER about to throw code=%d\n", code);
+    36	    std::fflush(stdout);
+    37	    throw Payload(code, "payload-from-thrower");
+    38	}
+    39	
+    40	__attribute__((noinline)) static void middle() {
+    41	    FrameGuard guard("middle");
+    42	    thrower(42);
+    43	    std::printf("MIDDLE unreachable\n");
+    44	}
+    45	
+    46	__attribute__((noinline)) static void catcher_outer() {
+    47	    try {
+    48	        middle();
+    49	    } catch (const Payload& e) {
+    50	        std::printf("CAUGHT Payload code=%d msg=%s\n", e.code, e.msg);
+    51	        std::fflush(stdout);
+    52	    }
+    53	}
+    54	
+    55	__attribute__((noinline)) static void throw_other() {
+    56	    std::printf("THROW_OTHER about to throw id=7\n");
+    57	    std::fflush(stdout);
+    58	    throw OtherError(7);
+    59	}
+    60	
+    61	__attribute__((noinline)) static void catch_other() {
+    62	    try {
+    63	        throw_other();
+    64	    } catch (const OtherError& e) {
+    65	        std::printf("CAUGHT OtherError id=%d\n", e.id);
+    66	        std::fflush(stdout);
+    67	    }
+    68	}
+    69	
+    70	__attribute__((noinline)) static void rethrow_chain() {
+    71	    try {
+    72	        FrameGuard inner("rethrow-inner");
+    73	        try {
+    74	            throw Payload(9, "from-rethrow-inner");
+    75	        } catch (const Payload& e) {
+    76	            std::printf("INNER_CAUGHT code=%d msg=%s\n", e.code, e.msg);
+    77	            std::fflush(stdout);
+    78	            throw;
+    79	        }
+    80	    } catch (const Payload& e) {
+    81	        std::printf("OUTER_CAUGHT code=%d msg=%s\n", e.code, e.msg);
+    82	        std::fflush(stdout);
+    83	    }
+    84	}
+    85	
+    86	__attribute__((noinline)) static void loop_throws() {
+    87	    for (int i = 0; i < 3; ++i) {
+    88	        try {
+    89	            throw Payload(i * 11, "loop");
+    90	        } catch (const Payload& e) {
+    91	            std::printf("LOOP_CAUGHT i=%d code=%d msg=%s\n", i, e.code, e.msg);
+    92	            std::fflush(stdout);
+    93	        }
+    94	    }
+    95	}
+    96	
+    97	// noexcept 函数里抛出的异常无法被任何 catch 接住，必然走 std::terminate
+    98	__attribute__((noinline)) static void must_not_throw() noexcept {
+    99	    std::printf("NOEXCEPT about to throw\n");
+   100	    std::fflush(stdout);
+   101	    throw Payload(7, "from-noexcept");
+   102	}
+   103	
+   104	__attribute__((noinline)) static void quiet_path() {
+   105	    std::printf("QUIET no exception here\n");
+   106	    std::fflush(stdout);
+   107	}
+   108	
+   109	int main(int argc, char** argv) {
+   110	    const char* mode = (argc > 1) ? argv[1] : "throw";
+   111	    if (std::strcmp(mode, "throw") == 0) {
+   112	        catcher_outer();
+   113	    } else if (std::strcmp(mode, "other") == 0) {
+   114	        catch_other();
+   115	    } else if (std::strcmp(mode, "rethrow") == 0) {
+   116	        rethrow_chain();
+   117	    } else if (std::strcmp(mode, "loop") == 0) {
+   118	        loop_throws();
+   119	    } else if (std::strcmp(mode, "noexcept") == 0) {
+   120	        must_not_throw();
+   121	    } else if (std::strcmp(mode, "quiet") == 0) {
+   122	        quiet_path();
+   123	    } else {
+   124	        std::printf("UNKNOWN_MODE %s\n", mode);
+   125	        return 2;
+   126	    }
+   127	    std::printf("MAIN_DONE mode=%s\n", mode);
+   128	    return 0;
+   129	}
+
+===== SCENARIO catch_throw_basic =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw -ex info\ breakpoints -ex run\ throw -ex bt -ex p\ \$_exception -ex p\ \$_exception.code -ex p\ \(char\*\)\$_exception.msg -ex p/x\ \$rdi -ex p/x\ \&\$_exception -ex p/x\ \$rsi -ex info\ symbol\ \$rsi -ex info\ locals -ex frame\ 1 -ex info\ locals -ex frame\ 2 -ex info\ locals -ex frame\ 0 -ex continue
++catch throw
+Catchpoint 1 (throw)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
++run throw
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+THROWER about to throw code=42
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt
+#0  0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x0000555555555328 in thrower (code=42) at src/catch_exception_probe.cpp:37
+#2  0x0000555555555364 in middle () at src/catch_exception_probe.cpp:42
+#3  0x00005555555553df in catcher_outer () at src/catch_exception_probe.cpp:48
+#4  0x00005555555558ae in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:112
++p $_exception
+$1 = {code = 42, msg = "payload-from-thrower\000\000\000"}
++p $_exception.code
+$2 = 42
++p (char*)$_exception.msg
+$3 = 0x55555556b334 "payload-from-thrower"
++p/x $rdi
+$4 = 0x55555556b330
++p/x &$_exception
+$5 = 0x55555556b330
++p/x $rsi
+$6 = 0x555555557d40
++info symbol $rsi
+typeinfo for Payload in section .data.rel.ro of /work/gdb-lab/build/catch-throw/catch_exception_probe
++info locals
+No symbol table info available.
++frame 1
+#1  0x0000555555555328 in thrower (code=42) at src/catch_exception_probe.cpp:37
+37	    throw Payload(code, "payload-from-thrower");
++info locals
+local_marker = 420
++frame 2
+#2  0x0000555555555364 in middle () at src/catch_exception_probe.cpp:42
+42	    thrower(42);
++info locals
+guard = {name = 0x555555556055 "middle"}
++frame 0
+#0  0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++continue
+UNWIND guard middle
+CAUGHT Payload code=42 msg=payload-from-thrower
+MAIN_DONE mode=throw
+[Inferior 1 (process 46) exited normally]
+[gdb_exit=0]
+ASSERT_OK catch_throw_basic gdb_exit=0
+ASSERT_OK catch_throw_basic fixed=Catchpoint 1 (throw)
+ASSERT_OK catch_throw_basic count=1 pattern=^1[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception throw$
+ASSERT_OK catch_throw_basic count=1 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK catch_throw_basic contains=Catchpoint 1 \(exception thrown\), 0x[0-9a-f]+ in __cxa_throw \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK catch_throw_basic contains=^#0[[:space:]]+0x[0-9a-f]+ in __cxa_throw \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK catch_throw_basic contains=^#1[[:space:]]+0x[0-9a-f]+ in thrower \(code=42\) at src/catch_exception_probe.cpp:37$
+ASSERT_OK catch_throw_basic contains=^#2[[:space:]]+0x[0-9a-f]+ in middle \(\) at src/catch_exception_probe.cpp:42$
+ASSERT_OK catch_throw_basic contains=^#3[[:space:]]+0x[0-9a-f]+ in catcher_outer \(\) at src/catch_exception_probe.cpp:48$
+ASSERT_OK catch_throw_basic contains=^#4[[:space:]]+0x[0-9a-f]+ in main \(argc=2, argv=0x[0-9a-f]+\) at src/catch_exception_probe.cpp:112$
+ASSERT_OK catch_throw_basic fixed=$1 = {code = 42, msg = "payload-from-thrower\000\000\000"}
+ASSERT_OK catch_throw_basic fixed=$2 = 42
+ASSERT_OK catch_throw_basic contains=^\$3 = 0x[0-9a-f]+ "payload-from-thrower"$
+ASSERT_OK catch_throw_basic equal rdi==&_exception=0x55555556b330
+ASSERT_OK catch_throw_basic contains=typeinfo for Payload in section \.data\.rel\.ro of .*catch_exception_probe
+ASSERT_OK catch_throw_basic fixed=No symbol table info available.
+ASSERT_OK catch_throw_basic fixed=local_marker = 420
+ASSERT_OK catch_throw_basic contains=^guard = \{name = 0x[0-9a-f]+ "middle"\}$
+ASSERT_OK catch_throw_basic fixed=UNWIND guard middle
+ASSERT_OK catch_throw_basic fixed=CAUGHT Payload code=42 msg=payload-from-thrower
+ASSERT_OK catch_throw_basic fixed=MAIN_DONE mode=throw
+ASSERT_OK catch_throw_basic contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+ASSERT_OK catch_throw_basic order [Catchpoint 1 (exception thrown)]<[UNWIND guard middle]
+ASSERT_OK catch_throw_basic order [UNWIND guard middle]<[CAUGHT Payload code=42]
+
+===== SCENARIO catch_catch_only =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ catch -ex info\ breakpoints -ex run\ throw -ex bt -ex p\ \$_exception -ex p\ \$_exception.code -ex continue
++catch catch
+Catchpoint 1 (catch)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception catch
++run throw
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+THROWER about to throw code=42
+UNWIND guard middle
+
+Catchpoint 1 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00005555555553fb in catcher_outer () at src/catch_exception_probe.cpp:49
+#2  0x00005555555558ae in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:112
++p $_exception
+$1 = {code = 42, msg = "payload-from-thrower\000\000\000"}
++p $_exception.code
+$2 = 42
++continue
+CAUGHT Payload code=42 msg=payload-from-thrower
+MAIN_DONE mode=throw
+[Inferior 1 (process 106) exited normally]
+[gdb_exit=0]
+ASSERT_OK catch_catch_only gdb_exit=0
+ASSERT_OK catch_catch_only fixed=Catchpoint 1 (catch)
+ASSERT_OK catch_catch_only count=1 pattern=^1[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception catch$
+ASSERT_OK catch_catch_only count=1 pattern=Catchpoint 1 \(exception caught\)
+ASSERT_OK catch_catch_only contains=Catchpoint 1 \(exception caught\), 0x[0-9a-f]+ in __cxa_begin_catch \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK catch_catch_only contains=^#0[[:space:]]+0x[0-9a-f]+ in __cxa_begin_catch \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK catch_catch_only contains=^#1[[:space:]]+0x[0-9a-f]+ in catcher_outer \(\) at src/catch_exception_probe.cpp:49$
+ASSERT_OK catch_catch_only contains=^#2[[:space:]]+0x[0-9a-f]+ in main \(argc=2, argv=0x[0-9a-f]+\) at src/catch_exception_probe.cpp:112$
+ASSERT_OK catch_catch_only fixed=$1 = {code = 42, msg = "payload-from-thrower\000\000\000"}
+ASSERT_OK catch_catch_only fixed=$2 = 42
+ASSERT_OK catch_catch_only absent=exception thrown
+ASSERT_OK catch_catch_only absent=__cxa_throw
+ASSERT_OK catch_catch_only order [THROWER about to throw code=42]<[UNWIND guard middle]
+ASSERT_OK catch_catch_only order [UNWIND guard middle]<[Catchpoint 1 (exception caught)]
+ASSERT_OK catch_catch_only fixed=CAUGHT Payload code=42 msg=payload-from-thrower
+ASSERT_OK catch_catch_only fixed=MAIN_DONE mode=throw
+ASSERT_OK catch_catch_only contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO throw_and_catch_order =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw -ex catch\ catch -ex info\ breakpoints -ex run\ throw -ex bt\ 3 -ex continue -ex bt\ 3 -ex info\ breakpoints -ex continue
++catch throw
+Catchpoint 1 (throw)
++catch catch
+Catchpoint 2 (catch)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+2       catchpoint     keep y                      exception catch
++run throw
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+THROWER about to throw code=42
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x0000555555555328 in thrower (code=42) at src/catch_exception_probe.cpp:37
+#2  0x0000555555555364 in middle () at src/catch_exception_probe.cpp:42
++continue
+UNWIND guard middle
+
+Catchpoint 2 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00005555555553fb in catcher_outer () at src/catch_exception_probe.cpp:49
+#2  0x00005555555558ae in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:112
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	catchpoint already hit 1 time
+2       catchpoint     keep y                      exception catch
+	catchpoint already hit 1 time
++continue
+CAUGHT Payload code=42 msg=payload-from-thrower
+MAIN_DONE mode=throw
+[Inferior 1 (process 158) exited normally]
+[gdb_exit=0]
+ASSERT_OK throw_and_catch_order gdb_exit=0
+ASSERT_OK throw_and_catch_order fixed=Catchpoint 1 (throw)
+ASSERT_OK throw_and_catch_order fixed=Catchpoint 2 (catch)
+ASSERT_OK throw_and_catch_order count=2 pattern=^1[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception throw$
+ASSERT_OK throw_and_catch_order count=2 pattern=^2[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception catch$
+ASSERT_OK throw_and_catch_order count=1 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK throw_and_catch_order count=1 pattern=Catchpoint 2 \(exception caught\)
+ASSERT_OK throw_and_catch_order contains=^#1[[:space:]]+0x[0-9a-f]+ in thrower \(code=42\) at src/catch_exception_probe.cpp:37$
+ASSERT_OK throw_and_catch_order contains=^#1[[:space:]]+0x[0-9a-f]+ in catcher_outer \(\) at src/catch_exception_probe.cpp:49$
+ASSERT_OK throw_and_catch_order count=2 pattern=catchpoint already hit 1 time
+ASSERT_OK throw_and_catch_order order [Catchpoint 1 (exception thrown)]<[UNWIND guard middle]
+ASSERT_OK throw_and_catch_order order [UNWIND guard middle]<[Catchpoint 2 (exception caught)]
+ASSERT_OK throw_and_catch_order contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO filter_throw_match =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw\ Payload -ex info\ breakpoints -ex run\ throw -ex p\ \$_exception -ex p\ \(char\*\)\$_exception.msg -ex continue
++catch throw Payload
+Catchpoint 1 (throw)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	matching: Payload
++run throw
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+THROWER about to throw code=42
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++p $_exception
+$1 = {code = 42, msg = "payload-from-thrower\000\000\000"}
++p (char*)$_exception.msg
+$2 = 0x55555556b334 "payload-from-thrower"
++continue
+UNWIND guard middle
+CAUGHT Payload code=42 msg=payload-from-thrower
+MAIN_DONE mode=throw
+[Inferior 1 (process 218) exited normally]
+[gdb_exit=0]
+ASSERT_OK filter_throw_match gdb_exit=0
+ASSERT_OK filter_throw_match fixed=Catchpoint 1 (throw)
+ASSERT_OK filter_throw_match fixed=matching: Payload
+ASSERT_OK filter_throw_match count=1 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK filter_throw_match fixed=$1 = {code = 42, msg = "payload-from-thrower\000\000\000"}
+ASSERT_OK filter_throw_match contains=^\$2 = 0x[0-9a-f]+ "payload-from-thrower"$
+ASSERT_OK filter_throw_match fixed=UNWIND guard middle
+ASSERT_OK filter_throw_match fixed=CAUGHT Payload code=42 msg=payload-from-thrower
+ASSERT_OK filter_throw_match fixed=MAIN_DONE mode=throw
+ASSERT_OK filter_throw_match contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO filter_throw_mismatch =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw\ OtherError -ex info\ breakpoints -ex run\ throw
++catch throw OtherError
+Catchpoint 1 (throw)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	matching: OtherError
++run throw
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+THROWER about to throw code=42
+UNWIND guard middle
+CAUGHT Payload code=42 msg=payload-from-thrower
+MAIN_DONE mode=throw
+[Inferior 1 (process 245) exited normally]
+[gdb_exit=0]
+ASSERT_OK filter_throw_mismatch gdb_exit=0
+ASSERT_OK filter_throw_mismatch fixed=Catchpoint 1 (throw)
+ASSERT_OK filter_throw_mismatch fixed=matching: OtherError
+ASSERT_OK filter_throw_mismatch absent=exception thrown
+ASSERT_OK filter_throw_mismatch absent=exception caught
+ASSERT_OK filter_throw_mismatch absent=catchpoint already hit
+ASSERT_OK filter_throw_mismatch fixed=THROWER about to throw code=42
+ASSERT_OK filter_throw_mismatch fixed=UNWIND guard middle
+ASSERT_OK filter_throw_mismatch fixed=CAUGHT Payload code=42 msg=payload-from-thrower
+ASSERT_OK filter_throw_mismatch fixed=MAIN_DONE mode=throw
+ASSERT_OK filter_throw_mismatch contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO filter_other_type =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw\ OtherError -ex catch\ catch\ OtherError -ex info\ breakpoints -ex run\ other -ex bt\ 3 -ex p\ \$_exception -ex continue -ex bt\ 3 -ex p\ \$_exception -ex info\ breakpoints -ex continue
++catch throw OtherError
+Catchpoint 1 (throw)
++catch catch OtherError
+Catchpoint 2 (catch)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	matching: OtherError
+2       catchpoint     keep y                      exception catch
+	matching: OtherError
++run other
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+THROW_OTHER about to throw id=7
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00005555555554b2 in throw_other () at src/catch_exception_probe.cpp:58
+#2  0x00005555555554c4 in catch_other () at src/catch_exception_probe.cpp:63
++p $_exception
+$1 = {id = 7}
++continue
+
+Catchpoint 2 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00005555555554e0 in catch_other () at src/catch_exception_probe.cpp:64
+#2  0x00005555555558d2 in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:114
++p $_exception
+$2 = {id = 7}
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	matching: OtherError
+	catchpoint already hit 1 time
+2       catchpoint     keep y                      exception catch
+	matching: OtherError
+	catchpoint already hit 1 time
++continue
+CAUGHT OtherError id=7
+MAIN_DONE mode=other
+[Inferior 1 (process 269) exited normally]
+[gdb_exit=0]
+ASSERT_OK filter_other_type gdb_exit=0
+ASSERT_OK filter_other_type fixed=Catchpoint 1 (throw)
+ASSERT_OK filter_other_type fixed=Catchpoint 2 (catch)
+ASSERT_OK filter_other_type count=4 pattern=matching: OtherError
+ASSERT_OK filter_other_type count=2 pattern=^1[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception throw$
+ASSERT_OK filter_other_type count=2 pattern=^2[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception catch$
+ASSERT_OK filter_other_type count=1 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK filter_other_type count=1 pattern=Catchpoint 2 \(exception caught\)
+ASSERT_OK filter_other_type contains=^#1[[:space:]]+0x[0-9a-f]+ in throw_other \(\) at src/catch_exception_probe.cpp:58$
+ASSERT_OK filter_other_type contains=^#2[[:space:]]+0x[0-9a-f]+ in catch_other \(\) at src/catch_exception_probe.cpp:63$
+ASSERT_OK filter_other_type contains=^#1[[:space:]]+0x[0-9a-f]+ in catch_other \(\) at src/catch_exception_probe.cpp:64$
+ASSERT_OK filter_other_type contains=^#2[[:space:]]+0x[0-9a-f]+ in main \(argc=2, argv=0x[0-9a-f]+\) at src/catch_exception_probe.cpp:114$
+ASSERT_OK filter_other_type fixed=$1 = {id = 7}
+ASSERT_OK filter_other_type fixed=$2 = {id = 7}
+ASSERT_OK filter_other_type count=2 pattern=catchpoint already hit 1 time
+ASSERT_OK filter_other_type fixed=CAUGHT OtherError id=7
+ASSERT_OK filter_other_type fixed=MAIN_DONE mode=other
+ASSERT_OK filter_other_type contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO rethrow_chain =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw -ex catch\ rethrow -ex catch\ catch -ex info\ breakpoints -ex run\ rethrow -ex bt\ 3 -ex continue -ex bt\ 3 -ex continue -ex bt\ 3 -ex p\ \$_exception -ex p\ \$_exception.code -ex continue -ex bt\ 3 -ex info\ breakpoints -ex continue
++catch throw
+Catchpoint 1 (throw)
++catch rethrow
+Catchpoint 2 (rethrow)
++catch catch
+Catchpoint 3 (catch)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+2       catchpoint     keep y                      exception rethrow
+3       catchpoint     keep y                      exception catch
++run rethrow
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00005555555555b6 in rethrow_chain () at src/catch_exception_probe.cpp:74
+#2  0x00005555555558f6 in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:116
++continue
+
+Catchpoint 3 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00005555555555d3 in rethrow_chain () at src/catch_exception_probe.cpp:75
+#2  0x00005555555558f6 in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:116
++continue
+INNER_CAUGHT code=9 msg=from-rethrow-inner
+
+Catchpoint 2 (exception rethrown), 0x00007ffff7dec409 in __cxa_rethrow () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7dec409 in __cxa_rethrow () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x0000555555555623 in rethrow_chain () at src/catch_exception_probe.cpp:78
+#2  0x00005555555558f6 in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:116
++p $_exception
+$1 = {code = 9, msg = "from-rethrow-inner\000\000\000\000\000"}
++p $_exception.code
+$2 = 9
++continue
+UNWIND guard rethrow-inner
+
+Catchpoint 3 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x000055555555566e in rethrow_chain () at src/catch_exception_probe.cpp:80
+#2  0x00005555555558f6 in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:116
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	catchpoint already hit 1 time
+2       catchpoint     keep y                      exception rethrow
+	catchpoint already hit 1 time
+3       catchpoint     keep y                      exception catch
+	catchpoint already hit 2 times
++continue
+OUTER_CAUGHT code=9 msg=from-rethrow-inner
+MAIN_DONE mode=rethrow
+[Inferior 1 (process 324) exited normally]
+[gdb_exit=0]
+ASSERT_OK rethrow_chain gdb_exit=0
+ASSERT_OK rethrow_chain fixed=Catchpoint 1 (throw)
+ASSERT_OK rethrow_chain fixed=Catchpoint 2 (rethrow)
+ASSERT_OK rethrow_chain fixed=Catchpoint 3 (catch)
+ASSERT_OK rethrow_chain count=2 pattern=^1[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception throw$
+ASSERT_OK rethrow_chain count=2 pattern=^2[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception rethrow$
+ASSERT_OK rethrow_chain count=2 pattern=^3[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception catch$
+ASSERT_OK rethrow_chain count=1 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK rethrow_chain count=1 pattern=Catchpoint 2 \(exception rethrown\)
+ASSERT_OK rethrow_chain count=2 pattern=Catchpoint 3 \(exception caught\)
+ASSERT_OK rethrow_chain contains=Catchpoint 2 \(exception rethrown\), 0x[0-9a-f]+ in __cxa_rethrow \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK rethrow_chain contains=^#1[[:space:]]+0x[0-9a-f]+ in rethrow_chain \(\) at src/catch_exception_probe.cpp:74$
+ASSERT_OK rethrow_chain contains=^#1[[:space:]]+0x[0-9a-f]+ in rethrow_chain \(\) at src/catch_exception_probe.cpp:75$
+ASSERT_OK rethrow_chain contains=^#1[[:space:]]+0x[0-9a-f]+ in rethrow_chain \(\) at src/catch_exception_probe.cpp:78$
+ASSERT_OK rethrow_chain contains=^#1[[:space:]]+0x[0-9a-f]+ in rethrow_chain \(\) at src/catch_exception_probe.cpp:80$
+ASSERT_OK rethrow_chain fixed=INNER_CAUGHT code=9 msg=from-rethrow-inner
+ASSERT_OK rethrow_chain fixed=UNWIND guard rethrow-inner
+ASSERT_OK rethrow_chain fixed=OUTER_CAUGHT code=9 msg=from-rethrow-inner
+ASSERT_OK rethrow_chain fixed=$1 = {code = 9, msg = "from-rethrow-inner\000\000\000\000\000"}
+ASSERT_OK rethrow_chain fixed=$2 = 9
+ASSERT_OK rethrow_chain count=2 pattern=catchpoint already hit 1 time
+ASSERT_OK rethrow_chain count=1 pattern=catchpoint already hit 2 times
+ASSERT_OK rethrow_chain order [Catchpoint 3 (exception caught)]<[INNER_CAUGHT code=9]
+ASSERT_OK rethrow_chain order [INNER_CAUGHT code=9]<[Catchpoint 2 (exception rethrown)]
+ASSERT_OK rethrow_chain order [Catchpoint 2 (exception rethrown)]<[UNWIND guard rethrow-inner]
+ASSERT_OK rethrow_chain order [UNWIND guard rethrow-inner]<[rethrow_chain () at src/catch_exception_probe.cpp:80]
+ASSERT_OK rethrow_chain fixed=MAIN_DONE mode=rethrow
+ASSERT_OK rethrow_chain contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO loop_throws =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw -ex info\ breakpoints -ex run\ loop -ex p\ \$_exception.code -ex p/x\ \$rdi -ex continue -ex p\ \$_exception.code -ex p/x\ \$rdi -ex continue -ex p\ \$_exception.code -ex p/x\ \$rdi -ex info\ breakpoints -ex continue
++catch throw
+Catchpoint 1 (throw)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
++run loop
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++p $_exception.code
+$1 = 0
++p/x $rdi
+$2 = 0x55555556b330
++continue
+LOOP_CAUGHT i=0 code=0 msg=loop
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++p $_exception.code
+$3 = 11
++p/x $rdi
+$4 = 0x55555556b330
++continue
+LOOP_CAUGHT i=1 code=11 msg=loop
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++p $_exception.code
+$5 = 22
++p/x $rdi
+$6 = 0x55555556b330
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+	catchpoint already hit 3 times
++continue
+LOOP_CAUGHT i=2 code=22 msg=loop
+MAIN_DONE mode=loop
+[Inferior 1 (process 425) exited normally]
+[gdb_exit=0]
+ASSERT_OK loop_throws gdb_exit=0
+ASSERT_OK loop_throws fixed=Catchpoint 1 (throw)
+ASSERT_OK loop_throws count=3 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK loop_throws fixed=$1 = 0
+ASSERT_OK loop_throws fixed=$3 = 11
+ASSERT_OK loop_throws fixed=$5 = 22
+ASSERT_OK loop_throws fixed=catchpoint already hit 3 times
+ASSERT_OK loop_throws fixed=LOOP_CAUGHT i=0 code=0 msg=loop
+ASSERT_OK loop_throws fixed=LOOP_CAUGHT i=1 code=11 msg=loop
+ASSERT_OK loop_throws fixed=LOOP_CAUGHT i=2 code=22 msg=loop
+ASSERT_OK loop_throws rdi addresses 3 occurrences 1 unique
+ASSERT_OK loop_throws fixed=MAIN_DONE mode=loop
+ASSERT_OK loop_throws contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO quiet_no_exception =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw -ex catch\ catch -ex run\ quiet -ex info\ breakpoints
++catch throw
+Catchpoint 1 (throw)
++catch catch
+Catchpoint 2 (catch)
++run quiet
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+QUIET no exception here
+MAIN_DONE mode=quiet
+[Inferior 1 (process 466) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       catchpoint     keep y                      exception throw
+2       catchpoint     keep y                      exception catch
+[gdb_exit=0]
+ASSERT_OK quiet_no_exception gdb_exit=0
+ASSERT_OK quiet_no_exception fixed=Catchpoint 1 (throw)
+ASSERT_OK quiet_no_exception fixed=Catchpoint 2 (catch)
+ASSERT_OK quiet_no_exception count=2 pattern=^[12][[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception (throw|catch)$
+ASSERT_OK quiet_no_exception absent=exception thrown
+ASSERT_OK quiet_no_exception absent=exception caught
+ASSERT_OK quiet_no_exception absent=catchpoint already hit
+ASSERT_OK quiet_no_exception fixed=QUIET no exception here
+ASSERT_OK quiet_no_exception fixed=MAIN_DONE mode=quiet
+ASSERT_OK quiet_no_exception contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+
+===== SCENARIO noexcept_terminate =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex catch\ throw -ex catch\ catch -ex run\ noexcept -ex bt\ 3 -ex p\ \$_exception -ex continue -ex bt\ 6 -ex continue -ex bt\ 3 -ex continue -ex bt\ 8 -ex continue
++catch throw
+Catchpoint 1 (throw)
++catch catch
+Catchpoint 2 (catch)
++run noexcept
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+NOEXCEPT about to throw
+
+Catchpoint 1 (exception thrown), 0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7dec35a in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x0000555555555838 in must_not_throw () at src/catch_exception_probe.cpp:101
+#2  0x000055555555593b in main (argc=2, argv=0x7fffffffec28) at src/catch_exception_probe.cpp:120
++p $_exception
+$1 = {code = 7, msg = "from-noexcept\000\000\000\000\000\000\000\000\000\000"}
++continue
+
+Catchpoint 2 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 6
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00007ffff7dd68ca in __cxa_call_terminate () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#2  0x00007ffff7deb8ba in __gxx_personality_v0 () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#3  0x00007ffff7d25b06 in ?? () from /lib/x86_64-linux-gnu/libgcc_s.so.1
+#4  0x00007ffff7d261f1 in _Unwind_RaiseException () from /lib/x86_64-linux-gnu/libgcc_s.so.1
+#5  0x00007ffff7dec384 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
++continue
+terminate called after throwing an instance of 'Payload'
+
+Catchpoint 2 (exception caught), 0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
++bt 3
+#0  0x00007ffff7deaed8 in __cxa_begin_catch () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00007ffff7dd701b in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#2  0x00007ffff7dec0da in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
++continue
+
+Program received signal SIGABRT, Aborted.
+0x00007ffff7b8ec0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
++bt 8
+#0  0x00007ffff7b8ec0c in pthread_kill () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7b3527e in raise () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x00007ffff7b188ff in abort () from /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007ffff7dd6ff5 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#4  0x00007ffff7dec0da in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#5  0x00007ffff7dd68e6 in __cxa_call_terminate () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#6  0x00007ffff7deb8ba in __gxx_personality_v0 () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x00007ffff7d25b06 in ?? () from /lib/x86_64-linux-gnu/libgcc_s.so.1
++continue
+
+Program terminated with signal SIGABRT, Aborted.
+The program no longer exists.
+[gdb_exit=0]
+ASSERT_OK noexcept_terminate gdb_exit=0
+ASSERT_OK noexcept_terminate count=1 pattern=Catchpoint 1 \(exception thrown\)
+ASSERT_OK noexcept_terminate count=2 pattern=Catchpoint 2 \(exception caught\)
+ASSERT_OK noexcept_terminate contains=^#1[[:space:]]+0x[0-9a-f]+ in must_not_throw \(\) at src/catch_exception_probe.cpp:101$
+ASSERT_OK noexcept_terminate contains=^\$1 = \{code = 7, msg = "from-noexcept
+ASSERT_OK noexcept_terminate contains=^#1[[:space:]]+0x[0-9a-f]+ in __cxa_call_terminate \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK noexcept_terminate contains=^#2[[:space:]]+0x[0-9a-f]+ in __gxx_personality_v0 \(\) from /lib/x86_64-linux-gnu/libstdc\+\+\.so\.6
+ASSERT_OK noexcept_terminate contains=#4[[:space:]]+0x[0-9a-f]+ in _Unwind_RaiseException \(\) from /lib/x86_64-linux-gnu/libgcc_s\.so\.1
+ASSERT_OK noexcept_terminate contains=^#5[[:space:]]+0x[0-9a-f]+ in __cxa_throw 
+ASSERT_OK noexcept_terminate fixed=terminate called after throwing an instance of 'Payload'
+ASSERT_OK noexcept_terminate contains=Program received signal SIGABRT, Aborted\.
+ASSERT_OK noexcept_terminate contains=^#1[[:space:]]+0x[0-9a-f]+ in raise \(\) from /lib/x86_64-linux-gnu/libc\.so\.6$
+ASSERT_OK noexcept_terminate contains=^#2[[:space:]]+0x[0-9a-f]+ in abort \(\) from /lib/x86_64-linux-gnu/libc\.so\.6$
+ASSERT_OK noexcept_terminate fixed=Program terminated with signal SIGABRT, Aborted.
+ASSERT_OK noexcept_terminate fixed=The program no longer exists.
+ASSERT_OK noexcept_terminate absent=MAIN_DONE
+ASSERT_OK noexcept_terminate absent=exited normally
+ASSERT_OK noexcept_terminate absent=CAUGHT 
+ASSERT_OK noexcept_terminate order [__cxa_call_terminate]<[terminate called after throwing an instance of 'Payload']
+ASSERT_OK noexcept_terminate order [terminate called after throwing an instance of 'Payload']<[Program received signal SIGABRT, Aborted.]
+ASSERT_OK noexcept_terminate order [Program received signal SIGABRT, Aborted.]<[Program terminated with signal SIGABRT, Aborted.]
+
+===== SCENARIO bad_arguments_and_info_catch =====
+$ gdb -q -nx -batch /work/gdb-lab/build/catch-throw/catch_exception_probe -ex break\ catcher_outer -ex run\ throw -ex info\ catch -ex info\ exceptions -ex catch\ nosuch -ex catch\ throw\ Payload\ extra -ex info\ breakpoints -ex continue
++break catcher_outer
+Breakpoint 1 at 0x13da: file src/catch_exception_probe.cpp, line 48.
++run throw
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, catcher_outer () at src/catch_exception_probe.cpp:48
+48	        middle();
++info catch
+Undefined info command: "catch".  Try "help info".
++info exceptions
+All defined Ada exceptions:
++catch nosuch
+Undefined catch command: "nosuch".  Try "help catch".
++catch throw Payload extra
+Catchpoint 2 (throw)
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   0x00005555555553da in catcher_outer() at src/catch_exception_probe.cpp:48
+	breakpoint already hit 1 time
+2       catchpoint     keep y                      exception throw
+	matching: Payload extra
++continue
+THROWER about to throw code=42
+UNWIND guard middle
+CAUGHT Payload code=42 msg=payload-from-thrower
+MAIN_DONE mode=throw
+[Inferior 1 (process 556) exited normally]
+[gdb_exit=0]
+ASSERT_OK bad_arguments_and_info_catch gdb_exit=0
+ASSERT_OK bad_arguments_and_info_catch fixed=Undefined info command: "catch".  Try "help info".
+ASSERT_OK bad_arguments_and_info_catch fixed=All defined Ada exceptions:
+ASSERT_OK bad_arguments_and_info_catch fixed=Undefined catch command: "nosuch".  Try "help catch".
+ASSERT_OK bad_arguments_and_info_catch fixed=Catchpoint 2 (throw)
+ASSERT_OK bad_arguments_and_info_catch fixed=matching: Payload extra
+ASSERT_OK bad_arguments_and_info_catch count=1 pattern=^2[[:space:]]+catchpoint[[:space:]]+keep[[:space:]]+y[[:space:]]+exception throw$
+ASSERT_OK bad_arguments_and_info_catch absent=exception thrown
+ASSERT_OK bad_arguments_and_info_catch fixed=CAUGHT Payload code=42 msg=payload-from-thrower
+ASSERT_OK bad_arguments_and_info_catch fixed=MAIN_DONE mode=throw
+ASSERT_OK bad_arguments_and_info_catch contains=\[Inferior 1 \(process [0-9]+\) exited normally\]
+UTC_END=2026-12-27T19:52:59Z
+
+ALL_CATCH_THROW_ASSERTIONS checks=176 failures=0
