@@ -1,5 +1,5 @@
 $ bash scripts/run-gdb032-catch-syscall.sh
-UTC_START=2026-12-28T17:19:34Z
+UTC_START=2026-12-28T17:20:54Z
 x86_64
 6.5.11-linuxkit
 GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
@@ -13,6 +13,46 @@ VERSION_CODENAME=noble
 ID=ubuntu
 CC=gcc
 CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
++catch syscall write
+Catchpoint 1 (syscall 'write' [1])
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
++run write
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++bt 4
+#0  0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00005555555552e5 in main (argc=2, argv=0x7fffffffec98) at src/catch_syscall_probe.c:33
++p/x $orig_rax
+$1 = 0x1
++p $rax
+$2 = -38
++continue
+SYSCALL_PROBE_WRITE
+
+Catchpoint 1 (returned from syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$3 = 0x14
++continue
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$4 = 0xffffffffffffffda
++continue
+WRITE_DONE n=20 before=15760117403016689911 after=11540352104557511163
+
+Catchpoint 1 (returned from syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$5 = 0x47
++continue
+[Inferior 1 (process 45) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
+	catchpoint already hit 4 times
 ASSERT_OK entry_return contains=Catchpoint 1 \(syscall 'write' \[1\]\)
 ASSERT_OK entry_return contains=1       catchpoint     keep y              syscall "write"
 ASSERT_OK entry_return contains=Catchpoint 1 \(call to syscall write\), 0x[0-9a-f]+ in write \(\) from .*/libc\.so\.6
@@ -28,28 +68,120 @@ ASSERT_OK entry_return contains=\$5 = 0x47
 ASSERT_OK entry_return contains=catchpoint already hit 4 times
 ASSERT_OK entry_return count(Catchpoint 1 \(call to syscall write\))=2
 ASSERT_OK entry_return count(Catchpoint 1 \(returned from syscall write\))=2
++catch syscall 1
+Catchpoint 1 (syscall 'write' [1])
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
++run write
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $orig_rax
+$1 = 0x1
++continue
+SYSCALL_PROBE_WRITE
+
+Catchpoint 1 (returned from syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++continue
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
+	catchpoint already hit 3 times
 ASSERT_OK number_form contains=Catchpoint 1 \(syscall 'write' \[1\]\)
 ASSERT_OK number_form contains=1       catchpoint     keep y              syscall "write"
 ASSERT_OK number_form contains=Catchpoint 1 \(call to syscall write\)
 ASSERT_OK number_form contains=Catchpoint 1 \(returned from syscall write\)
 ASSERT_OK number_form contains=catchpoint already hit 3 times
++catch syscall write
+Catchpoint 1 (syscall 'write' [1])
++run two
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$1 = 0xffffffffffffffda
++continue
+SYSCALL_PROBE_WRITE
+
+Catchpoint 1 (returned from syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$2 = 0x14
++continue
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$3 = 0xffffffffffffffda
++continue
+SYSCALL_PROBE_SECOND
+
+Catchpoint 1 (returned from syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$4 = 0x15
++continue
+
+Catchpoint 1 (call to syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$5 = 0xffffffffffffffda
++continue
+TWO_DONE n1=20 n2=21
+
+Catchpoint 1 (returned from syscall write), 0x00007ffff7ebd844 in write () from /lib/x86_64-linux-gnu/libc.so.6
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
+	catchpoint already hit 6 times
 ASSERT_OK two_writes contains=SYSCALL_PROBE_WRITE
 ASSERT_OK two_writes contains=SYSCALL_PROBE_SECOND
 ASSERT_OK two_writes contains=TWO_DONE n1=20 n2=21
 ASSERT_OK two_writes count(Catchpoint 1 \(call to syscall write\))=3
 ASSERT_OK two_writes count(Catchpoint 1 \(returned from syscall write\))=3
 ASSERT_OK two_writes contains=catchpoint already hit 6 times
++catch syscall write
+Catchpoint 1 (syscall 'write' [1])
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
++run quiet
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Inferior 1 (process 113) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              syscall "write" 
 ASSERT_OK quiet_negative contains=catchpoint     keep y              syscall "write"
 ASSERT_OK quiet_negative absent=Catchpoint 1 \(call to syscall write\)
 ASSERT_OK quiet_negative absent=Catchpoint 1 \(returned from syscall write\)
 ASSERT_OK quiet_negative absent=catchpoint already hit
++catch syscall nosuchsyscall_xyz
+Unknown syscall name 'nosuchsyscall_xyz'.
 ASSERT_OK bad_name_negative contains=Unknown syscall name 'nosuchsyscall_xyz'\.
 ASSERT_OK bad_name_negative absent=Catchpoint 1
++catch syscall file
+Unknown syscall name 'file'.
++info breakpoints
+No breakpoints, watchpoints, tracepoints, or catchpoints.
 ASSERT_OK bad_group_negative contains=Unknown syscall name 'file'\.
 ASSERT_OK bad_group_negative contains=No breakpoints, watchpoints, tracepoints, or catchpoints.
++catch syscall write
+Catchpoint 1 (syscall 'write' [1])
++disable 1
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep n              syscall "write" 
++run write
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+SYSCALL_PROBE_WRITE
+WRITE_DONE n=20 before=15760117403016689911 after=11540352104557511163
+[Inferior 1 (process 157) exited normally]
 ASSERT_OK disabled_negative contains=1       catchpoint     keep n              syscall "write"
 ASSERT_OK disabled_negative contains=SYSCALL_PROBE_WRITE
 ASSERT_OK disabled_negative contains=WRITE_DONE n=20
 ASSERT_OK disabled_negative absent=Catchpoint 1 \(call to syscall write\)
 ALL_CATCH_SYSCALL_ASSERTIONS checks=38 failures=0
-UTC_END=2026-12-28T17:19:36Z
+UTC_END=2026-12-28T17:20:56Z

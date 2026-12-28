@@ -58,8 +58,8 @@ GDB_BASE=(-q -nx -batch
 
 run_case() {
     local name="$1"; shift
-    gdb "${GDB_BASE[@]}" "$@" --args "$BIN" "${CASE_ARGS[@]}" > "$SCEN/$name.out" 2>&1
-    local rc=$?
+    gdb "${GDB_BASE[@]}" "$@" --args "$BIN" "${CASE_ARGS[@]}" 2>&1 | tee "$SCEN/$name.out"
+    local rc=${PIPESTATUS[0]}
     printf '[gdb_exit=%s] case=%s\n' "$rc" "$name" >> "$SCEN/$name.out"
     local want_rc="${EXPECT_RC:-0}"
     if [[ "$rc" != "$want_rc" ]]; then fail "$name gdb_exit=$rc want=$want_rc"; fi

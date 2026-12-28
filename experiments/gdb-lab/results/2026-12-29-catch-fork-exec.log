@@ -1,5 +1,5 @@
 $ bash scripts/run-gdb033-catch-fork-exec.sh
-UTC_START=2026-12-28T17:20:05Z
+UTC_START=2026-12-28T17:20:56Z
 x86_64
 6.5.11-linuxkit
 GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
@@ -13,8 +13,39 @@ VERSION_CODENAME=noble
 ID=ubuntu
 CC=gcc
 CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
++show follow-fork-mode
+Debugger response to a program call of fork or vfork is "parent".
++show detach-on-fork
+Whether gdb will detach the child of a fork is on.
 ASSERT_OK defaults contains=Debugger response to a program call of fork or vfork is "parent"
 ASSERT_OK defaults contains=Whether gdb will detach the child of a fork is on
++catch fork
+Catchpoint 1 (fork)
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              fork
++run fork
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (forked process 61), 0x00007ffff7e8f2a7 in _Fork () from /lib/x86_64-linux-gnu/libc.so.6
++bt 4
+#0  0x00007ffff7e8f2a7 in _Fork () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7e950b2 in fork () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x0000555555555381 in main (argc=2, argv=0x7fffffffec88) at src/catch_fork_exec_probe.c:35
+FORK_CHILD pid=61 ppid=58
++finish
+[Detaching after fork from child process 61]
+0x00007ffff7e950b2 in fork () from /lib/x86_64-linux-gnu/libc.so.6
++p/x $rax
+$1 = 0x3d
++continue
+FORK_PARENT pid=58 child=61 status=0
+[Inferior 1 (process 58) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              fork, process 61 
+	catchpoint already hit 1 time
 ASSERT_OK fork_parent contains=Catchpoint 1 \(fork\)
 ASSERT_OK fork_parent contains=1       catchpoint     keep y              fork
 ASSERT_OK fork_parent contains=Catchpoint 1 \(forked process [0-9]+\), 0x[0-9a-f]+ in _Fork \(\) from .*/libc\.so\.6
@@ -25,10 +56,57 @@ ASSERT_OK fork_parent contains=\[Detaching after fork from child process [0-9]+\
 ASSERT_OK fork_parent contains=\$1 = 0x[0-9a-f]+
 ASSERT_OK fork_parent contains=FORK_PARENT pid=
 ASSERT_OK fork_parent contains=catchpoint already hit 1 time
++set follow-fork-mode child
++catch fork
+Catchpoint 1 (fork)
++run fork
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (forked process 86), 0x00007ffff7e8f2a7 in _Fork () from /lib/x86_64-linux-gnu/libc.so.6
++bt 3
+#0  0x00007ffff7e8f2a7 in _Fork () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007ffff7e950b2 in fork () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x0000555555555381 in main (argc=2, argv=0x7fffffffec88) at src/catch_fork_exec_probe.c:35
++info inferior
+  Num  Description       Connection           Executable        
+* 1    process 83        1 (native)           /work/gdb-lab/build/catch-fork-exec/catch_fork_exec_probe 
++continue
+[Attaching after Thread 0x7ffff7d9e740 (LWP 83) fork to child process 86]
+[New inferior 2 (process 86)]
+[Detaching after fork from parent process 83]
+[Inferior 1 (process 83) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+FORK_CHILD pid=86 ppid=83
+[Inferior 2 (process 86) exited normally]
+FORK_PARENT pid=83 child=86 status=0
 ASSERT_OK fork_follow_child contains=\[Attaching after .* fork to child process [0-9]+\]
 ASSERT_OK fork_follow_child contains=\[Detaching after fork from parent process [0-9]+\]
 ASSERT_OK fork_follow_child contains=Catchpoint 1 \(forked process [0-9]+\)
 ASSERT_OK fork_follow_child contains=FORK_CHILD pid=
++catch vfork
+Catchpoint 1 (vfork)
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              vfork
++run vfork
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Catchpoint 1 (vforked process 105), 0x00007ffff7eb184c in vfork () from /lib/x86_64-linux-gnu/libc.so.6
++bt 3
+#0  0x00007ffff7eb184c in vfork () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x0000555555555436 in main (argc=2, argv=0x7fffffffec88) at src/catch_fork_exec_probe.c:47
+VFORK_CHILD pid=105 ppid=102
++continue
+[Detaching after vfork from child process 105]
+VFORK_PARENT pid=102 child=105 status=0
+[Inferior 1 (process 102) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              vfork, process 105 
+	catchpoint already hit 1 time
 ASSERT_OK vfork_parent contains=Catchpoint 1 \(vfork\)
 ASSERT_OK vfork_parent contains=1       catchpoint     keep y              vfork
 ASSERT_OK vfork_parent contains=Catchpoint 1 \(vforked process [0-9]+\), 0x[0-9a-f]+ in vfork \(\) from .*/libc\.so\.6
@@ -37,6 +115,19 @@ ASSERT_OK vfork_parent contains=\[Detaching after vfork from child process [0-9]
 ASSERT_OK vfork_parent contains=VFORK_CHILD pid=
 ASSERT_OK vfork_parent contains=VFORK_PARENT pid=
 ASSERT_OK vfork_parent contains=catchpoint already hit 1 time
++catch exec
+Catchpoint 1 (exec)
++run exec
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Detaching after fork from child process 128]
+EXEC_BEFORE pid=128
+EXEC_CHILD_DONE
+EXEC_PARENT pid=125 child=128 status=0
+[Inferior 1 (process 125) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              exec
 ASSERT_OK exec_default_negative contains=Catchpoint 1 \(exec\)
 ASSERT_OK exec_default_negative contains=\[Detaching after fork from child process [0-9]+\]
 ASSERT_OK exec_default_negative contains=EXEC_BEFORE pid=
@@ -44,6 +135,41 @@ ASSERT_OK exec_default_negative contains=EXEC_CHILD_DONE
 ASSERT_OK exec_default_negative contains=EXEC_PARENT pid=
 ASSERT_OK exec_default_negative absent=hit Catchpoint 1 \(exec
 ASSERT_OK exec_default_negative absent=catchpoint already hit
++set follow-fork-mode child
++catch exec
+Catchpoint 1 (exec)
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              exec
++run exec
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Attaching after Thread 0x7ffff7d9e740 (LWP 147) fork to child process 150]
+[New inferior 2 (process 150)]
+[Detaching after fork from parent process 147]
+[Inferior 1 (process 147) detached]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+EXEC_BEFORE pid=150
+process 150 is executing new program: /usr/bin/dash
+[Switching to process 150]
+
+Thread 2.1 "sh" hit Catchpoint 1 (exec'd /usr/bin/dash), 0x00007ffff7fe4540 in ?? () from /lib64/ld-linux-x86-64.so.2
++bt 4
+#0  0x00007ffff7fe4540 in ?? () from /lib64/ld-linux-x86-64.so.2
+#1  0x0000000000000003 in ?? ()
+#2  0x00007fffffffeed3 in ?? ()
+#3  0x00007fffffffeed6 in ?? ()
++continue
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+EXEC_CHILD_DONE
+[Inferior 2 (process 150) exited normally]
+EXEC_PARENT pid=147 child=150 status=0
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              exec, program "/usr/bin/dash" 
+	catchpoint already hit 1 time
 ASSERT_OK exec_follow_child contains=1       catchpoint     keep y              exec
 ASSERT_OK exec_follow_child contains=\[Attaching after .* fork to child process [0-9]+\]
 ASSERT_OK exec_follow_child contains=EXEC_BEFORE pid=
@@ -51,12 +177,30 @@ ASSERT_OK exec_follow_child contains=is executing new program: /usr/bin/dash
 ASSERT_OK exec_follow_child contains=Thread .* hit Catchpoint 1 \(exec.d /usr/bin/dash\), 0x[0-9a-f]+ in \?\? \(\) from /lib64/ld-linux-x86-64\.so\.2
 ASSERT_OK exec_follow_child contains=EXEC_CHILD_DONE
 ASSERT_OK exec_follow_child contains=catchpoint already hit 1 time
++catch fork
+Catchpoint 1 (fork)
++catch vfork
+Catchpoint 2 (vfork)
++catch exec
+Catchpoint 3 (exec)
++run quiet
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+QUIET_PROBE v=10972119704770619201
+[Inferior 1 (process 169) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address    What
+1       catchpoint     keep y              fork
+2       catchpoint     keep y              vfork
+3       catchpoint     keep y              exec
 ASSERT_OK quiet_negative contains=QUIET_PROBE v=
 ASSERT_OK quiet_negative absent=Catchpoint [0-9]+ \(forked process
 ASSERT_OK quiet_negative absent=Catchpoint [0-9]+ \(vforked process
 ASSERT_OK quiet_negative absent=hit Catchpoint 3 \(exec
 ASSERT_OK quiet_negative absent=catchpoint already hit
++catch foobar
+Undefined catch command: "foobar".  Try "help catch".
 ASSERT_OK bad_command_negative contains=Undefined catch command: "foobar"\.  Try "help catch"\.
 ASSERT_OK bad_command_negative absent=Catchpoint 1
 ALL_CATCH_FORK_EXEC_ASSERTIONS checks=45 failures=0
-UTC_END=2026-12-28T17:20:07Z
+UTC_END=2026-12-28T17:20:58Z
