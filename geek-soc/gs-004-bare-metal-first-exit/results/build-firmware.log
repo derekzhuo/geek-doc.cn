@@ -1,0 +1,12 @@
+mkdir -p build
+riscv64-elf-as --defsym=EXIT_CODE=66 --defsym=FINISH_STATUS=0x5555 \
+	      --defsym=FINISHER_WORD=0x00425555 -march=rv64gc -mabi=lp64d -o build/start.o firmware/start.S
+riscv64-elf-ld -nostdlib --no-relax -T firmware/link.ld --defsym=VMA_BASE=0x80000000 --defsym=LMA_BASE=0x80000000 --defsym=EXIT_CODE=66 --defsym=FINISH_STATUS=0x5555 --defsym=FINISHER_WORD=0x00425555 -o build/firmware.elf build/start.o
+riscv64-elf-readelf -h build/firmware.elf | grep -E 'Entry point address|Machine|Class'
+  Class:                             ELF64
+  Machine:                           RISC-V
+  Entry point address:               0x80000000
+riscv64-elf-readelf -l build/firmware.elf | grep -E 'LOAD|VMA|LMA|Mem|File'
+                 FileSiz            MemSiz              Flags  Align
+  LOAD           0x0000000000001000 0x0000000080000000 0x0000000080000000
+riscv64-elf-objcopy -O binary build/firmware.elf build/firmware.bin

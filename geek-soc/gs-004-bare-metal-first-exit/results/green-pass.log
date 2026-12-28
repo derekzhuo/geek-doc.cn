@@ -1,0 +1,26 @@
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -parallel none -monitor none -bios '$FIRMWARE' -qtest unix:/tmp/gs004/qtest.sock,server=on,wait=off -qmp unix:/tmp/gs004/qmp.sock,server=on,wait=off
+[qmp] {"QMP": {"version": {"qemu": {"micro": 2, "minor": 1, "major": 11}, "package": ""}, "capabilities": ["oob"]}}
+[qmp] qmp_capabilities: {}
+[qmp] query-cpus-fast: [{"cpu-index": 0, "qom-path": "/machine/cpus/harts[0]", "qom-type": "rv64-riscv-cpu", "target": "riscv64", "thread-id": 32052}]
+[PASS] one CPU exists before execution
+[qtest] OK little
+[qtest] OK 0x0000000000000000
+[qtest] probe addr=0x100000 val=0x0 (sifive_test_read always returns 0; shutdown is the real evidence)
+[qmp] cont: {}
+[qtest] OK 0x004b4f3430305347
+[qtest] OK 0x0000000000000042
+[PASS] RAM marker proves bare-metal firmware executed
+[qemu] exit_code=66
+[qemu] stderr:
+[I 0.000000] OPENED
+[R +0.000064] endianness
+[S +0.000084] OK little
+[R +0.000229] readl 0x100000
+[S +0.000240] OK 0x0000000000000000
+[R +0.001458] readq 0x80010000
+[S +0.001475] OK 0x004b4f3430305347
+[R +0.001659] readq 0x80010008
+[S +0.001667] OK 0x0000000000000042
+[I +0.002615] CLOSED
+[PASS] finisher yielded QEMU exit code 66
+GS004_EXIT_PASS code=66 status=0x5555

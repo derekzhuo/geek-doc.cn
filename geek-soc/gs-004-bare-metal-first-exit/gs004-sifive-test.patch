@@ -1,0 +1,28 @@
+--- a/hw/riscv/geek_soc.c
++++ b/hw/riscv/geek_soc.c
+@@ -13,6 +13,7 @@
+ #include "hw/riscv/boot.h"
+ #include "hw/riscv/machines-qom.h"
+ #include "hw/riscv/riscv_hart.h"
++#include "hw/misc/sifive_test.h"
+ #include "system/address-spaces.h"
+ 
+ #define TYPE_GEEK_SOC_MACHINE MACHINE_TYPE_NAME("geek_soc64")
+@@ -20,6 +21,7 @@
+ #define GEEK_SOC_RAM_SIZE     (128 * MiB)
+ #define GEEK_SOC_ROM_BASE     0x1000
+ #define GEEK_SOC_ROM_SIZE     0x1000
++#define GEEK_SOC_TEST_BASE    0x100000
+ 
+ typedef struct GeekSocMachineState {
+     MachineState parent_obj;
+@@ -72,6 +74,9 @@
+                                  riscv_default_firmware_name(&s->cpus),
+                                  &firmware_load_addr, NULL);
+ 
++    /* SiFive Test Finisher lets bare-metal code exit with a magic code. */
++    sifive_test_create(GEEK_SOC_TEST_BASE);
++
+     /* Reset PC is 0x1000; the ROM jumps to firmware_load_addr. */
+     riscv_setup_rom_reset_vec(machine, &s->cpus, firmware_load_addr,
+                               GEEK_SOC_ROM_BASE, GEEK_SOC_ROM_SIZE,
