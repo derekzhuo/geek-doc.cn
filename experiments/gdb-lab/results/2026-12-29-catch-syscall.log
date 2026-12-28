@@ -1,0 +1,55 @@
+$ bash scripts/run-gdb032-catch-syscall.sh
+UTC_START=2026-12-28T17:19:34Z
+x86_64
+6.5.11-linuxkit
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CC=gcc
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+ASSERT_OK entry_return contains=Catchpoint 1 \(syscall 'write' \[1\]\)
+ASSERT_OK entry_return contains=1       catchpoint     keep y              syscall "write"
+ASSERT_OK entry_return contains=Catchpoint 1 \(call to syscall write\), 0x[0-9a-f]+ in write \(\) from .*/libc\.so\.6
+ASSERT_OK entry_return contains=#1  0x[0-9a-f]+ in main \(argc=2, argv=.*\) at src/catch_syscall_probe\.c:33
+ASSERT_OK entry_return contains=\$1 = 0x1
+ASSERT_OK entry_return contains=\$2 = -38
+ASSERT_OK entry_return contains=SYSCALL_PROBE_WRITE
+ASSERT_OK entry_return contains=Catchpoint 1 \(returned from syscall write\), 0x[0-9a-f]+ in write \(\) from .*/libc\.so\.6
+ASSERT_OK entry_return contains=\$3 = 0x14
+ASSERT_OK entry_return contains=WRITE_DONE n=20
+ASSERT_OK entry_return contains=\$4 = 0xffffffffffffffda
+ASSERT_OK entry_return contains=\$5 = 0x47
+ASSERT_OK entry_return contains=catchpoint already hit 4 times
+ASSERT_OK entry_return count(Catchpoint 1 \(call to syscall write\))=2
+ASSERT_OK entry_return count(Catchpoint 1 \(returned from syscall write\))=2
+ASSERT_OK number_form contains=Catchpoint 1 \(syscall 'write' \[1\]\)
+ASSERT_OK number_form contains=1       catchpoint     keep y              syscall "write"
+ASSERT_OK number_form contains=Catchpoint 1 \(call to syscall write\)
+ASSERT_OK number_form contains=Catchpoint 1 \(returned from syscall write\)
+ASSERT_OK number_form contains=catchpoint already hit 3 times
+ASSERT_OK two_writes contains=SYSCALL_PROBE_WRITE
+ASSERT_OK two_writes contains=SYSCALL_PROBE_SECOND
+ASSERT_OK two_writes contains=TWO_DONE n1=20 n2=21
+ASSERT_OK two_writes count(Catchpoint 1 \(call to syscall write\))=3
+ASSERT_OK two_writes count(Catchpoint 1 \(returned from syscall write\))=3
+ASSERT_OK two_writes contains=catchpoint already hit 6 times
+ASSERT_OK quiet_negative contains=catchpoint     keep y              syscall "write"
+ASSERT_OK quiet_negative absent=Catchpoint 1 \(call to syscall write\)
+ASSERT_OK quiet_negative absent=Catchpoint 1 \(returned from syscall write\)
+ASSERT_OK quiet_negative absent=catchpoint already hit
+ASSERT_OK bad_name_negative contains=Unknown syscall name 'nosuchsyscall_xyz'\.
+ASSERT_OK bad_name_negative absent=Catchpoint 1
+ASSERT_OK bad_group_negative contains=Unknown syscall name 'file'\.
+ASSERT_OK bad_group_negative contains=No breakpoints, watchpoints, tracepoints, or catchpoints.
+ASSERT_OK disabled_negative contains=1       catchpoint     keep n              syscall "write"
+ASSERT_OK disabled_negative contains=SYSCALL_PROBE_WRITE
+ASSERT_OK disabled_negative contains=WRITE_DONE n=20
+ASSERT_OK disabled_negative absent=Catchpoint 1 \(call to syscall write\)
+ALL_CATCH_SYSCALL_ASSERTIONS checks=38 failures=0
+UTC_END=2026-12-28T17:19:36Z

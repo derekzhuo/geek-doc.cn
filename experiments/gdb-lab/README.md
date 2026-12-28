@@ -627,3 +627,45 @@ docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
 ```
 
 脚本覆盖 9 个场景：`watch local` 在 `inner_scope` 内报 `Hardware watchpoint 2: local` 并命中三次（`Old/New` 0→100、100→101、101→102），离开代码块时 GDB 打印 `Watchpoint 2 deleted because the program has left the block in which its expression is valid.`，`info watchpoints` 变 `No watchpoints.`；`watch -l local` 报 `Hardware watchpoint 3: -location local`，出块后不删除，`reuse_stack` 复用同一栈槽时以 `102→200`、`200→201`、`201→202` 等 7 次命中误触发；`watch *p` 盯住全局 `g_target` 仍因表达式引用局部 `p` 在出块时被删除（三次命中 0→10、10→20、20→30），而 `watch -location *p` 跨块驻留，`final_mark` 处仍在 `info watchpoints` 表中并记为 `breakpoint already hit 3 times`；`stale_location_slots` 中三个失效的 `-location hole_*` 观察点仍占硬件槽，与随后 `watch g_slot[0]`、`g_slot[1]`、`g_slot[2]` 合计六个请求，`continue` 才报 `Warning:`、`Could not insert hardware watchpoint 4.`、`Could not insert hardware watchpoint 5.`、`Could not insert hardware breakpoints:`、`You may have requested too many hardware breakpoints/watchpoints.` 与 `Command aborted.`，`delete 3 4 5` 后余下三个观察点恢复正常命中（0→1、0→2、0→3）并退出；`set can-use-hw-watchpoints 0` 下软件观察点 `Type` 变为 `watchpoint`，作用域规则不变——`watch local` 同样出块即删，`watch -l local` 同样跨块在 `reuse_stack` 命中；在 `reuse_stack` 内再敲 `watch local`、`watch -l local`、`watch local + g_target`、`watch *p` 均当场报 `No symbol ... in current context.` 且不建表项；`address_literal_watch` 从 `inner_scope` 抄下 `p &local` 的地址 `0x7fffffffeacc`，进 `reuse_stack` 后 `p &other` 给出同一地址（`p local` 报 `No symbol`），用 `watch -l *(int*)$1` 建观察点会在 `other` 上命中 `102→200`、`200→201`、`201→202` 三次。162 项断言全部通过时输出 `ALL_WATCHPOINT_SCOPE_ASSERTIONS checks=162 failures=0`，失败时脚本非零退出。完整实测见 `results/2026-12-28-watchpoint-scope.log`；结论只覆盖该日志记录的 GDB 15.1、gcc 13.3.0、glibc 2.39、x86-64 容器进程与上述构建选项，未验证多线程、`-O2`、其他内核/容器安全策略或其他 GDB 版本。
+
+## 系统调用捕获点：catch syscall 入口与返回实验（GDB-032）
+
+`src/catch_syscall_probe.c` 提供 `write`（一次显式 `write(1, ...)` 加前后纯算术）、`two`（连续两次 `write`）、`quiet`（阴性对照：不调用 `printf`，避免 stdio 缓冲刷新触发 `write`）三个模式，固定 `-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer`。
+
+在本目录执行：
+
+```bash
+bash scripts/run-gdb032-catch-syscall.sh
+```
+
+使用本地 `geek-eda:xv6` 镜像时：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb032-catch-syscall.sh
+```
+
+脚本覆盖 7 个场景：`catch syscall write` 与数字写法 `catch syscall 1` 都回显 `Catchpoint 1 (syscall 'write' [1])`，`info breakpoints` 的 `Type` 为 `catchpoint`、`What` 为 `syscall "write"`；入口停在 libc 的 `write ()`，停止消息是 `call to syscall write`，`$orig_rax = 0x1`（x86-64 write 系统调用号）、`$rax = -38`（-ENOSYS 哨兵），`bt` 回到 `main` 第 33 行；`continue` 后在同址收到 `returned from syscall write`，`$rax = 0x14`（20 字节）；`two` 模式两次显式写入各得入口/返回配对，返回值分别为 `0x14` 与 `0x15`，加上 `printf` 刷新触发的一次写入，命中总计 6 次；`quiet` 模式零命中；`catch syscall nosuchsyscall_xyz` 报 `Unknown syscall name`，`catch syscall file` 在该版本报 `Unknown syscall name 'file'`（无命名分组表）；`disable 1` 后程序不停止而正常输出。38 项断言全部通过时输出 `ALL_CATCH_SYSCALL_ASSERTIONS checks=38 failures=0`，完整日志见 `results/2026-12-29-catch-syscall.log`。结论仅限 GDB 15.1 / gcc 13.3.0 / glibc 2.39 / x86-64 容器内单线程进程与 `-O0` 选项。
+
+## 进程诞生捕获点：catch fork / vfork / exec 实验（GDB-033）
+
+`src/catch_fork_exec_probe.c` 提供 `fork`、`vfork`、`exec`（fork 后子进程 `execl("/bin/sh", ...)`）、`quiet`（阴性对照）四个模式，固定 `-g -O0 -std=c11 -D_GNU_SOURCE -Wall -Wextra -fno-omit-frame-pointer`（脚本内实际使用系统头文件默认特性宏，命令见脚本头）。
+
+在本目录执行：
+
+```bash
+bash scripts/run-gdb033-catch-fork-exec.sh
+```
+
+使用本地 `geek-eda:xv6` 镜像时：
+
+```bash
+docker run --rm --platform linux/amd64 --cap-add=SYS_PTRACE \
+  -v "$PWD:/work/gdb-lab" -w /work/gdb-lab \
+  geek-eda:xv6 \
+  bash scripts/run-gdb033-catch-fork-exec.sh
+```
+
+脚本覆盖 8 个场景：默认 `follow-fork-mode` 为 `parent`、`detach-on-fork` 为 `on`；`catch fork` 停在 libc `_Fork ()`，消息为 `forked process <pid>`，`bt` 经 `fork ()` 回到 `main` 第 35 行，`finish` 返回后父进程 `$rax` 等于子进程 PID，`continue` 打印 `[Detaching after fork from child process ...]` 并命中计数 1；`set follow-fork-mode child` 时打印 `[Attaching after ... fork to child process ...]` 并跟踪子进程；`catch vfork` 停在 libc `vfork ()`，消息 `vforked process <pid>`，`bt` 回到 `main` 第 47 行；`catch exec` 在默认 `detach-on-fork on` 下因子进程被立即 detach 而零命中（阴性对照），设 `set follow-fork-mode child` 后才在子进程命中 `exec'd /usr/bin/dash`、停在 `ld-linux-x86-64.so.2`，并打印 `is executing new program: /usr/bin/dash`；`quiet` 模式三个 catchpoint 均零命中；`catch foobar` 报 `Undefined catch command: "foobar"`。45 项断言全部通过时输出 `ALL_CATCH_FORK_EXEC_ASSERTIONS checks=45 failures=0`，完整日志见 `results/2026-12-29-catch-fork-exec.log`。结论仅限 GDB 15.1 / gcc 13.3.0 / glibc 2.39 / x86-64 容器内单线程进程与 `-O0` 选项，未验证多线程、其他 shell 路径或 `set detach-on-fork off` 的多 inferior 交互。

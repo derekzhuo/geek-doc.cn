@@ -1,0 +1,62 @@
+$ bash scripts/run-gdb033-catch-fork-exec.sh
+UTC_START=2026-12-28T17:20:05Z
+x86_64
+6.5.11-linuxkit
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+CC=gcc
+CFLAGS=-g -O0 -std=c11 -Wall -Wextra -fno-omit-frame-pointer
+ASSERT_OK defaults contains=Debugger response to a program call of fork or vfork is "parent"
+ASSERT_OK defaults contains=Whether gdb will detach the child of a fork is on
+ASSERT_OK fork_parent contains=Catchpoint 1 \(fork\)
+ASSERT_OK fork_parent contains=1       catchpoint     keep y              fork
+ASSERT_OK fork_parent contains=Catchpoint 1 \(forked process [0-9]+\), 0x[0-9a-f]+ in _Fork \(\) from .*/libc\.so\.6
+ASSERT_OK fork_parent contains=#1  0x[0-9a-f]+ in fork \(\) from .*/libc\.so\.6
+ASSERT_OK fork_parent contains=#2  0x[0-9a-f]+ in main \(argc=2, argv=.*\) at src/catch_fork_exec_probe\.c:35
+ASSERT_OK fork_parent contains=FORK_CHILD pid=
+ASSERT_OK fork_parent contains=\[Detaching after fork from child process [0-9]+\]
+ASSERT_OK fork_parent contains=\$1 = 0x[0-9a-f]+
+ASSERT_OK fork_parent contains=FORK_PARENT pid=
+ASSERT_OK fork_parent contains=catchpoint already hit 1 time
+ASSERT_OK fork_follow_child contains=\[Attaching after .* fork to child process [0-9]+\]
+ASSERT_OK fork_follow_child contains=\[Detaching after fork from parent process [0-9]+\]
+ASSERT_OK fork_follow_child contains=Catchpoint 1 \(forked process [0-9]+\)
+ASSERT_OK fork_follow_child contains=FORK_CHILD pid=
+ASSERT_OK vfork_parent contains=Catchpoint 1 \(vfork\)
+ASSERT_OK vfork_parent contains=1       catchpoint     keep y              vfork
+ASSERT_OK vfork_parent contains=Catchpoint 1 \(vforked process [0-9]+\), 0x[0-9a-f]+ in vfork \(\) from .*/libc\.so\.6
+ASSERT_OK vfork_parent contains=#1  0x[0-9a-f]+ in main \(argc=2, argv=.*\) at src/catch_fork_exec_probe\.c:47
+ASSERT_OK vfork_parent contains=\[Detaching after vfork from child process [0-9]+\]
+ASSERT_OK vfork_parent contains=VFORK_CHILD pid=
+ASSERT_OK vfork_parent contains=VFORK_PARENT pid=
+ASSERT_OK vfork_parent contains=catchpoint already hit 1 time
+ASSERT_OK exec_default_negative contains=Catchpoint 1 \(exec\)
+ASSERT_OK exec_default_negative contains=\[Detaching after fork from child process [0-9]+\]
+ASSERT_OK exec_default_negative contains=EXEC_BEFORE pid=
+ASSERT_OK exec_default_negative contains=EXEC_CHILD_DONE
+ASSERT_OK exec_default_negative contains=EXEC_PARENT pid=
+ASSERT_OK exec_default_negative absent=hit Catchpoint 1 \(exec
+ASSERT_OK exec_default_negative absent=catchpoint already hit
+ASSERT_OK exec_follow_child contains=1       catchpoint     keep y              exec
+ASSERT_OK exec_follow_child contains=\[Attaching after .* fork to child process [0-9]+\]
+ASSERT_OK exec_follow_child contains=EXEC_BEFORE pid=
+ASSERT_OK exec_follow_child contains=is executing new program: /usr/bin/dash
+ASSERT_OK exec_follow_child contains=Thread .* hit Catchpoint 1 \(exec.d /usr/bin/dash\), 0x[0-9a-f]+ in \?\? \(\) from /lib64/ld-linux-x86-64\.so\.2
+ASSERT_OK exec_follow_child contains=EXEC_CHILD_DONE
+ASSERT_OK exec_follow_child contains=catchpoint already hit 1 time
+ASSERT_OK quiet_negative contains=QUIET_PROBE v=
+ASSERT_OK quiet_negative absent=Catchpoint [0-9]+ \(forked process
+ASSERT_OK quiet_negative absent=Catchpoint [0-9]+ \(vforked process
+ASSERT_OK quiet_negative absent=hit Catchpoint 3 \(exec
+ASSERT_OK quiet_negative absent=catchpoint already hit
+ASSERT_OK bad_command_negative contains=Undefined catch command: "foobar"\.  Try "help catch"\.
+ASSERT_OK bad_command_negative absent=Catchpoint 1
+ALL_CATCH_FORK_EXEC_ASSERTIONS checks=45 failures=0
+UTC_END=2026-12-28T17:20:07Z
