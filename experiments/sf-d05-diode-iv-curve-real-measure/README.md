@@ -40,5 +40,3 @@ python3 plot_iv.py
 ```
 
 输出 `results/iv-curves.svg`。图中所有曲线点均直接读取本次生成的 CSV，没有手工填写数据。
-
-`animation.html` 是可直接用浏览器打开的交互帧，内嵌正向扫描数据。`?t=8.4` 可查看确定的温度对比帧，不带参数时自动循环。
