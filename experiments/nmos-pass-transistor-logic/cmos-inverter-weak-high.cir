@@ -1,0 +1,28 @@
+* CMOS inverter receiver: static current when driven by weak high 2.230801 V
+* versus ideal high 3.3 V. Same LEVEL=1 model and sizing as other netlists.
+* Run: ngspice -b cmos-inverter-weak-high.cir
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+
+* Case A: receiver input = single-NMOS DC VOH plateau
+Vdd1 VDD1 0 3.3
+Vin1 vin1 0 2.230801
+Mn1 vout1 vin1 0 0 NMOS1 W=10u L=1u
+Mp1 vout1 vin1 VDD1 VDD1 PMOS1 W=20u L=1u
+
+* Case B: receiver input = full rail 3.3 V
+Vdd2 VDD2 0 3.3
+Vin2 vin2 0 3.3
+Mn2 vout2 vin2 0 0 NMOS1 W=10u L=1u
+Mp2 vout2 vin2 VDD2 VDD2 PMOS1 W=20u L=1u
+
+.op
+.control
+run
+let I_WEAK_HIGH = -i(vdd1)
+let I_IDEAL_HIGH = -i(vdd2)
+print I_WEAK_HIGH I_IDEAL_HIGH v(vout1) v(vout2)
+.endc
+.end

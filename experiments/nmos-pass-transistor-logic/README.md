@@ -42,6 +42,7 @@ make clean      # 删除 results 下的日志与 CSV
 | `cmos-tg.cir` | 互补传输门瞬态：NMOS 栅 3.3 V、PMOS 栅 0 V，传 1 与传 0 |
 | `tg-vtc-pass1.cir` | 互补传输门直流传 1 曲线，输出 10 MΩ 下拉 |
 | `tg-vtc-pass0.cir` | 互补传输门直流传 0 曲线，输出 10 MΩ 上拉 |
+| `cmos-inverter-weak-high.cir` | 标准 CMOS 反相器分别由弱高 2.230801 V 与理想高 3.3 V 驱动时的静态直通电流 |
 
 ## 实测结果（ngspice-47，摘自 results/run1.log）
 
@@ -55,6 +56,7 @@ make clean      # 删除 results 下的日志与 CSV
 | `chain_n3_50ns` / `chain_n3_1990ns` | 2.10531 V / 2.24406 V | 三级串联：50 ns 明显更慢，末值仍停在约 2.24 V |
 | `voh_tg_tran` / `voh_tg_dc` | 3.30000 V / 3.299894 V | TG 传 1 贴住 VDD，`loss_tg_dc` 仅 1.057683e−4 V |
 | `vol_tg_tran` / `vol_tg_dc` | 1.01355e−9 V / 1.262805e−112 V ≈ 0 | TG 传 0 同样贴住地 |
+| `i_weak_high` / `i_ideal_high` | 8.710381e−5 A（87.10 µA）/ 3.31e−12 A | 弱高驱动标准 CMOS 反相器时，NMOS 与 PMOS 同时导通形成直流直通；满幅时几乎为零 |
 
 ## 关于数值的边界
 
