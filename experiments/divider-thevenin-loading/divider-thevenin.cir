@@ -1,0 +1,42 @@
+* Divider Thevenin loading experiment (ngspice-47, DC operating point)
+* Vin = 5 V ideal source; all resistor models linear, TEMP = TNOM = 27 C.
+* Group S (symmetric): R1 = 10 kohm (upper), R2 = 10 kohm (lower)
+*   Vth = 2.5 V, Rth = R1 || R2 = 5 kohm
+* Group A (asymmetric): R1 = 30 kohm (upper), R2 = 10 kohm (lower)
+*   Vth = 1.25 V, Rth = R1 || R2 = 7.5 kohm
+* Loads to ground at the divider node: open, 100 kohm, 10 kohm.
+
+VIN vin 0 5
+
+* --- Group S: 10k / 10k ---
+RS1_OC  vin s_oc   10k
+RS2_OC  s_oc 0     10k
+
+RS1_L100 vin s_l100 10k
+RS2_L100 s_l100 0   10k
+RLS_100  s_l100 0   100k
+
+RS1_L10 vin s_l10  10k
+RS2_L10 s_l10 0    10k
+RLS_10  s_l10 0    10k
+
+* --- Group A: 30k / 10k ---
+RA1_OC  vin a_oc   30k
+RA2_OC  a_oc 0     10k
+
+RA1_L100 vin a_l100 30k
+RA2_L100 a_l100 0   10k
+RLA_100  a_l100 0   100k
+
+RA1_L10 vin a_l10  30k
+RA2_L10 a_l10 0    10k
+RLA_10  a_l10 0    10k
+
+.control
+set numdgt=12
+op
+print v(vin) v(s_oc) v(s_l100) v(s_l10) v(a_oc) v(a_l100) v(a_l10)
+print @rls_100[i] @rls_10[i] @rla_100[i] @rla_10[i]
+print @rs1_l100[i] @rs2_l100[i] @rs1_l10[i] @rs2_l10[i]
+.endc
+.end
