@@ -1,0 +1,97 @@
+PB010_GUEST_COLLECTION_BEGIN
+guest_time_utc=2026-12-29T18:45:36Z
+Linux 6.8.0-147-generic x86_64
+guest_os=Ubuntu 24.04.5 LTS
+kernel_cmdline=root=LABEL=cloudimg-rootfs ro console=ttyS0 loglevel=4
+lspci version 3.10.0
+
+===== q35 topology =====
+0000:00:00.0 Host bridge [0600]: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller [8086:29c0]
+0000:00:01.0 VGA compatible controller [0300]: Device [1234:1111] (rev 02)
+0000:00:02.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+0000:00:03.0 SCSI storage controller [0100]: Red Hat, Inc. Virtio block device [1af4:1001]
+0000:00:1f.0 ISA bridge [0601]: Intel Corporation 82801IB (ICH9) LPC Interface Controller [8086:2918] (rev 02)
+0000:00:1f.2 SATA controller [0106]: Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode] [8086:2922] (rev 02)
+0000:00:1f.3 SMBus [0c05]: Intel Corporation 82801I (ICH9 Family) SMBus Controller [8086:2930] (rev 02)
+-[0000:00]-+-00.0  Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller
+           +-01.0  Device 1234:1111
+           +-02.0  Device 1234:11e8
+           +-03.0  Red Hat, Inc. Virtio block device
+           +-1f.0  Intel Corporation 82801IB (ICH9) LPC Interface Controller
+           +-1f.2  Intel Corporation 82801IR/IO/IH (ICH9R/DO/DH) 6 port SATA Controller [AHCI mode]
+           \-1f.3  Intel Corporation 82801I (ICH9 Family) SMBus Controller
+
+===== MCH host bridge 00:00.0 config (PCIEXBAR = offset 0x60) =====
+MCH_ID=29c08086
+MCH_PCIEXBAR_LOW=b0000001
+MCH_PCIEXBAR_HIGH=00000000
+
+===== kernel view of PCI windows =====
+000a0000-000bffff : PCI Bus 0000:00
+40000000-afffffff : PCI Bus 0000:00
+b0000000-bfffffff : PCI ECAM 0000 [bus 00-ff]
+c0000000-febfffff : PCI Bus 0000:00
+    fe000000-fe003fff : virtio-pci-modern
+100000000-8ffffffff : PCI Bus 0000:00
+[    1.860714] PCI: Using configuration type 1 for base access
+[    2.798224] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+
+PB010_EDU_BDF=0000:00:02.0
+===== EDU config header (BAR0 at 0x10) =====
+0000:00:02.0 Unclassified device [00ff]: Device [1234:11e8] (rev 10)
+	Subsystem: Red Hat, Inc. Device [1af4:1100]
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 11
+	Region 0: Memory at fea00000 (32-bit, non-prefetchable) [size=1M]
+	Capabilities: [40] MSI: Enable- Count=1/1 Maskable- 64bit+
+		Address: 0000000000000000  Data: 0000
+
+--- config first 64 bytes ---
+00:02.0 Unclassified device [00ff]: Device 1234:11e8 (rev 10)
+00: 34 12 e8 11 03 01 10 00 10 00 ff 00 00 00 00 00
+10: 00 00 a0 fe 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 f4 1a 00 11
+30: 00 00 00 00 40 00 00 00 00 00 00 00 0b 01 00 00
+40: 05 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+--- sysfs resource ---
+0x00000000fea00000 0x00000000feafffff 0x0000000000040200
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+
+===== traced window: ECAM config read + BAR0 MMIO read =====
+PB010_TRACE_REQUEST
+CFG_BAR0=fea00000
+CFG_ID=11e81234
+CFG_CMD=00100103
+CFG_MCH_PCIEXBAR=b0000001
+PB010_GUEST tool=mmap resource0 offset=0x0 value=0x010000ed
+PB010_GUEST tool=mmap resource0 offset=0x4 value=0x00000000
+PB010_TRACE_END
+
+===== negative control: mmap beyond the 1 MiB BAR0 window is rejected =====
+PB010_NEGATIVE mmap_2MiB_rejected ValueError: mmap length is greater than file size
+PB010_GUEST_COLLECTION_END
+PB010_INIT_HOOK collector_returned=0

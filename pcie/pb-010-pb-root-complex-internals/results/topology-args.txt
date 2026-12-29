@@ -1,0 +1,7 @@
+machine=q35,accel=tcg
+boot=direct kernel plus initrd with a root-ready param.conf collector hook; no systemd or cloud-init
+-device
+edu,id=edu0
+root_bus=00 (q35-pcihost + MCH; gpex.c walked as the generic host bridge reference)
+edu: pci 0x1234:0x11e8, BAR0 1 MiB non-prefetchable MMIO
+trace_window=QMP enables memory_region_ops_read,pci_cfg_read between PB010_TRACE_REQUEST and PB010_TRACE_END

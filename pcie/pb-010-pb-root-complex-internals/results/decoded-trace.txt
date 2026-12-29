@@ -1,0 +1,38 @@
+== guest-visible reads inside the trace window ==
+PB010_GUEST_COLLECTION_BEGIN
+MCH_ID=29c08086
+MCH_PCIEXBAR_LOW=b0000001
+MCH_PCIEXBAR_HIGH=00000000
+PB010_EDU_BDF=0000:00:02.0
+CFG_BAR0=fea00000
+CFG_ID=11e81234
+CFG_CMD=00100103
+CFG_MCH_PCIEXBAR=b0000001
+PB010_GUEST tool=mmap resource0 offset=0x0 value=0x010000ed
+PB010_GUEST tool=mmap resource0 offset=0x4 value=0x00000000
+PB010_NEGATIVE mmap_2MiB_rejected ValueError: mmap length is greater than file size
+PB010_GUEST_COLLECTION_END
+GUEST_KERNEL b0000000-bfffffff : PCI ECAM 0000 [bus 00-ff]
+GUEST_KERNEL [    1.860714] PCI: Using configuration type 1 for base access
+
+== trace totals in window ==
+trace_total_lines=158
+pci_cfg_read_total=4 pci_cfg_read_edu=3 pci_cfg_read_mch=1
+memory_region_ops_read_total=154 by_name=serial:121,hpet:15,ahci:12,pci-conf-data:4,edu-mmio:2
+memory_region_ops_read_edu_mmio=2 pci_conf_data=4 pcie_mmcfg_mmio=0
+
+== pci_cfg_read lines ==
+pci_cfg_read edu 00:02.0 @0x10 -> 0xfea00000
+pci_cfg_read edu 00:02.0 @0x0 -> 0x11e81234
+pci_cfg_read edu 00:02.0 @0x4 -> 0x100103
+pci_cfg_read mch 00:00.0 @0x60 -> 0xb0000001
+
+== memory_region_ops_read: name 'edu-mmio' ==
+memory_region_ops_read cpu 0 mr 0x55df48e4eec0 addr 0xfea00000 value 0x10000ed size 4 name 'edu-mmio'
+memory_region_ops_read cpu 0 mr 0x55df48e4eec0 addr 0xfea00004 value 0x0 size 4 name 'edu-mmio'
+
+== memory_region_ops_read: name 'pci-conf-data' ==
+memory_region_ops_read cpu 0 mr 0x55df48320390 addr 0xcfc value 0xfea00000 size 4 name 'pci-conf-data'
+memory_region_ops_read cpu 0 mr 0x55df48320390 addr 0xcfc value 0x11e81234 size 4 name 'pci-conf-data'
+memory_region_ops_read cpu 0 mr 0x55df48320390 addr 0xcfc value 0x100103 size 4 name 'pci-conf-data'
+memory_region_ops_read cpu 0 mr 0x55df48320390 addr 0xcfc value 0xb0000001 size 4 name 'pci-conf-data'
