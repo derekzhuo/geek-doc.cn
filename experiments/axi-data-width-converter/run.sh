@@ -14,7 +14,7 @@ mkdir -p results vectors
     yosys -V 2>&1 | head -n 1 || true
 } > results/tool-versions.log
 
-: > results/run1.log
+echo "\$ bash run.sh" > results/run1.log
 for mode in up down; do
     if [ "$mode" = up ]; then MB=4; SB=16; else MB=16; SB=4; fi
     python3 ref_model.py gen "$mode"
