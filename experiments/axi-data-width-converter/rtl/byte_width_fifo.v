@@ -1,7 +1,9 @@
 `timescale 1ns/1ps
 // Byte-stream repack FIFO shared by the AXI width converter write/read datapaths.
 // Push side accepts PB bytes per beat with per-byte address and validity mask;
-// bytes below push_ignore_below are dropped before entering the FIFO.
+// every byte of the burst span enters the FIFO with a valid bit (strobed or
+// not) so empty windows are still emitted with strobe=0; bytes below
+// push_ignore_below are dropped before entering the FIFO.
 // Pop side assembles up to QB bytes sharing one QB-sized aligned window (also
 // clamped to a 4 KiB page) into one output beat with regenerated strobe/last.
 module byte_width_fifo #(
@@ -32,6 +34,7 @@ module byte_width_fifo #(
 
     reg [7:0]    mem_data [0:DEPTH-1];
     reg [AW-1:0] mem_addr [0:DEPTH-1];
+    reg          mem_valid [0:DEPTH-1];
     reg [7:0]    wr_ptr, rd_ptr;
     reg [7:0]    cnt;
     reg          push_done;
@@ -62,8 +65,10 @@ module byte_width_fifo #(
             if (k < cnt) begin
                 if ((mem_addr[ii] < limit) && (mem_addr[ii] >= qb_base)) begin
                     lane = mem_addr[ii] - qb_base;
-                    comb_strb[lane] = 1'b1;
-                    comb_data[8*lane +: 8] = mem_data[ii];
+                    if (mem_valid[ii]) begin
+                        comb_strb[lane] = 1'b1;
+                        comb_data[8*lane +: 8] = mem_data[ii];
+                    end
                     n_bytes = k + 1;
                 end
             end
@@ -97,9 +102,10 @@ module byte_width_fifo #(
             if (push_valid && push_ready) begin
                 wi = wr_ptr;
                 for (j = 0; j < PB; j = j + 1) begin
-                    if (push_strb[j] && ((push_addr + j) >= push_ignore_below)) begin
-                        mem_data[wi & (DEPTH-1)] <= push_data[8*j +: 8];
-                        mem_addr[wi & (DEPTH-1)] <= push_addr + j;
+                    if ((push_addr + j) >= push_ignore_below) begin
+                        mem_data[wi & (DEPTH-1)]  <= push_data[8*j +: 8];
+                        mem_addr[wi & (DEPTH-1)]  <= push_addr + j;
+                        mem_valid[wi & (DEPTH-1)] <= push_strb[j];
                         wi = wi + 1;
                         pushed = pushed + 1;
                     end

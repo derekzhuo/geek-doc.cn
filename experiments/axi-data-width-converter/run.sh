@@ -40,7 +40,8 @@ for mode in up down; do
         echo "verilator_lint_lines=$(wc -l < results/verilator_${mode}.log)"
         cat results/verilator_${mode}.log
         echo "\$ yosys ... check -assert; stat"
-        grep -E 'Number of cells|Number of wire bits|Warning|ERROR' results/yosys_${mode}.log | head -n 10
+        grep -E 'Number of cells' results/yosys_${mode}.log | tail -n 4
+        echo "yosys_warnings=$(grep -c '^Warning' results/yosys_${mode}.log || true) yosys_errors=$(grep -c '^ERROR' results/yosys_${mode}.log || true)"
     } >> results/run1.log
 done
 echo "RUN_COMPLETE log=results/run1.log"

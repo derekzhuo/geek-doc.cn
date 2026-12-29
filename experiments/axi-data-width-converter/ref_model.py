@@ -72,11 +72,12 @@ def bytes_of(value, width):
 
 
 def group_beat_stream(items, pop_width, ignore_below=0):
-    """items = [(byte_addr, byte_val)] in strictly increasing address order.
-    Reproduces the byte-stream repack rule: every output beat starts at the
-    first surviving byte's pop_width-aligned window, collects all consecutive
-    bytes inside that window (and inside the same 4 KiB page), and regenerates
-    data/strobe/last from the byte addresses.
+    """items = [(byte_addr, byte_val, valid)] in strictly increasing address
+    order. Reproduces the byte-stream repack rule: every output beat starts at
+    the first surviving byte's pop_width-aligned window, collects all
+    consecutive bytes inside that window (and inside the same 4 KiB page), and
+    regenerates data/strobe/last. Invalid bytes (WSTRB=0 lanes) still occupy
+    their address slot and emit a beat with strobe=0 for their lane.
     Returns list of (base_addr, data_int, strb_int, last)."""
     mask = pop_width - 1
     groups = []
@@ -86,7 +87,7 @@ def group_beat_stream(items, pop_width, ignore_below=0):
             i += 1
         if i >= len(items):
             break
-        addr0, _ = items[i]
+        addr0 = items[i][0]
         base = addr0 & ~mask
         limit = min(base + pop_width, (addr0 & ~0xFFF) + 0x1000)
         group = []
@@ -94,11 +95,12 @@ def group_beat_stream(items, pop_width, ignore_below=0):
             group.append(items[i])
             i += 1
         data, strb = 0, 0
-        for addr, val in group:
+        for addr, val, valid in group:
             lane = addr - base
             assert 0 <= lane < pop_width, (addr, base, pop_width)
-            data |= val << (8 * lane)
-            strb |= 1 << lane
+            if valid:
+                data |= val << (8 * lane)
+                strb |= 1 << lane
         groups.append((base, data, strb, 0))
     if groups:
         groups[-1] = groups[-1][:3] + (1,)
@@ -114,8 +116,8 @@ def expected_for(mode, cases):
             for k, (dw, sw) in enumerate(zip(c["data"], c["strb"])):
                 bs = bytes_of(dw, m)
                 for j in range(m):
-                    if sw & (1 << j):
-                        items.append((c["addr"] + k * m + j, bs[j]))
+                    valid = 1 if (sw & (1 << j)) else 0
+                    items.append((c["addr"] + k * m + j, bs[j] if valid else 0, valid))
             beats = group_beat_stream(items, s)
             log_s = s.bit_length() - 1
             span = (c["len"] + 1) * m
@@ -130,7 +132,7 @@ def expected_for(mode, cases):
             for k, ds in enumerate(c["sdata"]):
                 bs = bytes_of(ds, s)
                 for j in range(s):
-                    items.append(((c["addr"] & ~(s - 1)) + k * s + j, bs[j]))
+                    items.append(((c["addr"] & ~(s - 1)) + k * s + j, bs[j], 1))
             beats = group_beat_stream(items, m, ignore_below=c["addr"])
             log_s = s.bit_length() - 1
             span = (c["len"] + 1) * m

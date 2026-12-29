@@ -10,41 +10,31 @@ RESULT=PASS (79/79)
 $ verilator --lint-only -GM_BYTES=4 -GS_BYTES=16
 verilator_lint_lines=       3
 - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
-- Verilator: Built from 0.064 MB sources in 4 modules, into 0.204 MB in 3 C++ files needing 0.000 MB
-- Verilator: Walltime 0.061 s (elab=0.005, cvt=0.039, bld=0.000); cpu 0.060 s on 1 threads; allocated 10.176 MB
+- Verilator: Built from 0.064 MB sources in 4 modules, into 0.222 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.065 s (elab=0.005, cvt=0.043, bld=0.000); cpu 0.064 s on 1 threads; allocated 10.691 MB
 $ yosys ... check -assert; stat
-Warning: Replacing memory \mem_addr with list of registers. See rtl/byte_width_fifo.v:102
-Warning: Replacing memory \mem_data with list of registers. See rtl/byte_width_fifo.v:101
-Warning: Replacing memory \mem_addr with list of registers. See rtl/byte_width_fifo.v:102
-Warning: Replacing memory \mem_data with list of registers. See rtl/byte_width_fifo.v:101
-Warning: Replacing memory \mem_addr with list of registers. See rtl/byte_width_fifo.v:102
-Warning: Replacing memory \mem_data with list of registers. See rtl/byte_width_fifo.v:101
-   Number of wire bits:          46908
-   Number of cells:               3054
-   Number of wire bits:          93360
-   Number of cells:               5898
+   Number of cells:               3722
+   Number of cells:               8018
+   Number of cells:                 76
+   Number of cells:              11814
+yosys_warnings=10 yosys_errors=0
 ===== MODE=down M_BYTES=16 S_BYTES=4 =====
 $ vvp sim_down
-TB_DONE transactions=11 sim_cycles=451
-tb/tb_axi_width_converter.v:287: $finish called at 4595000 (1ps)
+TB_DONE transactions=11 sim_cycles=474
+tb/tb_axi_width_converter.v:287: $finish called at 4825000 (1ps)
 $ python3 ref_model.py check down
 mode=down M_BYTES=16 S_BYTES=4
-cases=11 expected_events=356 actual_events=356 checks=356 failures=0
-per-channel: SAW=6/6 SW=186/186 SB=6/6 SAR=5/5 SR=121/121 MR=32/32
-RESULT=PASS (356/356)
+cases=11 expected_events=371 actual_events=371 checks=371 failures=0
+per-channel: SAW=6/6 SW=201/201 SB=6/6 SAR=5/5 SR=121/121 MR=32/32
+RESULT=PASS (371/371)
 $ verilator --lint-only -GM_BYTES=16 -GS_BYTES=4
 verilator_lint_lines=       3
 - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
-- Verilator: Built from 0.064 MB sources in 4 modules, into 0.202 MB in 3 C++ files needing 0.000 MB
-- Verilator: Walltime 0.064 s (elab=0.005, cvt=0.041, bld=0.000); cpu 0.063 s on 1 threads; allocated 10.105 MB
+- Verilator: Built from 0.064 MB sources in 4 modules, into 0.221 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.059 s (elab=0.008, cvt=0.033, bld=0.000); cpu 0.058 s on 1 threads; allocated 10.559 MB
 $ yosys ... check -assert; stat
-Warning: Replacing memory \mem_addr with list of registers. See rtl/byte_width_fifo.v:102
-Warning: Replacing memory \mem_data with list of registers. See rtl/byte_width_fifo.v:101
-Warning: Replacing memory \mem_addr with list of registers. See rtl/byte_width_fifo.v:102
-Warning: Replacing memory \mem_data with list of registers. See rtl/byte_width_fifo.v:101
-Warning: Replacing memory \mem_addr with list of registers. See rtl/byte_width_fifo.v:102
-Warning: Replacing memory \mem_data with list of registers. See rtl/byte_width_fifo.v:101
-   Number of wire bits:          46908
-   Number of cells:               3054
-   Number of wire bits:          93360
-   Number of cells:               5898
+   Number of cells:               3722
+   Number of cells:               8018
+   Number of cells:                 76
+   Number of cells:              11814
+yosys_warnings=10 yosys_errors=0
