@@ -1,0 +1,26 @@
+* Three NMOS pass transistors in series, all gates tied to VDD=3.3 V.
+* Checks whether threshold loss accumulates per stage and how delay grows.
+* Run: ngspice -b nmos-chain.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+Vch vin 0 PULSE(0 3.3 0n 0.1n 0.1n 3000n 6000n)
+Vg vg 0 3.3
+M1 vin vg n1 0 NMOS1 W=10u L=1u
+M2 n1 vg n2 0 NMOS1 W=10u L=1u
+M3 n2 vg n3 0 NMOS1 W=10u L=1u
+C1 n1 0 1p
+C2 n2 0 1p
+C3 n3 0 1p
+.tran 0.5n 2000n uic
+.measure tran CHAIN_N1_1990NS FIND v(n1) AT=1990n
+.measure tran CHAIN_N2_1990NS FIND v(n2) AT=1990n
+.measure tran CHAIN_N3_50NS FIND v(n3) AT=50n
+.measure tran CHAIN_N3_500NS FIND v(n3) AT=500n
+.measure tran CHAIN_N3_1990NS FIND v(n3) AT=1990n
+.control
+run
+wrdata results/nmos-chain.csv time v(vin) v(n1) v(n2) v(n3)
+.endc
+.end

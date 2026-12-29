@@ -1,0 +1,33 @@
+* Single NMOS DC VTC: pass-1 with 10 Megohm pulldown, pass-0 with pullup.
+* Same LEVEL=1 model as nmos-pass.cir. Run: ngspice -b nmos-vtc.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+
+* Pass-1: Vin swept up, output loaded to ground
+Vdc1 vin_dc 0 0
+Vgd1 vg_dc 0 3.3
+Mdc1 vin_dc vg_dc vout_dc 0 NMOS1 W=10u L=1u
+Rl1 vout_dc 0 10Meg
+.dc Vdc1 0 3.3 0.01
+
+* Pass-0: Vin swept down, output loaded to VDD
+Vdc0 vin_dc0 0 3.3
+Vgd0 vg_dc0 0 3.3
+Mdc0 vout_dc0 vg_dc0 vin_dc0 0 NMOS1 W=10u L=1u
+Rl0 vout_dc0 VDD 10Meg
+.dc Vdc0 3.3 0 -0.01
+
+.control
+run
+let VOH_NMOS_DC = vout_dc[330]
+let LOSS_NMOS_DC = 3.3 - VOH_NMOS_DC
+print VOH_NMOS_DC LOSS_NMOS_DC
+wrdata results/nmos-vtc-pass1.csv v(vin_dc) v(vout_dc)
+run
+let VOL_NMOS_DC = vout_dc0[330]
+print VOL_NMOS_DC
+wrdata results/nmos-vtc-pass0.csv v(vin_dc0) v(vout_dc0)
+.endc
+.end

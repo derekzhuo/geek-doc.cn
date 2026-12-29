@@ -1,0 +1,35 @@
+* Single NMOS pass transistor: pass-1 threshold loss vs pass-0 strong pull-down.
+* Self-contained LEVEL=1 model: VDD=3.3 V, VTO=0.7 V, GAMMA=0.4 V^0.5 (body effect).
+* NMOS W/L=10um/1um, C=1pF. Vout precharged to 3.3 V for pass-0.
+* Run: ngspice -b nmos-pass.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+
+* Case A: pass-1 (Vin on drain, Vout on source, gate=VDD)
+Va vin_hi 0 PULSE(0 3.3 0n 0.1n 0.1n 3000n 6000n)
+Vg1 vg_hi 0 3.3
+M1 vin_hi vg_hi vout_hi 0 NMOS1 W=10u L=1u
+C1 vout_hi 0 1p
+
+* Case B: pass-0 (Vout precharged to 3.3 V, Vin falls to 0 at 1 ns)
+Vb vin_lo 0 PULSE(3.3 0 1n 0.1n 0.1n 3000n 6000n)
+Vg2 vg_lo 0 3.3
+M2 vout_lo vg_lo vin_lo 0 NMOS1 W=10u L=1u
+C2 vout_lo 0 1p ic=3.3
+
+.tran 0.5n 2000n uic
+.measure tran VOL_INIT FIND v(vout_lo) AT=0.5n
+.measure tran VOH_50NS FIND v(vout_hi) AT=50n
+.measure tran VOL_50NS FIND v(vout_lo) AT=50n
+.measure tran VOH_NMOS_TRAN FIND v(vout_hi) AT=1990n
+.measure tran VOL_NMOS_TRAN FIND v(vout_lo) AT=1990n
+.measure tran VIN_HI_TRAN FIND v(vin_hi) AT=1990n
+.measure tran VIN_LO_TRAN FIND v(vin_lo) AT=1990n
+.control
+run
+wrdata results/nmos-tran.csv time v(vin_hi) v(vout_hi) v(vin_lo) v(vout_lo)
+.endc
+.end

@@ -1,0 +1,21 @@
+* CMOS TG DC VTC, pass-0: Vin swept down, 10 Megohm pullup to VDD.
+* Run: ngspice -b tg-vtc-pass0.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+Vdc0 vin_dc 3.3
+Vgd_n vg_n 0 3.3
+Vgd_p vg_p 0 0
+Mdc_n vout_dc vg_n vin_dc 0 NMOS1 W=10u L=1u
+Mdc_p vout_dc vg_p vin_dc VDD PMOS1 W=20u L=1u
+Rl0 vout_dc VDD 10Meg
+.dc Vdc0 3.3 0 -0.01
+.control
+run
+let VOL_TG_DC = vout_dc[330]
+print VOL_TG_DC
+wrdata results/tg-vtc-pass0.csv v(vin_dc) v(vout_dc)
+.endc
+.end

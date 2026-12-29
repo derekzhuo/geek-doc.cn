@@ -1,0 +1,41 @@
+=== NMOS pass-transistor logic / ngspice reproduction ===
+ngspice version: ** ngspice-47 : Circuit level simulation program
+model: LEVEL=1 NMOS VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02; PMOS VTO=-0.7 KP=60u
+VDD=3.3 V, T=27 C, NMOS W/L=10u/1u, PMOS W/L=20u/1u, C=1p, Rload=10Meg
+
+--- $ ngspice -b nmos-pass.cir ---
+vol_init            =  3.30000e+00
+voh_50ns            =  2.22211e+00
+vol_50ns            =  4.59177e-86
+voh_nmos_tran       =  2.24723e+00
+vol_nmos_tran       =  -2.73433e-313
+vin_hi_tran         =  3.30000e+00
+vin_lo_tran         =  0.00000e+00
+
+--- $ ngspice -b nmos-vtc-pass1.cir ---
+voh_nmos_dc = 2.230801e+00
+loss_nmos_dc = 1.069199e+00
+
+--- $ ngspice -b nmos-vtc-pass0.cir ---
+vol_nmos_dc = 2.633657e-14
+
+--- $ ngspice -b nmos-chain.cir ---
+chain_n1_1990ns     =  2.24535e+00
+chain_n2_1990ns     =  2.24445e+00
+chain_n3_50ns       =  2.10531e+00
+chain_n3_500ns      =  2.23275e+00
+chain_n3_1990ns     =  2.24406e+00
+
+--- $ ngspice -b cmos-tg.cir ---
+voh_tg_tran         =  3.30000e+00
+vol_tg_tran         =  1.01355e-09
+voh_tg_50ns         =  3.30000e+00
+vol_tg_50ns         =  1.01355e-09
+
+--- $ ngspice -b tg-vtc-pass1.cir ---
+voh_tg_dc = 3.299894e+00
+loss_tg_dc = 1.057683e-04
+
+--- $ ngspice -b tg-vtc-pass0.cir ---
+vol_tg_dc = 1.262805e-112
+

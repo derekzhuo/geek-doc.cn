@@ -1,0 +1,36 @@
+* CMOS complementary transmission gate (TG): full-swing pass-1 and pass-0.
+* NMOS W/L=10um/1um, PMOS W/L=20um/1um (equal beta), C=1pF.
+* TG on: NMOS gate=VDD=3.3 V, PMOS gate=0 V, PMOS bulk=VDD.
+* Run: ngspice -b cmos-tg.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+
+* Case A: TG pass-1 (Vin rises 0 -> 3.3 V)
+Va tin_hi 0 PULSE(0 3.3 0n 0.1n 0.1n 3000n 6000n)
+Vn1 ng_hi 0 3.3
+Vp1 pg_hi 0 0
+Mn1 tin_hi ng_hi tout_hi 0 NMOS1 W=10u L=1u
+Mp1 tin_hi pg_hi tout_hi VDD PMOS1 W=20u L=1u
+Ct1 tout_hi 0 1p
+
+* Case B: TG pass-0 (Vout precharged to 3.3 V, Vin falls to 0 at 1 ns)
+Vb tin_lo 0 PULSE(3.3 0 1n 0.1n 0.1n 3000n 6000n)
+Vn2 ng_lo 0 3.3
+Vp2 pg_lo 0 0
+Mn2 tout_lo ng_lo tin_lo 0 NMOS1 W=10u L=1u
+Mp2 tout_lo pg_lo tin_lo VDD PMOS1 W=20u L=1u
+Ct2 tout_lo 0 1p ic=3.3
+
+.tran 0.5n 2000n uic
+.measure tran VOH_TG_TRAN FIND v(tout_hi) AT=1990n
+.measure tran VOL_TG_TRAN FIND v(tout_lo) AT=1990n
+.measure tran VOH_TG_50NS FIND v(tout_hi) AT=50n
+.measure tran VOL_TG_50NS FIND v(tout_lo) AT=50n
+.control
+run
+wrdata results/tg-tran.csv time v(tin_hi) v(tout_hi) v(tin_lo) v(tout_lo)
+.endc
+.end
