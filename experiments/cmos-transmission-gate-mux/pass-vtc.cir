@@ -1,0 +1,42 @@
+* DC transfer characteristic: single NMOS vs CMOS TG, pass-1 (10 Meg pulldown)
+* and pass-0 (10 Meg pullup to VDD). Vin swept 0 -> 3.3 V.
+* At Vin=0 read VOL (pass-0 devices), at Vin=3.3 read VOH (pass-1 devices).
+* Run: ngspice -b pass-vtc.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+Vsup VDD 0 3.3
+Vdc vin_dc 0 0
+Vgn g_n 0 3.3
+Vgp g_p 0 0
+
+* Pass-1 direction: drain=vin, source=vout, NMOS bulk=0, PMOS bulk=VDD
+Mnh out_nh g_n vin_dc 0 NMOS1 W=10u L=1u
+Rnh out_nh 0 10Meg
+Mth_n out_th g_n vin_dc 0 NMOS1 W=10u L=1u
+Mth_p out_th g_p vin_dc VDD PMOS1 W=20u L=1u
+Rth out_th 0 10Meg
+
+* Pass-0 direction: drain=vout, source=vin, output pulled up to VDD
+Mnl out_nl g_n vin_dc 0 NMOS1 W=10u L=1u
+Rnl out_nl VDD 10Meg
+Mtl_n out_tl g_n vin_dc 0 NMOS1 W=10u L=1u
+Mtl_p out_tl g_p vin_dc VDD PMOS1 W=20u L=1u
+Rtl out_tl VDD 10Meg
+
+.dc Vdc 0 3.3 0.01
+.control
+run
+let voh_nmos_dc = v(out_nh)[330]
+let vol_nmos_dc = v(out_nl)[0]
+let voh_tg_dc = v(out_th)[330]
+let vol_tg_dc = v(out_tl)[0]
+let loss_nmos_dc = 3.3 - voh_nmos_dc
+let loss_tg_dc = 3.3 - voh_tg_dc
+print voh_nmos_dc vol_nmos_dc loss_nmos_dc
+print voh_tg_dc vol_tg_dc loss_tg_dc
+wrdata results/pass-vtc.csv v(vin_dc) v(out_nh) v(out_th) v(out_nl) v(out_tl)
+.endc
+.end

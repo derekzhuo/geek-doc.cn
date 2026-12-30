@@ -1,0 +1,55 @@
+=== CMOS transmission-gate MUX / ngspice reproduction ===
+ngspice version: ** ngspice-47 : Circuit level simulation program
+model: LEVEL=1 NMOS VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02; PMOS VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02
+VDD=3.3 V, T=27 C, NMOS W/L=10u/1u, PMOS W/L=20u/1u, CL=1p, Rload=10Meg; Ron test deltaV=4mV
+
+--- $ ngspice -b pass-level.cir ---
+voh_nmos_tran       =  2.24723e+00
+vol_nmos_tran       =  7.32464e-313
+voh_tg_tran         =  3.30000e+00
+vol_tg_tran         =  1.06090e-09
+voh_nmos_50ns       =  2.22211e+00
+vol_nmos_50ns       =  3.76275e-86
+voh_tg_50ns         =  3.30000e+00
+vol_tg_50ns         =  1.06090e-09
+
+--- $ ngspice -b pass-vtc.cir ---
+voh_nmos_dc = 2.230801e+00
+vol_nmos_dc = 1.057678e-04
+loss_nmos_dc = 1.069199e+00
+voh_tg_dc = 3.299894e+00
+vol_tg_dc = 1.057688e-04
+loss_tg_dc = 1.057688e-04
+
+--- $ ngspice -b tg-ron-sweep.cir ---
+ron_tg[0] = 3.207340e+02
+ron_tg[165] = 6.202331e+02
+ron_tg[329] = 3.216539e+02
+
+--- $ ngspice -b tg-mux-tran.cir ---
+vtg_190ns           =  3.30000e+00
+vtg_210ns           =  2.12196e-09
+vtg_310ns           =  3.30000e+00
+vtg_410ns           =  2.12196e-09
+vtg_510ns           =  3.30000e+00
+vtg_560ns           =  3.30000e+00
+vgate_190ns         =  3.30000e+00
+vgate_210ns         =  2.19248e-06
+vgate_310ns         =  3.30000e+00
+vgate_410ns         =  2.22547e-06
+vgate_510ns         =  3.30000e+00
+vgate_560ns         =  3.30000e+00
+tsel_up_tg          =  9.20193e-10 targ=  2.01020e-07 trig=  2.00100e-07
+tsel_dn_tg          =  9.17437e-10 targ=  4.01017e-07 trig=  4.00100e-07
+tsel_up_g           =  2.15639e-09 targ=  2.02256e-07 trig=  2.00100e-07
+tsel_dn_g           =  2.17324e-09 targ=  4.02273e-07 trig=  4.00100e-07
+trise_tg            =  8.65349e-10 targ=  1.01004e-07 trig=  1.00139e-07
+trise_g             =  9.38642e-10 targ=  1.01163e-07 trig=  1.00224e-07
+
+--- Ron sweep summary (from results/tg-ron-sweep.csv) ---
+sweep_points=330
+vcm_start=0.002 V
+vcm_end=3.292 V
+ron_tg_min=320.734 ohm at Vcm=0.002 V
+ron_tg_max=620.233 ohm at Vcm=1.652 V
+ron_tg_max_over_min=1.9338

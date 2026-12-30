@@ -1,0 +1,46 @@
+* On-resistance Ron vs common-mode voltage Vcm (0..VDD) for CMOS TG,
+* NMOS-only and PMOS-only. A 4 mV differential test voltage is applied
+* around Vcm (Va = Vcm + 2 mV, Vb = Vcm - 2 mV), Ron = 0.004 / I.
+* NMOS: drain=Va, source=Vb, gate=VDD, bulk=0;
+* PMOS: source=Va, drain=Vb, gate=0, bulk=VDD.
+* Run: ngspice -b tg-ron-sweep.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+Vsup VDD 0 3.3
+Vgn g_n 0 3.3
+Vgp g_p 0 0
+
+* Vcm control source and 2 mV half-differential around Vcm
+Vcmctl vc 0 0
+Ehi ah 0 vc 0 1
+Elo al 0 vc 0 1
+Vd1 a ah 0.002
+Vd2 al b 0.002
+
+* CMOS TG branch
+Vsen_t a tg_a 0
+Mnt tg_a g_n b 0 NMOS1 W=10u L=1u
+Mpt b g_p tg_a VDD PMOS1 W=20u L=1u
+
+* NMOS-only reference branch
+Vsen_n a nm_a 0
+Mnn nm_a g_n b 0 NMOS1 W=10u L=1u
+
+* PMOS-only reference branch
+Vsen_p a pm_a 0
+Mpp b g_p pm_a VDD PMOS1 W=20u L=1u
+
+.dc Vcmctl 0.002 3.298 0.01
+.control
+run
+let vcm = v(vc)
+let ron_tg = 0.004 / i(vsen_t)
+let ron_nmos = 0.004 / i(vsen_n)
+let ron_pmos = 0.004 / i(vsen_p)
+wrdata results/tg-ron-sweep.csv vcm ron_tg ron_nmos ron_pmos
+print ron_tg[0] ron_tg[165] ron_tg[329]
+.endc
+.end

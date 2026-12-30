@@ -1,0 +1,52 @@
+* NMOS pass transistor vs CMOS transmission gate: transient pass-1 / pass-0.
+* LEVEL=1 teaching model, VDD=3.3 V, T=27 C, CL=1 pF.
+* Run: ngspice -b pass-level.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+Vsup VDD 0 3.3
+
+* Case A: single NMOS pass-1 (gate=3.3 V, bulk=0 V, low terminal = output)
+Va in_n1 0 PULSE(0 3.3 0n 0.1n 0.1n 3000n 6000n)
+Vgn1 g_n1 0 3.3
+MnA in_n1 g_n1 out_n1 0 NMOS1 W=10u L=1u
+Cn1 out_n1 0 1p
+
+* Case B: single NMOS pass-0 (output precharged to 3.3 V, input falls to 0 at 1 ns)
+Vb in_n0 0 PULSE(3.3 0 1n 0.1n 0.1n 3000n 6000n)
+Vgn0 g_n0 0 3.3
+MnB out_n0 g_n0 in_n0 0 NMOS1 W=10u L=1u
+Cn0 out_n0 0 1p ic=3.3
+
+* Case C: CMOS TG pass-1 (NMOS gate=3.3/bulk=0, PMOS gate=0/bulk=VDD)
+Vc in_t1 0 PULSE(0 3.3 0n 0.1n 0.1n 3000n 6000n)
+Vgn2 g_n2 0 3.3
+Vgp2 g_p2 0 0
+MnC in_t1 g_n2 out_t1 0 NMOS1 W=10u L=1u
+MpC in_t1 g_p2 out_t1 VDD PMOS1 W=20u L=1u
+Ct1 out_t1 0 1p
+
+* Case D: CMOS TG pass-0
+Vd in_t0 0 PULSE(3.3 0 1n 0.1n 0.1n 3000n 6000n)
+Vgn3 g_n3 0 3.3
+Vgp3 g_p3 0 0
+MnD out_t0 g_n3 in_t0 0 NMOS1 W=10u L=1u
+MpD out_t0 g_p3 in_t0 VDD PMOS1 W=20u L=1u
+Ct0 out_t0 0 1p ic=3.3
+
+.tran 0.5n 2000n uic
+.measure tran VOH_NMOS_TRAN FIND v(out_n1) AT=1990n
+.measure tran VOL_NMOS_TRAN FIND v(out_n0) AT=1990n
+.measure tran VOH_TG_TRAN FIND v(out_t1) AT=1990n
+.measure tran VOL_TG_TRAN FIND v(out_t0) AT=1990n
+.measure tran VOH_NMOS_50NS FIND v(out_n1) AT=50n
+.measure tran VOL_NMOS_50NS FIND v(out_n0) AT=50n
+.measure tran VOH_TG_50NS FIND v(out_t1) AT=50n
+.measure tran VOL_TG_50NS FIND v(out_t0) AT=50n
+.control
+run
+wrdata results/pass-level.csv time v(in_n1) v(out_n1) v(out_n0) v(in_t1) v(out_t1) v(out_t0)
+.endc
+.end

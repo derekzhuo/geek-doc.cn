@@ -1,0 +1,68 @@
+* 2:1 CMOS transmission-gate MUX vs static CMOS gate-level MUX (NAND-NAND).
+* SEL=0 selects D0, SEL=1 selects D1; SELB from a CMOS inverter.
+* Both MUX outputs load CL=1 pF; same LEVEL=1 model and 27 C.
+* Run: ngspice -b tg-mux-tran.cir
+.param VDD=3.3
+.model NMOS1 NMOS (LEVEL=1 VTO=0.7 KP=120u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.model PMOS1 PMOS (LEVEL=1 VTO=-0.7 KP=60u GAMMA=0.4 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+.global VDD
+Vsup VDD 0 3.3
+
+Vd0 d0 0 PWL(0 0 100n 0 100.2n 3.3 300n 3.3 300.2n 0 500n 0 500.2n 3.3 600n 3.3)
+Vd1 d1 0 PWL(0 0 300n 0 300.2n 3.3 550n 3.3 550.2n 0 600n 0)
+Vsel sel 0 PWL(0 0 200n 0 200.2n 3.3 400n 3.3 400.2n 0 600n 0)
+
+.subckt INV a y
+Mn y a 0 0 NMOS1 W=10u L=1u
+Mp y a VDD VDD PMOS1 W=20u L=1u
+.ends INV
+
+.subckt NAND2 a b y
+Mn1 y a n1 0 NMOS1 W=10u L=1u
+Mn2 n1 b 0 0 NMOS1 W=10u L=1u
+Mp1 y a VDD VDD PMOS1 W=20u L=1u
+Mp2 y b VDD VDD PMOS1 W=20u L=1u
+Cint y 0 10f
+.ends NAND2
+
+Xinv sel selb INV
+
+* TG MUX: TG0 on when SELB=1 (SEL=0), TG1 on when SEL=1
+Mn0 d0 selb vout_tg 0 NMOS1 W=10u L=1u
+Mp0 d0 sel  vout_tg VDD PMOS1 W=20u L=1u
+Mn1 d1 sel  vout_tg 0 NMOS1 W=10u L=1u
+Mp1 d1 selb vout_tg VDD PMOS1 W=20u L=1u
+Ctg vout_tg 0 1p
+
+* Gate-level reference: AND(D0,SELB) + AND(D1,SEL) = NAND(NAND(D0,SELB), NAND(D1,SEL))
+Xn0 d0 selb nd0 NAND2
+Xn1 d1 sel  nd1 NAND2
+Xn2 nd0 nd1 vout_gate NAND2
+Cg vout_gate 0 1p
+
+.tran 0.2n 600n
+.measure tran VTG_190NS FIND v(vout_tg) AT=190n
+.measure tran VTG_210NS FIND v(vout_tg) AT=210n
+.measure tran VTG_310NS FIND v(vout_tg) AT=310n
+.measure tran VTG_410NS FIND v(vout_tg) AT=410n
+.measure tran VTG_510NS FIND v(vout_tg) AT=510n
+.measure tran VTG_560NS FIND v(vout_tg) AT=560n
+.measure tran VGATE_190NS FIND v(vout_gate) AT=190n
+.measure tran VGATE_210NS FIND v(vout_gate) AT=210n
+.measure tran VGATE_310NS FIND v(vout_gate) AT=310n
+.measure tran VGATE_410NS FIND v(vout_gate) AT=410n
+.measure tran VGATE_510NS FIND v(vout_gate) AT=510n
+.measure tran VGATE_560NS FIND v(vout_gate) AT=560n
+.measure tran TSEL_UP_TG  TRIG v(sel) VAL=1.65 RISE=1 TARG v(vout_tg) VAL=0.33 FALL=1
+.measure tran TSEL_DN_TG  TRIG v(sel) VAL=1.65 FALL=1  TARG v(vout_tg) VAL=0.33 FALL=2
+.measure tran TSEL_UP_G   TRIG v(sel) VAL=1.65 RISE=1 TARG v(vout_gate) VAL=0.33 FALL=1
+.measure tran TSEL_DN_G   TRIG v(sel) VAL=1.65 FALL=1  TARG v(vout_gate) VAL=0.33 FALL=2
+.measure tran TRISE_TG    TRIG v(vout_tg) VAL=0.33 RISE=1 TARG v(vout_tg) VAL=2.97 RISE=1
+.measure tran TRISE_G     TRIG v(vout_gate) VAL=0.33 RISE=1 TARG v(vout_gate) VAL=2.97 RISE=1
+.control
+run
+wrdata results/tg-mux-tran.csv time v(d0) v(d1) v(sel) v(selb) v(vout_tg) v(vout_gate)
+.endc
+.end
