@@ -1,0 +1,37 @@
+* LDO line regulation: supply step Vin 4.5 V -> 5.5 V at fixed 10 mA load.
+* Same teaching model and parameters as ldo-load-step.cir.
+* Run: ngspice -b ldo-line-step.cir
+.model PMOS_PASS PMOS (LEVEL=1 VTO=-0.7 KP=1m GAMMA=0 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7 itl1=200
+.temp 27
+
+VIN vin 0 PULSE(4.5 5.5 20u 0.1u 0.1u 200u 400u)
+VREF vref 0 DC 1.25
+EAMP vea 0 vfb vref 100
+VBIAS vb vea DC 4.15
+Rea vb vg 10k
+Cgate vg 0 600p ic=3.353
+
+MP1 vout vg vin vin PMOS_PASS W=100u L=1u
+R1 vout vfb 16.4k
+R2 vfb 0 10k
+Cout vout cout_int 4.7u ic=3.279
+Resr cout_int 0 0.2
+GLOAD vout 0 iload_ctrl 0 1
+VLOAD iload_ctrl 0 DC 0.01
+
+.tran 0.1u 300u uic
+.measure tran VIN_PRE FIND v(vin) AT=19.9u
+.measure tran VIN_POST FIND v(vin) AT=200u
+.measure tran VOUT_PRE FIND v(vout) AT=19.9u
+.measure tran VFB_PRE FIND v(vfb) AT=19.9u
+.measure tran VOUT_MIN_LINE MIN v(vout) FROM=20u TO=100u
+.measure tran VOUT_MAX_LINE MAX v(vout) FROM=20u TO=100u
+.measure tran VOUT_POST FIND v(vout) AT=200u
+.measure tran VFB_POST FIND v(vfb) AT=200u
+.measure tran VG_POST FIND v(vg) AT=200u
+.control
+run
+wrdata results/ldo-line-step.csv v(vin) v(vout) v(vfb) v(vg) v(iload_ctrl)
+.endc
+.end

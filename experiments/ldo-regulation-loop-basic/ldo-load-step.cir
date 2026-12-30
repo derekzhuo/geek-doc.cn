@@ -1,0 +1,42 @@
+* LDO regulation loop: load current step 1 mA -> 50 mA -> 1 mA.
+* Teaching model: LEVEL=1 PMOS pass device + linear behavioral error amplifier
+* (A0=100, VBIAS=4.15V, Rea=10k, Cgate=600p) + feedback divider + Cout with ESR.
+* Vin=5.0 V, Vref=1.25 V, R1=16.4k (Vout->Vfb), R2=10k (Vfb->GND), Vout~3.3 V.
+* Run: ngspice -b ldo-load-step.cir
+.model PMOS_PASS PMOS (LEVEL=1 VTO=-0.7 KP=1m GAMMA=0 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7 itl1=200
+.temp 27
+
+VIN vin 0 DC 5.0
+VREF vref 0 DC 1.25
+* Error amplifier: A0=100, gate bias 4.15 V, EA pole = 1/(2*pi*Rea*Cgate)
+EAMP vea 0 vfb vref 100
+VBIAS vb vea DC 4.15
+Rea vb vg 10k
+Cgate vg 0 600p ic=4.15
+
+MP1 vout vg vin vin PMOS_PASS W=100u L=1u
+R1 vout vfb 16.4k
+R2 vfb 0 10k
+Cout vout cout_int 4.7u ic=3.3
+Resr cout_int 0 0.2
+
+* Load step: 1 mA -> 50 mA at t=20us (100 ns edge), back to 1 mA at t=220us
+GLOAD vout 0 iload_ctrl 0 1
+VLOAD iload_ctrl 0 PULSE(0.001 0.05 20u 0.1u 0.1u 200u 400u)
+
+.tran 0.1u 300u uic
+.measure tran VOUT_PRE FIND v(vout) AT=19.9u
+.measure tran VFB_PRE FIND v(vfb) AT=19.9u
+.measure tran VG_PRE FIND v(vg) AT=19.9u
+.measure tran VOUT_MIN_DROP MIN v(vout) FROM=20u TO=100u
+.measure tran VOUT_HEAVY FIND v(vout) AT=200u
+.measure tran VFB_HEAVY FIND v(vfb) AT=200u
+.measure tran VG_HEAVY FIND v(vg) AT=200u
+.measure tran VOUT_MAX_OVER MAX v(vout) FROM=220u TO=300u
+.measure tran VOUT_FINAL FIND v(vout) AT=299u
+.control
+run
+wrdata results/ldo-load-step.csv v(vout) v(vfb) v(vg) v(iload_ctrl) v(vin)
+.endc
+.end

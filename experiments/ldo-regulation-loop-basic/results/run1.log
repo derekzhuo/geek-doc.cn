@@ -1,0 +1,26 @@
+=== LDO regulation loop / ngspice numerical report ===
+Model: LEVEL=1 PMOS (VTO=-0.7 KP=1m PHI=0.7 LAMBDA=0.02, W=100u L=1u); EA A0=100, VBIAS=4.15V, Rea=10k, Cgate=600p; R1=16.4k, R2=10k, Cout=4.7u, ESR=0.2ohm; Vin=5.0V, Vref=1.25V, TEMP=27C
+
+--- 1) Load step 1 mA -> 50 mA (t=20us), release at t=220us ---
+Vout(1mA)        = 3.300070 V, Vfb = 1.250030 V, Vfb-Vref = +0.030000 mV, Vg = 4.152490 V
+Vout_min         = 3.258060 V at 25.105 us (droop 42.010 mV / 1.2730%)
+Vout(50mA,200us) = 3.277970 V, Vfb = 1.241660 V, Vfb-Vref = -8.340000 mV, Vg = 3.315570 V
+load regulation  = -22.100 mV (-0.6697% of 1mA value)
+recovery(<=1mV)  = 18.80 us after step (to 50mA steady value)
+release overshoot= 3.310000 V at 227.403 us (+9.960 mV above 3.300040 V final)
+Ipass(quasiDC)   = 1.125 mA @1mA load, 50.124 mA @50mA load
+
+--- 2) Line step Vin 4.5 V -> 5.5 V at 10 mA load ---
+Vout(4.5V)       = 3.279010 V, Vfb-Vref = -7.950000 mV
+Vout(5.5V)       = 3.305530 V, Vfb-Vref = +2.100000 mV, Vg = 4.359560 V
+line regulation  = 26.520 mV for 1.000 V Vin step (26.5200 mV/V, 0.8088%/V)
+line transient   = peak 3.327420 V at 24.438 us (+48.410 mV)
+
+--- 3) AC loop gain (series injection at EA input, T = -v(vfb)/v(ea_in)) ---
+1 mA  load: DC gain 79.71 dB (9675.8), fc = 16649.28 Hz, PM = 63.51 deg
+50 mA load: DC gain 71.67 dB (3830.6), fc = 57657.32 Hz, PM = 43.56 deg
+EA pole f_ea = 1/(2*pi*10k*600p) = 26.53 kHz; ESR zero f_z = 1/(2*pi*0.2*4.7u) = 169.31 kHz
+output pole estimate f_pout = 1/(2*pi*(rds||(R1+R2))*Cout)
+  Iload=  1.0 mA: gm=0.0141 S, rds=50000 ohm, R_eff=17277.5 ohm, f_pout=1.96 Hz
+  Iload= 10.0 mA: gm=0.0447 S, rds=5000 ohm, R_eff=4203.8 ohm, f_pout=8.06 Hz
+  Iload= 50.0 mA: gm=0.1000 S, rds=1000 ohm, R_eff=963.5 ohm, f_pout=35.15 Hz

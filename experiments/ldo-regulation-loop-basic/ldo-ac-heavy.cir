@@ -1,0 +1,28 @@
+* LDO loop-gain AC analysis at 50 mA DC load (loop opened at error amp input via VTEST).
+* Return ratio T(s) = -v(vfb)/VTEST; PM = 180 + phase(T) at |T| = 1.
+.model PMOS_PASS PMOS (LEVEL=1 VTO=-0.7 KP=1m GAMMA=0 PHI=0.7 LAMBDA=0.02)
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7
+.temp 27
+VIN vin 0 DC 5.0 AC 0
+VREF vref 0 DC 1.25 AC 0
+EAMP vea 0 ea_in vref 100
+VBIAS vb vea DC 4.15
+Rea vb vg 10k
+Cgate vg 0 600p
+MP1 vout vg vin vin PMOS_PASS W=100u L=1u
+R1 vout vfb 16.4k
+R2 vfb 0 10k
+Cout vout cout_int 4.7u
+Resr cout_int 0 0.2
+GLOAD vout 0 iload_ctrl 0 1
+VLOAD iload_ctrl 0 DC 0.05
+VTEST ea_in vfb DC 0 AC 1
+.nodeset v(vout)=3.278
+.nodeset v(vg)=3.3157
+.nodeset v(vfb)=1.2417
+.ac dec 40 0.1 10Meg
+.control
+run
+wrdata results/ac-heavy.csv frequency real(v(vfb)) imag(v(vfb)) real(v(ea_in)) imag(v(ea_in))
+.endc
+.end
