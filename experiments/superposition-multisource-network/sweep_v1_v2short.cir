@@ -1,0 +1,15 @@
+sweep_v1_v2short
+V_S1 a n1a 0
+R1 n1a b1 2000.0
+V1 b1 0 DC 10
+V_S2 a n2a 0
+R2 n2a 0 3000.0
+V_S3 a n3a 0
+R3 n3a 0 1000.0
+.control
+dc V1 0 15 0.25
+set wr_singlescale
+let pl_r3 = v(a)*i(v_s3)
+wrdata sweep_v1_v2short.dat v(a) i(v_s3) pl_r3
+.endc
+.end

@@ -1,0 +1,55 @@
+* 4:1 two-level NMOS pass transistor tree, VDD=3.3V, CL=20fF
+* M1/M3 gate S0n, M2/M4 gate S0, M5 gate S1n, M6 gate S1 (S0 LSB, S1 MSB)
+* Inputs for transient demo: D0=0V, D1=3.3V, D2=3.3V, D3=0V
+Vd0 d0 0 0
+Vd1 d1 0 3.3
+Vd2 d2 0 3.3
+Vd3 d3 0 0
+Vs0 s0 0 PWL(0 0 100n 0 101n 3.3 300n 3.3)
+Vs0n s0n 0 PWL(0 3.3 98n 3.3 99n 0 300n 0)
+Vs1 s1 0 PWL(0 0 200n 0 201n 3.3 300n 3.3)
+Vs1n s1n 0 PWL(0 3.3 198n 3.3 199n 0 300n 0)
+M1 a s0n d0 0 NMOS W=1u L=1u
+M2 a s0 d1 0 NMOS W=1u L=1u
+M3 b s0n d2 0 NMOS W=1u L=1u
+M4 b s0 d3 0 NMOS W=1u L=1u
+M5 y s1n a 0 NMOS W=1u L=1u
+M6 y s1 b 0 NMOS W=1u L=1u
+CL y 0 20f
+.model NMOS NMOS(level=1 VTO=0.7 KP=200u GAMMA=0.4 PHI=0.6)
+.control
+tran 0.02n 300n
+meas tran vy_00 find v(y) at=90n
+meas tran vy_01 find v(y) at=190n
+meas tran vy_11 find v(y) at=290n
+meas tran vb_at_00 find v(b) at=90n
+let t_ns = time*1e9
+set wr_singlescale wr_vecnames
+wrdata raw_mux.dat v(s1) v(s0) v(y) v(a) v(b)
+echo CODE_00
+alter Vs0 0
+alter Vs0n 3.3
+alter Vs1 0
+alter Vs1n 3.3
+op
+print v(y) v(a) v(b)
+echo CODE_01
+alter Vs0 3.3
+alter Vs0n 0
+op
+print v(y) v(a) v(b)
+echo CODE_10
+alter Vs0 0
+alter Vs0n 3.3
+alter Vs1 3.3
+alter Vs1n 0
+op
+print v(y) v(a) v(b)
+echo CODE_11
+alter Vs0 3.3
+alter Vs0n 0
+op
+print v(y) v(a) v(b)
+quit
+.endc
+.end

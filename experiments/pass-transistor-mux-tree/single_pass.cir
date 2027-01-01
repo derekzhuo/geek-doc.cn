@@ -1,0 +1,18 @@
+* Single NMOS pass transistor: Vgate=3.3V, CL=20fF, W=0.2u L=1u (spread transient curve)
+Vgate g 0 3.3
+Vin in 0 PULSE(3.3 0 20n 0.5n 0.5n 29.5n 200n)
+M1 out g in 0 NMOS W=0.2u L=1u
+CL out 0 20f
+.model NMOS NMOS(level=1 VTO=0.7 KP=200u GAMMA=0.4 PHI=0.6)
+.control
+tran 0.005n 90n
+meas tran voh_10ns find v(out) at=10n
+meas tran voh_85ns find v(out) at=85n
+meas tran vol_45ns find v(out) at=45n
+set wr_singlescale wr_vecnames
+wrdata raw_single.dat v(in) v(out)
+op
+print v(out)
+quit
+.endc
+.end

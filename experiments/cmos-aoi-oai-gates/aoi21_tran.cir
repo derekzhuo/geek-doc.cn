@@ -1,0 +1,59 @@
+* AOI21 transient simulation: Y = NOT((A AND B) OR C), Level-1 models, VDD=3.3V, CL=1pF
+* Pull-up PMOS: M_PC in series with (M_PA || M_PB), between VDD and Y
+* Pull-down NMOS: (M_NA series M_NB) in parallel with M_C, between Y and GND
+VDD vdd 0 3.3
+
+* Gray-code sequence of (A,B,C) visiting all 8 states, 4ns per state, ramp 0.2ns:
+* 000(0-4n) 001(4-8n) 011(8-12n) 010(12-16n) 110(16-20n) 111(20-24n) 101(24-28n) 100(28-32n) 000(32-40n)
+VA a 0 PWL(0 0 16n 0 16.2n 3.3 32n 3.3 32.2n 0 40n 0)
+VB b 0 PWL(0 0 8n 0 8.2n 3.3 24n 3.3 24.2n 0 40n 0)
+VC c 0 PWL(0 0 4n 0 4.2n 3.3 12n 3.3 12.2n 0 20n 0 20.2n 3.3 28n 3.3 28.2n 0 40n 0)
+
+* Pull-up PMOS (W=8u, L=1u): M_PC from VDD to p_top; M_PA and M_PB in parallel from p_top to Y
+MP3 p_top c vdd vdd PMOS W=8u L=1u
+MP1 y a p_top vdd PMOS W=8u L=1u
+MP2 y b p_top vdd PMOS W=8u L=1u
+
+* Pull-down NMOS (W=4u, L=1u): M_NA-M_NB stack branch || M_C branch
+MN1 y a n_ab 0 NMOS W=4u L=1u
+MN2 n_ab b 0 0 NMOS W=4u L=1u
+MN3 y c 0 0 NMOS W=4u L=1u
+
+CL y 0 1p
+
+.model NMOS NMOS(level=1 VTO=0.7 KP=200u)
+.model PMOS PMOS(level=1 VTO=-0.7 KP=80u)
+
+.tran 0.01n 40n 0 0.01n
+
+* Delay 1: C rises alone (A=B=0), pull-down via single N_C only
+.measure tran tpHL_c TRIG v(c) VAL=1.65 RISE=1 TARG v(y) VAL=1.65 FALL=1
+* Delay 2: A rises while B=1, C=0, pull-down via N_A series N_B stack
+.measure tran tpHL_ab TRIG v(a) VAL=1.65 RISE=1 TARG v(y) VAL=1.65 FALL=2
+* Delay 3: C falls while A=0,B=1, pull-up via M_PC series M_PA
+.measure tran tpLH_c TRIG v(c) VAL=1.65 FALL=1 TARG v(y) VAL=1.65 RISE=1
+* Delay 4: C falls second time while A=1,B=0, pull-up via M_PC series M_PB
+.measure tran tpLH_c2 TRIG v(c) VAL=1.65 FALL=2 TARG v(y) VAL=1.65 RISE=2
+
+* Internal stack node voltages at the corresponding 50% crossings
+.measure tran v_nab_at50 FIND v(n_ab) WHEN v(y)=1.65 FALL=2
+.measure tran v_ptop_at50 FIND v(p_top) WHEN v(y)=1.65 RISE=1
+
+* 10%-90% transition times of the four output edges
+.measure tran tfall_c TRIG v(y) VAL=2.97 FALL=1 TARG v(y) VAL=0.33 FALL=1
+.measure tran tfall_ab TRIG v(y) VAL=2.97 FALL=2 TARG v(y) VAL=0.33 FALL=2
+.measure tran trise_c1 TRIG v(y) VAL=0.33 RISE=1 TARG v(y) VAL=2.97 RISE=1
+.measure tran trise_c2 TRIG v(y) VAL=0.33 RISE=2 TARG v(y) VAL=2.97 RISE=2
+
+* Supply current statistics
+.measure tran iavg_vdd AVG i(vdd) FROM=0 TO=40n
+.measure tran ipeak_vdd MIN i(vdd) FROM=0 TO=40n
+
+.control
+run
+set wr_singlescale
+set wr_vecnames
+wrdata aoi21_tran.dat v(a) v(b) v(c) v(y) v(n_ab) v(p_top) i(vdd)
+quit
+.endc
+.end

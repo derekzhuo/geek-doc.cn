@@ -1,0 +1,14 @@
+* RC square-wave excitation: R1=1k, C1=1u, tau_c=tau_d=1ms, T=24ms
+Vs vs 0 PULSE(0 5 0 1u 1u 12m 24m)
+R1 vs cap 1k
+C1 cap 0 1u ic=0
+.control
+save all @r1[i]
+tran 0.002m 24m uic
+meas tran t_632 when v(cap)=3.160603 rise=1
+let ic_ma = @r1[i]*1e3
+set wr_singlescale wr_vecnames
+wrdata raw_square.dat v(vs) v(cap) ic_ma
+quit
+.endc
+.end

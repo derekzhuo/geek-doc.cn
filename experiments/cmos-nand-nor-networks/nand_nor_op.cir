@@ -1,0 +1,46 @@
+* NAND2 / NOR2 operating-point truth table sweep, VDD=3.3V, Level-1 models
+VDD_N vdd_n 0 3.3
+VDD_R vdd_r 0 3.3
+VA a_in 0 0
+VB b_in 0 0
+
+MP1 y_nand a_in vdd_n vdd_n PMOS W=8u L=1u
+MP2 y_nand b_in vdd_n vdd_n PMOS W=8u L=1u
+MN1 y_nand a_in n_nand_mid 0 NMOS W=4u L=1u
+MN2 n_nand_mid b_in 0 0 NMOS W=4u L=1u
+
+MP3 n_nor_ps a_in vdd_r vdd_r PMOS W=8u L=1u
+MP4 y_nor b_in n_nor_ps vdd_r PMOS W=8u L=1u
+MN3 y_nor a_in 0 0 NMOS W=4u L=1u
+MN4 y_nor b_in 0 0 NMOS W=4u L=1u
+
+.model NMOS NMOS(level=1 VTO=0.7 KP=200u)
+.model PMOS PMOS(level=1 VTO=-0.7 KP=80u)
+
+.control
+echo "OP_AB=00"
+alter VA 0
+alter VB 0
+op
+print v(a_in) v(b_in) v(y_nand) v(y_nor) i(vdd_n) i(vdd_r) v(n_nand_mid) v(n_nor_ps)
+
+echo "OP_AB=01"
+alter VA 0
+alter VB 3.3
+op
+print v(a_in) v(b_in) v(y_nand) v(y_nor) i(vdd_n) i(vdd_r) v(n_nand_mid) v(n_nor_ps)
+
+echo "OP_AB=10"
+alter VA 3.3
+alter VB 0
+op
+print v(a_in) v(b_in) v(y_nand) v(y_nor) i(vdd_n) i(vdd_r) v(n_nand_mid) v(n_nor_ps)
+
+echo "OP_AB=11"
+alter VA 3.3
+alter VB 3.3
+op
+print v(a_in) v(b_in) v(y_nand) v(y_nor) i(vdd_n) i(vdd_r) v(n_nand_mid) v(n_nor_ps)
+quit
+.endc
+.end

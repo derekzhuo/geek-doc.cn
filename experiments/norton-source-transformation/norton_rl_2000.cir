@@ -1,0 +1,14 @@
+norton_rl_2000
+I_N 0 out DC 0.012
+R_N out 0 1000.0
+V_S out nload 0
+R_L nload 0 2000
+.control
+op
+set wr_singlescale
+let pl = v(out)*i(v_s)
+let pint = v(out)^2/1000
+let psrc = v(out)*0.012
+wrdata norton_rl_2000.dat v(out) i(v_s) pl pint psrc
+.endc
+.end

@@ -1,0 +1,77 @@
+* AOI21 operating-point verification for all 8 input combinations (A,B,C) in {0, 3.3}^3
+* Expected Boolean function: Y = NOT((A AND B) OR C)
+VDD vdd 0 3.3
+VA a 0 0
+VB b 0 0
+VC c 0 3.3
+
+MP3 p_top c vdd vdd PMOS W=8u L=1u
+MP1 y a p_top vdd PMOS W=8u L=1u
+MP2 y b p_top vdd PMOS W=8u L=1u
+
+MN1 y a n_ab 0 NMOS W=4u L=1u
+MN2 n_ab b 0 0 NMOS W=4u L=1u
+MN3 y c 0 0 NMOS W=4u L=1u
+
+.model NMOS NMOS(level=1 VTO=0.7 KP=200u)
+.model PMOS PMOS(level=1 VTO=-0.7 KP=80u)
+
+.control
+echo "OP_ABC=000"
+alter VA 0
+alter VB 0
+alter VC 0
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=001"
+alter VA 0
+alter VB 0
+alter VC 3.3
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=010"
+alter VA 0
+alter VB 3.3
+alter VC 0
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=011"
+alter VA 0
+alter VB 3.3
+alter VC 3.3
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=100"
+alter VA 3.3
+alter VB 0
+alter VC 0
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=101"
+alter VA 3.3
+alter VB 0
+alter VC 3.3
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=110"
+alter VA 3.3
+alter VB 3.3
+alter VC 0
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+
+echo "OP_ABC=111"
+alter VA 3.3
+alter VB 3.3
+alter VC 3.3
+op
+print v(a) v(b) v(c) v(y) i(vdd) v(n_ab) v(p_top)
+quit
+.endc
+.end

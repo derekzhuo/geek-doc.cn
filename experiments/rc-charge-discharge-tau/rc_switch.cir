@@ -1,0 +1,19 @@
+* RC charge/discharge switch circuit: charge via R1=1k, discharge via Rd=500
+VDD vdd 0 DC 5
+Vctrl_c cc 0 PULSE(5 0 10m 1u 1u 20m 40m)
+Vctrl_d cd 0 PULSE(0 5 10.002m 1u 1u 20m 40m)
+S_chg vdd nchg cc 0 SWMOD
+R1 nchg cap 1k
+Rd cap ndis 500
+S_dis ndis 0 cd 0 SWMOD
+C1 cap 0 1u ic=0
+.model SWMOD SW(Ron=0.01 Roff=1e9 Vt=2.5 Vh=0.01)
+.control
+save all @r1[i] @rd[i]
+tran 0.001m 16m uic
+let ic_ma = (@r1[i]-@rd[i])*1e3
+set wr_singlescale wr_vecnames
+wrdata raw_switch.dat v(cap) ic_ma v(cc) v(cd)
+quit
+.endc
+.end

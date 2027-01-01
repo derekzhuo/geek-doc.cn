@@ -1,0 +1,15 @@
+state_v2_only
+V_S1 a n1a 0
+R1 n1a 0 2000.0
+V_S2 a n2a 0
+R2 n2a b2 3000.0
+V2 0 b2 DC 6
+V_S3 a n3a 0
+R3 n3a 0 1000.0
+.control
+op
+set wr_singlescale
+let pl_r3 = v(a)*i(v_s3)
+wrdata state_v2_only.dat v(a) i(v_s3) i(v_s1) i(v_s2) pl_r3
+.endc
+.end

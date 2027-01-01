@@ -1,0 +1,10 @@
+port_iv_norton
+I_N 0 out DC 0.012
+R_N out 0 1000.0
+V_TEST out 0 DC 0
+.control
+dc V_TEST 0 12 0.25
+set wr_singlescale
+wrdata port_iv_norton.dat v(out) i(v_test)
+.endc
+.end

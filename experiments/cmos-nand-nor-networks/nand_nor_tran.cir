@@ -1,0 +1,67 @@
+* NAND2 vs NOR2 transient simulation, teaching Level-1 MOS models, VDD=3.3V, CL=1pF
+* NAND2: pull-up MP1||MP2 to VDD, pull-down (MN1 series MN2) to GND
+* NOR2:  pull-up (MP1 series MP2) to VDD, pull-down MN1||MN2 to GND
+VDD_N vdd_n 0 3.3
+VDD_R vdd_r 0 3.3
+
+* Inputs NAND2: 00 ->(4n) 01 ->(8n) 11 ->(16n) 01 ->(20n) 00, ramp 0.2ns
+VA_NAND a_nand 0 PWL(0 0 8n 0 8.2n 3.3 16n 3.3 16.2n 0 40n 0)
+VB_NAND b_nand 0 PWL(0 0 4n 0 4.2n 3.3 20n 3.3 20.2n 0 40n 0)
+
+* Inputs NOR2: 11 ->(4n, A only) 01 ->(14n, B also) 00 ->(24n, B back) 01 ->(30n, A back) 11
+VA_NOR a_nor 0 PWL(0 3.3 4n 3.3 4.2n 0 30n 0 30.2n 3.3 40n 3.3)
+VB_NOR b_nor 0 PWL(0 3.3 14n 3.3 14.2n 0 24n 0 24.2n 3.3 40n 3.3)
+
+* NAND2 network (L=1u, NMOS W=4u, PMOS W=8u)
+MP1 y_nand a_nand vdd_n vdd_n PMOS W=8u L=1u
+MP2 y_nand b_nand vdd_n vdd_n PMOS W=8u L=1u
+MN1 y_nand a_nand n_nand_mid 0 NMOS W=4u L=1u
+MN2 n_nand_mid b_nand 0 0 NMOS W=4u L=1u
+CL_NAND y_nand 0 1p
+
+* NOR2 network
+MP3 n_nor_ps a_nor vdd_r vdd_r PMOS W=8u L=1u
+MP4 y_nor b_nor n_nor_ps vdd_r PMOS W=8u L=1u
+MN3 y_nor a_nor 0 0 NMOS W=4u L=1u
+MN4 y_nor b_nor 0 0 NMOS W=4u L=1u
+CL_NOR y_nor 0 1p
+
+.model NMOS NMOS(level=1 VTO=0.7 KP=200u)
+.model PMOS PMOS(level=1 VTO=-0.7 KP=80u)
+
+.tran 0.01n 40n 0 0.01n
+
+* 50% threshold propagation delays measured by ngspice
+.measure tran tpHL_nand TRIG v(a_nand) VAL=1.65 RISE=1 TARG v(y_nand) VAL=1.65 FALL=1
+.measure tran tpLH_nand TRIG v(a_nand) VAL=1.65 FALL=1 TARG v(y_nand) VAL=1.65 RISE=1
+.measure tran tpLH_nor TRIG v(b_nor) VAL=1.65 FALL=1 TARG v(y_nor) VAL=1.65 RISE=1
+.measure tran tpHL_nor TRIG v(b_nor) VAL=1.65 RISE=1 TARG v(y_nor) VAL=1.65 FALL=1
+
+* 10%-90% transition times
+.measure tran tfall_nand TRIG v(y_nand) VAL=2.97 FALL=1 TARG v(y_nand) VAL=0.33 FALL=1
+.measure tran trise_nand TRIG v(y_nand) VAL=0.33 RISE=1 TARG v(y_nand) VAL=2.97 RISE=1
+.measure tran trise_nor TRIG v(y_nor) VAL=0.33 RISE=1 TARG v(y_nor) VAL=2.97 RISE=1
+.measure tran tfall_nor TRIG v(y_nor) VAL=2.97 FALL=1 TARG v(y_nor) VAL=0.33 FALL=1
+
+* Internal stack node voltages at the 50% output crossing
+.measure tran v_mid_nand FIND v(n_nand_mid) WHEN v(y_nand)=1.65 FALL=1
+.measure tran v_mid_nor FIND v(n_nor_ps) WHEN v(y_nor)=1.65 RISE=1
+
+* NOR2 stage-1 check: only one PMOS on (window 4.5ns..13.5ns), Y stays near 0
+.measure tran vmax_nor_1pmos MAX v(y_nor) FROM=4.5n TO=13.5n
+.measure tran vmax_nand_01 MAX v(y_nand) FROM=4.5n TO=7.5n
+
+* Supply current (SPICE convention: i(VDD) < 0 when sourcing current into circuit)
+.measure tran iavg_nand AVG i(vdd_n) FROM=0 TO=40n
+.measure tran iavg_nor AVG i(vdd_r) FROM=0 TO=40n
+.measure tran ipeak_nand MIN i(vdd_n) FROM=0 TO=40n
+.measure tran ipeak_nor MIN i(vdd_r) FROM=0 TO=40n
+
+.control
+run
+set wr_singlescale
+set wr_vecnames
+wrdata nand_nor_tran.dat v(a_nand) v(b_nand) v(y_nand) v(n_nand_mid) v(a_nor) v(b_nor) v(y_nor) v(n_nor_ps) i(vdd_n) i(vdd_r)
+quit
+.endc
+.end
