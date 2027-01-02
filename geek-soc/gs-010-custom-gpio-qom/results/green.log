@@ -1,0 +1,134 @@
+
+$ python3 run_gpio.py --qemu "$QEMU" --mode green
+
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp -D '$TMP/qemu.log' -qtest 'unix:$TMP/qtest.sock,server=on,wait=off' -qmp 'unix:$TMP/qmp.sock,server=on,wait=off'
+== reset defaults ==
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[PASS] reset:DIR: got=0x0 want=0x0
+[qtest] readl 0x10e004 -> OK 0x0000000000000000
+[PASS] reset:DATA: got=0x0 want=0x0
+[qtest] readl 0x10e008 -> OK 0x0000000000000000
+[PASS] reset:PIN: got=0x0 want=0x0
+[qtest] readl 0x10e00c -> OK 0x00000000000000ff
+[PASS] reset:MASK: got=0xff want=0xff
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] reset:PENDING: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] reset:PLIC_pending: got=0x0 want=0x0
+== DIR modes ==
+[qtest] writel 0x10e000 0x0 -> OK
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[PASS] DIR:0x00: got=0x0 want=0x0
+[qtest] writel 0x10e000 0xff -> OK
+[qtest] readl 0x10e000 -> OK 0x00000000000000ff
+[PASS] DIR:0xff: got=0xff want=0xff
+[qtest] writel 0x10e000 0xf -> OK
+[qtest] readl 0x10e000 -> OK 0x000000000000000f
+[PASS] DIR:0x0f: got=0xf want=0xf
+[qtest] writel 0x10e000 0xf0 -> OK
+[qtest] readl 0x10e000 -> OK 0x00000000000000f0
+[PASS] DIR:0xf0: got=0xf0 want=0xf0
+[qtest] writel 0x10e000 0x55 -> OK
+[qtest] readl 0x10e000 -> OK 0x0000000000000055
+[PASS] DIR:0x55: got=0x55 want=0x55
+[qtest] writel 0x10e000 0xaa -> OK
+[qtest] readl 0x10e000 -> OK 0x00000000000000aa
+[PASS] DIR:0xaa: got=0xaa want=0xaa
+== DATA output latch / input pin combination ==
+[qtest] writel 0x10e008 0x0 -> OK
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] writel 0x10e000 0xf -> OK
+[qtest] writel 0x10e004 0x5a -> OK
+[qtest] readl 0x10e004 -> OK 0x000000000000000a
+[PASS] DATA:dir=0x0f,latch=0x5a,pin=0x00: got=0xa want=0xa
+[qtest] writel 0x10e000 0xf0 -> OK
+[qtest] writel 0x10e004 0xa5 -> OK
+[qtest] readl 0x10e004 -> OK 0x00000000000000a0
+[PASS] DATA:dir=0xf0,latch=0xa5,pin=0x00: got=0xa0 want=0xa0
+[qtest] writel 0x10e008 0x3c -> OK
+[qtest] readl 0x10e004 -> OK 0x00000000000000ac
+[PASS] DATA:dir=0xf0,latch=0xa5,pin=0x3c: got=0xac want=0xac
+[qtest] writel 0x10e000 0xff -> OK
+[qtest] writel 0x10e004 0x3c -> OK
+[qtest] readl 0x10e004 -> OK 0x000000000000003c
+[PASS] DATA:dir=0xff,latch=0x3c: got=0x3c want=0x3c
+== PIN / MASK / PENDING combinations ==
+[qtest] writel 0x10a008 0x1 -> OK
+[qtest] writel 0x10a020 0x4 -> OK
+[qtest] readl 0x10a008 -> OK 0x0000000000000001
+[PASS] PLIC:cfg prio[2]: got=0x1 want=0x1
+[qtest] readl 0x10a020 -> OK 0x0000000000000004
+[PASS] PLIC:cfg enable_M: got=0x4 want=0x4
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] writel 0x10e000 0x0 -> OK
+[qtest] writel 0x10e008 0x55 -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] MASK:0xff,PIN:0x55 -> PENDING: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] MASK:0xff,PIN:0x55 -> PLIC_pending: got=0x0 want=0x0
+[qtest] writel 0x10e00c 0x0 -> OK
+[qtest] writel 0x10e008 0xaa -> OK
+[qtest] readl 0x10e010 -> OK 0x00000000000000ff
+[PASS] MASK:0x00,PIN:0xaa -> PENDING: got=0xff want=0xff
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] MASK:0x00,PIN:0xaa -> PLIC_pending(irq2): got=0x4 want=0x4
+[qtest] writel 0x10e010 0xf -> OK
+[qtest] readl 0x10e010 -> OK 0x00000000000000f0
+[PASS] PENDING:W1C 0x0f: got=0xf0 want=0xf0
+[qtest] writel 0x10e010 0xf0 -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] PENDING:W1C 0xf0: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] PENDING:W1C -> PLIC_pending latched: got=0x4 want=0x4
+[qtest] readl 0x10b004 -> OK 0x0000000000000002
+[PASS] PLIC:claim #1: got=0x2 want=0x2
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] PLIC:pending after claim #1: got=0x0 want=0x0
+[qtest] writel 0x10b004 0x2 -> OK
+[qtest] writel 0x10e00c 0xf -> OK
+[qtest] writel 0x10e008 0x55 -> OK
+[qtest] readl 0x10e010 -> OK 0x00000000000000f0
+[PASS] MASK:0x0f,PIN:0x55 -> PENDING: got=0xf0 want=0xf0
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] MASK:0x0f,PIN:0x55 -> PLIC_pending: got=0x4 want=0x4
+[qtest] readl 0x10b004 -> OK 0x0000000000000002
+[PASS] PLIC:claim #2: got=0x2 want=0x2
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] PLIC:pending after claim #2: got=0x0 want=0x0
+[qtest] writel 0x10b004 0x2 -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] writel 0x10e00c 0x0 -> OK
+[qtest] writel 0x10e000 0xf -> OK
+[qtest] writel 0x10e008 0xf0 -> OK
+[qtest] readl 0x10e010 -> OK 0x00000000000000a0
+[PASS] DIR:0x0f,MASK:0x00,PIN:0xf0 -> PENDING(0xf0^0x50): got=0xa0 want=0xa0
+[qtest] readl 0x10e004 -> OK 0x00000000000000fc
+[PASS] DATA:dir=0x0f,data=0x3c,pin=0xf0 -> 0x0c|0xf0: got=0xfc want=0xfc
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] PLIC:pending after input-dir pin change: got=0x4 want=0x4
+[qtest] readl 0x10b004 -> OK 0x0000000000000002
+[PASS] PLIC:claim #3: got=0x2 want=0x2
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] PLIC:pending after claim #3: got=0x0 want=0x0
+[qtest] writel 0x10b004 0x2 -> OK
+== QMP system_reset ==
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[PASS] reset:DIR: got=0x0 want=0x0
+[qtest] readl 0x10e004 -> OK 0x0000000000000000
+[PASS] reset:DATA: got=0x0 want=0x0
+[qtest] readl 0x10e008 -> OK 0x0000000000000000
+[PASS] reset:PIN: got=0x0 want=0x0
+[qtest] readl 0x10e00c -> OK 0x00000000000000ff
+[PASS] reset:MASK: got=0xff want=0xff
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] reset:PENDING: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] reset:PLIC_pending: got=0x0 want=0x0
+[qtest] readl 0x10c000 -> OK 0x0000000000000000
+[PASS] reset:MSWI_msip intact: got=0x0 want=0x0
+[qtest] writel 0x100000 0x425555 -> OK
+[qemu] exit_code=66
+[qemu] -d unimp lines: 0
+GS010_GPIO_PASS checks=43/43 dir_modes=6 data_cases=4 mask_pending_cases=25 reset_assert=7 unimp=0 exit_code=66
+GS010_GPIO_GREEN_OK

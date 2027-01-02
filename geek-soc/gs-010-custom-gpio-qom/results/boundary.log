@@ -1,0 +1,28 @@
+
+$ python3 run_gpio.py --qemu "$QEMU" --mode boundary
+
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp,guest_errors -D '$TMP/qemu.log' -qtest 'unix:$TMP/qtest.sock,server=on,wait=off' -qmp 'unix:$TMP/qmp.sock,server=on,wait=off'
+== out-of-register offset in 4 KiB aperture ==
+[qtest] readl 0x10e100 -> OK 0x0000000000000000
+[qtest] readl 0x10e100 -> 0x0 (no register)
+[qtest] writel 0x10e100 0x5a -> OK
+== high bits above bit 7 ==
+[qtest] writel 0x10e000 0x1ff -> OK
+[qtest] readl 0x10e000 -> OK 0x00000000000000ff
+[qtest] DIR after 0x1ff write = 0xff
+== 1-byte access under qtest (valid.min_access_size=4) ==
+[qtest] readb 0x10e000 -> OK 0x0000000000000000
+[qtest] readb 0x10e000 -> OK 0x0000000000000000
+[qtest] writeb 0x10e000 0x1 -> OK
+[qtest] readl 0x10e000 -> OK 0x00000000000000ff
+[qtest] DIR after writeb = 0xff
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] readl 0x10e00c -> OK 0x00000000000000ff
+[qtest] MASK after writeb = 0xff
+[qtest] writel 0x100000 0x425555 -> OK
+[qemu] exit_code=66
+[qemu] guest-error notes: 3
+  geek-gpio: invalid read offset 100
+  geek-gpio: invalid write offset 100
+  geek-gpio: ignored high bits in write 0x1ff
+GS010_GPIO_BOUNDARY_OK

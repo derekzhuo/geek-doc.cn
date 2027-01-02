@@ -1,0 +1,33 @@
+
+$ python3 run_gpio.py --qemu "$QEMU" --mode red
+
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp -D '$TMP/qemu.log' -qtest 'unix:$TMP/qtest.sock,server=on,wait=off' -qmp 'unix:$TMP/qmp.sock,server=on,wait=off'
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[qtest] readl 0x10e004 -> OK 0x0000000000000000
+[qtest] readl 0x10e008 -> OK 0x0000000000000000
+[qtest] readl 0x10e00c -> OK 0x0000000000000000
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[red] initial: dir=0x0 data=0x0 pin=0x0 mask=0x0 pending=0x0
+[qtest] writel 0x10e000 0xff -> OK
+[qtest] writel 0x10e004 0x5a -> OK
+[qtest] writel 0x10e008 0x3c -> OK
+[qtest] writel 0x10e00c 0x0 -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[qtest] readl 0x10e004 -> OK 0x0000000000000000
+[qtest] readl 0x10e008 -> OK 0x0000000000000000
+[qtest] readl 0x10e00c -> OK 0x0000000000000000
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[red] after writes: dir=0x0 data=0x0 pin=0x0 mask=0x0 pending=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[qtest] readl 0x10c000 -> OK 0x0000000000000000
+[red] PLIC pending=0x0 (msip@0x10c000=0x0)
+[qtest] writel 0x100000 0x425555 -> OK
+[qemu] exit_code=66
+[qemu] -d unimp lines: 15
+  unimp: aclint-swi: invalid read: 00002000
+  unimp: aclint-swi: invalid read: 00002004
+  unimp: aclint-swi: invalid read: 00002008
+  unimp: aclint-swi: invalid read: 0000200c
+GS010_GPIO_FAIL no_device dir=0x0 data=0x0 pin=0x0 mask=0x0 pending=0x0
+GS010_GPIO_RED_OK unimp=15 exit_code=66

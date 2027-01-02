@@ -1,0 +1,297 @@
+--- a/hw/riscv/geek_soc.c
++++ b/hw/riscv/geek_soc.c
+@@ -18,6 +18,7 @@
+ #include "hw/char/serial-mm.h"
+ #include "hw/intc/riscv_aclint.h"
+ #include "hw/intc/sifive_plic.h"
++#include "hw/gpio/geek_gpio.h"
+ #include "chardev/char.h"
+ #include "system/system.h"
+ #include "hw/core/sysbus.h"
+@@ -38,6 +39,8 @@
+ #define GEEK_SOC_PLIC_BASE    (GEEK_SOC_MMIO_BASE + 0xa000)
+ #define GEEK_SOC_PLIC_SIZE    0x2000
+ #define GEEK_SOC_UART_IRQ     3
++#define GEEK_SOC_GPIO_BASE    (GEEK_SOC_MMIO_BASE + 0xe000)
++#define GEEK_SOC_GPIO_IRQ     2
+ 
+ typedef struct GeekSocMachineState {
+     MachineState parent_obj;
+@@ -176,6 +179,21 @@
+                                         GEEK_SOC_MSWI_BASE - GEEK_SOC_MMIO_BASE,
+                                         mswi_mr, 1);
+ 
++    /*
++     * geek-gpio (custom QOM SysBusDevice): MSWI declares the whole 0xc000..0xffff
++     * aperture but only implements msip at +0x0 (0x10c000).  Map geek-gpio at
++     * 0xe000 with priority 2 to shadow the unused MSWI tail (priority 1) and
++     * the filler (priority 0); tie its IRQ output to PLIC input 2.
++     */
++    DeviceState *gpio = qdev_new(TYPE_GEEK_GPIO);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(gpio), &error_fatal);
++    memory_region_add_subregion_overlap(&s->mmio_window,
++                                        GEEK_SOC_GPIO_BASE - GEEK_SOC_MMIO_BASE,
++                                        sysbus_mmio_get_region(SYS_BUS_DEVICE(gpio), 0),
++                                        2);
++    sysbus_connect_irq(SYS_BUS_DEVICE(gpio), 0,
++                       qdev_get_gpio_in(DEVICE(plic), GEEK_SOC_GPIO_IRQ));
++
+     /* Reset PC is 0x1000; the ROM jumps to firmware_load_addr. */
+     riscv_setup_rom_reset_vec(machine, &s->cpus, firmware_load_addr,
+                               GEEK_SOC_ROM_BASE, GEEK_SOC_ROM_SIZE,
+--- a/hw/gpio/meson.build
++++ b/hw/gpio/meson.build
+@@ -19,3 +19,5 @@
+ system_ss.add(when: 'CONFIG_ASPEED_SOC', if_true: files('aspeed_sgpio.c'))
+ system_ss.add(when: 'CONFIG_SIFIVE_GPIO', if_true: files('sifive_gpio.c'))
+ system_ss.add(when: 'CONFIG_PCF8574', if_true: files('pcf8574.c'))
++# geek-soc64 custom QOM GPIO device (always built for system emulation)
++system_ss.add(files('geek_gpio.c'))
+--- /dev/null
++++ b/hw/gpio/geek_gpio.c
+@@ -0,0 +1,204 @@
++/*
++ * geek-gpio: custom 8-bit QOM GPIO device for geek-soc64
++ *
++ * Register map (32-bit little-endian, bits [7:0] effective):
++ *   0x00 DIR     RW  reset 0x00  1 = output, 0 = input
++ *   0x04 DATA    RW  reset 0x00  write: output latch;
++ *                               read: (data & dir) | (pin_in & ~dir)
++ *   0x08 PIN     RW  reset 0x00  external input pin level (qtest model)
++ *   0x0c MASK    RW  reset 0xff  1 = mask input-change interrupt
++ *   0x10 PENDING RO/W1C reset 0x00  sticky input-change bits; write 1 clears
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later, as published by the Free Software Foundation.
++ */
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "hw/gpio/geek_gpio.h"
++#include "hw/core/qdev.h"
++#include "hw/core/irq.h"
++#include "migration/vmstate.h"
++
++static const uint32_t GEEK_GPIO_PIN_MASK = (1u << GEEK_GPIO_NPINS) - 1;
++
++static void geek_gpio_update_irq(GeekGpioState *s)
++{
++    qemu_set_irq(s->irq, (s->pending & ~s->mask & GEEK_GPIO_PIN_MASK) != 0);
++}
++
++static uint64_t geek_gpio_read(void *opaque, hwaddr offset, unsigned int size)
++{
++    GeekGpioState *s = GEEK_GPIO(opaque);
++    uint64_t ret = 0;
++
++    switch (offset) {
++    case GEEK_GPIO_DIR:
++        ret = s->dir;
++        break;
++    case GEEK_GPIO_DATA:
++        ret = (s->data & s->dir) | (s->pin_in & ~s->dir);
++        break;
++    case GEEK_GPIO_PIN:
++        ret = s->pin_in;
++        break;
++    case GEEK_GPIO_MASK:
++        ret = s->mask;
++        break;
++    case GEEK_GPIO_PENDING:
++        ret = s->pending;
++        break;
++    default:
++        qemu_log_mask(LOG_GUEST_ERROR,
++                      "geek-gpio: invalid read offset %" HWADDR_PRIx "\n", offset);
++        break;
++    }
++    return ret & GEEK_GPIO_PIN_MASK;
++}
++
++static void geek_gpio_write(void *opaque, hwaddr offset, uint64_t value,
++                            unsigned int size)
++{
++    GeekGpioState *s = GEEK_GPIO(opaque);
++    uint32_t v = value & GEEK_GPIO_PIN_MASK;
++
++    if (value & ~GEEK_GPIO_PIN_MASK) {
++        qemu_log_mask(LOG_GUEST_ERROR,
++                      "geek-gpio: ignored high bits in write 0x%" PRIx64 "\n",
++                      value);
++    }
++    switch (offset) {
++    case GEEK_GPIO_DIR:
++        s->dir = v;
++        break;
++    case GEEK_GPIO_DATA:
++        s->data = v;
++        break;
++    case GEEK_GPIO_PIN: {
++        uint32_t changed = (v ^ s->pin_in) & ~s->dir & GEEK_GPIO_PIN_MASK;
++        s->pin_in = v;
++        /* Only input-direction pins latch an input-change interrupt. */
++        s->pending |= changed & ~s->mask & GEEK_GPIO_PIN_MASK;
++        geek_gpio_update_irq(s);
++        break;
++    }
++    case GEEK_GPIO_MASK:
++        s->mask = v;
++        geek_gpio_update_irq(s);
++        break;
++    case GEEK_GPIO_PENDING:
++        /* Write-One-to-Clear: writing 0 leaves the bit untouched. */
++        s->pending &= ~v & GEEK_GPIO_PIN_MASK;
++        geek_gpio_update_irq(s);
++        break;
++    default:
++        qemu_log_mask(LOG_GUEST_ERROR,
++                      "geek-gpio: invalid write offset %" HWADDR_PRIx "\n", offset);
++        break;
++    }
++}
++
++static const MemoryRegionOps geek_gpio_ops = {
++    .read = geek_gpio_read,
++    .write = geek_gpio_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = {
++        .min_access_size = 4,
++        .max_access_size = 4,
++    },
++    .valid = {
++        .min_access_size = 4,
++        .max_access_size = 4,
++    },
++};
++
++/* External QOM GPIO input: a real device can drive the pin level. */
++static void geek_gpio_set_pin(void *opaque, int line, int level)
++{
++    GeekGpioState *s = GEEK_GPIO(opaque);
++    uint32_t v = s->pin_in;
++    uint32_t changed;
++
++    if (line < 0 || line >= GEEK_GPIO_NPINS) {
++        return;
++    }
++    v = deposit32(v, line, 1, level != 0);
++    changed = (v ^ s->pin_in) & ~s->dir & GEEK_GPIO_PIN_MASK;
++    s->pin_in = v;
++    s->pending |= changed & ~s->mask & GEEK_GPIO_PIN_MASK;
++    geek_gpio_update_irq(s);
++}
++
++static void geek_gpio_reset(DeviceState *dev)
++{
++    GeekGpioState *s = GEEK_GPIO(dev);
++
++    s->dir = 0x00;
++    s->data = 0x00;
++    s->pin_in = 0x00;
++    s->mask = 0xff;
++    s->pending = 0x00;
++    geek_gpio_update_irq(s);
++}
++
++static const VMStateDescription vmstate_geek_gpio = {
++    .name = TYPE_GEEK_GPIO,
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .fields = (const VMStateField[]) {
++        VMSTATE_UINT32(dir, GeekGpioState),
++        VMSTATE_UINT32(data, GeekGpioState),
++        VMSTATE_UINT32(pin_in, GeekGpioState),
++        VMSTATE_UINT32(mask, GeekGpioState),
++        VMSTATE_UINT32(pending, GeekGpioState),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
++static void geek_gpio_instance_init(Object *obj)
++{
++    GeekGpioState *s = GEEK_GPIO(obj);
++
++    /* Compile-time defaults are repeated here so object_new() starts clean. */
++    s->dir = 0x00;
++    s->data = 0x00;
++    s->pin_in = 0x00;
++    s->mask = 0xff;
++    s->pending = 0x00;
++}
++
++static void geek_gpio_realize(DeviceState *dev, Error **errp)
++{
++    GeekGpioState *s = GEEK_GPIO(dev);
++
++    memory_region_init_io(&s->mmio, OBJECT(dev), &geek_gpio_ops, s,
++                          TYPE_GEEK_GPIO, GEEK_GPIO_REG_SIZE);
++    sysbus_init_mmio(SYS_BUS_DEVICE(dev), &s->mmio);
++    sysbus_init_irq(SYS_BUS_DEVICE(dev), &s->irq);
++    qdev_init_gpio_in(dev, geek_gpio_set_pin, GEEK_GPIO_NPINS);
++}
++
++static void geek_gpio_class_init(ObjectClass *klass, const void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++
++    dc->desc = "geek-soc64 custom 8-bit GPIO (DIR/DATA/PIN/MASK/PENDING)";
++    dc->vmsd = &vmstate_geek_gpio;
++    dc->realize = geek_gpio_realize;
++    device_class_set_legacy_reset(dc, geek_gpio_reset);
++}
++
++static const TypeInfo geek_gpio_info = {
++    .name = TYPE_GEEK_GPIO,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(GeekGpioState),
++    .instance_init = geek_gpio_instance_init,
++    .class_init = geek_gpio_class_init,
++};
++
++static void geek_gpio_register_types(void)
++{
++    type_register_static(&geek_gpio_info);
++}
++
++type_init(geek_gpio_register_types)
+--- /dev/null
++++ b/include/hw/gpio/geek_gpio.h
+@@ -0,0 +1,38 @@
++/*
++ * geek-gpio: custom 8-bit QOM GPIO device for geek-soc64
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later, as published by the Free Software Foundation.
++ */
++#ifndef HW_GPIO_GEEK_GPIO_H
++#define HW_GPIO_GEEK_GPIO_H
++
++#include "hw/core/sysbus.h"
++
++#define TYPE_GEEK_GPIO "geek-gpio"
++OBJECT_DECLARE_SIMPLE_TYPE(GeekGpioState, GEEK_GPIO)
++
++#define GEEK_GPIO_NPINS    8
++#define GEEK_GPIO_REG_SIZE 0x1000
++
++/* 32-bit little-endian MMIO registers, only bits [7:0] are implemented. */
++#define GEEK_GPIO_DIR      0x00 /* RW: 1 = output, 0 = input */
++#define GEEK_GPIO_DATA     0x04 /* RW: output latch; read = latch|pin_in */
++#define GEEK_GPIO_PIN      0x08 /* RW: external input pin level (qtest model) */
++#define GEEK_GPIO_MASK     0x0c /* RW: 1 = mask input-change interrupt */
++#define GEEK_GPIO_PENDING  0x10 /* RO/W1C: sticky input-change bits */
++
++struct GeekGpioState {
++    SysBusDevice parent_obj;
++
++    MemoryRegion mmio;
++    qemu_irq irq;
++    uint32_t dir;
++    uint32_t data;
++    uint32_t pin_in;
++    uint32_t mask;
++    uint32_t pending;
++};
++
++#endif
