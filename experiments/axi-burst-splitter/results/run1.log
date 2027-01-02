@@ -1,0 +1,47 @@
+$ bash run.sh
+===== MAXLEN=15 (len16) =====
+$ vvp sim_len16
+PHASE=P1 directed mar=6 sar=8 maw=6 sw=65 PASS
+PHASE=P2a err_mid_rd beats=6 sar=1 PASS
+PHASE=P2b err_last_rd beats=31 sar=2 PASS
+PHASE=P2c err_abort_wr saw=11 sw=81 PASS
+PHASE=P2d err_last_wr mb=2 PASS
+PHASE=P3 random_txn=40 mar=28 maw=28 mr=199 mb=28 PASS
+TB_DONE mar=28 sar=32 sr=271 mr=199 maw=28 sw=291 sb=31 mb=28 errors=0
+RESULT=TB_PASS
+$ python3 ref_model.py check 15
+maxlen=15
+cases=56 expected_sar=32 sar=32 expected_sr=271 sr=271 expected_mr=199 mr=199 expected_saw=31 saw=31 sw=291 expected_sb=31 sb=31 expected_mb=28 mb=28
+checks=2695 failures=0
+RESULT=PASS (2695/2695)
+$ verilator --lint-only -GMAXLEN=15
+verilator_lint_lines=       3
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.043 MB sources in 3 modules, into 0.113 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.037 s (elab=0.003, cvt=0.019, bld=0.000); cpu 0.036 s on 1 threads; allocated 8.938 MB
+$ yosys ... check -assert; stat
+   Number of cells:                270
+yosys_warnings=0 yosys_errors=0
+===== MAXLEN=3 (len4) =====
+$ vvp sim_len4
+PHASE=P1 directed mar=6 sar=14 maw=6 sw=49 PASS
+PHASE=P2a err_mid_rd beats=6 sar=2 PASS
+PHASE=P2b err_last_rd beats=31 sar=8 PASS
+PHASE=P2c err_abort_wr saw=24 sw=57 PASS
+PHASE=P2d err_last_wr mb=2 PASS
+PHASE=P3 random_txn=40 mar=28 maw=28 mr=199 mb=28 PASS
+TB_DONE mar=28 sar=63 sr=220 mr=199 maw=28 sw=226 sb=63 mb=28 errors=0
+RESULT=TB_PASS
+$ python3 ref_model.py check 3
+maxlen=3
+cases=56 expected_sar=63 sar=63 expected_sr=220 sr=220 expected_mr=199 mr=199 expected_saw=63 saw=63 sw=226 expected_sb=63 sb=63 expected_mb=28 mb=28
+checks=2505 failures=0
+RESULT=PASS (2505/2505)
+$ verilator --lint-only -GMAXLEN=3
+verilator_lint_lines=       3
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.043 MB sources in 3 modules, into 0.113 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.055 s (elab=0.006, cvt=0.026, bld=0.000); cpu 0.054 s on 1 threads; allocated 9.246 MB
+$ yosys ... check -assert; stat
+   Number of cells:                270
+yosys_warnings=0 yosys_errors=0
