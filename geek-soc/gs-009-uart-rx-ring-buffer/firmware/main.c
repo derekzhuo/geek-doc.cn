@@ -31,7 +31,7 @@
 #define GS009_MODE_GREEN 1
 #endif
 
-#define WAIT_SPINS 600u
+#define WAIT_SPINS 200000u
 
 static volatile uint8_t  ring[CAPACITY];
 static volatile uint32_t head;   /* ISR producer, monotonically increasing */

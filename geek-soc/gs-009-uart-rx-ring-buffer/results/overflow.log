@@ -10,7 +10,7 @@ $ python3 run_ring.py --qemu "$QEMU" --firmware build/firmware-overflow.bin --mo
   PLIC cfg irq=3 prio=3 enable=0x8 ier=0x1 mie=0x800
   GS009_ARMED cap=256 expect=384
   [ECHO_SEGMENT] 256 bytes exact_match=True first=A last=V
-  CTX frame_mepc=0x80005330 frame_mcause=0x800000000000000b frame_mstatus=0x1880 csr_match=1 sentinel_fail=0 ext_traps=244 saved=ra,gp,t0-t6,a0-a7,s0-s3,mepc,mcause,mstatus
+  CTX frame_mepc=0x80013000 frame_mcause=0x800000000000000b frame_mstatus=0x1880 csr_match=1 sentinel_fail=0 ext_traps=229 saved=ra,gp,t0-t6,a0-a7,s0-s3,mepc,mcause,mstatus
   GS009_RING_PASS mode=overflow cap=256 head=256 tail=256 rx_total=384 echoed=256 lost=128 overflow_cnt=128 overflow_at_rx=257 mismatch=0 ring_guard_ok=1 uart_oe=0 claim=3 mcause=0x800000000000000b
 [serial] ---- end ----
 [PASS] overflow: cap=256 rx_total=384 echoed=256 lost=128 overflow=128 overflow_at_rx=257 ring_guard_ok=1 echo_exact_match=1 uart_oe=0 csr_match=1 sentinel_fail=0, exit_code=66
