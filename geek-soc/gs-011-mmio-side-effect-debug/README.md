@@ -11,7 +11,7 @@
 | `gs011-mmio-side-effect-debug.patch` | 主补丁：在 `geek-gpio` 增加 `0x14 IRQ_STATUS`（RO/RTC，读后清零），同步 `reset`/`instance_init`/`vmstate`；不破坏正常机器 |
 | `gs011-bad-property-realize.patch` | 独立坏补丁：新增 `init-mode` 属性并在 `geek_gpio_realize()` 注入 `error_setg(errp, ...)`；仅用于复现报错，勿上机常态使用 |
 | `run_debug.py` | qtest + QMP + stderr 驱动，`--mode illegal\|bad-property\|side-effect\|all` |
-| `results/illegal-access.log` | 非法访问类：7 条带行号的真实 `-d unimp,guest_errors` 记录 + 合法寄存器零报错对照 |
+| `results/illegal.log` | 非法访问类：7 条带行号的真实 `-d unimp,guest_errors` 记录 + 合法寄存器零报错对照 |
 | `results/bad-property.log` | 坏属性 / realize 类：未知属性报错、`error_setg` 经 `error_fatal` 传播的真实 stderr + 好二进制干净启动对照 |
 | `results/side-effect.log` | 绿侧副作用对照：42/42 断言通过、`guest_errors=1`（刻意写 `IRQ_STATUS` 触发的忽略日志）、exit 66 |
 | `results/run1.log` | 三类用例全量合并摘录（站点 termshot 引用） |
