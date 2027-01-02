@@ -1,0 +1,250 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog rtl/reset_sequencer.v; hierarchy -top reset_sequencer; proc; opt; check -assert; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/reset_sequencer.v
+Parsing Verilog input from `rtl/reset_sequencer.v' to AST representation.
+Generating RTLIL representation for module `\reset_sequencer'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \reset_sequencer
+
+2.2. Analyzing design hierarchy..
+Top module:  \reset_sequencer
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 3 switch rules as full_case in process $proc$rtl/reset_sequencer.v:132$29 in module reset_sequencer.
+Marked 3 switch rules as full_case in process $proc$rtl/reset_sequencer.v:110$21 in module reset_sequencer.
+Marked 3 switch rules as full_case in process $proc$rtl/reset_sequencer.v:88$13 in module reset_sequencer.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 6 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \per_raw_n in `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+Found async reset \bus_raw_n in `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+Found async reset \cpu_raw_n in `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~12 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+     1/4: $0\evt_per[0:0]
+     2/4: $0\sync_per[1:0]
+     3/4: $0\rel_per[0:0]
+     4/4: $0\cnt_per[3:0]
+Creating decoders for process `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+     1/4: $0\evt_bus[0:0]
+     2/4: $0\sync_bus[1:0]
+     3/4: $0\rel_bus[0:0]
+     4/4: $0\cnt_bus[3:0]
+Creating decoders for process `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+     1/4: $0\evt_cpu[0:0]
+     2/4: $0\sync_cpu[1:0]
+     3/4: $0\rel_cpu[0:0]
+     4/4: $0\cnt_cpu[3:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\reset_sequencer.\sync_per' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+  created $adff cell `$procdff$125' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\cnt_per' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+  created $adff cell `$procdff$130' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\rel_per' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+  created $adff cell `$procdff$135' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\evt_per' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+  created $adff cell `$procdff$140' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\sync_bus' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+  created $adff cell `$procdff$145' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\cnt_bus' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+  created $adff cell `$procdff$150' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\rel_bus' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+  created $adff cell `$procdff$155' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\evt_bus' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+  created $adff cell `$procdff$160' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\sync_cpu' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+  created $adff cell `$procdff$165' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\cnt_cpu' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+  created $adff cell `$procdff$170' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\rel_cpu' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+  created $adff cell `$procdff$175' with positive edge clock and positive level reset.
+Creating register for signal `\reset_sequencer.\evt_cpu' using process `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+  created $adff cell `$procdff$180' with positive edge clock and positive level reset.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 4 empty switches in `\reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+Removing empty process `reset_sequencer.$proc$rtl/reset_sequencer.v:132$29'.
+Found and cleaned up 4 empty switches in `\reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+Removing empty process `reset_sequencer.$proc$rtl/reset_sequencer.v:110$21'.
+Found and cleaned up 4 empty switches in `\reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+Removing empty process `reset_sequencer.$proc$rtl/reset_sequencer.v:88$13'.
+Cleaned up 12 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module reset_sequencer.
+<suppressed ~44 debug messages>
+
+4. Executing OPT pass (performing simple optimizations).
+
+4.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module reset_sequencer.
+
+4.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\reset_sequencer'.
+<suppressed ~27 debug messages>
+Removed a total of 9 cells.
+
+4.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \reset_sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port B of cell $procmux$103: \rel_cpu -> 1'1
+      Replacing known input bits on port B of cell $procmux$75: \rel_bus -> 1'1
+      Replacing known input bits on port B of cell $procmux$47: \rel_per -> 1'1
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$116.
+    dead port 2/2 on $mux $procmux$108.
+    dead port 2/2 on $mux $procmux$98.
+Removed 3 multiplexer ports.
+<suppressed ~9 debug messages>
+
+4.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \reset_sequencer.
+  Optimizing cells in module \reset_sequencer.
+Performed a total of 3 changes.
+
+4.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\reset_sequencer'.
+Removed a total of 0 cells.
+
+4.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$155 ($adff) from module reset_sequencer (D = $procmux$75_Y, Q = \rel_bus).
+Adding EN signal on $procdff$175 ($adff) from module reset_sequencer (D = $procmux$108_Y, Q = \rel_cpu).
+Adding EN signal on $procdff$130 ($adff) from module reset_sequencer (D = $procmux$63_Y, Q = \cnt_per).
+Adding EN signal on $procdff$135 ($adff) from module reset_sequencer (D = $procmux$47_Y, Q = \rel_per).
+Adding EN signal on $procdff$170 ($adff) from module reset_sequencer (D = $procmux$119_Y, Q = \cnt_cpu).
+Adding EN signal on $procdff$150 ($adff) from module reset_sequencer (D = $procmux$91_Y, Q = \cnt_bus).
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \reset_sequencer..
+Removed 19 unused cells and 98 unused wires.
+<suppressed ~20 debug messages>
+
+4.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module reset_sequencer.
+
+4.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \reset_sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~7 debug messages>
+
+4.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \reset_sequencer.
+Performed a total of 0 changes.
+
+4.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\reset_sequencer'.
+Removed a total of 0 cells.
+
+4.13. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:266:slice$186 ($adffe) from module reset_sequencer (D = 1'1, Q = \rel_cpu).
+
+4.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \reset_sequencer..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+4.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module reset_sequencer.
+
+4.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \reset_sequencer..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+4.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \reset_sequencer.
+Performed a total of 0 changes.
+
+4.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\reset_sequencer'.
+Removed a total of 0 cells.
+
+4.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \reset_sequencer..
+
+4.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module reset_sequencer.
+
+4.23. Finished OPT passes. (There is nothing left to do.)
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module reset_sequencer...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== reset_sequencer ===
+
+   Number of wires:                 78
+   Number of wire bits:            126
+   Number of public wires:          29
+   Number of public wire bits:      44
+   Number of ports:                  8
+   Number of port bits:             11
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     $add                            3
+     $adff                           6
+     $adffe                          6
+     $and                            3
+     $eq                             2
+     $logic_and                      5
+     $logic_not                      1
+     $lt                             3
+     $mux                           19
+     $ne                             5
+     $not                            6
+     $reduce_and                     5
+
+End of script. Logfile hash: bcfb28e3c1, CPU: user 0.12s system 0.04s, MEM: 9.00 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 33% 5x opt_expr (0 sec), 14% 3x opt_clean (0 sec), ...

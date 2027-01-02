@@ -1,0 +1,87 @@
+===== PHASE A: ordered release ORDER=0 (cpu->bus->per) =====
+VCD info: dumpfile results/wave.vcd opened for output.
+PHASE=P1 async_asserts=3 PASS
+PHASE=P2 rel_cpu=72 rel_bus=78 rel_per=82 order=0
+PHASE=P2f per_req_answered=1 policy=0 PASS
+TB_DONE checks=14 errors=0 gap_violations=0
+RESULT=TB_PASS errors=0
+tb/tb_reset_sequencer.v:215: $finish called at 895000 (1ps)
+===== PHASE B: ordered release ORDER=1 (per->bus->cpu) =====
+VCD info: dumpfile results/wave.vcd opened for output.
+PHASE=P1 async_asserts=3 PASS
+PHASE=P2 rel_cpu=82 rel_bus=78 rel_per=72 order=1
+PHASE=P2f per_req_answered=1 policy=1 PASS
+TB_DONE checks=14 errors=0 gap_violations=0
+RESULT=TB_PASS errors=0
+tb/tb_reset_sequencer.v:215: $finish called at 895000 (1ps)
+===== PHASE C: runtime partial reset =====
+VCD info: dumpfile results/wave.vcd opened for output.
+PHASE=P3 periph_partial_ok=2 bystander_untouched=PASS
+PHASE=P3b cpu_partial_ok=3 PASS
+TB_DONE checks=11 errors=0 partial_ok=3
+RESULT=TB_PASS errors=0
+tb/tb_reset_sequencer.v:215: $finish called at 575000 (1ps)
+===== PHASE D: violation injection (MUTANT) =====
+VCD info: dumpfile results/wave.vcd opened for output.
+[MON] violation confirmed: bus released last, per released before it
+PHASE=P4 rel_cpu=14 rel_bus=18 rel_per=14
+PHASE=P4 order_violations=1 missed_req=1 answered_req=0
+TB_DONE checks=4 flagged=1 missed=1
+RESULT=VIOLATION_CAUGHT flagged=1 missed=1 answered=0
+tb/tb_reset_sequencer.v:215: $finish called at 395000 (1ps)
+===== PHASE E: verilator lint =====
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.037 MB sources in 3 modules, into 0.037 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.068 s (elab=0.009, cvt=0.024, bld=0.000); cpu 0.047 s on 1 threads; allocated 7.926 MB
+verilator_lint_exit=0
+===== PHASE F: yosys check/stat =====
+6. Printing statistics.
+
+=== reset_sequencer ===
+
+   Number of wires:                 78
+   Number of wire bits:            126
+   Number of public wires:          29
+   Number of public wire bits:      44
+   Number of ports:                  8
+   Number of port bits:             11
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 64
+     $add                            3
+     $adff                           6
+     $adffe                          6
+     $and                            3
+     $eq                             2
+     $logic_and                      5
+     $logic_not                      1
+     $lt                             3
+     $mux                           19
+     $ne                             5
+     $not                            6
+     $reduce_and                     5
+
+End of script. Logfile hash: bcfb28e3c1, CPU: user 0.12s system 0.04s, MEM: 9.00 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 33% 5x opt_expr (0 sec), 14% 3x opt_clean (0 sec), ...
+===== SUMMARY =====
+PHASE=P1 async_asserts=3 PASS
+PHASE=P2 rel_cpu=72 rel_bus=78 rel_per=82 order=0
+PHASE=P2f per_req_answered=1 policy=0 PASS
+TB_DONE checks=14 errors=0 gap_violations=0
+RESULT=TB_PASS errors=0
+PHASE=P1 async_asserts=3 PASS
+PHASE=P2 rel_cpu=82 rel_bus=78 rel_per=72 order=1
+PHASE=P2f per_req_answered=1 policy=1 PASS
+TB_DONE checks=14 errors=0 gap_violations=0
+RESULT=TB_PASS errors=0
+PHASE=P3 periph_partial_ok=2 bystander_untouched=PASS
+PHASE=P3b cpu_partial_ok=3 PASS
+TB_DONE checks=11 errors=0 partial_ok=3
+RESULT=TB_PASS errors=0
+PHASE=P4 rel_cpu=14 rel_bus=18 rel_per=14
+PHASE=P4 order_violations=1 missed_req=1 answered_req=0
+TB_DONE checks=4 flagged=1 missed=1
+RESULT=VIOLATION_CAUGHT flagged=1 missed=1 answered=0
+run1 complete: see results/
