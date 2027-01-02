@@ -1,0 +1,60 @@
+$ bash run.sh
+===== MODE=0 NENT=8 (remap) =====
+$ vvp sim_remap
+PHASE=P1 reorder_events=3 mar=4 PASS
+PHASE=P2 same_id_beats=6 PASS
+PHASE=P3 random_txn=30 mar=30 mr=83 drained=PASS
+PHASE=P4 resp_passthrough_beats=3 PASS
+TB_DONE mar=39 sar=39 sr=100 mr=100 refused_cycles=34 conflict_pulses=0 errors=0
+RESULT=TB_PASS
+$ python3 ref_model.py check 0
+mode=0 remap={0: 3, 1: 5, 2: 1, 3: 7}
+cases=39 expected_events=100 actual_events=100 checks=400 failures=0
+RESULT=PASS (100/100)
+$ verilator --lint-only -GNENT=8
+verilator_lint_lines=       3
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.037 MB sources in 3 modules, into 0.055 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.028 s (elab=0.004, cvt=0.013, bld=0.000); cpu 0.028 s on 1 threads; allocated 8.191 MB
+$ yosys ... check -assert; stat
+   Number of cells:                150
+yosys_warnings=5 yosys_errors=0
+===== MODE=1 NENT=4 (conflict) =====
+$ vvp sim_conflict
+PHASE=P1c conflict_refused_win=24 conflict_pulses=24 PASS
+PHASE=P1c conflict_cleared_accept=PASS
+PHASE=P2c tbl_full_refused_win=16 refused_cycles=43 PASS
+PHASE=P2c full_recover_accept=PASS
+PHASE=P3 random_txn=30 mar=30 mr=83 drained=PASS
+TB_DONE mar=37 sar=37 sr=405 mr=405 refused_cycles=119 conflict_pulses=58 errors=0
+RESULT=TB_PASS
+$ python3 ref_model.py check 1
+mode=1 remap={0: 2, 1: 2, 2: 5, 3: 6}
+cases=37 expected_events=405 actual_events=405 checks=1620 failures=0
+RESULT=PASS (405/405)
+$ verilator --lint-only -GNENT=4
+verilator_lint_lines=       3
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+- Verilator: Built from 0.037 MB sources in 3 modules, into 0.055 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.026 s (elab=0.002, cvt=0.013, bld=0.000); cpu 0.025 s on 1 threads; allocated 8.070 MB
+$ yosys ... check -assert; stat
+   Number of cells:                150
+yosys_warnings=5 yosys_errors=0
+===== MUTANT=1 (owner routing broken, expect FAIL) =====
+$ vvp sim_mutant
+TB_DONE mar=39 sar=39 sr=100 mr=100 refused_cycles=34 conflict_pulses=0 errors=0
+RESULT=TB_PASS
+$ python3 ref_model.py check 0
+mode=0 remap={0: 3, 1: 5, 2: 1, 3: 7}
+cases=39 expected_events=100 actual_events=100 checks=400 failures=45
+  mr idx=0 field=rid exp=0 act=3
+  mr idx=1 field=rid exp=0 act=3
+  mr idx=4 field=rid exp=2 act=1
+  mr idx=5 field=rid exp=2 act=1
+  mr idx=17 field=rid exp=0 act=3
+  mr idx=18 field=rid exp=2 act=1
+  mr idx=26 field=rid exp=2 act=1
+  mr idx=27 field=rid exp=0 act=3
+  mr idx=28 field=rid exp=0 act=3
+  mr idx=29 field=rid exp=2 act=1
+RESULT=FAIL failures=45

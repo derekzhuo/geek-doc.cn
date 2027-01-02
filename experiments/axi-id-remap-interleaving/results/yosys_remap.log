@@ -1,0 +1,505 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog rtl/axi_id_remap.v; hierarchy -top axi_id_remap -chparam NENT 8; proc; opt; check -assert; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/axi_id_remap.v
+Parsing Verilog input from `rtl/axi_id_remap.v' to AST representation.
+Generating RTLIL representation for module `\axi_id_remap'.
+Warning: Replacing memory \owner with list of registers. See rtl/axi_id_remap.v:149
+Warning: Replacing memory \cnt with list of registers. See rtl/axi_id_remap.v:148
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Parameter \NENT = 8
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\axi_id_remap'.
+Parameter \NENT = 8
+Generating RTLIL representation for module `$paramod\axi_id_remap\NENT=32'00000000000000000000000000001000'.
+Warning: Replacing memory \owner with list of registers. See rtl/axi_id_remap.v:149
+Warning: Replacing memory \cnt with list of registers. See rtl/axi_id_remap.v:148
+
+3.1. Analyzing design hierarchy..
+Top module:  \axi_id_remap
+
+3.2. Analyzing design hierarchy..
+Top module:  \axi_id_remap
+Removing unused module `$paramod\axi_id_remap\NENT=32'00000000000000000000000000001000'.
+Removed 1 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 6 switch rules as full_case in process $proc$rtl/axi_id_remap.v:74$139 in module axi_id_remap.
+Marked 1 switch rules as full_case in process $proc$rtl/axi_id_remap.v:134$169 in module axi_id_remap.
+Removed 3 dead cases from process $proc$rtl/axi_id_remap.v:145$175 in module axi_id_remap.
+Marked 11 switch rules as full_case in process $proc$rtl/axi_id_remap.v:145$175 in module axi_id_remap.
+Removed 1 dead cases from process $proc$rtl/axi_id_remap.v:0$240 in module axi_id_remap.
+Marked 1 switch rules as full_case in process $proc$rtl/axi_id_remap.v:0$240 in module axi_id_remap.
+Removed 1 dead cases from process $proc$rtl/axi_id_remap.v:0$243 in module axi_id_remap.
+Marked 1 switch rules as full_case in process $proc$rtl/axi_id_remap.v:0$243 in module axi_id_remap.
+Removed 1 dead cases from process $proc$rtl/axi_id_remap.v:0$246 in module axi_id_remap.
+Marked 1 switch rules as full_case in process $proc$rtl/axi_id_remap.v:0$246 in module axi_id_remap.
+Removed 1 dead cases from process $proc$rtl/axi_id_remap.v:0$249 in module axi_id_remap.
+Marked 1 switch rules as full_case in process $proc$rtl/axi_id_remap.v:0$249 in module axi_id_remap.
+Removed a total of 7 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 22 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\axi_id_remap.$proc$rtl/axi_id_remap.v:134$169'.
+Found async reset \rst_n in `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~20 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:74$139'.
+     1/6: $6\any_dup[0:0]
+     2/6: $5\any_dup[0:0]
+     3/6: $4\any_dup[0:0]
+     4/6: $3\any_dup[0:0]
+     5/6: $2\any_dup[0:0]
+     6/6: $1\any_dup[0:0]
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:134$169'.
+     1/1: $0\total[3:0]
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+     1/58: $4$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_DATA[3:0]$235
+     2/58: $3$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_ADDR[2:0]$231
+     3/58: $3$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_DATA[3:0]$232
+     4/58: $3$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_DATA[3:0]$234
+     5/58: $3$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_ADDR[2:0]$233
+     6/58: $4$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_DATA[3:0]$229
+     7/58: $3$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_ADDR[2:0]$227
+     8/58: $3$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_DATA[1:0]$228
+     9/58: $3$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_ADDR[2:0]$223
+    10/58: $3$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_DATA[3:0]$224
+    11/58: $3$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_DATA[3:0]$226
+    12/58: $3$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_ADDR[2:0]$225
+    13/58: $3$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_DATA[3:0]$222
+    14/58: $2$mem2reg_wr$\cnt$rtl/axi_id_remap.v:154$131_ADDR[2:0]$208
+    15/58: $2$mem2reg_wr$\cnt$rtl/axi_id_remap.v:154$131_DATA[3:0]$209
+    16/58: $2$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_DATA[3:0]$211
+    17/58: $2$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_ADDR[2:0]$210
+    18/58: $2$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_DATA[3:0]$221
+    19/58: $2$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_ADDR[2:0]$220
+    20/58: $2$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_DATA[3:0]$219
+    21/58: $2$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_ADDR[2:0]$218
+    22/58: $2$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_DATA[1:0]$217
+    23/58: $2$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_ADDR[2:0]$216
+    24/58: $2$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_DATA[3:0]$215
+    25/58: $2$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_ADDR[2:0]$214
+    26/58: $2$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_DATA[3:0]$213
+    27/58: $2$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_ADDR[2:0]$212
+    28/58: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_DATA[3:0]$204
+    29/58: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_ADDR[2:0]$203
+    30/58: $1$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_DATA[3:0]$202
+    31/58: $1$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_ADDR[2:0]$201
+    32/58: $1$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_DATA[1:0]$200
+    33/58: $1$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_ADDR[2:0]$199
+    34/58: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_DATA[3:0]$198
+    35/58: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_ADDR[2:0]$197
+    36/58: $1$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_DATA[3:0]$196
+    37/58: $1$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_ADDR[2:0]$195
+    38/58: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_DATA[3:0]$194
+    39/58: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_ADDR[2:0]$193
+    40/58: $1$mem2reg_wr$\cnt$rtl/axi_id_remap.v:154$131_DATA[3:0]$192
+    41/58: $1$mem2reg_wr$\cnt$rtl/axi_id_remap.v:154$131_ADDR[2:0]$191
+    42/58: $1\k[31:0]
+    43/58: $0\owner[7][1:0]
+    44/58: $0\owner[6][1:0]
+    45/58: $0\owner[5][1:0]
+    46/58: $0\owner[4][1:0]
+    47/58: $0\owner[3][1:0]
+    48/58: $0\owner[2][1:0]
+    49/58: $0\owner[1][1:0]
+    50/58: $0\owner[0][1:0]
+    51/58: $0\cnt[7][3:0]
+    52/58: $0\cnt[6][3:0]
+    53/58: $0\cnt[5][3:0]
+    54/58: $0\cnt[4][3:0]
+    55/58: $0\cnt[3][3:0]
+    56/58: $0\cnt[2][3:0]
+    57/58: $0\cnt[1][3:0]
+    58/58: $0\cnt[0][3:0]
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$240'.
+     1/1: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:94$128_DATA[3:0]$242
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$243'.
+     1/1: $1$mem2reg_rd$\owner$rtl/axi_id_remap.v:94$129_DATA[1:0]$245
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$246'.
+     1/1: $1$mem2reg_rd$\cnt$rtl/axi_id_remap.v:108$130_DATA[3:0]$248
+Creating decoders for process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$249'.
+     1/1: $1$mem2reg_rd$\owner$rtl/axi_id_remap.v:117$138_DATA[1:0]$251
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\axi_id_remap.\any_dup' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:74$139'.
+No latch inferred for signal `\axi_id_remap.\i' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:74$139'.
+No latch inferred for signal `\axi_id_remap.\j' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:74$139'.
+No latch inferred for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:94$128_DATA' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$240'.
+No latch inferred for signal `\axi_id_remap.$mem2reg_rd$\owner$rtl/axi_id_remap.v:94$129_DATA' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$243'.
+No latch inferred for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:108$130_DATA' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$246'.
+No latch inferred for signal `\axi_id_remap.$mem2reg_rd$\owner$rtl/axi_id_remap.v:117$138_DATA' from process `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$249'.
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\axi_id_remap.\total' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:134$169'.
+  created $adff cell `$procdff$750' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\k' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$755' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[0]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$760' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[1]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$765' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[2]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$770' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[3]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$775' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[4]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$780' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[5]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$785' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[6]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$790' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\cnt[7]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$795' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[0]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$800' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[1]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$805' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[2]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$810' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[3]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$815' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[4]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$820' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[5]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$825' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[6]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$830' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.\owner[7]' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$835' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\cnt$rtl/axi_id_remap.v:154$131_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$840' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\cnt$rtl/axi_id_remap.v:154$131_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$845' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$850' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:154$132_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$855' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$860' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\cnt$rtl/axi_id_remap.v:157$133_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$865' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$870' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:157$134_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$875' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$880' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\owner$rtl/axi_id_remap.v:158$135_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$885' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$890' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_wr$\cnt$rtl/axi_id_remap.v:161$136_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$895' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_ADDR' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$900' with positive edge clock and positive level reset.
+Creating register for signal `\axi_id_remap.$mem2reg_rd$\cnt$rtl/axi_id_remap.v:161$137_DATA' using process `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+  created $adff cell `$procdff$905' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 6 empty switches in `\axi_id_remap.$proc$rtl/axi_id_remap.v:74$139'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:74$139'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:134$169'.
+Found and cleaned up 10 empty switches in `\axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:145$175'.
+Found and cleaned up 1 empty switch in `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$240'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:0$240'.
+Found and cleaned up 1 empty switch in `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$243'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:0$243'.
+Found and cleaned up 1 empty switch in `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$246'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:0$246'.
+Found and cleaned up 1 empty switch in `\axi_id_remap.$proc$rtl/axi_id_remap.v:0$249'.
+Removing empty process `axi_id_remap.$proc$rtl/axi_id_remap.v:0$249'.
+Cleaned up 20 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module axi_id_remap.
+<suppressed ~75 debug messages>
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module axi_id_remap.
+<suppressed ~1 debug messages>
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\axi_id_remap'.
+<suppressed ~354 debug messages>
+Removed a total of 118 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \axi_id_remap..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$412.
+    dead port 2/2 on $mux $procmux$412.
+    dead port 1/2 on $mux $procmux$409.
+    dead port 2/2 on $mux $procmux$409.
+    dead port 1/2 on $mux $procmux$406.
+    dead port 2/2 on $mux $procmux$406.
+    dead port 1/2 on $mux $procmux$403.
+    dead port 2/2 on $mux $procmux$403.
+    dead port 1/2 on $mux $procmux$400.
+    dead port 2/2 on $mux $procmux$400.
+    dead port 1/2 on $mux $procmux$397.
+    dead port 2/2 on $mux $procmux$397.
+    dead port 1/2 on $mux $procmux$394.
+    dead port 2/2 on $mux $procmux$394.
+    dead port 1/2 on $mux $procmux$391.
+    dead port 2/2 on $mux $procmux$391.
+    dead port 1/2 on $mux $procmux$388.
+    dead port 2/2 on $mux $procmux$388.
+    dead port 1/2 on $mux $procmux$385.
+    dead port 2/2 on $mux $procmux$385.
+    dead port 1/2 on $mux $procmux$382.
+    dead port 2/2 on $mux $procmux$382.
+    dead port 1/2 on $mux $procmux$379.
+    dead port 2/2 on $mux $procmux$379.
+    dead port 1/2 on $mux $procmux$376.
+    dead port 2/2 on $mux $procmux$376.
+    dead port 1/2 on $mux $procmux$373.
+    dead port 2/2 on $mux $procmux$373.
+    dead port 2/2 on $mux $procmux$370.
+    dead port 9/9 on $pmux $procmux$361.
+    dead port 1/2 on $mux $procmux$358.
+    dead port 2/2 on $mux $procmux$358.
+    dead port 1/2 on $mux $procmux$355.
+    dead port 2/2 on $mux $procmux$355.
+    dead port 1/2 on $mux $procmux$352.
+    dead port 2/2 on $mux $procmux$352.
+    dead port 1/2 on $mux $procmux$349.
+    dead port 2/2 on $mux $procmux$349.
+    dead port 1/2 on $mux $procmux$346.
+    dead port 2/2 on $mux $procmux$346.
+    dead port 1/2 on $mux $procmux$343.
+    dead port 2/2 on $mux $procmux$343.
+    dead port 1/2 on $mux $procmux$340.
+    dead port 2/2 on $mux $procmux$340.
+    dead port 1/2 on $mux $procmux$337.
+    dead port 2/2 on $mux $procmux$337.
+    dead port 1/2 on $mux $procmux$334.
+    dead port 2/2 on $mux $procmux$334.
+    dead port 1/2 on $mux $procmux$331.
+    dead port 2/2 on $mux $procmux$331.
+    dead port 1/2 on $mux $procmux$328.
+    dead port 2/2 on $mux $procmux$328.
+    dead port 1/2 on $mux $procmux$325.
+    dead port 2/2 on $mux $procmux$325.
+    dead port 1/2 on $mux $procmux$307.
+    dead port 2/2 on $mux $procmux$307.
+    dead port 1/2 on $mux $procmux$304.
+    dead port 2/2 on $mux $procmux$304.
+    dead port 1/2 on $mux $procmux$301.
+    dead port 2/2 on $mux $procmux$301.
+    dead port 1/2 on $mux $procmux$298.
+    dead port 2/2 on $mux $procmux$298.
+    dead port 1/2 on $mux $procmux$295.
+    dead port 2/2 on $mux $procmux$295.
+    dead port 1/2 on $mux $procmux$292.
+    dead port 2/2 on $mux $procmux$292.
+    dead port 1/2 on $mux $procmux$289.
+    dead port 2/2 on $mux $procmux$289.
+    dead port 1/2 on $mux $procmux$286.
+    dead port 2/2 on $mux $procmux$286.
+Removed 70 multiplexer ports.
+<suppressed ~34 debug messages>
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \axi_id_remap.
+Performed a total of 0 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\axi_id_remap'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$785 ($adff) from module axi_id_remap (D = $procmux$558_Y, Q = \cnt[5]).
+Adding EN signal on $procdff$810 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[2]).
+Adding EN signal on $procdff$780 ($adff) from module axi_id_remap (D = $procmux$582_Y, Q = \cnt[4]).
+Adding EN signal on $procdff$825 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[5]).
+Adding EN signal on $procdff$805 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[1]).
+Handling D = Q on $procdff$755 ($adff) from module axi_id_remap (removing D path).
+Adding EN signal on $procdff$790 ($adff) from module axi_id_remap (D = $procmux$537_Y, Q = \cnt[6]).
+Adding EN signal on $procdff$835 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[7]).
+Adding EN signal on $procdff$760 ($adff) from module axi_id_remap (D = $procmux$708_Y, Q = \cnt[0]).
+Adding EN signal on $procdff$815 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[3]).
+Adding EN signal on $procdff$795 ($adff) from module axi_id_remap (D = $procmux$519_Y, Q = \cnt[7]).
+Adding EN signal on $procdff$765 ($adff) from module axi_id_remap (D = $procmux$672_Y, Q = \cnt[1]).
+Adding EN signal on $procdff$830 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[6]).
+Adding EN signal on $procdff$770 ($adff) from module axi_id_remap (D = $procmux$639_Y, Q = \cnt[2]).
+Adding EN signal on $procdff$800 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[0]).
+Adding EN signal on $procdff$820 ($adff) from module axi_id_remap (D = \m_arid, Q = \owner[4]).
+Adding EN signal on $procdff$775 ($adff) from module axi_id_remap (D = $procmux$609_Y, Q = \cnt[3]).
+Setting constant 0-bit at position 0 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 1 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 2 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 1-bit at position 3 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 4 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 5 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 6 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 7 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 8 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 9 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 10 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 11 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 12 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 13 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 14 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 15 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 16 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 17 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 18 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 19 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 20 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 21 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 22 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 23 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 24 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 25 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 26 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 27 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 28 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 29 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 30 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 0-bit at position 31 on $procdff$755 ($dlatch) from module axi_id_remap.
+Setting constant 1-bit at position 0 on $procdff$850 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 1 on $procdff$850 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 2 on $procdff$850 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 0 on $procdff$845 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 1 on $procdff$845 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 2 on $procdff$845 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 3 on $procdff$845 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 0 on $procdff$885 ($adff) from module axi_id_remap.
+Setting constant 1-bit at position 1 on $procdff$885 ($adff) from module axi_id_remap.
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \axi_id_remap..
+Removed 26 unused cells and 417 unused wires.
+<suppressed ~28 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module axi_id_remap.
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \axi_id_remap..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~26 debug messages>
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \axi_id_remap.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\axi_id_remap'.
+<suppressed ~21 debug messages>
+Removed a total of 7 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \axi_id_remap..
+Removed 0 unused cells and 7 unused wires.
+<suppressed ~1 debug messages>
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module axi_id_remap.
+
+5.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \axi_id_remap..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~26 debug messages>
+
+5.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \axi_id_remap.
+Performed a total of 0 changes.
+
+5.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\axi_id_remap'.
+Removed a total of 0 cells.
+
+5.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \axi_id_remap..
+
+5.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module axi_id_remap.
+
+5.23. Finished OPT passes. (There is nothing left to do.)
+
+6. Executing CHECK pass (checking for obvious problems).
+Checking module axi_id_remap...
+Found and reported 0 problems.
+
+7. Printing statistics.
+
+=== axi_id_remap ===
+
+   Number of wires:                179
+   Number of wire bits:            689
+   Number of public wires:          62
+   Number of public wire bits:     357
+   Number of ports:                 32
+   Number of port bits:            196
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                150
+     $add                            2
+     $adff                           1
+     $adffe                         16
+     $eq                            22
+     $gt                             2
+     $logic_and                     14
+     $logic_not                      5
+     $logic_or                       1
+     $mul                            1
+     $mux                           60
+     $ne                             9
+     $not                            1
+     $pmux                           5
+     $reduce_and                     8
+     $shiftx                         1
+     $sub                            2
+
+Warnings: 2 unique messages, 4 total
+End of script. Logfile hash: 328a9182ba, CPU: user 0.24s system 0.02s, MEM: 11.48 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 25% 5x opt_expr (0 sec), 14% 1x hierarchy (0 sec), ...
