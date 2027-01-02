@@ -1,0 +1,18 @@
+$ /tmp/gs005/qemu-gs005 -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -display none -monitor none -bios build/firmware.bin -serial file:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs006-tmz5ktpn/serial.log -d unimp
+[qemu] exit_code=did not exit (killed after timeout)
+[qemu] unimplemented-device lines: 798
+  geek-soc64.mmio-window-filler: unimplemented device write (size 1, offset 0x1001, value 0x00)
+  geek-soc64.mmio-window-filler: unimplemented device write (size 1, offset 0x1003, value 0x03)
+  geek-soc64.mmio-window-filler: unimplemented device write (size 1, offset 0x1002, value 0x07)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 1, offset 0x1005)
+[serial] captured 0 bytes
+[serial] ---- begin ----
+[serial] ---- end ----
+[PASS] red: firmware hangs polling LSR on the unimplemented filler (reads return 0, THRE never sets), no serial output, no finisher exit
+GS006_SERIAL_RED_OK

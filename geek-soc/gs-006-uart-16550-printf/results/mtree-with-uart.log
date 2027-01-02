@@ -1,0 +1,13 @@
+address-space: I/O
+  0000000000000000-000000000000ffff (prio 0, container): io
+
+address-space: cpu-memory-0
+address-space: memory
+  0000000000000000-ffffffffffffffff (prio 0, container): system
+    0000000000001000-0000000000001fff (prio 0, rom): geek-soc64.rom
+    0000000000100000-000000000010ffff (prio 0, i/o): geek-soc64.mmio-window
+      0000000000100000-0000000000100fff (prio 1, i/o): riscv.sifive.test
+      0000000000100000-000000000010ffff (prio 0, i/o): geek-soc64.mmio-window-filler
+      0000000000101000-0000000000101007 (prio 1, i/o): serial
+    0000000080000000-0000000087ffffff (prio 0, ram): geek-soc64.ram
+
