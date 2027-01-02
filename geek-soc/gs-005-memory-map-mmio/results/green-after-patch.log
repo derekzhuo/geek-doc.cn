@@ -1,0 +1,32 @@
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp -qtest unix:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs005-sc1nq4rc/qtest.sock,server=on,wait=off -qmp unix:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs005-sc1nq4rc/qmp.sock,server=on,wait=off
+[qtest] OK little
+[mtree] 0000000000001000-0000000000001fff (prio 0, rom): geek-soc64.rom
+[mtree] 0000000000100000-000000000010ffff (prio 0, i/o): geek-soc64.mmio-window
+[mtree] 0000000000100000-0000000000100fff (prio 1, i/o): riscv.sifive.test
+[mtree] 0000000000100000-000000000010ffff (prio 0, i/o): geek-soc64.mmio-window-filler
+[mtree] 0000000080000000-0000000087ffffff (prio 0, ram): geek-soc64.ram
+[mtree] geek-soc64.mmio-window: found
+[PASS] info mtree shows geek-soc64.mmio-window (structure evidence)
+[mtree] 0000000000100000-000000000010ffff
+[PASS] mmio-window covers 0x100000-0x10ffff
+[PASS] finisher mapped over the filler at higher priority (prio 1)
+[PASS] filler covers the whole window at priority 0
+[PASS] RAM region visible in mtree
+[qtest] OK
+[qtest] OK
+[qtest] OK 0x0000000000000000
+[PASS] readl 0x100000 == 0x0 (sifive test finisher read is 0)
+[qtest] OK 0x0000000000000297
+[PASS] readl 0x1000 == 0x297 (boot ROM reset-vector word (auipc))
+[qtest] OK 0x0000000000000000
+[PASS] readl 0x20000000 == 0x0 (unmapped read returns 0 via qtest)
+[qtest] OK 0x0000000000000000
+[PASS] readl 0x88000000 == 0x0 (past-RAM-end read returns 0 via qtest)
+[qtest] OK
+[qtest] OK 0x00000000deadbeef
+[PASS] RAM roundtrip 0xdeadbeef
+[PASS] 0x101000 write logged as unimplemented device write (mapped-but-unimplemented)
+[PASS] 0x20000000 write stays silent (unmapped has no device to log)
+[qemu -d unimp] unimplemented-device lines:
+  geek-soc64.mmio-window-filler: unimplemented device write (size 4, offset 0x1000, value 0x0000000a)
+GS005_MAP_PASS memory map assertions hold
