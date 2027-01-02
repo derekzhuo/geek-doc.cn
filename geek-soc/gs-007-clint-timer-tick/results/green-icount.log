@@ -1,0 +1,15 @@
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -display none -monitor none -bios build/firmware.bin -serial file:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs007-a6svxert/serial.log -d unimp -icount shift=0
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 0
+[serial] captured 371 bytes
+[serial] ---- begin ----
+  GS007 CLINT tick test on geek_soc64
+  mtimecmp=0x102000 mtime=0x109ff8 msip=0x10c000
+  tick t0=5028 t1=6228 t2=7428 delta=2400
+  TRAP timer #1 mcause=0x8000000000000007 mip=0x80 mtime=307428
+  TRAP timer #2 mcause=0x8000000000000007 mip=0x80 mtime=607429
+  TRAP soft  #1 mcause=0x8000000000000003 mip=0x8 mtime=607445
+  GS007_TICK_PASS timer_traps=2 soft_traps=1 last_timer_mip=0x80
+[serial] ---- end ----
+[PASS] green: mtime delta=2400 ticks, timer_traps=2 (MIP.MTIP=0x80), soft_traps=1 (MIP.MSIP=0x8), exit_code=66
+GS007_TICK_GREEN_OK

@@ -1,0 +1,15 @@
+$ '$HOME/Project/geek-soc/work/qemu-11.1.2/build/qemu-system-riscv64.gs006' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -display none -monitor none -bios build/firmware.bin -serial file:/var/folders/vz/84xsj3d95pvccm0sjrq60bpc0000gn/T/gs007-ool4wtt1/serial.log -d unimp
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 3
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 8, offset 0x9ff8)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 8, offset 0x9ff8)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 8, offset 0x9ff8)
+[serial] captured 157 bytes
+[serial] ---- begin ----
+  GS007 CLINT tick test on geek_soc64
+  mtimecmp=0x102000 mtime=0x109ff8 msip=0x10c000
+  tick t0=0 t1=0 t2=0 delta=0
+  GS007_TICK_FAIL mtime_not_advancing t0=0 t2=0
+[serial] ---- end ----
+[PASS] red: mtime reads return 0 on the unimplemented filler; no CLINT tick, no timer/soft interrupt
+GS007_TICK_RED_OK

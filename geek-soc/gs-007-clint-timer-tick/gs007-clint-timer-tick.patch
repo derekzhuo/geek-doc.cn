@@ -1,0 +1,52 @@
+--- a/hw/riscv/geek_soc.c
++++ b/hw/riscv/geek_soc.c
+@@ -16,6 +16,7 @@
+ #include "hw/misc/sifive_test.h"
+ #include "hw/misc/unimp.h"
+ #include "hw/char/serial-mm.h"
++#include "hw/intc/riscv_aclint.h"
+ #include "chardev/char.h"
+ #include "system/system.h"
+ #include "hw/core/sysbus.h"
+@@ -30,6 +31,9 @@
+ #define GEEK_SOC_MMIO_SIZE    0x10000
+ #define GEEK_SOC_TEST_BASE    (GEEK_SOC_MMIO_BASE + 0x0)
+ #define GEEK_SOC_UART_BASE    (GEEK_SOC_MMIO_BASE + 0x1000)
++#define GEEK_SOC_CLINT_BASE   (GEEK_SOC_MMIO_BASE + 0x2000)
++#define GEEK_SOC_CLINT_SIZE   0x8000
++#define GEEK_SOC_MSWI_BASE    (GEEK_SOC_MMIO_BASE + 0xc000)
+ 
+ typedef struct GeekSocMachineState {
+     MachineState parent_obj;
+@@ -122,6 +126,31 @@
+                                             1);
+     }
+ 
++    /*
++     * CLINT: ACLINT MTIMER (mtimecmp at +0x0, mtime at +0x7ff8, 32 KiB) and
++     * MSWI (msip at +0x0, 16 KiB).  Create them at temporary unmapped
++     * addresses so the upstream *_create() helpers can wire QEMUTimer and
++     * CPU IRQ lines, then relocate their MMIO regions into the geek-soc64
++     * window with explicit priority 1.  mtime comes from QEMU_CLOCK_VIRTUAL
++     * scaled by the 10 MHz timebase: virtual ticks, not RTL cycles.
++     */
++    DeviceState *mtimer = riscv_aclint_mtimer_create(
++        0x200000, GEEK_SOC_CLINT_SIZE, 0, 1,
++        RISCV_ACLINT_DEFAULT_MTIMECMP, RISCV_ACLINT_DEFAULT_MTIME,
++        RISCV_ACLINT_DEFAULT_TIMEBASE_FREQ, true);
++    MemoryRegion *mtimer_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(mtimer), 0);
++    memory_region_del_subregion(system_memory, mtimer_mr);
++    memory_region_add_subregion_overlap(&s->mmio_window,
++                                        GEEK_SOC_CLINT_BASE - GEEK_SOC_MMIO_BASE,
++                                        mtimer_mr, 1);
++
++    DeviceState *mswi = riscv_aclint_swi_create(0x300000, 0, 1, false);
++    MemoryRegion *mswi_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(mswi), 0);
++    memory_region_del_subregion(system_memory, mswi_mr);
++    memory_region_add_subregion_overlap(&s->mmio_window,
++                                        GEEK_SOC_MSWI_BASE - GEEK_SOC_MMIO_BASE,
++                                        mswi_mr, 1);
++
+     /* Reset PC is 0x1000; the ROM jumps to firmware_load_addr. */
+     riscv_setup_rom_reset_vec(machine, &s->cpus, firmware_load_addr,
+                               GEEK_SOC_ROM_BASE, GEEK_SOC_ROM_SIZE,

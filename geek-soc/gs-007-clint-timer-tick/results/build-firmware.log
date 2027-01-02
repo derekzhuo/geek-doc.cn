@@ -1,0 +1,8 @@
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -c firmware/start.S -o build/start.o
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -c firmware/uart.c -o build/uart.o
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -c firmware/clint.c -o build/clint.o
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -c firmware/main.c -o build/main.o
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -T firmware/link.ld -Wl,--build-id=none build/start.o build/uart.o build/clint.o build/main.o -o build/firmware.elf
+/usr/local/opt/riscv64-elf-binutils/bin/riscv64-elf-ld: warning: build/firmware.elf has a LOAD segment with RWX permissions
+riscv64-elf-objcopy -O binary build/firmware.elf build/firmware.bin
+riscv64-elf-objdump -d build/firmware.elf > build/firmware.dis
