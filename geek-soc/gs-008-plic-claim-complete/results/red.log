@@ -1,0 +1,21 @@
+$ python3 run_plic.py --qemu $QEMU --firmware build/firmware.bin --mode red
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 7
+  geek-soc64.mmio-window-filler: unimplemented device write (size 4, offset 0xb000, value 0x00000000)
+  geek-soc64.mmio-window-filler: unimplemented device write (size 4, offset 0xa00c, value 0x00000003)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 4, offset 0xa020)
+  geek-soc64.mmio-window-filler: unimplemented device write (size 4, offset 0xa020, value 0x00000008)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 4, offset 0xa00c)
+  geek-soc64.mmio-window-filler: unimplemented device read  (size 4, offset 0xa020)
+[serial] captured 379 bytes
+[serial] ---- begin ----
+  GS008 PLIC claim/complete test on geek_soc64
+  PLIC base=0x10a000 prio=0x10a00c pending=0x10a010 enable=0x10a020 threshold=0x10b000 claim=0x10b004
+  UART base=0x101000 irq=3 expected_rx=1
+  PLIC cfg irq=3 prio=0 enable=0x0 threshold=0 pending=0x0
+  GS008_ARMED irq=3 ier=0x1 mie=0x800 mstatus_mie=1
+  GS008_PLIC_FAIL no_external_trap claim=0 mcause=0x0 prio=0 enable=0x0
+  GS008_PLIC_RED_OK
+[serial] ---- end ----
+[PASS] red: PLIC MMIO reads fall through to filler, claim=0, no mcause=0x800000000000000b, unimp=7, exit_code=66
+GS008_PLIC_RED_OK

@@ -1,0 +1,9 @@
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -c firmware/main.c -o build/main.o
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -T firmware/link.ld -Wl,--build-id=none build/start.o build/uart.o build/plic.o build/main.o -o build/firmware.elf
+/usr/local/opt/riscv64-elf-binutils/bin/riscv64-elf-ld: warning: build/firmware.elf has a LOAD segment with RWX permissions
+riscv64-elf-objcopy -O binary build/firmware.elf build/firmware.bin
+riscv64-elf-objdump -d build/firmware.elf > build/firmware.dis
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -DEXPECTED_RX=3 -c firmware/main.c -o build/main-cross.o
+riscv64-elf-gcc -march=rv64imazicsr -mabi=lp64 -mcmodel=medany -mno-relax -ffreestanding -nostdlib -nostartfiles -O2 -Wall -Wextra -fno-stack-protector -T firmware/link.ld -Wl,--build-id=none build/start.o build/uart.o build/plic.o build/main-cross.o -o build/firmware-cross.elf
+/usr/local/opt/riscv64-elf-binutils/bin/riscv64-elf-ld: warning: build/firmware-cross.elf has a LOAD segment with RWX permissions
+riscv64-elf-objcopy -O binary build/firmware-cross.elf build/firmware-cross.bin

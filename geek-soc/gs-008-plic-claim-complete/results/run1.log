@@ -1,0 +1,20 @@
+$ python3 run_plic.py --qemu $QEMU --firmware build/firmware-cross.bin --mode cross
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 0
+[serial] captured 818 bytes
+[serial] ---- begin ----
+  GS008 PLIC claim/complete test on geek_soc64
+  PLIC base=0x10a000 prio=0x10a00c pending=0x10a010 enable=0x10a020 threshold=0x10b000 claim=0x10b004
+  UART base=0x101000 irq=3 expected_rx=3
+  PLIC cfg irq=3 prio=3 enable=0x8 threshold=0 pending=0x0
+  GS008_ARMED irq=3 ier=0x1 mie=0x800 mstatus_mie=1
+  TRAP ext #1 mcause=0x800000000000000b mepc=0x80000940 mip=0x880 claim=3 pending=0x0 iir=0xc4 lsr=0x61
+  RX #1 ch=71 ascii=G post_pending=0x8
+  TRAP ext #2 mcause=0x800000000000000b mepc=0x80000940 mip=0x880 claim=3 pending=0x0 iir=0xc4 lsr=0x61
+  RX #2 ch=83 ascii=S post_pending=0x8
+  TRAP ext #3 mcause=0x800000000000000b mepc=0x80000940 mip=0x880 claim=3 pending=0x0 iir=0xc4 lsr=0x61
+  RX #3 ch=56 ascii=8 post_pending=0x0
+  GS008_PLIC_PASS ext_traps=3 claim=3 repeat=0 first_ch=71 last_ch=56 mcause=0x800000000000000b mepc=0x80000940
+[serial] ---- end ----
+[PASS] cross: ext_traps=3, claim=3, repeat=0, mcause=0x800000000000000b, unimp=0, exit_code=66
+GS008_PLIC_GREEN_OK

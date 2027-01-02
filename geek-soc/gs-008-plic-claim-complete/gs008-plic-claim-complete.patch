@@ -1,0 +1,55 @@
+--- a/hw/riscv/geek_soc.c
++++ b/hw/riscv/geek_soc.c
+@@ -17,6 +17,7 @@
+ #include "hw/misc/unimp.h"
+ #include "hw/char/serial-mm.h"
+ #include "hw/intc/riscv_aclint.h"
++#include "hw/intc/sifive_plic.h"
+ #include "chardev/char.h"
+ #include "system/system.h"
+ #include "hw/core/sysbus.h"
+@@ -34,6 +35,9 @@
+ #define GEEK_SOC_CLINT_BASE   (GEEK_SOC_MMIO_BASE + 0x2000)
+ #define GEEK_SOC_CLINT_SIZE   0x8000
+ #define GEEK_SOC_MSWI_BASE    (GEEK_SOC_MMIO_BASE + 0xc000)
++#define GEEK_SOC_PLIC_BASE    (GEEK_SOC_MMIO_BASE + 0xa000)
++#define GEEK_SOC_PLIC_SIZE    0x2000
++#define GEEK_SOC_UART_IRQ     3
+ 
+ typedef struct GeekSocMachineState {
+     MachineState parent_obj;
+@@ -104,6 +108,24 @@
+                                         sysbus_mmio_get_region(SYS_BUS_DEVICE(filler), 0),
+                                         0);
+ 
++    /*
++     * SiFive PLIC: 4 sources (0 reserved, 3 = 16550 UART), 7 priorities,
++     * single M-mode context for hart 0, compact 8 KiB aperture in the free
++     * window slot 0xa000..0xbfff (between ACLINT MTIMER and MSWI).
++     * sifive_plic_create() maps the MMIO at a temporary address and connects
++     * its M external output to the CPU IRQ_M_EXT line; relocate the region
++     * into mmio_window with priority 1 so it shadows the filler.
++     */
++    DeviceState *plic = sifive_plic_create(
++        0x400000, (char *)"M", 1, 0,
++        4, 7, 0x0, 0x10, 0x20, 0x20, 0x1000, 0x1000,
++        GEEK_SOC_PLIC_SIZE);
++    MemoryRegion *plic_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(plic), 0);
++    memory_region_del_subregion(system_memory, plic_mr);
++    memory_region_add_subregion_overlap(&s->mmio_window,
++                                        GEEK_SOC_PLIC_BASE - GEEK_SOC_MMIO_BASE,
++                                        plic_mr, 1);
++
+     /* SiFive Test Finisher shadows the filler at slot 0 with priority 1. */
+     DeviceState *test_dev = qdev_new(TYPE_SIFIVE_TEST);
+     sysbus_realize_and_unref(SYS_BUS_DEVICE(test_dev), &error_fatal);
+@@ -124,6 +146,9 @@
+                                             GEEK_SOC_UART_BASE - GEEK_SOC_MMIO_BASE,
+                                             sysbus_mmio_get_region(SYS_BUS_DEVICE(smm), 0),
+                                             1);
++        /* Level-raise from the 16550 goes to PLIC input line 3. */
++        sysbus_connect_irq(SYS_BUS_DEVICE(smm), 0,
++                           qdev_get_gpio_in(DEVICE(plic), GEEK_SOC_UART_IRQ));
+     }
+ 
+     /*
