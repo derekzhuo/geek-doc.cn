@@ -1,0 +1,733 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -defer rtl/rm3_core.sv; hierarchy -check -top rm3_core; proc; opt; check -assert; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/rm3_core.sv
+Parsing Verilog input from `rtl/rm3_core.sv' to AST representation.
+Storing AST representation for module `$abstract\rm3_core'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\rm3_core'.
+Generating RTLIL representation for module `\rm3_core'.
+Warning: Replacing memory \regs with list of registers. See rtl/rm3_core.sv:513
+
+3.1. Analyzing design hierarchy..
+Top module:  \rm3_core
+
+3.2. Analyzing design hierarchy..
+Top module:  \rm3_core
+Removing unused module `$abstract\rm3_core'.
+Removed 1 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $proc$rtl/rm3_core.sv:0$458 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:0$458 in module rm3_core.
+Removed 1 dead cases from process $proc$rtl/rm3_core.sv:0$455 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:0$455 in module rm3_core.
+Marked 7 switch rules as full_case in process $proc$rtl/rm3_core.sv:496$433 in module rm3_core.
+Marked 3 switch rules as full_case in process $proc$rtl/rm3_core.sv:478$427 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:444$375 in module rm3_core.
+Marked 5 switch rules as full_case in process $proc$rtl/rm3_core.sv:432$363 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:393$318 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:350$274 in module rm3_core.
+Removed 3 dead cases from process $proc$rtl/rm3_core.sv:277$216 in module rm3_core.
+Marked 6 switch rules as full_case in process $proc$rtl/rm3_core.sv:277$216 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:227$132 in module rm3_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm3_core.sv:209$131 in module rm3_core.
+Removed a total of 5 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 2 redundant assignments.
+Promoted 23 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 1 switch.
+<suppressed ~28 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:0$458'.
+     1/1: $1$mem2reg_rd$\regs$rtl/rm3_core.sv:171$8_DATA[63:0]$460
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:0$455'.
+     1/1: $1$mem2reg_rd$\regs$rtl/rm3_core.sv:170$7_DATA[63:0]$457
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+     1/64: $0\mstatus_q[63:0] [63:8]
+     2/64: $6$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA[63:0]$450
+     3/64: $5$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA[63:0]$447
+     4/64: $5$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR[4:0]$446
+     5/64: $4$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA[63:0]$445
+     6/64: $4$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR[4:0]$444
+     7/64: $0\mstatus_q[63:0] [3]
+     8/64: $0\mstatus_q[63:0] [2:0]
+     9/64: $6$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR[4:0]$449
+    10/64: $0\mstatus_q[63:0] [6:4]
+    11/64: $0\mstatus_q[63:0] [7]
+    12/64: $3$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR[4:0]$442
+    13/64: $2$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA[63:0]$441
+    14/64: $2$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR[4:0]$440
+    15/64: $1$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA[63:0]$438
+    16/64: $1$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR[4:0]$437
+    17/64: $0\trap_event_q[0:0]
+    18/64: $0\cycle_cnt[63:0]
+    19/64: $1\i[31:0]
+    20/64: $0\regs[31][63:0]
+    21/64: $0\regs[30][63:0]
+    22/64: $0\regs[29][63:0]
+    23/64: $0\regs[28][63:0]
+    24/64: $0\regs[27][63:0]
+    25/64: $0\regs[26][63:0]
+    26/64: $0\regs[25][63:0]
+    27/64: $0\regs[24][63:0]
+    28/64: $0\regs[23][63:0]
+    29/64: $0\regs[22][63:0]
+    30/64: $0\regs[21][63:0]
+    31/64: $0\regs[20][63:0]
+    32/64: $0\regs[19][63:0]
+    33/64: $0\regs[18][63:0]
+    34/64: $0\regs[17][63:0]
+    35/64: $0\regs[16][63:0]
+    36/64: $0\regs[15][63:0]
+    37/64: $0\regs[14][63:0]
+    38/64: $0\regs[13][63:0]
+    39/64: $0\regs[12][63:0]
+    40/64: $0\regs[11][63:0]
+    41/64: $0\regs[10][63:0]
+    42/64: $0\regs[9][63:0]
+    43/64: $0\regs[8][63:0]
+    44/64: $0\regs[7][63:0]
+    45/64: $0\regs[6][63:0]
+    46/64: $0\regs[5][63:0]
+    47/64: $0\regs[4][63:0]
+    48/64: $0\regs[3][63:0]
+    49/64: $0\regs[2][63:0]
+    50/64: $0\regs[1][63:0]
+    51/64: $0\regs[0][63:0]
+    52/64: $0\trap_cause_q[3:0]
+    53/64: $0\trap_pc_q[63:0]
+    54/64: $0\mip_q[63:0]
+    55/64: $0\mtval_q[63:0]
+    56/64: $0\mcause_q[63:0]
+    57/64: $0\mepc_q[63:0]
+    58/64: $0\mscratch_q[63:0]
+    59/64: $0\mtvec_q[63:0]
+    60/64: $0\mie_q[63:0]
+    61/64: $3$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA[63:0]$443
+    62/64: $0\state_q[1:0]
+    63/64: $0\instret[63:0]
+    64/64: $0\pc[63:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:478$427'.
+     1/3: $3\pc_next[63:0]
+     2/3: $2\pc_next[63:0]
+     3/3: $1\pc_next[63:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:444$375'.
+     1/1: $1\store_be[7:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:432$363'.
+     1/5: $5\csr_masked_wdata[63:0]
+     2/5: $4\csr_masked_wdata[63:0]
+     3/5: $3\csr_masked_wdata[63:0]
+     4/5: $2\csr_masked_wdata[63:0]
+     5/5: $1\csr_masked_wdata[63:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:393$318'.
+     1/1: $1\load_res[63:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+     1/11: $1\alu_res[63:0]
+     2/11: $1\sext32$func$rtl/rm3_core.sv:367$6.v[31:0]$294
+     3/11: $1\sext32$func$rtl/rm3_core.sv:367$6.$result[63:0]$293
+     4/11: $1\sext32$func$rtl/rm3_core.sv:366$5.v[31:0]$292
+     5/11: $1\sext32$func$rtl/rm3_core.sv:366$5.$result[63:0]$291
+     6/11: $1\sext32$func$rtl/rm3_core.sv:365$4.v[31:0]$290
+     7/11: $1\sext32$func$rtl/rm3_core.sv:365$4.$result[63:0]$289
+     8/11: $1\sext32$func$rtl/rm3_core.sv:364$3.v[31:0]$288
+     9/11: $1\sext32$func$rtl/rm3_core.sv:364$3.$result[63:0]$287
+    10/11: $1\sext32$func$rtl/rm3_core.sv:363$2.v[31:0]$286
+    11/11: $1\sext32$func$rtl/rm3_core.sv:363$2.$result[63:0]$285
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:277$216'.
+     1/6: $6\alu_op[4:0]
+     2/6: $5\alu_op[4:0]
+     3/6: $4\alu_op[4:0]
+     4/6: $3\alu_op[4:0]
+     5/6: $2\alu_op[4:0]
+     6/6: $1\alu_op[4:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:227$132'.
+     1/1: $1\csr_wdata[63:0]
+Creating decoders for process `\rm3_core.$proc$rtl/rm3_core.sv:209$131'.
+     1/1: $1\csr_rdata[63:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\rm3_core.$mem2reg_rd$\regs$rtl/rm3_core.sv:171$8_DATA' from process `\rm3_core.$proc$rtl/rm3_core.sv:0$458'.
+No latch inferred for signal `\rm3_core.$mem2reg_rd$\regs$rtl/rm3_core.sv:170$7_DATA' from process `\rm3_core.$proc$rtl/rm3_core.sv:0$455'.
+No latch inferred for signal `\rm3_core.\pc_next' from process `\rm3_core.$proc$rtl/rm3_core.sv:478$427'.
+No latch inferred for signal `\rm3_core.\store_be' from process `\rm3_core.$proc$rtl/rm3_core.sv:444$375'.
+No latch inferred for signal `\rm3_core.\csr_masked_wdata' from process `\rm3_core.$proc$rtl/rm3_core.sv:432$363'.
+No latch inferred for signal `\rm3_core.\load_res' from process `\rm3_core.$proc$rtl/rm3_core.sv:393$318'.
+No latch inferred for signal `\rm3_core.\alu_res' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:363$2.$result' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:363$2.v' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:364$3.$result' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:364$3.v' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:365$4.$result' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:365$4.v' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:366$5.$result' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:366$5.v' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:367$6.$result' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\sext32$func$rtl/rm3_core.sv:367$6.v' from process `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+No latch inferred for signal `\rm3_core.\alu_op' from process `\rm3_core.$proc$rtl/rm3_core.sv:277$216'.
+No latch inferred for signal `\rm3_core.\csr_wdata' from process `\rm3_core.$proc$rtl/rm3_core.sv:227$132'.
+No latch inferred for signal `\rm3_core.\csr_rdata' from process `\rm3_core.$proc$rtl/rm3_core.sv:209$131'.
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\rm3_core.\pc' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2399' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\instret' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2404' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\cycle_cnt' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2409' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\state_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2414' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\i' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2419' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mstatus_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2424' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mie_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2429' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mtvec_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2434' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mscratch_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2439' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mepc_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2444' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mcause_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2449' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mtval_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2454' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\mip_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2459' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\trap_event_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2464' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\trap_pc_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2469' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\trap_cause_q' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2474' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[0]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2479' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[1]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2484' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[2]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2489' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[3]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2494' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[4]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2499' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[5]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2504' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[6]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2509' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[7]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2514' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[8]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2519' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[9]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2524' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[10]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2529' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[11]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2534' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[12]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2539' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[13]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2544' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[14]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2549' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[15]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2554' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[16]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2559' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[17]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2564' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[18]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2569' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[19]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2574' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[20]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2579' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[21]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2584' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[22]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2589' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[23]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2594' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[24]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2599' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[25]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2604' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[26]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2609' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[27]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2614' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[28]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2619' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[29]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2624' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[30]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2629' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.\regs[31]' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2634' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_ADDR' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2639' with positive edge clock and positive level reset.
+Creating register for signal `\rm3_core.$mem2reg_wr$\regs$rtl/rm3_core.sv:547$9_DATA' using process `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+  created $adff cell `$procdff$2644' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:0$458'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:0$458'.
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:0$455'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:0$455'.
+Found and cleaned up 8 empty switches in `\rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:496$433'.
+Found and cleaned up 3 empty switches in `\rm3_core.$proc$rtl/rm3_core.sv:478$427'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:478$427'.
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:444$375'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:444$375'.
+Found and cleaned up 5 empty switches in `\rm3_core.$proc$rtl/rm3_core.sv:432$363'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:432$363'.
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:393$318'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:393$318'.
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:350$274'.
+Found and cleaned up 6 empty switches in `\rm3_core.$proc$rtl/rm3_core.sv:277$216'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:277$216'.
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:227$132'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:227$132'.
+Found and cleaned up 1 empty switch in `\rm3_core.$proc$rtl/rm3_core.sv:209$131'.
+Removing empty process `rm3_core.$proc$rtl/rm3_core.sv:209$131'.
+Cleaned up 29 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm3_core.
+<suppressed ~222 debug messages>
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm3_core.
+<suppressed ~4 debug messages>
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm3_core'.
+<suppressed ~774 debug messages>
+Removed a total of 258 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \rm3_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $ternary$rtl/rm3_core.sv:335$251: \alu_b -> { 1'0 \alu_b [62:0] }
+      Replacing known input bits on port A of cell $ternary$rtl/rm3_core.sv:334$248: \alu_a -> { 1'0 \alu_a [62:0] }
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$2372.
+    dead port 1/2 on $mux $procmux$2368.
+    dead port 1/2 on $mux $procmux$2362.
+    dead port 2/2 on $mux $procmux$2359.
+    dead port 1/2 on $mux $procmux$2347.
+    dead port 1/2 on $mux $procmux$2344.
+    dead port 1/2 on $mux $procmux$2338.
+    dead port 1/2 on $mux $procmux$2335.
+    dead port 2/2 on $mux $procmux$2332.
+    dead port 1/2 on $mux $procmux$754.
+    dead port 2/2 on $mux $procmux$754.
+    dead port 1/2 on $mux $procmux$749.
+    dead port 2/2 on $mux $procmux$749.
+    dead port 1/2 on $mux $procmux$744.
+    dead port 2/2 on $mux $procmux$744.
+    dead port 1/2 on $mux $procmux$742.
+    dead port 2/2 on $mux $procmux$742.
+    dead port 1/2 on $mux $procmux$687.
+    dead port 2/2 on $mux $procmux$687.
+    dead port 1/2 on $mux $procmux$2320.
+    dead port 2/2 on $mux $procmux$2320.
+    dead port 1/2 on $mux $procmux$685.
+    dead port 2/2 on $mux $procmux$685.
+    dead port 1/2 on $mux $procmux$682.
+    dead port 2/2 on $mux $procmux$682.
+    dead port 1/2 on $mux $procmux$679.
+    dead port 2/2 on $mux $procmux$679.
+    dead port 1/2 on $mux $procmux$676.
+    dead port 2/2 on $mux $procmux$676.
+    dead port 1/2 on $mux $procmux$2305.
+    dead port 2/2 on $mux $procmux$2305.
+    dead port 1/2 on $mux $procmux$2290.
+    dead port 2/2 on $mux $procmux$2290.
+    dead port 1/2 on $mux $procmux$621.
+    dead port 2/2 on $mux $procmux$621.
+    dead port 1/2 on $mux $procmux$2276.
+    dead port 2/2 on $mux $procmux$2276.
+    dead port 1/2 on $mux $procmux$619.
+    dead port 2/2 on $mux $procmux$619.
+    dead port 1/2 on $mux $procmux$616.
+    dead port 2/2 on $mux $procmux$616.
+    dead port 1/2 on $mux $procmux$610.
+    dead port 2/2 on $mux $procmux$610.
+    dead port 1/2 on $mux $procmux$608.
+    dead port 2/2 on $mux $procmux$608.
+    dead port 1/2 on $mux $procmux$605.
+    dead port 2/2 on $mux $procmux$605.
+    dead port 1/2 on $mux $procmux$599.
+    dead port 2/2 on $mux $procmux$599.
+    dead port 1/2 on $mux $procmux$2262.
+    dead port 2/2 on $mux $procmux$2262.
+    dead port 1/2 on $mux $procmux$597.
+    dead port 2/2 on $mux $procmux$597.
+    dead port 1/2 on $mux $procmux$594.
+    dead port 2/2 on $mux $procmux$594.
+    dead port 1/2 on $mux $procmux$591.
+    dead port 2/2 on $mux $procmux$591.
+    dead port 1/2 on $mux $procmux$585.
+    dead port 2/2 on $mux $procmux$585.
+    dead port 1/2 on $mux $procmux$583.
+    dead port 2/2 on $mux $procmux$583.
+    dead port 1/2 on $mux $procmux$580.
+    dead port 2/2 on $mux $procmux$580.
+    dead port 1/2 on $mux $procmux$577.
+    dead port 2/2 on $mux $procmux$577.
+    dead port 1/2 on $mux $procmux$571.
+    dead port 2/2 on $mux $procmux$571.
+    dead port 1/2 on $mux $procmux$2249.
+    dead port 2/2 on $mux $procmux$2249.
+    dead port 1/2 on $mux $procmux$569.
+    dead port 2/2 on $mux $procmux$569.
+    dead port 1/2 on $mux $procmux$566.
+    dead port 2/2 on $mux $procmux$566.
+    dead port 1/2 on $mux $procmux$563.
+    dead port 2/2 on $mux $procmux$563.
+    dead port 1/2 on $mux $procmux$560.
+    dead port 2/2 on $mux $procmux$560.
+    dead port 1/2 on $mux $procmux$2236.
+    dead port 2/2 on $mux $procmux$2236.
+    dead port 32/33 on $pmux $procmux$498.
+    dead port 32/33 on $pmux $procmux$465.
+    dead port 1/2 on $mux $procmux$2224.
+    dead port 2/2 on $mux $procmux$2224.
+    dead port 1/2 on $mux $procmux$2212.
+    dead port 2/2 on $mux $procmux$2212.
+    dead port 1/2 on $mux $procmux$2201.
+    dead port 2/2 on $mux $procmux$2201.
+    dead port 1/2 on $mux $ternary$rtl/rm3_core.sv:342$263.
+    dead port 1/2 on $mux $ternary$rtl/rm3_core.sv:341$261.
+    dead port 1/2 on $mux $procmux$2153.
+    dead port 1/2 on $mux $procmux$2147.
+    dead port 1/2 on $mux $procmux$2144.
+    dead port 1/2 on $mux $procmux$2138.
+    dead port 1/2 on $mux $procmux$2135.
+    dead port 1/2 on $mux $procmux$2132.
+    dead port 1/2 on $mux $procmux$2126.
+    dead port 1/2 on $mux $procmux$2123.
+    dead port 1/2 on $mux $procmux$2120.
+    dead port 1/2 on $mux $procmux$2117.
+    dead port 1/2 on $mux $procmux$2102.
+    dead port 1/2 on $mux $procmux$2096.
+    dead port 1/2 on $mux $procmux$2093.
+    dead port 1/2 on $mux $procmux$2046.
+    dead port 2/2 on $mux $procmux$2046.
+    dead port 1/2 on $mux $procmux$2044.
+    dead port 2/2 on $mux $procmux$2044.
+Removed 106 multiplexer ports.
+<suppressed ~71 debug messages>
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \rm3_core.
+Performed a total of 0 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm3_core'.
+Removed a total of 0 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$2569 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[18]).
+Adding EN signal on $procdff$2404 ($adff) from module rm3_core (D = $procmux$2063_Y, Q = \instret).
+Adding EN signal on $procdff$2629 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[30]).
+Adding EN signal on $procdff$2474 ($adff) from module rm3_core (D = $procmux$1878_Y, Q = \trap_cause_q).
+Adding EN signal on $procdff$2399 ($adff) from module rm3_core (D = $procmux$2076_Y, Q = \pc).
+Adding EN signal on $procdff$2509 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[6]).
+Adding EN signal on $procdff$2534 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[11]).
+Adding EN signal on $procdff$2624 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[29]).
+Adding EN signal on $procdff$2414 ($adff) from module rm3_core (D = $procmux$2060_Y, Q = \state_q).
+Adding EN signal on $procdff$2479 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[0]).
+Adding EN signal on $procdff$2554 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[15]).
+Handling D = Q on $procdff$2419 ($adff) from module rm3_core (removing D path).
+Adding EN signal on $procdff$2539 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[12]).
+Adding EN signal on $procdff$2514 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[7]).
+Adding EN signal on $procdff$2424 ($adff) from module rm3_core (D = $or$rtl/rm3_core.sv:550$453_Y [63:8], Q = \mstatus_q [63:8]).
+Adding EN signal on $procdff$2424 ($adff) from module rm3_core (D = $or$rtl/rm3_core.sv:550$453_Y [2:0], Q = \mstatus_q [2:0]).
+Adding EN signal on $procdff$2424 ($adff) from module rm3_core (D = $or$rtl/rm3_core.sv:550$453_Y [6:4], Q = \mstatus_q [6:4]).
+Adding EN signal on $procdff$2424 ($adff) from module rm3_core (D = { $procmux$715_Y $procmux$624_Y }, Q = { \mstatus_q [7] \mstatus_q [3] }).
+Adding EN signal on $procdff$2484 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[1]).
+Adding EN signal on $procdff$2619 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[28]).
+Adding EN signal on $procdff$2429 ($adff) from module rm3_core (D = \csr_masked_wdata, Q = \mie_q).
+Adding EN signal on $procdff$2604 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[25]).
+Adding EN signal on $procdff$2579 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[20]).
+Adding EN signal on $procdff$2529 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[10]).
+Adding EN signal on $procdff$2599 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[24]).
+Adding EN signal on $procdff$2434 ($adff) from module rm3_core (D = \csr_masked_wdata, Q = \mtvec_q).
+Adding EN signal on $procdff$2489 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[2]).
+Adding EN signal on $procdff$2589 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[22]).
+Adding EN signal on $procdff$2549 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[14]).
+Adding EN signal on $procdff$2544 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[13]).
+Adding EN signal on $procdff$2439 ($adff) from module rm3_core (D = \csr_masked_wdata, Q = \mscratch_q).
+Adding EN signal on $procdff$2634 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[31]).
+Adding EN signal on $procdff$2574 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[19]).
+Adding EN signal on $procdff$2614 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[27]).
+Adding EN signal on $procdff$2444 ($adff) from module rm3_core (D = $procmux$1967_Y, Q = \mepc_q).
+Adding EN signal on $procdff$2494 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[3]).
+Adding EN signal on $procdff$2519 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[8]).
+Adding EN signal on $procdff$2449 ($adff) from module rm3_core (D = $procmux$1946_Y, Q = \mcause_q).
+Adding EN signal on $procdff$2499 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[4]).
+Adding EN signal on $procdff$2454 ($adff) from module rm3_core (D = $procmux$1926_Y, Q = \mtval_q).
+Adding EN signal on $procdff$2584 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[21]).
+Adding EN signal on $procdff$2609 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[26]).
+Adding EN signal on $procdff$2459 ($adff) from module rm3_core (D = \csr_masked_wdata, Q = \mip_q).
+Adding EN signal on $procdff$2564 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[17]).
+Adding EN signal on $procdff$2594 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[23]).
+Adding EN signal on $procdff$2559 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[16]).
+Adding EN signal on $procdff$2504 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[5]).
+Adding EN signal on $procdff$2524 ($adff) from module rm3_core (D = $ternary$rtl/rm3_core.sv:460$392_Y, Q = \regs[9]).
+Adding EN signal on $procdff$2469 ($adff) from module rm3_core (D = $procmux$1889_Y, Q = \trap_pc_q).
+Setting constant 0-bit at position 0 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 1 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 2 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 3 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 4 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 1-bit at position 5 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 6 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 7 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 8 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 9 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 10 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 11 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 12 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 13 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 14 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 15 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 16 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 17 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 18 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 19 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 20 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 21 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 22 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 23 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 24 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 25 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 26 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 27 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 28 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 29 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 30 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 0-bit at position 31 on $procdff$2419 ($dlatch) from module rm3_core.
+Setting constant 1-bit at position 0 on $procdff$2639 ($adff) from module rm3_core.
+Setting constant 1-bit at position 1 on $procdff$2639 ($adff) from module rm3_core.
+Setting constant 1-bit at position 2 on $procdff$2639 ($adff) from module rm3_core.
+Setting constant 1-bit at position 3 on $procdff$2639 ($adff) from module rm3_core.
+Setting constant 1-bit at position 4 on $procdff$2639 ($adff) from module rm3_core.
+Setting constant 1-bit at position 0 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 1 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 2 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 3 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 4 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 5 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 6 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 7 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 8 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 9 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 10 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 11 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 12 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 13 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 14 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 15 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 16 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 17 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 18 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 19 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 20 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 21 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 22 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 23 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 24 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 25 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 26 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 27 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 28 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 29 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 30 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 31 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 32 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 33 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 34 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 35 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 36 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 37 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 38 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 39 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 40 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 41 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 42 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 43 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 44 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 45 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 46 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 47 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 48 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 49 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 50 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 51 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 52 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 53 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 54 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 55 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 56 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 57 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 58 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 59 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 60 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 61 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 62 on $procdff$2644 ($adff) from module rm3_core.
+Setting constant 1-bit at position 63 on $procdff$2644 ($adff) from module rm3_core.
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \rm3_core..
+Removed 247 unused cells and 1082 unused wires.
+<suppressed ~249 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm3_core.
+<suppressed ~8 debug messages>
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \rm3_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~32 debug messages>
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \rm3_core.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm3_core'.
+<suppressed ~372 debug messages>
+Removed a total of 124 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 1-bit at position 3 on $auto$ff.cc:266:slice$2756 ($adffe) from module rm3_core.
+Setting constant 1-bit at position 4 on $auto$ff.cc:266:slice$2756 ($adffe) from module rm3_core.
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \rm3_core..
+Removed 0 unused cells and 124 unused wires.
+<suppressed ~1 debug messages>
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm3_core.
+
+5.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \rm3_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~32 debug messages>
+
+5.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \rm3_core.
+Performed a total of 0 changes.
+
+5.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm3_core'.
+Removed a total of 0 cells.
+
+5.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \rm3_core..
+
+5.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm3_core.
+
+5.23. Finished OPT passes. (There is nothing left to do.)
+
+6. Executing CHECK pass (checking for obvious problems).
+Checking module rm3_core...
+Found and reported 0 problems.
+
+7. Printing statistics.
+
+=== rm3_core ===
+
+   Number of wires:                639
+   Number of wire bits:          11561
+   Number of public wires:         168
+   Number of public wire bits:    5918
+   Number of ports:                 15
+   Number of port bits:            560
+   Number of memories:               1
+   Number of memory bits:           40
+   Number of processes:              0
+   Number of cells:                607
+     $add                           13
+     $adff                           2
+     $adffe                         47
+     $and                            3
+     $div                            2
+     $eq                           157
+     $ge                             2
+     $logic_and                     58
+     $logic_not                     22
+     $logic_or                      80
+     $lt                             4
+     $meminit                        1
+     $memrd_v2                       1
+     $mod                            2
+     $mul                            1
+     $mux                          104
+     $ne                            11
+     $not                            8
+     $or                             3
+     $pmux                          13
+     $reduce_and                    43
+     $reduce_bool                    9
+     $reduce_or                      4
+     $shl                            6
+     $shr                            3
+     $sshr                           2
+     $sub                            4
+     $xor                            2
+
+Warnings: 1 unique messages, 1 total
+End of script. Logfile hash: 5f062d4e1f, CPU: user 2.00s system 0.17s, MEM: 43.61 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 20% 3x opt_dff (0 sec), 17% 5x opt_expr (0 sec), ...
