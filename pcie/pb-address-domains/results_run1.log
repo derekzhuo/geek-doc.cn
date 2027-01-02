@@ -1,0 +1,33 @@
+== 1. CF8/CFC config-address latch (PB-004 i440FX anchors) ==
+PASS VGA 00:02.0 reg0: got=0x80001000 want=0x80001000
+PASS edu A 01:02.0 reg0: got=0x80011000 want=0x80011000
+PASS edu A 01:02.0 reg1: got=0x80011004 want=0x80011004
+PASS edu B 02:01.0 reg0: got=0x80020800 want=0x80020800
+== 2. ECAM address from MCFG base 0xb0000000 (PB-010 q35 anchors) ==
+PASS MCH 00:00.0 +0x60: got=0xb0000060 want=0xb0000060
+PASS 00:01.0 +0x10: got=0xb0008010 want=0xb0008010
+PASS 00:02.0 +0x10 (PB-010 example): got=0xb0010010 want=0xb0010010
+PASS 01:00.0 +0x10: got=0xb0100010 want=0xb0100010
+PASS 01:02.0 +0x00: got=0xb0110000 want=0xb0110000
+PASS 02:01.0 +0x00: got=0xb0208000 want=0xb0208000
+PASS ECAM window end (bus ff, dev 1f, fn 7, 0xfff): got=0xbfffffff want=0xbfffffff
+PASS ECAM window size: got=0x10000000 want=0x10000000
+== 3. Type 1 bridge windows (PB-002 raw dword anchors) ==
+PASS primary bridge 0x1c io base/limit: got=(0xc000, 0xcfff) want=(0xc000, 0xcfff)
+PASS primary bridge 0x20 mem base/limit: got=(0xfe600000, 0xfe9fffff) want=(0xfe600000, 0xfe9fffff)
+PASS primary bridge 0x24 pf base/limit: got=(0xfe000000, 0xfe1fffff) want=(0xfe000000, 0xfe1fffff)
+PASS secondary bridge 0x20 mem base/limit: got=(0xfe600000, 0xfe7fffff) want=(0xfe600000, 0xfe7fffff)
+PASS secondary bridge 0x24 pf base/limit: got=(0xfe000000, 0xfe1fffff) want=(0xfe000000, 0xfe1fffff)
+== 4. Processor / memory / PCI bus domain identity (PB-003 BAR anchors) ==
+PASS 02:02.0 BAR4 PF inside root mem window: got=0x1 want=0x1
+PASS 02:02.0 BAR2 IO inside root io window: got=0x1 want=0x1
+PASS 02:02.0 BAR2 IO absent from /proc/iomem: got=0x1 want=0x1
+PASS 00:02.0 BAR0 PF inside root mem window: got=0x1 want=0x1
+PASS 02:02.0 BAR1 MEM inside root mem window: got=0x1 want=0x1
+== 5. Domain-boundary crossing checks ==
+PASS forward MMIO hits root window: got=0x1 want=0x1
+PASS forward MMIO hits both bridge PF windows: got=0x1 want=0x1
+PASS forward MMIO hits 02:02.0 BAR4: got=0x1 want=0x1
+PASS reverse DMA target outside PCI MMIO window: got=0x1 want=0x1
+PASS reverse DMA target inside System RAM: got=0x1 want=0x1
+RESULT=PASS (27/27)
