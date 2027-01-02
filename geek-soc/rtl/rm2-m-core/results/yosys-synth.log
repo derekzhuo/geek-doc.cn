@@ -1,0 +1,618 @@
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+
+-- Running command `read_verilog -defer rtl/rm2_core.sv; hierarchy -check -top rm2_core; proc; opt; check -assert; stat' --
+
+1. Executing Verilog-2005 frontend: rtl/rm2_core.sv
+Parsing Verilog input from `rtl/rm2_core.sv' to AST representation.
+Storing AST representation for module `$abstract\rm2_core'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\rm2_core'.
+Generating RTLIL representation for module `\rm2_core'.
+Warning: Replacing memory \regs with list of registers. See rtl/rm2_core.sv:368
+
+3.1. Analyzing design hierarchy..
+Top module:  \rm2_core
+
+3.2. Analyzing design hierarchy..
+Top module:  \rm2_core
+Removing unused module `$abstract\rm2_core'.
+Removed 1 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed 1 dead cases from process $proc$rtl/rm2_core.sv:0$305 in module rm2_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm2_core.sv:0$305 in module rm2_core.
+Removed 1 dead cases from process $proc$rtl/rm2_core.sv:0$302 in module rm2_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm2_core.sv:0$302 in module rm2_core.
+Marked 5 switch rules as full_case in process $proc$rtl/rm2_core.sv:360$288 in module rm2_core.
+Marked 3 switch rules as full_case in process $proc$rtl/rm2_core.sv:344$282 in module rm2_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm2_core.sv:319$254 in module rm2_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm2_core.sv:289$219 in module rm2_core.
+Marked 1 switch rules as full_case in process $proc$rtl/rm2_core.sv:253$175 in module rm2_core.
+Removed 3 dead cases from process $proc$rtl/rm2_core.sv:171$117 in module rm2_core.
+Marked 6 switch rules as full_case in process $proc$rtl/rm2_core.sv:171$117 in module rm2_core.
+Removed a total of 5 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 20 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 1 switch.
+<suppressed ~17 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:0$305'.
+     1/1: $1$mem2reg_rd$\regs$rtl/rm2_core.sv:152$8_DATA[63:0]$307
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:0$302'.
+     1/1: $1$mem2reg_rd$\regs$rtl/rm2_core.sv:151$7_DATA[63:0]$304
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+     1/47: $4$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_ADDR[4:0]$300
+     2/47: $4$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_DATA[63:0]$301
+     3/47: $3$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_DATA[63:0]$298
+     4/47: $3$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_ADDR[4:0]$297
+     5/47: $2$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_DATA[63:0]$296
+     6/47: $2$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_ADDR[4:0]$295
+     7/47: $1$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_DATA[63:0]$293
+     8/47: $1$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_ADDR[4:0]$292
+     9/47: $1\i[31:0]
+    10/47: $0\regs[31][63:0]
+    11/47: $0\regs[30][63:0]
+    12/47: $0\regs[29][63:0]
+    13/47: $0\regs[28][63:0]
+    14/47: $0\regs[27][63:0]
+    15/47: $0\regs[26][63:0]
+    16/47: $0\regs[25][63:0]
+    17/47: $0\regs[24][63:0]
+    18/47: $0\regs[23][63:0]
+    19/47: $0\regs[22][63:0]
+    20/47: $0\regs[21][63:0]
+    21/47: $0\regs[20][63:0]
+    22/47: $0\regs[19][63:0]
+    23/47: $0\regs[18][63:0]
+    24/47: $0\regs[17][63:0]
+    25/47: $0\regs[16][63:0]
+    26/47: $0\regs[15][63:0]
+    27/47: $0\regs[14][63:0]
+    28/47: $0\regs[13][63:0]
+    29/47: $0\regs[12][63:0]
+    30/47: $0\regs[11][63:0]
+    31/47: $0\regs[10][63:0]
+    32/47: $0\regs[9][63:0]
+    33/47: $0\regs[8][63:0]
+    34/47: $0\regs[7][63:0]
+    35/47: $0\regs[6][63:0]
+    36/47: $0\regs[5][63:0]
+    37/47: $0\regs[4][63:0]
+    38/47: $0\regs[3][63:0]
+    39/47: $0\regs[2][63:0]
+    40/47: $0\regs[1][63:0]
+    41/47: $0\regs[0][63:0]
+    42/47: $0\trap_cause_q[3:0]
+    43/47: $0\trap_pc_q[63:0]
+    44/47: $0\trap_q[0:0]
+    45/47: $0\halted[0:0]
+    46/47: $0\instret[63:0]
+    47/47: $0\pc[63:0]
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:344$282'.
+     1/3: $3\pc_next[63:0]
+     2/3: $2\pc_next[63:0]
+     3/3: $1\pc_next[63:0]
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:319$254'.
+     1/1: $1\store_be[7:0]
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:289$219'.
+     1/1: $1\load_res[63:0]
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+     1/11: $1\alu_res[63:0]
+     2/11: $1\sext32$func$rtl/rm2_core.sv:270$6.v[31:0]$195
+     3/11: $1\sext32$func$rtl/rm2_core.sv:270$6.$result[63:0]$194
+     4/11: $1\sext32$func$rtl/rm2_core.sv:269$5.v[31:0]$193
+     5/11: $1\sext32$func$rtl/rm2_core.sv:269$5.$result[63:0]$192
+     6/11: $1\sext32$func$rtl/rm2_core.sv:268$4.v[31:0]$191
+     7/11: $1\sext32$func$rtl/rm2_core.sv:268$4.$result[63:0]$190
+     8/11: $1\sext32$func$rtl/rm2_core.sv:267$3.v[31:0]$189
+     9/11: $1\sext32$func$rtl/rm2_core.sv:267$3.$result[63:0]$188
+    10/11: $1\sext32$func$rtl/rm2_core.sv:266$2.v[31:0]$187
+    11/11: $1\sext32$func$rtl/rm2_core.sv:266$2.$result[63:0]$186
+Creating decoders for process `\rm2_core.$proc$rtl/rm2_core.sv:171$117'.
+     1/6: $6\alu_op[4:0]
+     2/6: $5\alu_op[4:0]
+     3/6: $4\alu_op[4:0]
+     4/6: $3\alu_op[4:0]
+     5/6: $2\alu_op[4:0]
+     6/6: $1\alu_op[4:0]
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\rm2_core.$mem2reg_rd$\regs$rtl/rm2_core.sv:152$8_DATA' from process `\rm2_core.$proc$rtl/rm2_core.sv:0$305'.
+No latch inferred for signal `\rm2_core.$mem2reg_rd$\regs$rtl/rm2_core.sv:151$7_DATA' from process `\rm2_core.$proc$rtl/rm2_core.sv:0$302'.
+No latch inferred for signal `\rm2_core.\pc_next' from process `\rm2_core.$proc$rtl/rm2_core.sv:344$282'.
+No latch inferred for signal `\rm2_core.\store_be' from process `\rm2_core.$proc$rtl/rm2_core.sv:319$254'.
+No latch inferred for signal `\rm2_core.\load_res' from process `\rm2_core.$proc$rtl/rm2_core.sv:289$219'.
+No latch inferred for signal `\rm2_core.\alu_res' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:266$2.$result' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:266$2.v' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:267$3.$result' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:267$3.v' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:268$4.$result' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:268$4.v' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:269$5.$result' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:269$5.v' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:270$6.$result' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\sext32$func$rtl/rm2_core.sv:270$6.v' from process `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+No latch inferred for signal `\rm2_core.\alu_op' from process `\rm2_core.$proc$rtl/rm2_core.sv:171$117'.
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\rm2_core.\pc' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1545' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\instret' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1550' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\halted' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1555' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\i' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1560' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\trap_q' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1565' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\trap_pc_q' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1570' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\trap_cause_q' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1575' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[0]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1580' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[1]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1585' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[2]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1590' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[3]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1595' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[4]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1600' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[5]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1605' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[6]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1610' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[7]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1615' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[8]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1620' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[9]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1625' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[10]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1630' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[11]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1635' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[12]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1640' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[13]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1645' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[14]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1650' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[15]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1655' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[16]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1660' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[17]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1665' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[18]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1670' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[19]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1675' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[20]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1680' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[21]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1685' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[22]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1690' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[23]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1695' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[24]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1700' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[25]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1705' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[26]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1710' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[27]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1715' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[28]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1720' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[29]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1725' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[30]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1730' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.\regs[31]' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1735' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_ADDR' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1740' with positive edge clock and positive level reset.
+Creating register for signal `\rm2_core.$mem2reg_wr$\regs$rtl/rm2_core.sv:378$9_DATA' using process `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+  created $adff cell `$procdff$1745' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 1 empty switch in `\rm2_core.$proc$rtl/rm2_core.sv:0$305'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:0$305'.
+Found and cleaned up 1 empty switch in `\rm2_core.$proc$rtl/rm2_core.sv:0$302'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:0$302'.
+Found and cleaned up 4 empty switches in `\rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:360$288'.
+Found and cleaned up 3 empty switches in `\rm2_core.$proc$rtl/rm2_core.sv:344$282'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:344$282'.
+Found and cleaned up 1 empty switch in `\rm2_core.$proc$rtl/rm2_core.sv:319$254'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:319$254'.
+Found and cleaned up 1 empty switch in `\rm2_core.$proc$rtl/rm2_core.sv:289$219'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:289$219'.
+Found and cleaned up 1 empty switch in `\rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:253$175'.
+Found and cleaned up 6 empty switches in `\rm2_core.$proc$rtl/rm2_core.sv:171$117'.
+Removing empty process `rm2_core.$proc$rtl/rm2_core.sv:171$117'.
+Cleaned up 18 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm2_core.
+<suppressed ~163 debug messages>
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm2_core.
+<suppressed ~4 debug messages>
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm2_core'.
+<suppressed ~360 debug messages>
+Removed a total of 120 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \rm2_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port B of cell $procmux$1284: \halted -> 1'1
+      Replacing known input bits on port A of cell $procmux$1282: \halted -> 1'0
+      Replacing known input bits on port A of cell $ternary$rtl/rm2_core.sv:236$152: \alu_b -> { 1'0 \alu_b [62:0] }
+      Replacing known input bits on port A of cell $ternary$rtl/rm2_core.sv:235$149: \alu_a -> { 1'0 \alu_a [62:0] }
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $procmux$1388.
+    dead port 2/2 on $mux $procmux$1388.
+    dead port 1/2 on $mux $procmux$1376.
+    dead port 2/2 on $mux $procmux$1376.
+    dead port 1/2 on $mux $procmux$1365.
+    dead port 2/2 on $mux $procmux$1365.
+    dead port 1/2 on $mux $procmux$1311.
+    dead port 1/2 on $mux $procmux$1305.
+    dead port 1/2 on $mux $procmux$1302.
+    dead port 1/2 on $mux $procmux$412.
+    dead port 2/2 on $mux $procmux$412.
+    dead port 1/2 on $mux $procmux$409.
+    dead port 2/2 on $mux $procmux$409.
+    dead port 1/2 on $mux $procmux$406.
+    dead port 2/2 on $mux $procmux$406.
+    dead port 1/2 on $mux $procmux$404.
+    dead port 2/2 on $mux $procmux$404.
+    dead port 1/2 on $mux $procmux$400.
+    dead port 2/2 on $mux $procmux$400.
+    dead port 1/2 on $mux $procmux$398.
+    dead port 2/2 on $mux $procmux$398.
+    dead port 1/2 on $mux $procmux$394.
+    dead port 2/2 on $mux $procmux$394.
+    dead port 1/2 on $mux $procmux$392.
+    dead port 2/2 on $mux $procmux$392.
+    dead port 1/2 on $mux $procmux$389.
+    dead port 2/2 on $mux $procmux$389.
+    dead port 1/2 on $mux $procmux$385.
+    dead port 2/2 on $mux $procmux$385.
+    dead port 1/2 on $mux $procmux$383.
+    dead port 2/2 on $mux $procmux$383.
+    dead port 1/2 on $mux $procmux$380.
+    dead port 2/2 on $mux $procmux$380.
+    dead port 32/33 on $pmux $procmux$345.
+    dead port 32/33 on $pmux $procmux$312.
+    dead port 2/2 on $mux $procmux$1536.
+    dead port 1/2 on $mux $procmux$1532.
+    dead port 1/2 on $mux $procmux$1526.
+    dead port 2/2 on $mux $procmux$1523.
+    dead port 1/2 on $mux $ternary$rtl/rm2_core.sv:244$164.
+    dead port 1/2 on $mux $ternary$rtl/rm2_core.sv:243$162.
+    dead port 1/2 on $mux $procmux$1511.
+    dead port 1/2 on $mux $procmux$1508.
+    dead port 1/2 on $mux $procmux$1502.
+    dead port 1/2 on $mux $procmux$1499.
+    dead port 1/2 on $mux $procmux$1400.
+    dead port 2/2 on $mux $procmux$1400.
+    dead port 1/2 on $mux $procmux$1426.
+    dead port 2/2 on $mux $procmux$1426.
+    dead port 2/2 on $mux $procmux$1496.
+    dead port 1/2 on $mux $procmux$1413.
+    dead port 2/2 on $mux $procmux$1413.
+    dead port 1/2 on $mux $procmux$1484.
+    dead port 2/2 on $mux $procmux$1484.
+    dead port 1/2 on $mux $procmux$1469.
+    dead port 2/2 on $mux $procmux$1469.
+    dead port 1/2 on $mux $procmux$1454.
+    dead port 2/2 on $mux $procmux$1454.
+    dead port 1/2 on $mux $procmux$1440.
+    dead port 2/2 on $mux $procmux$1440.
+Removed 60 multiplexer ports.
+<suppressed ~54 debug messages>
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \rm2_core.
+Performed a total of 0 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm2_core'.
+Removed a total of 0 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$1570 ($adff) from module rm2_core (D = \pc, Q = \trap_pc_q).
+Adding EN signal on $procdff$1690 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[22]).
+Adding EN signal on $procdff$1590 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[2]).
+Adding EN signal on $procdff$1680 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[20]).
+Adding EN signal on $procdff$1730 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[30]).
+Adding EN signal on $procdff$1575 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:311$250_Y, Q = \trap_cause_q).
+Adding EN signal on $procdff$1595 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[3]).
+Adding EN signal on $procdff$1710 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[26]).
+Adding EN signal on $procdff$1635 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[11]).
+Adding EN signal on $procdff$1625 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[9]).
+Adding EN signal on $procdff$1600 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[4]).
+Adding EN signal on $procdff$1720 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[28]).
+Adding EN signal on $procdff$1605 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[5]).
+Adding EN signal on $procdff$1685 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[21]).
+Adding EN signal on $procdff$1695 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[23]).
+Adding EN signal on $procdff$1580 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[0]).
+Adding EN signal on $procdff$1705 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[25]).
+Adding EN signal on $procdff$1650 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[14]).
+Adding EN signal on $procdff$1660 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[16]).
+Adding EN signal on $procdff$1640 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[12]).
+Adding EN signal on $procdff$1545 ($adff) from module rm2_core (D = \pc_next, Q = \pc).
+Adding EN signal on $procdff$1610 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[6]).
+Adding EN signal on $procdff$1670 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[18]).
+Adding EN signal on $procdff$1675 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[19]).
+Adding EN signal on $procdff$1550 ($adff) from module rm2_core (D = $add$rtl/rm2_core.sv:377$299_Y, Q = \instret).
+Adding EN signal on $procdff$1655 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[15]).
+Adding EN signal on $procdff$1700 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[24]).
+Adding EN signal on $procdff$1615 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[7]).
+Adding EN signal on $procdff$1735 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[31]).
+Adding EN signal on $procdff$1585 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[1]).
+Adding EN signal on $procdff$1630 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[10]).
+Adding EN signal on $procdff$1725 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[29]).
+Handling D = Q on $procdff$1560 ($adff) from module rm2_core (removing D path).
+Adding EN signal on $procdff$1645 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[13]).
+Adding EN signal on $procdff$1715 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[27]).
+Adding EN signal on $procdff$1565 ($adff) from module rm2_core (D = 1'1, Q = \trap_q).
+Adding EN signal on $procdff$1620 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[8]).
+Adding EN signal on $procdff$1665 ($adff) from module rm2_core (D = $ternary$rtl/rm2_core.sv:331$264_Y, Q = \regs[17]).
+Setting constant 0-bit at position 0 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 1 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 2 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 3 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 4 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 1-bit at position 5 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 6 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 7 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 8 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 9 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 10 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 11 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 12 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 13 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 14 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 15 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 16 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 17 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 18 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 19 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 20 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 21 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 22 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 23 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 24 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 25 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 26 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 27 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 28 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 29 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 30 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 0-bit at position 31 on $procdff$1560 ($dlatch) from module rm2_core.
+Setting constant 1-bit at position 0 on $procdff$1740 ($adff) from module rm2_core.
+Setting constant 1-bit at position 1 on $procdff$1740 ($adff) from module rm2_core.
+Setting constant 1-bit at position 2 on $procdff$1740 ($adff) from module rm2_core.
+Setting constant 1-bit at position 3 on $procdff$1740 ($adff) from module rm2_core.
+Setting constant 1-bit at position 4 on $procdff$1740 ($adff) from module rm2_core.
+Setting constant 1-bit at position 0 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 1 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 2 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 3 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 4 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 5 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 6 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 7 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 8 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 9 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 10 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 11 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 12 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 13 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 14 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 15 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 16 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 17 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 18 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 19 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 20 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 21 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 22 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 23 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 24 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 25 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 26 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 27 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 28 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 29 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 30 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 31 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 32 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 33 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 34 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 35 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 36 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 37 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 38 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 39 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 40 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 41 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 42 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 43 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 44 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 45 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 46 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 47 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 48 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 49 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 50 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 51 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 52 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 53 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 54 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 55 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 56 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 57 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 58 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 59 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 60 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 61 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 62 on $procdff$1745 ($adff) from module rm2_core.
+Setting constant 1-bit at position 63 on $procdff$1745 ($adff) from module rm2_core.
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \rm2_core..
+Removed 147 unused cells and 647 unused wires.
+<suppressed ~149 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm2_core.
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \rm2_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~18 debug messages>
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \rm2_core.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm2_core'.
+<suppressed ~210 debug messages>
+Removed a total of 70 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \rm2_core..
+Removed 0 unused cells and 70 unused wires.
+<suppressed ~1 debug messages>
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm2_core.
+
+5.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \rm2_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~18 debug messages>
+
+5.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \rm2_core.
+Performed a total of 0 changes.
+
+5.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\rm2_core'.
+Removed a total of 0 cells.
+
+5.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \rm2_core..
+
+5.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module rm2_core.
+
+5.23. Finished OPT passes. (There is nothing left to do.)
+
+6. Executing CHECK pass (checking for obvious problems).
+Checking module rm2_core...
+Found and reported 0 problems.
+
+7. Printing statistics.
+
+=== rm2_core ===
+
+   Number of wires:                442
+   Number of wire bits:           8044
+   Number of public wires:         128
+   Number of public wire bits:    4905
+   Number of ports:                 13
+   Number of port bits:            495
+   Number of memories:               1
+   Number of memory bits:           40
+   Number of processes:              0
+   Number of cells:                410
+     $add                           12
+     $adff                           1
+     $adffe                         36
+     $and                            1
+     $div                            2
+     $eq                           140
+     $ge                             2
+     $logic_and                     26
+     $logic_not                     16
+     $logic_or                      44
+     $lt                             4
+     $meminit                        1
+     $memrd_v2                       1
+     $mod                            2
+     $mul                            1
+     $mux                           52
+     $ne                             1
+     $not                            6
+     $or                             1
+     $pmux                           7
+     $reduce_and                    33
+     $reduce_bool                    4
+     $shl                            6
+     $shr                            3
+     $sshr                           2
+     $sub                            4
+     $xor                            2
+
+Warnings: 1 unique messages, 1 total
+End of script. Logfile hash: 23b93dc033, CPU: user 1.36s system 0.12s, MEM: 34.77 MB peak
+Yosys 0.47 (git sha1 647d61dd9212365a3cd44db219660b8f90b95cbd, clang++ 21.0.0 -fPIC -O3)
+Time spent: 19% 3x opt_clean (0 sec), 18% 3x opt_dff (0 sec), ...
