@@ -1,0 +1,15 @@
+$ python3 run_ring.py --qemu "$QEMU" --firmware build/firmware-red.bin --mode red
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 0
+[inject] mode=red bytes=64 echo_bytes=0 echo_exact_match=None
+[serial] captured 260 bytes
+[serial] ---- begin ----
+  GS009 UART RX ring buffer on geek_soc64
+  UART base=0x101000 irq=3 PLIC base=0x10a000
+  GS009 MODE=red polled cap=16 expect=64 irq=0
+  GS009_ARMED mode=red
+  GS009_RING_FAIL mode=red cap=16 rx_total=64 stored=16 lost=48 overflow=0 overflow_tracked=0
+  GS009_RING_RED_OK
+[serial] ---- end ----
+[PASS] red: cap=16 rx_total=64 stored=16 lost=48 overflow=0 (untracked), exit_code=66
+GS009_RING_RED_OK

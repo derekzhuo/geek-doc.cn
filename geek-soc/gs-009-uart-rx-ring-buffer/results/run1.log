@@ -1,0 +1,55 @@
+$ python3 run_ring.py --qemu "$QEMU" --mode all
+
+$ python3 run_ring.py --qemu "$QEMU" --firmware build/firmware-red.bin --mode red
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 0
+[inject] mode=red bytes=64 echo_bytes=0 echo_exact_match=None
+[serial] captured 260 bytes
+[serial] ---- begin ----
+  GS009 UART RX ring buffer on geek_soc64
+  UART base=0x101000 irq=3 PLIC base=0x10a000
+  GS009 MODE=red polled cap=16 expect=64 irq=0
+  GS009_ARMED mode=red
+  GS009_RING_FAIL mode=red cap=16 rx_total=64 stored=16 lost=48 overflow=0 overflow_tracked=0
+  GS009_RING_RED_OK
+[serial] ---- end ----
+[PASS] red: cap=16 rx_total=64 stored=16 lost=48 overflow=0 (untracked), exit_code=66
+GS009_RING_RED_OK
+
+$ python3 run_ring.py --qemu "$QEMU" --firmware build/firmware.bin --mode green
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 0
+[inject] mode=green bytes=200 echo_bytes=200 echo_exact_match=True
+[serial] captured 780 bytes
+[serial] ---- begin ----
+  GS009 UART RX ring buffer on geek_soc64
+  UART base=0x101000 irq=3 PLIC base=0x10a000
+  GS009 MODE=green cap=256 mask=0xff expect=200 drain=live
+  PLIC cfg irq=3 prio=3 enable=0x8 ier=0x1 mie=0x800
+  GS009_ARMED cap=256 expect=200
+  [ECHO_SEGMENT] 200 bytes exact_match=True first=A last=R
+  CTX frame_mepc=0x80025330 frame_mcause=0x800000000000000b frame_mstatus=0x1880 csr_match=1 sentinel_fail=0 ext_traps=113 saved=ra,gp,t0-t6,a0-a7,s0-s3,mepc,mcause,mstatus
+  GS009_RING_PASS mode=green cap=256 head=200 tail=200 rx_total=200 echoed=200 lost=0 overflow_cnt=0 mismatch=0 uart_oe=0 claim=3 mcause=0x800000000000000b
+[serial] ---- end ----
+[PASS] green: rx_total=200 echoed=200 lost=0 overflow=0 echo_exact_match=1 csr_match=1 sentinel_fail=0 claim=3 mcause=0x800000000000000b, exit_code=66
+GS009_RING_GREEN_OK
+
+$ python3 run_ring.py --qemu "$QEMU" --firmware build/firmware-overflow.bin --mode overflow
+[qemu] exit_code=66
+[qemu] unimplemented-device lines: 0
+[inject] mode=overflow bytes=384 echo_bytes=256 echo_exact_match=True
+[serial] captured 881 bytes
+[serial] ---- begin ----
+  GS009 UART RX ring buffer on geek_soc64
+  UART base=0x101000 irq=3 PLIC base=0x10a000
+  GS009 MODE=overflow cap=256 mask=0xff expect=384 drain=held
+  PLIC cfg irq=3 prio=3 enable=0x8 ier=0x1 mie=0x800
+  GS009_ARMED cap=256 expect=384
+  [ECHO_SEGMENT] 256 bytes exact_match=True first=A last=V
+  CTX frame_mepc=0x80005330 frame_mcause=0x800000000000000b frame_mstatus=0x1880 csr_match=1 sentinel_fail=0 ext_traps=244 saved=ra,gp,t0-t6,a0-a7,s0-s3,mepc,mcause,mstatus
+  GS009_RING_PASS mode=overflow cap=256 head=256 tail=256 rx_total=384 echoed=256 lost=128 overflow_cnt=128 overflow_at_rx=257 mismatch=0 ring_guard_ok=1 uart_oe=0 claim=3 mcause=0x800000000000000b
+[serial] ---- end ----
+[PASS] overflow: cap=256 rx_total=384 echoed=256 lost=128 overflow=128 overflow_at_rx=257 ring_guard_ok=1 echo_exact_match=1 uart_oe=0 csr_match=1 sentinel_fail=0, exit_code=66
+GS009_RING_OVERFLOW_OK
+
+GS009_RING_ALL_OK
