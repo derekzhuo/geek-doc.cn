@@ -1,0 +1,86 @@
+* Norton <-> Thevenin source transformation (ngspice-47, DC operating point)
+* Teaching model, linear ideal sources and linear resistors, TEMP = TNOM = 27 C.
+*   Vth = 2.5 V, Rth = Rn = 5 kohm, In = Vth / Rth = 500 uA
+* A. Thevenin form: VTH 2.5 V in series with RTH 5 kohm, driving a load to ground.
+* B. Norton  form: IN 500 uA (0 -> node) in parallel with RN 5 kohm, same load.
+* C. Nonlinear diode load: source-side transformation must still give the same port.
+* D. Two Norton sources in parallel -> one Norton -> one Thevenin (same 10 kohm load).
+
+.model DLOAD D(IS=1e-13 N=1.0)
+
+* --- A1 / B1: open circuit (1 TOhm voltmeter to avoid a floating node) ---
+VTH_OC  tv_oc  0   2.5
+RTH_OC  tv_oc  th_oc  5k
+RM_TH_OC th_oc 0   1e12
+IN_OC   0      no_oc  500u
+RN_OC   no_oc  0      5k
+RM_NO_OC no_oc 0      1e12
+
+* --- A2 / B2: short circuit (0 V source used as ammeter) ---
+VTH_SC  tv_sc  0   2.5
+RTH_SC  tv_sc  th_sc  5k
+VS_TH   th_sc  0   0
+IN_SC   0      no_sc  500u
+RN_SC   no_sc  0      5k
+VS_NO   no_sc  0      0
+
+* --- A3 / B3: RL = 100 kohm ---
+VTH_L100 tv_100 0  2.5
+RTH_L100 tv_100 th_l100 5k
+RL_TH100 th_l100 0 100k
+IN_L100  0      no_l100 500u
+RN_L100  no_l100 0     5k
+RL_NO100 no_l100 0     100k
+
+* --- A4 / B4: RL = 10 kohm ---
+VTH_L10  tv_10  0  2.5
+RTH_L10  tv_10  th_l10 5k
+RL_TH10  th_l10 0 10k
+IN_L10   0      no_l10 500u
+RN_L10   no_l10 0     5k
+RL_NO10  no_l10 0     10k
+
+* --- A5 / B5: RL = 5 kohm (matched load) ---
+VTH_L5   tv_5   0  2.5
+RTH_L5   tv_5   th_l5 5k
+RL_TH5   th_l5  0 5k
+IN_L5    0      no_l5 500u
+RN_L5    no_l5  0     5k
+RL_NO5   no_l5  0     5k
+
+* --- C: nonlinear diode load on both forms ---
+VTH_D    tv_d   0  2.5
+RTH_D    tv_d   th_d 5k
+D_TH     th_d   0  DLOAD
+IN_D     0      no_d 500u
+RN_D     no_d   0     5k
+D_NO     no_d   0  DLOAD
+
+* --- D: parallel Norton combination and its equivalents ---
+IP1 0 px 300u
+RP1 px 0 10k
+IP2 0 px 200u
+RP2 px 0 10k
+RL_PX px 0 10k
+IEQ 0 pe 500u
+REQ pe 0 5k
+RL_PE pe 0 10k
+VEQ te 0 2.5
+RTEQ te thx 5k
+RL_THX thx 0 10k
+
+.control
+set numdgt=12
+op
+print v(th_oc) v(no_oc)
+print @vs_th[i] @vs_no[i]
+print v(th_l100) v(no_l100) v(th_l10) v(no_l10) v(th_l5) v(no_l5)
+print @rl_th100[i] @rl_no100[i] @rl_th10[i] @rl_no10[i] @rl_th5[i] @rl_no5[i]
+print @rn_l100[i] @rn_l10[i] @rn_l5[i]
+print @rth_l100[i] @rth_l10[i] @rth_l5[i]
+print v(th_d) v(no_d)
+print @d_th[id] @d_no[id] @rth_d[i] @rn_d[i]
+print v(px) v(pe) v(thx)
+print @rp1[i] @rp2[i] @rl_px[i]
+.endc
+.end
