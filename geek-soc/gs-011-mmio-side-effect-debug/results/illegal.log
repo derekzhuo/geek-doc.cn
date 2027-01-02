@@ -1,0 +1,54 @@
+
+$ python3 run_debug.py --qemu "$QEMU" --qemu-bad "$QEMU_BAD" --mode illegal
+
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp,guest_errors -D '$TMP/qemu.log' -qtest 'unix:$TMP/qtest.sock,server=on,wait=off' -qmp 'unix:$TMP/qmp.sock,server=on,wait=off'
+== A. legal geek-gpio registers (no error path) ==
+[PASS] legal:initial: zero -d unimp/guest_errors lines
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[PASS] legal:DIR default: got=0x0 want=0x0
+[PASS] legal:read DIR: zero -d unimp/guest_errors lines
+[qtest] writel 0x10e000 0xf -> OK
+[PASS] legal:write DIR 0x0f: zero -d unimp/guest_errors lines
+[qtest] readl 0x10e000 -> OK 0x000000000000000f
+[PASS] legal:DIR readback: got=0xf want=0xf
+[PASS] legal:readback DIR: zero -d unimp/guest_errors lines
+== B. hole inside 64 KiB window: MSWI unimplemented tail 0x10f000 ==
+[qtest] readl 0x10f000 -> OK 0x0000000000000000
+[PASS] hole:read 0x10f000: got=0x0 want=0x0
+[qemu-log L1] aclint-swi: invalid read: 00003000
+[PASS] hole:read 0x10f000: matched 'aclint-swi: invalid read: 00003000'
+[qtest] writel 0x10f000 0x5a -> OK
+[qemu-log L2] aclint-swi: invalid write: 00003000
+[PASS] hole:write 0x10f000: matched 'aclint-swi: invalid write: 00003000'
+== C. hole covered by priority-0 filler: 0x101000 (no -serial) ==
+[qtest] readl 0x101000 -> OK 0x0000000000000000
+[PASS] filler:read 0x101000: got=0x0 want=0x0
+[qemu-log L3] geek-soc64.mmio-window-filler: unimplemented device read  (size 4, offset 0x1000)
+[PASS] filler:read 0x101000: matched 'geek-soc64.mmio-window-filler: unimplemented device read'
+[qtest] writel 0x101000 0x5a -> OK
+[qemu-log L4] geek-soc64.mmio-window-filler: unimplemented device write (size 4, offset 0x1000, value 0x0000005a)
+[PASS] filler:write 0x101000: matched 'geek-soc64.mmio-window-filler: unimplemented device write'
+== D. unmapped register offset in geek-gpio aperture: 0x10e100 ==
+[qtest] readl 0x10e100 -> OK 0x0000000000000000
+[PASS] offset:read 0x10e100: got=0x0 want=0x0
+[qemu-log L5] geek-gpio: invalid read offset 100
+[PASS] offset:read 0x10e100: matched 'geek-gpio: invalid read offset 100'
+[qtest] writel 0x10e100 0x5a -> OK
+[qemu-log L6] geek-gpio: invalid write offset 100
+[PASS] offset:write 0x10e100: matched 'geek-gpio: invalid write offset 100'
+== E. guest error: ignored high bits above bit 7 ==
+[qtest] writel 0x10e000 0x1ff -> OK
+[qemu-log L7] geek-gpio: ignored high bits in write 0x1ff
+[PASS] highbits:write 0x1ff: matched 'geek-gpio: ignored high bits in write 0x1ff'
+[qtest] readl 0x10e000 -> OK 0x00000000000000ff
+[PASS] highbits:DIR masked: got=0xff want=0xff
+== F. beyond 64 KiB window: 0x110000 (silent decode error) ==
+[qtest] readl 0x110000 -> OK 0x0000000000000000
+[PASS] oob:read 0x110000: got=0x0 want=0x0
+[PASS] oob:read 0x110000: zero -d unimp/guest_errors lines
+[qtest] writel 0x110000 0x5a -> OK
+[PASS] oob:write 0x110000: zero -d unimp/guest_errors lines
+[qtest] writel 0x100000 0x425555 -> OK
+[qemu] exit_code=66
+[qemu] total -d unimp/guest_errors records: 7
+GS011_ILLEGAL_OK

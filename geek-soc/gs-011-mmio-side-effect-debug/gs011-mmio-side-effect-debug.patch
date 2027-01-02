@@ -1,0 +1,92 @@
+--- a/include/hw/gpio/geek_gpio.h
++++ b/include/hw/gpio/geek_gpio.h
+@@ -22,6 +22,7 @@
+ #define GEEK_GPIO_PIN      0x08 /* RW: external input pin level (qtest model) */
+ #define GEEK_GPIO_MASK     0x0c /* RW: 1 = mask input-change interrupt */
+ #define GEEK_GPIO_PENDING  0x10 /* RO/W1C: sticky input-change bits */
++#define GEEK_GPIO_IRQ_STATUS 0x14 /* RO/RTC: read-to-clear change latch */
+ 
+ struct GeekGpioState {
+     SysBusDevice parent_obj;
+@@ -33,6 +34,7 @@
+     uint32_t pin_in;
+     uint32_t mask;
+     uint32_t pending;
++    uint32_t irq_status;
+ };
+ 
+ #endif
+--- a/hw/gpio/geek_gpio.c
++++ b/hw/gpio/geek_gpio.c
+@@ -8,6 +8,7 @@
+  *   0x08 PIN     RW  reset 0x00  external input pin level (qtest model)
+  *   0x0c MASK    RW  reset 0xff  1 = mask input-change interrupt
+  *   0x10 PENDING RO/W1C reset 0x00  sticky input-change bits; write 1 clears
++ *   0x14 IRQ_STATUS RO/RTC reset 0x00 read-to-clear input-change latch
+  *
+  * This program is free software; you can redistribute it and/or modify it
+  * under the terms and conditions of the GNU General Public License,
+@@ -46,8 +47,14 @@
+         ret = s->mask;
+         break;
+     case GEEK_GPIO_PENDING:
++        /* Sticky W1C register: reading never clears PENDING. */
+         ret = s->pending;
+         break;
++    case GEEK_GPIO_IRQ_STATUS:
++        /* Read-to-clear (RTC): the read itself clears the sticky latch. */
++        ret = s->irq_status;
++        s->irq_status = 0;
++        break;
+     default:
+         qemu_log_mask(LOG_GUEST_ERROR,
+                       "geek-gpio: invalid read offset %" HWADDR_PRIx "\n", offset);
+@@ -79,9 +86,15 @@
+         s->pin_in = v;
+         /* Only input-direction pins latch an input-change interrupt. */
+         s->pending |= changed & ~s->mask & GEEK_GPIO_PIN_MASK;
++        /* IRQ_STATUS records raw input-direction changes, independent of MASK. */
++        s->irq_status |= changed & GEEK_GPIO_PIN_MASK;
+         geek_gpio_update_irq(s);
+         break;
+     }
++    case GEEK_GPIO_IRQ_STATUS:
++        qemu_log_mask(LOG_GUEST_ERROR,
++                      "geek-gpio: IRQ_STATUS is read-to-clear, write ignored\n");
++        break;
+     case GEEK_GPIO_MASK:
+         s->mask = v;
+         geek_gpio_update_irq(s);
+@@ -126,6 +139,7 @@
+     changed = (v ^ s->pin_in) & ~s->dir & GEEK_GPIO_PIN_MASK;
+     s->pin_in = v;
+     s->pending |= changed & ~s->mask & GEEK_GPIO_PIN_MASK;
++    s->irq_status |= changed & GEEK_GPIO_PIN_MASK;
+     geek_gpio_update_irq(s);
+ }
+ 
+@@ -138,6 +152,7 @@
+     s->pin_in = 0x00;
+     s->mask = 0xff;
+     s->pending = 0x00;
++    s->irq_status = 0x00;
+     geek_gpio_update_irq(s);
+ }
+ 
+@@ -151,6 +166,7 @@
+         VMSTATE_UINT32(pin_in, GeekGpioState),
+         VMSTATE_UINT32(mask, GeekGpioState),
+         VMSTATE_UINT32(pending, GeekGpioState),
++        VMSTATE_UINT32(irq_status, GeekGpioState),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+@@ -182,7 +198,7 @@
+ {
+     DeviceClass *dc = DEVICE_CLASS(klass);
+ 
+-    dc->desc = "geek-soc64 custom 8-bit GPIO (DIR/DATA/PIN/MASK/PENDING)";
++    dc->desc = "geek-soc64 custom 8-bit GPIO (DIR/DATA/PIN/MASK/PENDING/IRQ_STATUS)";
+     dc->vmsd = &vmstate_geek_gpio;
+     dc->realize = geek_gpio_realize;
+     device_class_set_legacy_reset(dc, geek_gpio_reset);

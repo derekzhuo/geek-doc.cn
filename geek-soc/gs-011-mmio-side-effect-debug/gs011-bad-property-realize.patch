@@ -1,0 +1,71 @@
+--- a/include/hw/gpio/geek_gpio.h
++++ b/include/hw/gpio/geek_gpio.h
+@@ -35,6 +35,7 @@
+     uint32_t mask;
+     uint32_t pending;
+     uint32_t irq_status;
++    uint32_t init_mode; /* bad patch only: QOM property "init-mode" */
+ };
+ 
+ #endif
+--- a/hw/gpio/geek_gpio.c
++++ b/hw/gpio/geek_gpio.c
+@@ -15,9 +15,11 @@
+  * version 2 or later, as published by the Free Software Foundation.
+  */
+ #include "qemu/osdep.h"
++#include "qapi/error.h"
+ #include "qemu/log.h"
+ #include "hw/gpio/geek_gpio.h"
+ #include "hw/core/qdev.h"
++#include "hw/core/qdev-properties.h"
+ #include "hw/core/irq.h"
+ #include "migration/vmstate.h"
+ 
+@@ -187,6 +189,13 @@
+ {
+     GeekGpioState *s = GEEK_GPIO(dev);
+ 
++    /* Deliberate GS-011 fault injection: bad QOM property -> realize error. */
++    if (s->init_mode > 2) {
++        error_setg(errp, "geek-gpio: invalid init-mode %u (expected 0..2)",
++                   s->init_mode);
++        return;
++    }
++
+     memory_region_init_io(&s->mmio, OBJECT(dev), &geek_gpio_ops, s,
+                           TYPE_GEEK_GPIO, GEEK_GPIO_REG_SIZE);
+     sysbus_init_mmio(SYS_BUS_DEVICE(dev), &s->mmio);
+@@ -194,6 +203,10 @@
+     qdev_init_gpio_in(dev, geek_gpio_set_pin, GEEK_GPIO_NPINS);
+ }
+ 
++static const Property geek_gpio_properties[] = {
++    DEFINE_PROP_UINT32("init-mode", GeekGpioState, init_mode, 0),
++};
++
+ static void geek_gpio_class_init(ObjectClass *klass, const void *data)
+ {
+     DeviceClass *dc = DEVICE_CLASS(klass);
+@@ -202,6 +215,7 @@
+     dc->vmsd = &vmstate_geek_gpio;
+     dc->realize = geek_gpio_realize;
+     device_class_set_legacy_reset(dc, geek_gpio_reset);
++    device_class_set_props(dc, geek_gpio_properties);
+ }
+ 
+ static const TypeInfo geek_gpio_info = {
+--- a/hw/riscv/geek_soc.c
++++ b/hw/riscv/geek_soc.c
+@@ -186,6 +186,11 @@
+      * the filler (priority 0); tie its IRQ output to PLIC input 2.
+      */
+     DeviceState *gpio = qdev_new(TYPE_GEEK_GPIO);
++    /* Deliberate GS-011 bad patch: two real QOM / realize error paths. */
++    if (getenv("GEEK_GPIO_INJECT_UNKNOWN_PROP")) {
++        qdev_prop_set_uint32(gpio, "no-such-prop", 1);
++    }
++    qdev_prop_set_uint32(gpio, "init-mode", 7);
+     sysbus_realize_and_unref(SYS_BUS_DEVICE(gpio), &error_fatal);
+     memory_region_add_subregion_overlap(&s->mmio_window,
+                                         GEEK_SOC_GPIO_BASE - GEEK_SOC_MMIO_BASE,

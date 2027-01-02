@@ -1,0 +1,213 @@
+
+$ python3 run_debug.py --qemu "$QEMU" --qemu-bad "$QEMU_BAD" --mode illegal
+
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp,guest_errors -D '$TMP/qemu.log' -qtest 'unix:$TMP/qtest.sock,server=on,wait=off' -qmp 'unix:$TMP/qmp.sock,server=on,wait=off'
+== A. legal geek-gpio registers (no error path) ==
+[PASS] legal:initial: zero -d unimp/guest_errors lines
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[PASS] legal:DIR default: got=0x0 want=0x0
+[PASS] legal:read DIR: zero -d unimp/guest_errors lines
+[qtest] writel 0x10e000 0xf -> OK
+[PASS] legal:write DIR 0x0f: zero -d unimp/guest_errors lines
+[qtest] readl 0x10e000 -> OK 0x000000000000000f
+[PASS] legal:DIR readback: got=0xf want=0xf
+[PASS] legal:readback DIR: zero -d unimp/guest_errors lines
+== B. hole inside 64 KiB window: MSWI unimplemented tail 0x10f000 ==
+[qtest] readl 0x10f000 -> OK 0x0000000000000000
+[PASS] hole:read 0x10f000: got=0x0 want=0x0
+[qemu-log L1] aclint-swi: invalid read: 00003000
+[PASS] hole:read 0x10f000: matched 'aclint-swi: invalid read: 00003000'
+[qtest] writel 0x10f000 0x5a -> OK
+[qemu-log L2] aclint-swi: invalid write: 00003000
+[PASS] hole:write 0x10f000: matched 'aclint-swi: invalid write: 00003000'
+== C. hole covered by priority-0 filler: 0x101000 (no -serial) ==
+[qtest] readl 0x101000 -> OK 0x0000000000000000
+[PASS] filler:read 0x101000: got=0x0 want=0x0
+[qemu-log L3] geek-soc64.mmio-window-filler: unimplemented device read  (size 4, offset 0x1000)
+[PASS] filler:read 0x101000: matched 'geek-soc64.mmio-window-filler: unimplemented device read'
+[qtest] writel 0x101000 0x5a -> OK
+[qemu-log L4] geek-soc64.mmio-window-filler: unimplemented device write (size 4, offset 0x1000, value 0x0000005a)
+[PASS] filler:write 0x101000: matched 'geek-soc64.mmio-window-filler: unimplemented device write'
+== D. unmapped register offset in geek-gpio aperture: 0x10e100 ==
+[qtest] readl 0x10e100 -> OK 0x0000000000000000
+[PASS] offset:read 0x10e100: got=0x0 want=0x0
+[qemu-log L5] geek-gpio: invalid read offset 100
+[PASS] offset:read 0x10e100: matched 'geek-gpio: invalid read offset 100'
+[qtest] writel 0x10e100 0x5a -> OK
+[qemu-log L6] geek-gpio: invalid write offset 100
+[PASS] offset:write 0x10e100: matched 'geek-gpio: invalid write offset 100'
+== E. guest error: ignored high bits above bit 7 ==
+[qtest] writel 0x10e000 0x1ff -> OK
+[qemu-log L7] geek-gpio: ignored high bits in write 0x1ff
+[PASS] highbits:write 0x1ff: matched 'geek-gpio: ignored high bits in write 0x1ff'
+[qtest] readl 0x10e000 -> OK 0x00000000000000ff
+[PASS] highbits:DIR masked: got=0xff want=0xff
+== F. beyond 64 KiB window: 0x110000 (silent decode error) ==
+[qtest] readl 0x110000 -> OK 0x0000000000000000
+[PASS] oob:read 0x110000: got=0x0 want=0x0
+[PASS] oob:read 0x110000: zero -d unimp/guest_errors lines
+[qtest] writel 0x110000 0x5a -> OK
+[PASS] oob:write 0x110000: zero -d unimp/guest_errors lines
+[qtest] writel 0x100000 0x425555 -> OK
+[qemu] exit_code=66
+[qemu] total -d unimp/guest_errors records: 7
+GS011_ILLEGAL_OK
+
+$ python3 run_debug.py --qemu "$QEMU" --qemu-bad "$QEMU_BAD" --mode bad-property
+
+== control: main-patched QEMU boots cleanly ==
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -qmp 'unix:$TMP/ctl.sock,server=on,wait=off'
+[qemu-good] exit_code=0 stderr_bytes=0
+[PASS] good: main patch keeps geek_soc64 bootable
+== bad case 1: unknown QOM property before realize ==
+$ GEEK_GPIO_INJECT_UNKNOWN_PROP=1 '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -qmp 'unix:$TMP/bad_prop.sock,server=on,wait=off'
+[qemu-stderr L1] Unexpected error in object_property_find_err() at ../qom/object.c:1441:
+[qemu-stderr L2] qemu-system-riscv64: Property 'geek-gpio.no-such-prop' not found
+[qemu-bad] exit_code=-6
+[PASS] bad:unknown property: matched "Property 'geek-gpio.no-such-prop' not found"
+== bad case 2: realize error_setg propagated via error_fatal ==
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -qmp 'unix:$TMP/bad_realize.sock,server=on,wait=off'
+[qemu-stderr L1] qemu-system-riscv64: geek-gpio: invalid init-mode 7 (expected 0..2)
+[qemu-bad] exit_code=1
+[PASS] bad:realize error_setg: matched 'geek-gpio: invalid init-mode 7 (expected 0..2)'
+GS011_BAD_PROPERTY_OK
+
+$ python3 run_debug.py --qemu "$QEMU" --qemu-bad "$QEMU_BAD" --mode side-effect
+
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -d unimp,guest_errors -D '$TMP/qemu.log' -qtest 'unix:$TMP/qtest.sock,server=on,wait=off' -qmp 'unix:$TMP/qmp.sock,server=on,wait=off'
+== 1. DIR/DATA combination and read-no-side-effect ==
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] writel 0x10e008 0x0 -> OK
+[qtest] writel 0x10e000 0xf -> OK
+[qtest] writel 0x10e004 0x5a -> OK
+[qtest] readl 0x10e004 -> OK 0x000000000000000a
+[PASS] DATA:dir=0x0f,latch=0x5a,pin=0x00: got=0xa want=0xa
+[qtest] readl 0x10e004 -> OK 0x000000000000000a
+[PASS] DATA:second read unchanged: got=0xa want=0xa
+[qtest] writel 0x10e000 0xf0 -> OK
+[qtest] writel 0x10e004 0xa5 -> OK
+[qtest] readl 0x10e004 -> OK 0x00000000000000a0
+[PASS] DATA:dir=0xf0,latch=0xa5,pin=0x00: got=0xa0 want=0xa0
+[qtest] writel 0x10e008 0x3c -> OK
+[qtest] readl 0x10e004 -> OK 0x00000000000000ac
+[PASS] DATA:dir=0xf0,latch=0xa5,pin=0x3c: got=0xac want=0xac
+[qtest] writel 0x10e000 0xff -> OK
+[qtest] writel 0x10e004 0x3c -> OK
+[qtest] readl 0x10e004 -> OK 0x000000000000003c
+[PASS] DATA:dir=0xff,latch=0x3c: got=0x3c want=0x3c
+[PASS] DATA/DIR:no guest errors: zero -d unimp/guest_errors lines
+== 2. PENDING read does not auto-clear; W1C write 1 clears ==
+[qtest] writel 0x10a008 0x1 -> OK
+[qtest] writel 0x10a020 0x4 -> OK
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] writel 0x10e000 0x0 -> OK
+[qtest] writel 0x10e008 0x0 -> OK
+[qtest] readl 0x10e014 -> OK 0x000000000000003c
+[PASS] IRQ_STATUS:raw change 0x3c under MASK=0xff: got=0x3c want=0x3c
+[qtest] readl 0x10e014 -> OK 0x0000000000000000
+[PASS] IRQ_STATUS:read-to-clear to 0x00: got=0x0 want=0x0
+[qtest] writel 0x10e00c 0x0 -> OK
+[qtest] writel 0x10e008 0x55 -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000055
+[PASS] PENDING:MASK=0x00,PIN=0x00->0x55: got=0x55 want=0x55
+[qtest] readl 0x10e010 -> OK 0x0000000000000055
+[PASS] PENDING:read#1 still 0x55 (no auto-clear): got=0x55 want=0x55
+[qtest] readl 0x10e010 -> OK 0x0000000000000055
+[PASS] PENDING:read#2 still 0x55 (no auto-clear): got=0x55 want=0x55
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] PLIC:pending latched 0x4: got=0x4 want=0x4
+[qtest] writel 0x10e010 0xf -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000050
+[PASS] PENDING:W1C 0x0f -> 0x50: got=0x50 want=0x50
+[qtest] writel 0x10e010 0x0 -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000050
+[PASS] PENDING:W1C 0x00 leaves 0x50: got=0x50 want=0x50
+[qtest] writel 0x10e010 0x50 -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] PENDING:W1C 0x50 -> 0x00: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] PLIC:pending still latched 0x4: got=0x4 want=0x4
+[qtest] readl 0x10b004 -> OK 0x0000000000000002
+[PASS] PLIC:claim #1: got=0x2 want=0x2
+[qtest] writel 0x10b004 0x2 -> OK
+== 3. MASK write gates subsequent IRQ assertion ==
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] writel 0x10e008 0x0 -> OK
+[qtest] readl 0x10e014 -> OK 0x0000000000000055
+[PASS] IRQ_STATUS:0x55->0x00 change before MASK cases: got=0x55 want=0x55
+[qtest] readl 0x10e014 -> OK 0x0000000000000000
+[PASS] IRQ_STATUS:clear before MASK cases: got=0x0 want=0x0
+[qtest] writel 0x10e008 0x55 -> OK
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] MASK=0xff:PENDING stays 0x00: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] MASK=0xff:PLIC pending=0x0: got=0x0 want=0x0
+[qtest] readl 0x10e014 -> OK 0x0000000000000055
+[PASS] MASK=0xff:IRQ_STATUS still records raw 0x55: got=0x55 want=0x55
+[qtest] writel 0x10e00c 0x0 -> OK
+[qtest] writel 0x10e008 0xaa -> OK
+[qtest] readl 0x10e010 -> OK 0x00000000000000ff
+[PASS] MASK=0x00:PIN=0xaa -> PENDING=0xff: got=0xff want=0xff
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] MASK=0x00:PLIC pending=0x4: got=0x4 want=0x4
+[qtest] readl 0x10e014 -> OK 0x00000000000000ff
+[PASS] IRQ_STATUS:changed 0xff: got=0xff want=0xff
+[qtest] readl 0x10b004 -> OK 0x0000000000000002
+[PASS] PLIC:claim #2: got=0x2 want=0x2
+[qtest] writel 0x10b004 0x2 -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] writel 0x10e00c 0xf -> OK
+[qtest] writel 0x10e008 0x55 -> OK
+[qtest] readl 0x10e010 -> OK 0x00000000000000f0
+[PASS] MASK=0x0f:PIN=0x55 -> PENDING=0xf0: got=0xf0 want=0xf0
+[qtest] readl 0x10a010 -> OK 0x0000000000000004
+[PASS] MASK=0x0f:PLIC pending=0x4: got=0x4 want=0x4
+[qtest] readl 0x10b004 -> OK 0x0000000000000002
+[PASS] PLIC:claim #3: got=0x2 want=0x2
+[qtest] writel 0x10b004 0x2 -> OK
+[qtest] readl 0x10e014 -> OK 0x00000000000000ff
+[PASS] IRQ_STATUS:0xaa->0x55 change latch (0xff): got=0xff want=0xff
+== 4. IRQ_STATUS read-to-clear (RTC) side effect ==
+[qtest] writel 0x10e00c 0xff -> OK
+[qtest] writel 0x10e010 0xff -> OK
+[qtest] readl 0x10e014 -> OK 0x0000000000000000
+[PASS] RTC:read#1 returns 0x00: got=0x0 want=0x0
+[qtest] writel 0x10e008 0x0 -> OK
+[qtest] readl 0x10e014 -> OK 0x0000000000000055
+[PASS] RTC:PIN=0x00 -> IRQ_STATUS=0x55: got=0x55 want=0x55
+[qtest] readl 0x10e014 -> OK 0x0000000000000000
+[PASS] RTC:next read immediately 0x00: got=0x0 want=0x0
+[qtest] writel 0x10e008 0xff -> OK
+[qtest] readl 0x10e014 -> OK 0x00000000000000ff
+[PASS] RTC:PIN=0xff -> IRQ_STATUS=0xff: got=0xff want=0xff
+[qtest] writel 0x10e014 0x0 -> OK
+[qtest] readl 0x10e014 -> OK 0x0000000000000000
+[PASS] RTC:write ignored, read returns 0x00: got=0x0 want=0x0
+[qemu-log L1] geek-gpio: IRQ_STATUS is read-to-clear, write ignored
+[PASS] RTC:write ignored logged: matched 'geek-gpio: IRQ_STATUS is read-to-clear, write ignored'
+== 5. QMP system_reset ==
+[qtest] readl 0x10e000 -> OK 0x0000000000000000
+[PASS] reset:DIR: got=0x0 want=0x0
+[qtest] readl 0x10e004 -> OK 0x0000000000000000
+[PASS] reset:DATA: got=0x0 want=0x0
+[qtest] readl 0x10e008 -> OK 0x0000000000000000
+[PASS] reset:PIN: got=0x0 want=0x0
+[qtest] readl 0x10e00c -> OK 0x00000000000000ff
+[PASS] reset:MASK: got=0xff want=0xff
+[qtest] readl 0x10e010 -> OK 0x0000000000000000
+[PASS] reset:PENDING: got=0x0 want=0x0
+[qtest] readl 0x10e014 -> OK 0x0000000000000000
+[PASS] reset:IRQ_STATUS: got=0x0 want=0x0
+[qtest] readl 0x10a010 -> OK 0x0000000000000000
+[PASS] reset:PLIC_pending: got=0x0 want=0x0
+[qtest] readl 0x10c000 -> OK 0x0000000000000000
+[PASS] reset:MSWI_msip intact: got=0x0 want=0x0
+[PASS] reset:no extra errors: zero -d unimp/guest_errors lines
+[qtest] writel 0x100000 0x425555 -> OK
+[qemu] exit_code=66
+GS011_SIDE_EFFECT_PASS checks=42/42 guest_errors=1 exit_code=66
+GS011_SIDE_EFFECT_OK
+
+GS011_ALL_OK

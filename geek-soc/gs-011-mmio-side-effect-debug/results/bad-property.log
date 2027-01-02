@@ -1,0 +1,19 @@
+
+$ python3 run_debug.py --qemu "$QEMU" --qemu-bad "$QEMU_BAD" --mode bad-property
+
+== control: main-patched QEMU boots cleanly ==
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -qmp 'unix:$TMP/ctl.sock,server=on,wait=off'
+[qemu-good] exit_code=0 stderr_bytes=0
+[PASS] good: main patch keeps geek_soc64 bootable
+== bad case 1: unknown QOM property before realize ==
+$ GEEK_GPIO_INJECT_UNKNOWN_PROP=1 '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -qmp 'unix:$TMP/bad_prop.sock,server=on,wait=off'
+[qemu-stderr L1] Unexpected error in object_property_find_err() at ../qom/object.c:1441:
+[qemu-stderr L2] qemu-system-riscv64: Property 'geek-gpio.no-such-prop' not found
+[qemu-bad] exit_code=-6
+[PASS] bad:unknown property: matched "Property 'geek-gpio.no-such-prop' not found"
+== bad case 2: realize error_setg propagated via error_fatal ==
+$ '$QEMU' -no-user-config -nodefaults -machine geek_soc64 -m 128M -accel tcg -S -display none -serial none -monitor none -bios none -qmp 'unix:$TMP/bad_realize.sock,server=on,wait=off'
+[qemu-stderr L1] qemu-system-riscv64: geek-gpio: invalid init-mode 7 (expected 0..2)
+[qemu-bad] exit_code=1
+[PASS] bad:realize error_setg: matched 'geek-gpio: invalid init-mode 7 (expected 0..2)'
+GS011_BAD_PROPERTY_OK
